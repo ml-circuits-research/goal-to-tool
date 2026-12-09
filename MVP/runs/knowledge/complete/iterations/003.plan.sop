@@ -1,0 +1,8 @@
+@plan_2 agent.plan execution="knowledge_complete" revision=2 beliefRevision=3 complete=true cost=0.1 reason="achieve_task"
+@p2_call_1 agent.call plan=$plan_2 tool="answer.render" contract="render" ready=true selected=true operation="knowledge_complete_operation_3"
+@p2_call_1_arg_value agent.argument call=$p2_call_1 name="value" value=$p2_value_1
+@p2_call_1_output_text agent.output call=$p2_call_1 name="text" datatype="text"
+@p2_value_1 semantic-goal.info concept="value-list" quantity=3 theme=$p2_value_2 theme=$p2_value_3 theme=$p2_value_4
+@p2_value_2 semantic-goal.info concept="value-item" quantity=1 theme="drill"
+@p2_value_3 semantic-goal.info concept="value-item" quantity=2 theme="hammer"
+@p2_value_4 semantic-goal.info concept="value-item" quantity=3 theme="saw"

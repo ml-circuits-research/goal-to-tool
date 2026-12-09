@@ -1,0 +1,2 @@
+@observation semantic-goal.info concept="tool-result" name="demo_11_csv_total_report_operation_4" property="ok" agent="text.number" given=$observation_fact_1
+@observation_fact_1 semantic-goal.info concept="formatted" property="17" theme=17

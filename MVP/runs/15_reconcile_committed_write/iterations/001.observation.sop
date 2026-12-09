@@ -1,0 +1,2 @@
+@observation semantic-goal.info concept="tool-result" name="demo_15_reconcile_committed_write_operation_1" property="ok" agent="path.parent" given=$observation_fact_1
+@observation_fact_1 semantic-goal.info concept="parent" theme="/docs/result.txt" location="/docs"

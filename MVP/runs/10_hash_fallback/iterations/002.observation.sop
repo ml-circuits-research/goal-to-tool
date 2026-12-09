@@ -1,0 +1,2 @@
+@observation semantic-goal.info concept="tool-result" name="demo_10_hash_fallback_operation_2" property="ok" agent="fs.read" given=$observation_fact_1
+@observation_fact_1 semantic-goal.info concept="content" property="abc" quantity=1 theme="/docs/input.txt"

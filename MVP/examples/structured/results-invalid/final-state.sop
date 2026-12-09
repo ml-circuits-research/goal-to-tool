@@ -1,0 +1,1 @@
+@observation semantic-goal.info concept="tool-result" name="structured_invalid_final" property="invalid_input" agent="agent.memory"

@@ -1,0 +1,3 @@
+@resource_0 workspace.resource name="workspace-17" status="active" version=3 owner="account-8"
+@account_0 workspace.account name="account-7" plan="pro" version=1
+@account_1 workspace.account name="account-8" plan="pro" version=3

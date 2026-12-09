@@ -1,0 +1,8 @@
+@event_1 agent.event order=1 kind="planned" iteration=0 operation="global_global_operation_1" tool="database.migrate" beliefRevision=1 detail="global_conjunction"
+@event_2 agent.event order=2 kind="invoked" iteration=0 operation="global_global_operation_1" tool="database.migrate"
+@event_3 agent.event order=3 kind="observed" iteration=0 operation="global_global_operation_1" tool="database.migrate" outcome="ok" added=1 removed=1 beliefRevision=2
+@event_4 agent.event order=4 kind="planned" iteration=1 operation="global_global_operation_2" tool="service.start" beliefRevision=2 detail="global_conjunction"
+@event_5 agent.event order=5 kind="invoked" iteration=1 operation="global_global_operation_2" tool="service.start"
+@event_6 agent.event order=6 kind="observed" iteration=1 operation="global_global_operation_2" tool="service.start" outcome="ok" added=1 removed=1 beliefRevision=3
+@event_7 agent.event order=7 kind="inferred" iteration=1 added=1 beliefRevision=4
+@event_8 agent.event order=8 kind="finished" iteration=2 beliefRevision=4

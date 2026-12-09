@@ -1,0 +1,2 @@
+@observation semantic-goal.info concept="tool-result" name="demo_06_find_then_read_operation_1" property="ok" agent="fs.find" given=$observation_fact_1
+@observation_fact_1 semantic-goal.info concept="file" name="report.txt" location="/archive/report.txt"

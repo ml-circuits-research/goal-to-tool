@@ -1,0 +1,28 @@
+# A non-idempotent mutation and a read-only operation receipt lookup.
+@enabled fact.spec concept="enabled" mode="state"
+@enabled_id fact.slot fact=$enabled role="theme" datatype="string" required=true
+@enabled_version fact.slot fact=$enabled role="quantity" datatype="integer" required=true
+@enabled_key fact.key fact=$enabled role="theme" order=1
+@operation fact.spec concept="operation" mode="receipt"
+@operation_id fact.slot fact=$operation role="theme" datatype="string" required=true
+@operation_property fact.slot fact=$operation role="property" datatype="string" required=true
+@enable_intent goal.intent concept="enable"
+@enable_goal sg.pattern concept="enabled" theme=?theme
+@enable_want goal.want intent=$enable_intent order=1 pattern=$enable_goal
+@enable tool.spec name="resource.enable" handler="durable.enable" kind="write" cost=1 retries=0 idempotent=false
+@enable_resource tool.param tool=$enable name="resource" variable=?resource datatype="string" required=true
+@enable_version tool.output tool=$enable name="version" variable=?version datatype="integer"
+@enable_result sg.pattern concept="enabled" theme=?resource quantity=?version
+@enable_provide tool.provide tool=$enable pattern=$enable_result
+@enable_ok tool.outcome tool=$enable name="ok" action="continue" applied="yes"
+@enable_observe tool.observe outcome=$enable_ok pattern=$enable_result required=true
+@enable_uncertain tool.outcome tool=$enable name="uncertain" action="reconcile" applied="unknown"
+@enable_reconcile tool.reconcile tool=$enable using=$status port="operation" receipt=$receipt_pattern
+@status tool.spec name="operation.inspect" handler="durable.status" kind="read" cost=0.1 retries=0 idempotent=true
+@status_operation tool.param tool=$status name="operation" variable=?operation datatype="string" required=true
+@status_resource tool.output tool=$status name="resource" variable=?resource datatype="string"
+@status_version tool.output tool=$status name="version" variable=?version datatype="integer"
+@receipt_pattern sg.pattern concept="operation" theme=?operation property="confirmed"
+@status_ok tool.outcome tool=$status name="ok" action="continue" applied="none"
+@status_receipt tool.observe outcome=$status_ok pattern=$receipt_pattern required=true
+@status_result tool.observe outcome=$status_ok pattern=$enable_result required=true

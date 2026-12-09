@@ -1,0 +1,9 @@
+@plan_4 agent.plan execution="demo_11_csv_total_report" revision=4 beliefRevision=5 complete=true cost=1.1 reason="achieve_task"
+@p4_call_1 agent.call plan=$plan_4 tool="path.parent" contract="path_parent" ready=true selected=true operation="demo_11_csv_total_report_operation_5"
+@p4_call_1_arg_path agent.argument call=$p4_call_1 name="path" value="/reports/total.txt"
+@p4_call_1_output_parent agent.output call=$p4_call_1 name="parent" datatype="path"
+@p4_call_2 agent.call plan=$plan_4 tool="fs.write" contract="fs_write" ready=false selected=false
+@p4_call_2_arg_path agent.argument call=$p4_call_2 name="path" value="/reports/total.txt"
+@p4_call_2_arg_text agent.argument call=$p4_call_2 name="text" value="17"
+@p4_call_2_output_version agent.output call=$p4_call_2 name="version" datatype="integer"
+@p4_call_2_depends_0 agent.dependency before=$p4_call_1 after=$p4_call_2

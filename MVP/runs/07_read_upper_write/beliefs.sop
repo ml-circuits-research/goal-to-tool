@@ -1,0 +1,18 @@
+@observation semantic-goal.info concept="tool-result" name="demo_07_read_upper_write_final" property="solved" agent="agent.memory" given=$observation_fact_1 given=$observation_fact_2 given=$observation_fact_3 given=$observation_fact_4 given=$observation_fact_5 given=$observation_fact_6 given=$observation_fact_7 given=$observation_fact_8 given=$observation_fact_9 given=$observation_fact_10 given=$observation_fact_11 given=$observation_fact_12 given=$observation_fact_13
+@observation_fact_1 semantic-goal.info concept="directory" location="/"
+@observation_fact_2 semantic-goal.info concept="directory" location="/docs"
+@observation_fact_3 semantic-goal.info concept="exists" theme="/docs/input.txt"
+@observation_fact_4 semantic-goal.info concept="file" name="input.txt" location="/docs/input.txt"
+@observation_fact_5 semantic-goal.info concept="content" property=$observation_value_1 quantity=1 theme="/docs/input.txt"
+@observation_fact_6 semantic-goal.info concept="upper" property=$observation_value_2 theme=$observation_value_3
+@observation_fact_7 semantic-goal.info concept="parent" theme="/out/upper.txt" location="/out"
+@observation_fact_8 semantic-goal.info concept="problem" property="missing" theme="/out/upper.txt"
+@observation_fact_9 semantic-goal.info concept="directory" location="/out"
+@observation_fact_10 semantic-goal.info concept="exists" theme="/out"
+@observation_fact_11 semantic-goal.info concept="content" property=$observation_value_4 quantity=1 theme="/out/upper.txt"
+@observation_fact_12 semantic-goal.info concept="exists" theme="/out/upper.txt"
+@observation_fact_13 semantic-goal.info concept="file" name="upper.txt" location="/out/upper.txt"
+@observation_value_1 semantic-goal.attachment concept="text" text="Hello symbolic agent.\n"
+@observation_value_2 semantic-goal.attachment concept="text" text="HELLO SYMBOLIC AGENT.\n"
+@observation_value_3 semantic-goal.attachment concept="text" text="Hello symbolic agent.\n"
+@observation_value_4 semantic-goal.attachment concept="text" text="HELLO SYMBOLIC AGENT.\n"

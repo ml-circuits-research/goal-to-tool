@@ -1,0 +1,2 @@
+@task semantic-goal.task concept="read" agent=assistant theme=$located
+@located semantic-goal.query concept="file" name="report.txt"

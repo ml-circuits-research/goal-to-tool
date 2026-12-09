@@ -1,0 +1,14 @@
+@plan_1 agent.plan execution="workspace_03_ineligible" revision=1 beliefRevision=1 complete=true cost=1.2 reason="achieve_task"
+@p1_call_1 agent.call plan=$plan_1 tool="account.inspect" contract="account_inspect" ready=true selected=true operation="workspace_03_ineligible_operation_2"
+@p1_call_1_arg_account agent.argument call=$p1_call_1 name="account" value="account-7"
+@p1_call_1_output_plan agent.output call=$p1_call_1 name="plan" datatype="string"
+@p1_call_1_output_version agent.output call=$p1_call_1 name="version" datatype="integer"
+@p1_call_2 agent.call plan=$plan_1 tool="workspace.activate" contract="activate" ready=false selected=false
+@p1_call_2_arg_resource agent.argument call=$p1_call_2 name="resource" value="workspace-17"
+@p1_call_2_arg_version agent.argument call=$p1_call_2 name="version" value=1
+@p1_call_2_output_newVersion agent.output call=$p1_call_2 name="newVersion" datatype="integer"
+@p1_call_2_output_observedStatus agent.output call=$p1_call_2 name="observedStatus" datatype="string"
+@p1_call_2_output_observedOwner agent.output call=$p1_call_2 name="observedOwner" datatype="string"
+@p1_call_2_output_observedPlan agent.output call=$p1_call_2 name="observedPlan" datatype="string"
+@p1_call_2_output_accountVersion agent.output call=$p1_call_2 name="accountVersion" datatype="integer"
+@p1_call_2_depends_0 agent.dependency before=$p1_call_1 after=$p1_call_2

@@ -1,0 +1,2 @@
+@observation semantic-goal.info concept="tool-result" name="demo_16_unresolved_write_outcome_operation_3" property="unknown" agent="operation.status" given=$observation_fact_1
+@observation_fact_1 semantic-goal.info concept="problem" property="unknown" theme="demo_16_unresolved_write_outcome_operation_2"

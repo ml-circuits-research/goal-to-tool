@@ -1,0 +1,1 @@
+@task semantic-goal.task concept="count" agent=assistant theme="/docs/lines.txt"

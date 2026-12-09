@@ -1,0 +1,8 @@
+@plan_1 agent.plan execution="demo_06_find_then_read" revision=1 beliefRevision=2 complete=true cost=1.5 reason="achieve_task"
+@p1_call_1 agent.call plan=$plan_1 tool="fs.stat" contract="fs_stat" ready=true selected=true operation="demo_06_find_then_read_operation_2"
+@p1_call_1_arg_path agent.argument call=$p1_call_1 name="path" value="/archive/report.txt"
+@p1_call_2 agent.call plan=$plan_1 tool="fs.read" contract="fs_read" ready=false selected=false
+@p1_call_2_arg_path agent.argument call=$p1_call_2 name="path" value="/archive/report.txt"
+@p1_call_2_output_text agent.output call=$p1_call_2 name="text" datatype="text"
+@p1_call_2_output_version agent.output call=$p1_call_2 name="version" datatype="integer"
+@p1_call_2_depends_0 agent.dependency before=$p1_call_1 after=$p1_call_2

@@ -1,0 +1,5 @@
+@plan_1 agent.plan execution="demo_16_unresolved_write_outcome" revision=1 beliefRevision=2 complete=true cost=1 reason="achieve_task"
+@p1_call_1 agent.call plan=$plan_1 tool="fs.write" contract="fs_write" ready=true selected=true operation="demo_16_unresolved_write_outcome_operation_2"
+@p1_call_1_arg_path agent.argument call=$p1_call_1 name="path" value="/docs/result.txt"
+@p1_call_1_arg_text agent.argument call=$p1_call_1 name="text" value="effect exists but receipt is lost\n"
+@p1_call_1_output_version agent.output call=$p1_call_1 name="version" datatype="integer"

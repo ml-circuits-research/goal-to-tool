@@ -1,0 +1,836 @@
+@pattern_1 agent.pattern concept="service" property="stopped" theme="api" polarity="positive"
+@known_fact_1 agent.fact name="fact_1" active=false mode="state" revision=1 pattern=$pattern_1 source="context"
+@pattern_2 agent.pattern concept="database" property="pending" theme="db" polarity="positive"
+@known_fact_2 agent.fact name="fact_2" active=true mode="state" revision=1 pattern=$pattern_2 source="context"
+@pattern_3 agent.pattern concept="service" property="running" theme="api" polarity="positive"
+@known_fact_3 agent.fact name="fact_3" active=false mode="state" revision=2 pattern=$pattern_3 observedAt=1796801617395 source="service.start"
+@pattern_4 agent.pattern concept="service" property="stopped" theme="api" polarity="positive"
+@known_fact_4 agent.fact name="fact_4" active=false mode="state" revision=3 pattern=$pattern_4 observedAt=1796801617402 source="service.stop"
+@pattern_5 agent.pattern concept="service" property="running" theme="api" polarity="positive"
+@known_fact_5 agent.fact name="fact_5" active=false mode="state" revision=4 pattern=$pattern_5 observedAt=1796801617404 source="service.start"
+@pattern_6 agent.pattern concept="service" property="stopped" theme="api" polarity="positive"
+@known_fact_6 agent.fact name="fact_6" active=false mode="state" revision=5 pattern=$pattern_6 observedAt=1796801617408 source="service.stop"
+@pattern_7 agent.pattern concept="service" property="running" theme="api" polarity="positive"
+@known_fact_7 agent.fact name="fact_7" active=false mode="state" revision=6 pattern=$pattern_7 observedAt=1796801617409 source="service.start"
+@pattern_8 agent.pattern concept="service" property="stopped" theme="api" polarity="positive"
+@known_fact_8 agent.fact name="fact_8" active=false mode="state" revision=7 pattern=$pattern_8 observedAt=1796801617411 source="service.stop"
+@pattern_9 agent.pattern concept="service" property="running" theme="api" polarity="positive"
+@known_fact_9 agent.fact name="fact_9" active=false mode="state" revision=8 pattern=$pattern_9 observedAt=1796801617412 source="service.start"
+@pattern_10 agent.pattern concept="service" property="stopped" theme="api" polarity="positive"
+@known_fact_10 agent.fact name="fact_10" active=false mode="state" revision=9 pattern=$pattern_10 observedAt=1796801617413 source="service.stop"
+@pattern_11 agent.pattern concept="service" property="running" theme="api" polarity="positive"
+@known_fact_11 agent.fact name="fact_11" active=false mode="state" revision=10 pattern=$pattern_11 observedAt=1796801617413 source="service.start"
+@pattern_12 agent.pattern concept="service" property="stopped" theme="api" polarity="positive"
+@known_fact_12 agent.fact name="fact_12" active=false mode="state" revision=11 pattern=$pattern_12 observedAt=1796801617414 source="service.stop"
+@pattern_13 agent.pattern concept="service" property="running" theme="api" polarity="positive"
+@known_fact_13 agent.fact name="fact_13" active=false mode="state" revision=12 pattern=$pattern_13 observedAt=1796801617415 source="service.start"
+@pattern_14 agent.pattern concept="service" property="stopped" theme="api" polarity="positive"
+@known_fact_14 agent.fact name="fact_14" active=false mode="state" revision=13 pattern=$pattern_14 observedAt=1796801617416 source="service.stop"
+@pattern_15 agent.pattern concept="service" property="running" theme="api" polarity="positive"
+@known_fact_15 agent.fact name="fact_15" active=false mode="state" revision=14 pattern=$pattern_15 observedAt=1796801617417 source="service.start"
+@pattern_16 agent.pattern concept="service" property="stopped" theme="api" polarity="positive"
+@known_fact_16 agent.fact name="fact_16" active=false mode="state" revision=15 pattern=$pattern_16 observedAt=1796801617419 source="service.stop"
+@pattern_17 agent.pattern concept="service" property="running" theme="api" polarity="positive"
+@known_fact_17 agent.fact name="fact_17" active=false mode="state" revision=16 pattern=$pattern_17 observedAt=1796801617420 source="service.start"
+@pattern_18 agent.pattern concept="service" property="stopped" theme="api" polarity="positive"
+@known_fact_18 agent.fact name="fact_18" active=false mode="state" revision=17 pattern=$pattern_18 observedAt=1796801617425 source="service.stop"
+@pattern_19 agent.pattern concept="service" property="running" theme="api" polarity="positive"
+@known_fact_19 agent.fact name="fact_19" active=false mode="state" revision=18 pattern=$pattern_19 observedAt=1796801617426 source="service.start"
+@pattern_20 agent.pattern concept="service" property="stopped" theme="api" polarity="positive"
+@known_fact_20 agent.fact name="fact_20" active=false mode="state" revision=19 pattern=$pattern_20 observedAt=1796801617427 source="service.stop"
+@pattern_21 agent.pattern concept="service" property="running" theme="api" polarity="positive"
+@known_fact_21 agent.fact name="fact_21" active=false mode="state" revision=20 pattern=$pattern_21 observedAt=1796801617427 source="service.start"
+@pattern_22 agent.pattern concept="service" property="stopped" theme="api" polarity="positive"
+@known_fact_22 agent.fact name="fact_22" active=false mode="state" revision=21 pattern=$pattern_22 observedAt=1796801617429 source="service.stop"
+@pattern_23 agent.pattern concept="service" property="running" theme="api" polarity="positive"
+@known_fact_23 agent.fact name="fact_23" active=false mode="state" revision=22 pattern=$pattern_23 observedAt=1796801617431 source="service.start"
+@pattern_24 agent.pattern concept="service" property="stopped" theme="api" polarity="positive"
+@known_fact_24 agent.fact name="fact_24" active=false mode="state" revision=23 pattern=$pattern_24 observedAt=1796801617432 source="service.stop"
+@pattern_25 agent.pattern concept="service" property="running" theme="api" polarity="positive"
+@known_fact_25 agent.fact name="fact_25" active=false mode="state" revision=24 pattern=$pattern_25 observedAt=1796801617433 source="service.start"
+@pattern_26 agent.pattern concept="service" property="stopped" theme="api" polarity="positive"
+@known_fact_26 agent.fact name="fact_26" active=false mode="state" revision=25 pattern=$pattern_26 observedAt=1796801617434 source="service.stop"
+@pattern_27 agent.pattern concept="service" property="running" theme="api" polarity="positive"
+@known_fact_27 agent.fact name="fact_27" active=false mode="state" revision=26 pattern=$pattern_27 observedAt=1796801617435 source="service.start"
+@pattern_28 agent.pattern concept="service" property="stopped" theme="api" polarity="positive"
+@known_fact_28 agent.fact name="fact_28" active=false mode="state" revision=27 pattern=$pattern_28 observedAt=1796801617437 source="service.stop"
+@pattern_29 agent.pattern concept="service" property="running" theme="api" polarity="positive"
+@known_fact_29 agent.fact name="fact_29" active=false mode="state" revision=28 pattern=$pattern_29 observedAt=1796801617439 source="service.start"
+@pattern_30 agent.pattern concept="service" property="stopped" theme="api" polarity="positive"
+@known_fact_30 agent.fact name="fact_30" active=false mode="state" revision=29 pattern=$pattern_30 observedAt=1796801617441 source="service.stop"
+@pattern_31 agent.pattern concept="service" property="running" theme="api" polarity="positive"
+@known_fact_31 agent.fact name="fact_31" active=false mode="state" revision=30 pattern=$pattern_31 observedAt=1796801617442 source="service.start"
+@pattern_32 agent.pattern concept="service" property="stopped" theme="api" polarity="positive"
+@known_fact_32 agent.fact name="fact_32" active=false mode="state" revision=31 pattern=$pattern_32 observedAt=1796801617445 source="service.stop"
+@pattern_33 agent.pattern concept="service" property="running" theme="api" polarity="positive"
+@known_fact_33 agent.fact name="fact_33" active=false mode="state" revision=32 pattern=$pattern_33 observedAt=1796801617446 source="service.start"
+@pattern_34 agent.pattern concept="service" property="stopped" theme="api" polarity="positive"
+@known_fact_34 agent.fact name="fact_34" active=false mode="state" revision=33 pattern=$pattern_34 observedAt=1796801617447 source="service.stop"
+@pattern_35 agent.pattern concept="service" property="running" theme="api" polarity="positive"
+@known_fact_35 agent.fact name="fact_35" active=false mode="state" revision=34 pattern=$pattern_35 observedAt=1796801617448 source="service.start"
+@pattern_36 agent.pattern concept="service" property="stopped" theme="api" polarity="positive"
+@known_fact_36 agent.fact name="fact_36" active=false mode="state" revision=35 pattern=$pattern_36 observedAt=1796801617450 source="service.stop"
+@pattern_37 agent.pattern concept="service" property="running" theme="api" polarity="positive"
+@known_fact_37 agent.fact name="fact_37" active=false mode="state" revision=36 pattern=$pattern_37 observedAt=1796801617451 source="service.start"
+@pattern_38 agent.pattern concept="service" property="stopped" theme="api" polarity="positive"
+@known_fact_38 agent.fact name="fact_38" active=false mode="state" revision=37 pattern=$pattern_38 observedAt=1796801617452 source="service.stop"
+@pattern_39 agent.pattern concept="service" property="running" theme="api" polarity="positive"
+@known_fact_39 agent.fact name="fact_39" active=false mode="state" revision=38 pattern=$pattern_39 observedAt=1796801617452 source="service.start"
+@pattern_40 agent.pattern concept="service" property="stopped" theme="api" polarity="positive"
+@known_fact_40 agent.fact name="fact_40" active=false mode="state" revision=39 pattern=$pattern_40 observedAt=1796801617454 source="service.stop"
+@pattern_41 agent.pattern concept="service" property="running" theme="api" polarity="positive"
+@known_fact_41 agent.fact name="fact_41" active=false mode="state" revision=40 pattern=$pattern_41 observedAt=1796801617454 source="service.start"
+@pattern_42 agent.pattern concept="service" property="stopped" theme="api" polarity="positive"
+@known_fact_42 agent.fact name="fact_42" active=true mode="state" revision=41 pattern=$pattern_42 observedAt=1796801617456 source="service.stop"
+@pattern_44 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@assessment_43 agent.assessment iteration=0 beliefRevision=1 root="task" concept="deploy" status="pending" reason="achieve_task" goal=$pattern_44
+@obligation_45 agent.obligation assessment=$assessment_43 source="task" kind="task" concept="deploy" state="missing"
+@pattern_48 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@obligation_46 agent.obligation assessment=$assessment_43 source="task.want_1" kind="want" concept="service" state="missing" parent=$obligation_45 relation="want" pattern=$pattern_48
+@pattern_49 agent.pattern concept="database" theme="db" property="migrated" polarity="positive"
+@obligation_47 agent.obligation assessment=$assessment_43 source="task.want_2" kind="want" concept="database" state="missing" parent=$obligation_45 relation="want" pattern=$pattern_49
+@pattern_51 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@proof_50 agent.proof assessment=$assessment_43 kind="tool" pattern=$pattern_51 provider="start" call="p0_call_1" selected=true cost=1
+@pattern_53 agent.pattern concept="service" theme="api" property="stopped" polarity="positive"
+@proof_52 agent.proof assessment=$assessment_43 kind="fact" pattern=$pattern_53 parent=$proof_50
+@support_54 agent.support node=$proof_52 fact=$known_fact_1
+@pattern_56 agent.pattern concept="database" theme="db" property="migrated" polarity="positive"
+@assessment_55 agent.assessment iteration=1 beliefRevision=2 root="task" concept="deploy" status="pending" reason="achieve_task" goal=$pattern_56
+@obligation_57 agent.obligation assessment=$assessment_55 source="task" kind="task" concept="deploy" state="missing"
+@support_60 agent.support node=$obligation_57 fact=$known_fact_3
+@pattern_61 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@obligation_58 agent.obligation assessment=$assessment_55 source="task.want_1" kind="want" concept="service" state="supported" parent=$obligation_57 relation="want" pattern=$pattern_61
+@support_62 agent.support node=$obligation_58 fact=$known_fact_3
+@pattern_63 agent.pattern concept="database" theme="db" property="migrated" polarity="positive"
+@obligation_59 agent.obligation assessment=$assessment_55 source="task.want_2" kind="want" concept="database" state="missing" parent=$obligation_57 relation="want" pattern=$pattern_63
+@pattern_65 agent.pattern concept="database" theme="db" property="migrated" polarity="positive"
+@proof_64 agent.proof assessment=$assessment_55 kind="tool" pattern=$pattern_65 provider="migrate" call="p1_call_2" selected=false cost=1
+@pattern_67 agent.pattern concept="service" theme="api" property="stopped" polarity="positive"
+@proof_66 agent.proof assessment=$assessment_55 kind="tool" pattern=$pattern_67 parent=$proof_64 provider="stop" call="p1_call_1" selected=true cost=1
+@pattern_69 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@proof_68 agent.proof assessment=$assessment_55 kind="fact" pattern=$pattern_69 parent=$proof_66
+@support_70 agent.support node=$proof_68 fact=$known_fact_3
+@pattern_72 agent.pattern concept="database" theme="db" property="pending" polarity="positive"
+@proof_71 agent.proof assessment=$assessment_55 kind="fact" pattern=$pattern_72 parent=$proof_64
+@support_73 agent.support node=$proof_71 fact=$known_fact_2
+@pattern_75 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@assessment_74 agent.assessment iteration=2 beliefRevision=3 root="task" concept="deploy" status="pending" reason="achieve_task" goal=$pattern_75
+@obligation_76 agent.obligation assessment=$assessment_74 source="task" kind="task" concept="deploy" state="missing"
+@pattern_79 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@obligation_77 agent.obligation assessment=$assessment_74 source="task.want_1" kind="want" concept="service" state="missing" parent=$obligation_76 relation="want" pattern=$pattern_79
+@pattern_80 agent.pattern concept="database" theme="db" property="migrated" polarity="positive"
+@obligation_78 agent.obligation assessment=$assessment_74 source="task.want_2" kind="want" concept="database" state="missing" parent=$obligation_76 relation="want" pattern=$pattern_80
+@pattern_82 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@proof_81 agent.proof assessment=$assessment_74 kind="tool" pattern=$pattern_82 provider="start" call="p2_call_1" selected=true cost=1
+@pattern_84 agent.pattern concept="service" theme="api" property="stopped" polarity="positive"
+@proof_83 agent.proof assessment=$assessment_74 kind="fact" pattern=$pattern_84 parent=$proof_81
+@support_85 agent.support node=$proof_83 fact=$known_fact_4
+@pattern_87 agent.pattern concept="database" theme="db" property="migrated" polarity="positive"
+@assessment_86 agent.assessment iteration=3 beliefRevision=4 root="task" concept="deploy" status="pending" reason="achieve_task" goal=$pattern_87
+@obligation_88 agent.obligation assessment=$assessment_86 source="task" kind="task" concept="deploy" state="missing"
+@support_91 agent.support node=$obligation_88 fact=$known_fact_5
+@pattern_92 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@obligation_89 agent.obligation assessment=$assessment_86 source="task.want_1" kind="want" concept="service" state="supported" parent=$obligation_88 relation="want" pattern=$pattern_92
+@support_93 agent.support node=$obligation_89 fact=$known_fact_5
+@pattern_94 agent.pattern concept="database" theme="db" property="migrated" polarity="positive"
+@obligation_90 agent.obligation assessment=$assessment_86 source="task.want_2" kind="want" concept="database" state="missing" parent=$obligation_88 relation="want" pattern=$pattern_94
+@pattern_96 agent.pattern concept="database" theme="db" property="migrated" polarity="positive"
+@proof_95 agent.proof assessment=$assessment_86 kind="tool" pattern=$pattern_96 provider="migrate" call="p3_call_2" selected=false cost=1
+@pattern_98 agent.pattern concept="service" theme="api" property="stopped" polarity="positive"
+@proof_97 agent.proof assessment=$assessment_86 kind="tool" pattern=$pattern_98 parent=$proof_95 provider="stop" call="p3_call_1" selected=true cost=1
+@pattern_100 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@proof_99 agent.proof assessment=$assessment_86 kind="fact" pattern=$pattern_100 parent=$proof_97
+@support_101 agent.support node=$proof_99 fact=$known_fact_5
+@pattern_103 agent.pattern concept="database" theme="db" property="pending" polarity="positive"
+@proof_102 agent.proof assessment=$assessment_86 kind="fact" pattern=$pattern_103 parent=$proof_95
+@support_104 agent.support node=$proof_102 fact=$known_fact_2
+@pattern_106 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@assessment_105 agent.assessment iteration=4 beliefRevision=5 root="task" concept="deploy" status="pending" reason="achieve_task" goal=$pattern_106
+@obligation_107 agent.obligation assessment=$assessment_105 source="task" kind="task" concept="deploy" state="missing"
+@pattern_110 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@obligation_108 agent.obligation assessment=$assessment_105 source="task.want_1" kind="want" concept="service" state="missing" parent=$obligation_107 relation="want" pattern=$pattern_110
+@pattern_111 agent.pattern concept="database" theme="db" property="migrated" polarity="positive"
+@obligation_109 agent.obligation assessment=$assessment_105 source="task.want_2" kind="want" concept="database" state="missing" parent=$obligation_107 relation="want" pattern=$pattern_111
+@pattern_113 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@proof_112 agent.proof assessment=$assessment_105 kind="tool" pattern=$pattern_113 provider="start" call="p4_call_1" selected=true cost=1
+@pattern_115 agent.pattern concept="service" theme="api" property="stopped" polarity="positive"
+@proof_114 agent.proof assessment=$assessment_105 kind="fact" pattern=$pattern_115 parent=$proof_112
+@support_116 agent.support node=$proof_114 fact=$known_fact_6
+@pattern_118 agent.pattern concept="database" theme="db" property="migrated" polarity="positive"
+@assessment_117 agent.assessment iteration=5 beliefRevision=6 root="task" concept="deploy" status="pending" reason="achieve_task" goal=$pattern_118
+@obligation_119 agent.obligation assessment=$assessment_117 source="task" kind="task" concept="deploy" state="missing"
+@support_122 agent.support node=$obligation_119 fact=$known_fact_7
+@pattern_123 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@obligation_120 agent.obligation assessment=$assessment_117 source="task.want_1" kind="want" concept="service" state="supported" parent=$obligation_119 relation="want" pattern=$pattern_123
+@support_124 agent.support node=$obligation_120 fact=$known_fact_7
+@pattern_125 agent.pattern concept="database" theme="db" property="migrated" polarity="positive"
+@obligation_121 agent.obligation assessment=$assessment_117 source="task.want_2" kind="want" concept="database" state="missing" parent=$obligation_119 relation="want" pattern=$pattern_125
+@pattern_127 agent.pattern concept="database" theme="db" property="migrated" polarity="positive"
+@proof_126 agent.proof assessment=$assessment_117 kind="tool" pattern=$pattern_127 provider="migrate" call="p5_call_2" selected=false cost=1
+@pattern_129 agent.pattern concept="service" theme="api" property="stopped" polarity="positive"
+@proof_128 agent.proof assessment=$assessment_117 kind="tool" pattern=$pattern_129 parent=$proof_126 provider="stop" call="p5_call_1" selected=true cost=1
+@pattern_131 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@proof_130 agent.proof assessment=$assessment_117 kind="fact" pattern=$pattern_131 parent=$proof_128
+@support_132 agent.support node=$proof_130 fact=$known_fact_7
+@pattern_134 agent.pattern concept="database" theme="db" property="pending" polarity="positive"
+@proof_133 agent.proof assessment=$assessment_117 kind="fact" pattern=$pattern_134 parent=$proof_126
+@support_135 agent.support node=$proof_133 fact=$known_fact_2
+@pattern_137 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@assessment_136 agent.assessment iteration=6 beliefRevision=7 root="task" concept="deploy" status="pending" reason="achieve_task" goal=$pattern_137
+@obligation_138 agent.obligation assessment=$assessment_136 source="task" kind="task" concept="deploy" state="missing"
+@pattern_141 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@obligation_139 agent.obligation assessment=$assessment_136 source="task.want_1" kind="want" concept="service" state="missing" parent=$obligation_138 relation="want" pattern=$pattern_141
+@pattern_142 agent.pattern concept="database" theme="db" property="migrated" polarity="positive"
+@obligation_140 agent.obligation assessment=$assessment_136 source="task.want_2" kind="want" concept="database" state="missing" parent=$obligation_138 relation="want" pattern=$pattern_142
+@pattern_144 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@proof_143 agent.proof assessment=$assessment_136 kind="tool" pattern=$pattern_144 provider="start" call="p6_call_1" selected=true cost=1
+@pattern_146 agent.pattern concept="service" theme="api" property="stopped" polarity="positive"
+@proof_145 agent.proof assessment=$assessment_136 kind="fact" pattern=$pattern_146 parent=$proof_143
+@support_147 agent.support node=$proof_145 fact=$known_fact_8
+@pattern_149 agent.pattern concept="database" theme="db" property="migrated" polarity="positive"
+@assessment_148 agent.assessment iteration=7 beliefRevision=8 root="task" concept="deploy" status="pending" reason="achieve_task" goal=$pattern_149
+@obligation_150 agent.obligation assessment=$assessment_148 source="task" kind="task" concept="deploy" state="missing"
+@support_153 agent.support node=$obligation_150 fact=$known_fact_9
+@pattern_154 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@obligation_151 agent.obligation assessment=$assessment_148 source="task.want_1" kind="want" concept="service" state="supported" parent=$obligation_150 relation="want" pattern=$pattern_154
+@support_155 agent.support node=$obligation_151 fact=$known_fact_9
+@pattern_156 agent.pattern concept="database" theme="db" property="migrated" polarity="positive"
+@obligation_152 agent.obligation assessment=$assessment_148 source="task.want_2" kind="want" concept="database" state="missing" parent=$obligation_150 relation="want" pattern=$pattern_156
+@pattern_158 agent.pattern concept="database" theme="db" property="migrated" polarity="positive"
+@proof_157 agent.proof assessment=$assessment_148 kind="tool" pattern=$pattern_158 provider="migrate" call="p7_call_2" selected=false cost=1
+@pattern_160 agent.pattern concept="service" theme="api" property="stopped" polarity="positive"
+@proof_159 agent.proof assessment=$assessment_148 kind="tool" pattern=$pattern_160 parent=$proof_157 provider="stop" call="p7_call_1" selected=true cost=1
+@pattern_162 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@proof_161 agent.proof assessment=$assessment_148 kind="fact" pattern=$pattern_162 parent=$proof_159
+@support_163 agent.support node=$proof_161 fact=$known_fact_9
+@pattern_165 agent.pattern concept="database" theme="db" property="pending" polarity="positive"
+@proof_164 agent.proof assessment=$assessment_148 kind="fact" pattern=$pattern_165 parent=$proof_157
+@support_166 agent.support node=$proof_164 fact=$known_fact_2
+@pattern_168 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@assessment_167 agent.assessment iteration=8 beliefRevision=9 root="task" concept="deploy" status="pending" reason="achieve_task" goal=$pattern_168
+@obligation_169 agent.obligation assessment=$assessment_167 source="task" kind="task" concept="deploy" state="missing"
+@pattern_172 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@obligation_170 agent.obligation assessment=$assessment_167 source="task.want_1" kind="want" concept="service" state="missing" parent=$obligation_169 relation="want" pattern=$pattern_172
+@pattern_173 agent.pattern concept="database" theme="db" property="migrated" polarity="positive"
+@obligation_171 agent.obligation assessment=$assessment_167 source="task.want_2" kind="want" concept="database" state="missing" parent=$obligation_169 relation="want" pattern=$pattern_173
+@pattern_175 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@proof_174 agent.proof assessment=$assessment_167 kind="tool" pattern=$pattern_175 provider="start" call="p8_call_1" selected=true cost=1
+@pattern_177 agent.pattern concept="service" theme="api" property="stopped" polarity="positive"
+@proof_176 agent.proof assessment=$assessment_167 kind="fact" pattern=$pattern_177 parent=$proof_174
+@support_178 agent.support node=$proof_176 fact=$known_fact_10
+@pattern_180 agent.pattern concept="database" theme="db" property="migrated" polarity="positive"
+@assessment_179 agent.assessment iteration=9 beliefRevision=10 root="task" concept="deploy" status="pending" reason="achieve_task" goal=$pattern_180
+@obligation_181 agent.obligation assessment=$assessment_179 source="task" kind="task" concept="deploy" state="missing"
+@support_184 agent.support node=$obligation_181 fact=$known_fact_11
+@pattern_185 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@obligation_182 agent.obligation assessment=$assessment_179 source="task.want_1" kind="want" concept="service" state="supported" parent=$obligation_181 relation="want" pattern=$pattern_185
+@support_186 agent.support node=$obligation_182 fact=$known_fact_11
+@pattern_187 agent.pattern concept="database" theme="db" property="migrated" polarity="positive"
+@obligation_183 agent.obligation assessment=$assessment_179 source="task.want_2" kind="want" concept="database" state="missing" parent=$obligation_181 relation="want" pattern=$pattern_187
+@pattern_189 agent.pattern concept="database" theme="db" property="migrated" polarity="positive"
+@proof_188 agent.proof assessment=$assessment_179 kind="tool" pattern=$pattern_189 provider="migrate" call="p9_call_2" selected=false cost=1
+@pattern_191 agent.pattern concept="service" theme="api" property="stopped" polarity="positive"
+@proof_190 agent.proof assessment=$assessment_179 kind="tool" pattern=$pattern_191 parent=$proof_188 provider="stop" call="p9_call_1" selected=true cost=1
+@pattern_193 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@proof_192 agent.proof assessment=$assessment_179 kind="fact" pattern=$pattern_193 parent=$proof_190
+@support_194 agent.support node=$proof_192 fact=$known_fact_11
+@pattern_196 agent.pattern concept="database" theme="db" property="pending" polarity="positive"
+@proof_195 agent.proof assessment=$assessment_179 kind="fact" pattern=$pattern_196 parent=$proof_188
+@support_197 agent.support node=$proof_195 fact=$known_fact_2
+@pattern_199 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@assessment_198 agent.assessment iteration=10 beliefRevision=11 root="task" concept="deploy" status="pending" reason="achieve_task" goal=$pattern_199
+@obligation_200 agent.obligation assessment=$assessment_198 source="task" kind="task" concept="deploy" state="missing"
+@pattern_203 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@obligation_201 agent.obligation assessment=$assessment_198 source="task.want_1" kind="want" concept="service" state="missing" parent=$obligation_200 relation="want" pattern=$pattern_203
+@pattern_204 agent.pattern concept="database" theme="db" property="migrated" polarity="positive"
+@obligation_202 agent.obligation assessment=$assessment_198 source="task.want_2" kind="want" concept="database" state="missing" parent=$obligation_200 relation="want" pattern=$pattern_204
+@pattern_206 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@proof_205 agent.proof assessment=$assessment_198 kind="tool" pattern=$pattern_206 provider="start" call="p10_call_1" selected=true cost=1
+@pattern_208 agent.pattern concept="service" theme="api" property="stopped" polarity="positive"
+@proof_207 agent.proof assessment=$assessment_198 kind="fact" pattern=$pattern_208 parent=$proof_205
+@support_209 agent.support node=$proof_207 fact=$known_fact_12
+@pattern_211 agent.pattern concept="database" theme="db" property="migrated" polarity="positive"
+@assessment_210 agent.assessment iteration=11 beliefRevision=12 root="task" concept="deploy" status="pending" reason="achieve_task" goal=$pattern_211
+@obligation_212 agent.obligation assessment=$assessment_210 source="task" kind="task" concept="deploy" state="missing"
+@support_215 agent.support node=$obligation_212 fact=$known_fact_13
+@pattern_216 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@obligation_213 agent.obligation assessment=$assessment_210 source="task.want_1" kind="want" concept="service" state="supported" parent=$obligation_212 relation="want" pattern=$pattern_216
+@support_217 agent.support node=$obligation_213 fact=$known_fact_13
+@pattern_218 agent.pattern concept="database" theme="db" property="migrated" polarity="positive"
+@obligation_214 agent.obligation assessment=$assessment_210 source="task.want_2" kind="want" concept="database" state="missing" parent=$obligation_212 relation="want" pattern=$pattern_218
+@pattern_220 agent.pattern concept="database" theme="db" property="migrated" polarity="positive"
+@proof_219 agent.proof assessment=$assessment_210 kind="tool" pattern=$pattern_220 provider="migrate" call="p11_call_2" selected=false cost=1
+@pattern_222 agent.pattern concept="service" theme="api" property="stopped" polarity="positive"
+@proof_221 agent.proof assessment=$assessment_210 kind="tool" pattern=$pattern_222 parent=$proof_219 provider="stop" call="p11_call_1" selected=true cost=1
+@pattern_224 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@proof_223 agent.proof assessment=$assessment_210 kind="fact" pattern=$pattern_224 parent=$proof_221
+@support_225 agent.support node=$proof_223 fact=$known_fact_13
+@pattern_227 agent.pattern concept="database" theme="db" property="pending" polarity="positive"
+@proof_226 agent.proof assessment=$assessment_210 kind="fact" pattern=$pattern_227 parent=$proof_219
+@support_228 agent.support node=$proof_226 fact=$known_fact_2
+@pattern_230 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@assessment_229 agent.assessment iteration=12 beliefRevision=13 root="task" concept="deploy" status="pending" reason="achieve_task" goal=$pattern_230
+@obligation_231 agent.obligation assessment=$assessment_229 source="task" kind="task" concept="deploy" state="missing"
+@pattern_234 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@obligation_232 agent.obligation assessment=$assessment_229 source="task.want_1" kind="want" concept="service" state="missing" parent=$obligation_231 relation="want" pattern=$pattern_234
+@pattern_235 agent.pattern concept="database" theme="db" property="migrated" polarity="positive"
+@obligation_233 agent.obligation assessment=$assessment_229 source="task.want_2" kind="want" concept="database" state="missing" parent=$obligation_231 relation="want" pattern=$pattern_235
+@pattern_237 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@proof_236 agent.proof assessment=$assessment_229 kind="tool" pattern=$pattern_237 provider="start" call="p12_call_1" selected=true cost=1
+@pattern_239 agent.pattern concept="service" theme="api" property="stopped" polarity="positive"
+@proof_238 agent.proof assessment=$assessment_229 kind="fact" pattern=$pattern_239 parent=$proof_236
+@support_240 agent.support node=$proof_238 fact=$known_fact_14
+@pattern_242 agent.pattern concept="database" theme="db" property="migrated" polarity="positive"
+@assessment_241 agent.assessment iteration=13 beliefRevision=14 root="task" concept="deploy" status="pending" reason="achieve_task" goal=$pattern_242
+@obligation_243 agent.obligation assessment=$assessment_241 source="task" kind="task" concept="deploy" state="missing"
+@support_246 agent.support node=$obligation_243 fact=$known_fact_15
+@pattern_247 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@obligation_244 agent.obligation assessment=$assessment_241 source="task.want_1" kind="want" concept="service" state="supported" parent=$obligation_243 relation="want" pattern=$pattern_247
+@support_248 agent.support node=$obligation_244 fact=$known_fact_15
+@pattern_249 agent.pattern concept="database" theme="db" property="migrated" polarity="positive"
+@obligation_245 agent.obligation assessment=$assessment_241 source="task.want_2" kind="want" concept="database" state="missing" parent=$obligation_243 relation="want" pattern=$pattern_249
+@pattern_251 agent.pattern concept="database" theme="db" property="migrated" polarity="positive"
+@proof_250 agent.proof assessment=$assessment_241 kind="tool" pattern=$pattern_251 provider="migrate" call="p13_call_2" selected=false cost=1
+@pattern_253 agent.pattern concept="service" theme="api" property="stopped" polarity="positive"
+@proof_252 agent.proof assessment=$assessment_241 kind="tool" pattern=$pattern_253 parent=$proof_250 provider="stop" call="p13_call_1" selected=true cost=1
+@pattern_255 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@proof_254 agent.proof assessment=$assessment_241 kind="fact" pattern=$pattern_255 parent=$proof_252
+@support_256 agent.support node=$proof_254 fact=$known_fact_15
+@pattern_258 agent.pattern concept="database" theme="db" property="pending" polarity="positive"
+@proof_257 agent.proof assessment=$assessment_241 kind="fact" pattern=$pattern_258 parent=$proof_250
+@support_259 agent.support node=$proof_257 fact=$known_fact_2
+@pattern_261 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@assessment_260 agent.assessment iteration=14 beliefRevision=15 root="task" concept="deploy" status="pending" reason="achieve_task" goal=$pattern_261
+@obligation_262 agent.obligation assessment=$assessment_260 source="task" kind="task" concept="deploy" state="missing"
+@pattern_265 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@obligation_263 agent.obligation assessment=$assessment_260 source="task.want_1" kind="want" concept="service" state="missing" parent=$obligation_262 relation="want" pattern=$pattern_265
+@pattern_266 agent.pattern concept="database" theme="db" property="migrated" polarity="positive"
+@obligation_264 agent.obligation assessment=$assessment_260 source="task.want_2" kind="want" concept="database" state="missing" parent=$obligation_262 relation="want" pattern=$pattern_266
+@pattern_268 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@proof_267 agent.proof assessment=$assessment_260 kind="tool" pattern=$pattern_268 provider="start" call="p14_call_1" selected=true cost=1
+@pattern_270 agent.pattern concept="service" theme="api" property="stopped" polarity="positive"
+@proof_269 agent.proof assessment=$assessment_260 kind="fact" pattern=$pattern_270 parent=$proof_267
+@support_271 agent.support node=$proof_269 fact=$known_fact_16
+@pattern_273 agent.pattern concept="database" theme="db" property="migrated" polarity="positive"
+@assessment_272 agent.assessment iteration=15 beliefRevision=16 root="task" concept="deploy" status="pending" reason="achieve_task" goal=$pattern_273
+@obligation_274 agent.obligation assessment=$assessment_272 source="task" kind="task" concept="deploy" state="missing"
+@support_277 agent.support node=$obligation_274 fact=$known_fact_17
+@pattern_278 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@obligation_275 agent.obligation assessment=$assessment_272 source="task.want_1" kind="want" concept="service" state="supported" parent=$obligation_274 relation="want" pattern=$pattern_278
+@support_279 agent.support node=$obligation_275 fact=$known_fact_17
+@pattern_280 agent.pattern concept="database" theme="db" property="migrated" polarity="positive"
+@obligation_276 agent.obligation assessment=$assessment_272 source="task.want_2" kind="want" concept="database" state="missing" parent=$obligation_274 relation="want" pattern=$pattern_280
+@pattern_282 agent.pattern concept="database" theme="db" property="migrated" polarity="positive"
+@proof_281 agent.proof assessment=$assessment_272 kind="tool" pattern=$pattern_282 provider="migrate" call="p15_call_2" selected=false cost=1
+@pattern_284 agent.pattern concept="service" theme="api" property="stopped" polarity="positive"
+@proof_283 agent.proof assessment=$assessment_272 kind="tool" pattern=$pattern_284 parent=$proof_281 provider="stop" call="p15_call_1" selected=true cost=1
+@pattern_286 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@proof_285 agent.proof assessment=$assessment_272 kind="fact" pattern=$pattern_286 parent=$proof_283
+@support_287 agent.support node=$proof_285 fact=$known_fact_17
+@pattern_289 agent.pattern concept="database" theme="db" property="pending" polarity="positive"
+@proof_288 agent.proof assessment=$assessment_272 kind="fact" pattern=$pattern_289 parent=$proof_281
+@support_290 agent.support node=$proof_288 fact=$known_fact_2
+@pattern_292 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@assessment_291 agent.assessment iteration=16 beliefRevision=17 root="task" concept="deploy" status="pending" reason="achieve_task" goal=$pattern_292
+@obligation_293 agent.obligation assessment=$assessment_291 source="task" kind="task" concept="deploy" state="missing"
+@pattern_296 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@obligation_294 agent.obligation assessment=$assessment_291 source="task.want_1" kind="want" concept="service" state="missing" parent=$obligation_293 relation="want" pattern=$pattern_296
+@pattern_297 agent.pattern concept="database" theme="db" property="migrated" polarity="positive"
+@obligation_295 agent.obligation assessment=$assessment_291 source="task.want_2" kind="want" concept="database" state="missing" parent=$obligation_293 relation="want" pattern=$pattern_297
+@pattern_299 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@proof_298 agent.proof assessment=$assessment_291 kind="tool" pattern=$pattern_299 provider="start" call="p16_call_1" selected=true cost=1
+@pattern_301 agent.pattern concept="service" theme="api" property="stopped" polarity="positive"
+@proof_300 agent.proof assessment=$assessment_291 kind="fact" pattern=$pattern_301 parent=$proof_298
+@support_302 agent.support node=$proof_300 fact=$known_fact_18
+@pattern_304 agent.pattern concept="database" theme="db" property="migrated" polarity="positive"
+@assessment_303 agent.assessment iteration=17 beliefRevision=18 root="task" concept="deploy" status="pending" reason="achieve_task" goal=$pattern_304
+@obligation_305 agent.obligation assessment=$assessment_303 source="task" kind="task" concept="deploy" state="missing"
+@support_308 agent.support node=$obligation_305 fact=$known_fact_19
+@pattern_309 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@obligation_306 agent.obligation assessment=$assessment_303 source="task.want_1" kind="want" concept="service" state="supported" parent=$obligation_305 relation="want" pattern=$pattern_309
+@support_310 agent.support node=$obligation_306 fact=$known_fact_19
+@pattern_311 agent.pattern concept="database" theme="db" property="migrated" polarity="positive"
+@obligation_307 agent.obligation assessment=$assessment_303 source="task.want_2" kind="want" concept="database" state="missing" parent=$obligation_305 relation="want" pattern=$pattern_311
+@pattern_313 agent.pattern concept="database" theme="db" property="migrated" polarity="positive"
+@proof_312 agent.proof assessment=$assessment_303 kind="tool" pattern=$pattern_313 provider="migrate" call="p17_call_2" selected=false cost=1
+@pattern_315 agent.pattern concept="service" theme="api" property="stopped" polarity="positive"
+@proof_314 agent.proof assessment=$assessment_303 kind="tool" pattern=$pattern_315 parent=$proof_312 provider="stop" call="p17_call_1" selected=true cost=1
+@pattern_317 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@proof_316 agent.proof assessment=$assessment_303 kind="fact" pattern=$pattern_317 parent=$proof_314
+@support_318 agent.support node=$proof_316 fact=$known_fact_19
+@pattern_320 agent.pattern concept="database" theme="db" property="pending" polarity="positive"
+@proof_319 agent.proof assessment=$assessment_303 kind="fact" pattern=$pattern_320 parent=$proof_312
+@support_321 agent.support node=$proof_319 fact=$known_fact_2
+@pattern_323 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@assessment_322 agent.assessment iteration=18 beliefRevision=19 root="task" concept="deploy" status="pending" reason="achieve_task" goal=$pattern_323
+@obligation_324 agent.obligation assessment=$assessment_322 source="task" kind="task" concept="deploy" state="missing"
+@pattern_327 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@obligation_325 agent.obligation assessment=$assessment_322 source="task.want_1" kind="want" concept="service" state="missing" parent=$obligation_324 relation="want" pattern=$pattern_327
+@pattern_328 agent.pattern concept="database" theme="db" property="migrated" polarity="positive"
+@obligation_326 agent.obligation assessment=$assessment_322 source="task.want_2" kind="want" concept="database" state="missing" parent=$obligation_324 relation="want" pattern=$pattern_328
+@pattern_330 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@proof_329 agent.proof assessment=$assessment_322 kind="tool" pattern=$pattern_330 provider="start" call="p18_call_1" selected=true cost=1
+@pattern_332 agent.pattern concept="service" theme="api" property="stopped" polarity="positive"
+@proof_331 agent.proof assessment=$assessment_322 kind="fact" pattern=$pattern_332 parent=$proof_329
+@support_333 agent.support node=$proof_331 fact=$known_fact_20
+@pattern_335 agent.pattern concept="database" theme="db" property="migrated" polarity="positive"
+@assessment_334 agent.assessment iteration=19 beliefRevision=20 root="task" concept="deploy" status="pending" reason="achieve_task" goal=$pattern_335
+@obligation_336 agent.obligation assessment=$assessment_334 source="task" kind="task" concept="deploy" state="missing"
+@support_339 agent.support node=$obligation_336 fact=$known_fact_21
+@pattern_340 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@obligation_337 agent.obligation assessment=$assessment_334 source="task.want_1" kind="want" concept="service" state="supported" parent=$obligation_336 relation="want" pattern=$pattern_340
+@support_341 agent.support node=$obligation_337 fact=$known_fact_21
+@pattern_342 agent.pattern concept="database" theme="db" property="migrated" polarity="positive"
+@obligation_338 agent.obligation assessment=$assessment_334 source="task.want_2" kind="want" concept="database" state="missing" parent=$obligation_336 relation="want" pattern=$pattern_342
+@pattern_344 agent.pattern concept="database" theme="db" property="migrated" polarity="positive"
+@proof_343 agent.proof assessment=$assessment_334 kind="tool" pattern=$pattern_344 provider="migrate" call="p19_call_2" selected=false cost=1
+@pattern_346 agent.pattern concept="service" theme="api" property="stopped" polarity="positive"
+@proof_345 agent.proof assessment=$assessment_334 kind="tool" pattern=$pattern_346 parent=$proof_343 provider="stop" call="p19_call_1" selected=true cost=1
+@pattern_348 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@proof_347 agent.proof assessment=$assessment_334 kind="fact" pattern=$pattern_348 parent=$proof_345
+@support_349 agent.support node=$proof_347 fact=$known_fact_21
+@pattern_351 agent.pattern concept="database" theme="db" property="pending" polarity="positive"
+@proof_350 agent.proof assessment=$assessment_334 kind="fact" pattern=$pattern_351 parent=$proof_343
+@support_352 agent.support node=$proof_350 fact=$known_fact_2
+@pattern_354 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@assessment_353 agent.assessment iteration=20 beliefRevision=21 root="task" concept="deploy" status="pending" reason="achieve_task" goal=$pattern_354
+@obligation_355 agent.obligation assessment=$assessment_353 source="task" kind="task" concept="deploy" state="missing"
+@pattern_358 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@obligation_356 agent.obligation assessment=$assessment_353 source="task.want_1" kind="want" concept="service" state="missing" parent=$obligation_355 relation="want" pattern=$pattern_358
+@pattern_359 agent.pattern concept="database" theme="db" property="migrated" polarity="positive"
+@obligation_357 agent.obligation assessment=$assessment_353 source="task.want_2" kind="want" concept="database" state="missing" parent=$obligation_355 relation="want" pattern=$pattern_359
+@pattern_361 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@proof_360 agent.proof assessment=$assessment_353 kind="tool" pattern=$pattern_361 provider="start" call="p20_call_1" selected=true cost=1
+@pattern_363 agent.pattern concept="service" theme="api" property="stopped" polarity="positive"
+@proof_362 agent.proof assessment=$assessment_353 kind="fact" pattern=$pattern_363 parent=$proof_360
+@support_364 agent.support node=$proof_362 fact=$known_fact_22
+@pattern_366 agent.pattern concept="database" theme="db" property="migrated" polarity="positive"
+@assessment_365 agent.assessment iteration=21 beliefRevision=22 root="task" concept="deploy" status="pending" reason="achieve_task" goal=$pattern_366
+@obligation_367 agent.obligation assessment=$assessment_365 source="task" kind="task" concept="deploy" state="missing"
+@support_370 agent.support node=$obligation_367 fact=$known_fact_23
+@pattern_371 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@obligation_368 agent.obligation assessment=$assessment_365 source="task.want_1" kind="want" concept="service" state="supported" parent=$obligation_367 relation="want" pattern=$pattern_371
+@support_372 agent.support node=$obligation_368 fact=$known_fact_23
+@pattern_373 agent.pattern concept="database" theme="db" property="migrated" polarity="positive"
+@obligation_369 agent.obligation assessment=$assessment_365 source="task.want_2" kind="want" concept="database" state="missing" parent=$obligation_367 relation="want" pattern=$pattern_373
+@pattern_375 agent.pattern concept="database" theme="db" property="migrated" polarity="positive"
+@proof_374 agent.proof assessment=$assessment_365 kind="tool" pattern=$pattern_375 provider="migrate" call="p21_call_2" selected=false cost=1
+@pattern_377 agent.pattern concept="service" theme="api" property="stopped" polarity="positive"
+@proof_376 agent.proof assessment=$assessment_365 kind="tool" pattern=$pattern_377 parent=$proof_374 provider="stop" call="p21_call_1" selected=true cost=1
+@pattern_379 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@proof_378 agent.proof assessment=$assessment_365 kind="fact" pattern=$pattern_379 parent=$proof_376
+@support_380 agent.support node=$proof_378 fact=$known_fact_23
+@pattern_382 agent.pattern concept="database" theme="db" property="pending" polarity="positive"
+@proof_381 agent.proof assessment=$assessment_365 kind="fact" pattern=$pattern_382 parent=$proof_374
+@support_383 agent.support node=$proof_381 fact=$known_fact_2
+@pattern_385 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@assessment_384 agent.assessment iteration=22 beliefRevision=23 root="task" concept="deploy" status="pending" reason="achieve_task" goal=$pattern_385
+@obligation_386 agent.obligation assessment=$assessment_384 source="task" kind="task" concept="deploy" state="missing"
+@pattern_389 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@obligation_387 agent.obligation assessment=$assessment_384 source="task.want_1" kind="want" concept="service" state="missing" parent=$obligation_386 relation="want" pattern=$pattern_389
+@pattern_390 agent.pattern concept="database" theme="db" property="migrated" polarity="positive"
+@obligation_388 agent.obligation assessment=$assessment_384 source="task.want_2" kind="want" concept="database" state="missing" parent=$obligation_386 relation="want" pattern=$pattern_390
+@pattern_392 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@proof_391 agent.proof assessment=$assessment_384 kind="tool" pattern=$pattern_392 provider="start" call="p22_call_1" selected=true cost=1
+@pattern_394 agent.pattern concept="service" theme="api" property="stopped" polarity="positive"
+@proof_393 agent.proof assessment=$assessment_384 kind="fact" pattern=$pattern_394 parent=$proof_391
+@support_395 agent.support node=$proof_393 fact=$known_fact_24
+@pattern_397 agent.pattern concept="database" theme="db" property="migrated" polarity="positive"
+@assessment_396 agent.assessment iteration=23 beliefRevision=24 root="task" concept="deploy" status="pending" reason="achieve_task" goal=$pattern_397
+@obligation_398 agent.obligation assessment=$assessment_396 source="task" kind="task" concept="deploy" state="missing"
+@support_401 agent.support node=$obligation_398 fact=$known_fact_25
+@pattern_402 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@obligation_399 agent.obligation assessment=$assessment_396 source="task.want_1" kind="want" concept="service" state="supported" parent=$obligation_398 relation="want" pattern=$pattern_402
+@support_403 agent.support node=$obligation_399 fact=$known_fact_25
+@pattern_404 agent.pattern concept="database" theme="db" property="migrated" polarity="positive"
+@obligation_400 agent.obligation assessment=$assessment_396 source="task.want_2" kind="want" concept="database" state="missing" parent=$obligation_398 relation="want" pattern=$pattern_404
+@pattern_406 agent.pattern concept="database" theme="db" property="migrated" polarity="positive"
+@proof_405 agent.proof assessment=$assessment_396 kind="tool" pattern=$pattern_406 provider="migrate" call="p23_call_2" selected=false cost=1
+@pattern_408 agent.pattern concept="service" theme="api" property="stopped" polarity="positive"
+@proof_407 agent.proof assessment=$assessment_396 kind="tool" pattern=$pattern_408 parent=$proof_405 provider="stop" call="p23_call_1" selected=true cost=1
+@pattern_410 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@proof_409 agent.proof assessment=$assessment_396 kind="fact" pattern=$pattern_410 parent=$proof_407
+@support_411 agent.support node=$proof_409 fact=$known_fact_25
+@pattern_413 agent.pattern concept="database" theme="db" property="pending" polarity="positive"
+@proof_412 agent.proof assessment=$assessment_396 kind="fact" pattern=$pattern_413 parent=$proof_405
+@support_414 agent.support node=$proof_412 fact=$known_fact_2
+@pattern_416 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@assessment_415 agent.assessment iteration=24 beliefRevision=25 root="task" concept="deploy" status="pending" reason="achieve_task" goal=$pattern_416
+@obligation_417 agent.obligation assessment=$assessment_415 source="task" kind="task" concept="deploy" state="missing"
+@pattern_420 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@obligation_418 agent.obligation assessment=$assessment_415 source="task.want_1" kind="want" concept="service" state="missing" parent=$obligation_417 relation="want" pattern=$pattern_420
+@pattern_421 agent.pattern concept="database" theme="db" property="migrated" polarity="positive"
+@obligation_419 agent.obligation assessment=$assessment_415 source="task.want_2" kind="want" concept="database" state="missing" parent=$obligation_417 relation="want" pattern=$pattern_421
+@pattern_423 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@proof_422 agent.proof assessment=$assessment_415 kind="tool" pattern=$pattern_423 provider="start" call="p24_call_1" selected=true cost=1
+@pattern_425 agent.pattern concept="service" theme="api" property="stopped" polarity="positive"
+@proof_424 agent.proof assessment=$assessment_415 kind="fact" pattern=$pattern_425 parent=$proof_422
+@support_426 agent.support node=$proof_424 fact=$known_fact_26
+@pattern_428 agent.pattern concept="database" theme="db" property="migrated" polarity="positive"
+@assessment_427 agent.assessment iteration=25 beliefRevision=26 root="task" concept="deploy" status="pending" reason="achieve_task" goal=$pattern_428
+@obligation_429 agent.obligation assessment=$assessment_427 source="task" kind="task" concept="deploy" state="missing"
+@support_432 agent.support node=$obligation_429 fact=$known_fact_27
+@pattern_433 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@obligation_430 agent.obligation assessment=$assessment_427 source="task.want_1" kind="want" concept="service" state="supported" parent=$obligation_429 relation="want" pattern=$pattern_433
+@support_434 agent.support node=$obligation_430 fact=$known_fact_27
+@pattern_435 agent.pattern concept="database" theme="db" property="migrated" polarity="positive"
+@obligation_431 agent.obligation assessment=$assessment_427 source="task.want_2" kind="want" concept="database" state="missing" parent=$obligation_429 relation="want" pattern=$pattern_435
+@pattern_437 agent.pattern concept="database" theme="db" property="migrated" polarity="positive"
+@proof_436 agent.proof assessment=$assessment_427 kind="tool" pattern=$pattern_437 provider="migrate" call="p25_call_2" selected=false cost=1
+@pattern_439 agent.pattern concept="service" theme="api" property="stopped" polarity="positive"
+@proof_438 agent.proof assessment=$assessment_427 kind="tool" pattern=$pattern_439 parent=$proof_436 provider="stop" call="p25_call_1" selected=true cost=1
+@pattern_441 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@proof_440 agent.proof assessment=$assessment_427 kind="fact" pattern=$pattern_441 parent=$proof_438
+@support_442 agent.support node=$proof_440 fact=$known_fact_27
+@pattern_444 agent.pattern concept="database" theme="db" property="pending" polarity="positive"
+@proof_443 agent.proof assessment=$assessment_427 kind="fact" pattern=$pattern_444 parent=$proof_436
+@support_445 agent.support node=$proof_443 fact=$known_fact_2
+@pattern_447 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@assessment_446 agent.assessment iteration=26 beliefRevision=27 root="task" concept="deploy" status="pending" reason="achieve_task" goal=$pattern_447
+@obligation_448 agent.obligation assessment=$assessment_446 source="task" kind="task" concept="deploy" state="missing"
+@pattern_451 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@obligation_449 agent.obligation assessment=$assessment_446 source="task.want_1" kind="want" concept="service" state="missing" parent=$obligation_448 relation="want" pattern=$pattern_451
+@pattern_452 agent.pattern concept="database" theme="db" property="migrated" polarity="positive"
+@obligation_450 agent.obligation assessment=$assessment_446 source="task.want_2" kind="want" concept="database" state="missing" parent=$obligation_448 relation="want" pattern=$pattern_452
+@pattern_454 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@proof_453 agent.proof assessment=$assessment_446 kind="tool" pattern=$pattern_454 provider="start" call="p26_call_1" selected=true cost=1
+@pattern_456 agent.pattern concept="service" theme="api" property="stopped" polarity="positive"
+@proof_455 agent.proof assessment=$assessment_446 kind="fact" pattern=$pattern_456 parent=$proof_453
+@support_457 agent.support node=$proof_455 fact=$known_fact_28
+@pattern_459 agent.pattern concept="database" theme="db" property="migrated" polarity="positive"
+@assessment_458 agent.assessment iteration=27 beliefRevision=28 root="task" concept="deploy" status="pending" reason="achieve_task" goal=$pattern_459
+@obligation_460 agent.obligation assessment=$assessment_458 source="task" kind="task" concept="deploy" state="missing"
+@support_463 agent.support node=$obligation_460 fact=$known_fact_29
+@pattern_464 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@obligation_461 agent.obligation assessment=$assessment_458 source="task.want_1" kind="want" concept="service" state="supported" parent=$obligation_460 relation="want" pattern=$pattern_464
+@support_465 agent.support node=$obligation_461 fact=$known_fact_29
+@pattern_466 agent.pattern concept="database" theme="db" property="migrated" polarity="positive"
+@obligation_462 agent.obligation assessment=$assessment_458 source="task.want_2" kind="want" concept="database" state="missing" parent=$obligation_460 relation="want" pattern=$pattern_466
+@pattern_468 agent.pattern concept="database" theme="db" property="migrated" polarity="positive"
+@proof_467 agent.proof assessment=$assessment_458 kind="tool" pattern=$pattern_468 provider="migrate" call="p27_call_2" selected=false cost=1
+@pattern_470 agent.pattern concept="service" theme="api" property="stopped" polarity="positive"
+@proof_469 agent.proof assessment=$assessment_458 kind="tool" pattern=$pattern_470 parent=$proof_467 provider="stop" call="p27_call_1" selected=true cost=1
+@pattern_472 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@proof_471 agent.proof assessment=$assessment_458 kind="fact" pattern=$pattern_472 parent=$proof_469
+@support_473 agent.support node=$proof_471 fact=$known_fact_29
+@pattern_475 agent.pattern concept="database" theme="db" property="pending" polarity="positive"
+@proof_474 agent.proof assessment=$assessment_458 kind="fact" pattern=$pattern_475 parent=$proof_467
+@support_476 agent.support node=$proof_474 fact=$known_fact_2
+@pattern_478 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@assessment_477 agent.assessment iteration=28 beliefRevision=29 root="task" concept="deploy" status="pending" reason="achieve_task" goal=$pattern_478
+@obligation_479 agent.obligation assessment=$assessment_477 source="task" kind="task" concept="deploy" state="missing"
+@pattern_482 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@obligation_480 agent.obligation assessment=$assessment_477 source="task.want_1" kind="want" concept="service" state="missing" parent=$obligation_479 relation="want" pattern=$pattern_482
+@pattern_483 agent.pattern concept="database" theme="db" property="migrated" polarity="positive"
+@obligation_481 agent.obligation assessment=$assessment_477 source="task.want_2" kind="want" concept="database" state="missing" parent=$obligation_479 relation="want" pattern=$pattern_483
+@pattern_485 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@proof_484 agent.proof assessment=$assessment_477 kind="tool" pattern=$pattern_485 provider="start" call="p28_call_1" selected=true cost=1
+@pattern_487 agent.pattern concept="service" theme="api" property="stopped" polarity="positive"
+@proof_486 agent.proof assessment=$assessment_477 kind="fact" pattern=$pattern_487 parent=$proof_484
+@support_488 agent.support node=$proof_486 fact=$known_fact_30
+@pattern_490 agent.pattern concept="database" theme="db" property="migrated" polarity="positive"
+@assessment_489 agent.assessment iteration=29 beliefRevision=30 root="task" concept="deploy" status="pending" reason="achieve_task" goal=$pattern_490
+@obligation_491 agent.obligation assessment=$assessment_489 source="task" kind="task" concept="deploy" state="missing"
+@support_494 agent.support node=$obligation_491 fact=$known_fact_31
+@pattern_495 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@obligation_492 agent.obligation assessment=$assessment_489 source="task.want_1" kind="want" concept="service" state="supported" parent=$obligation_491 relation="want" pattern=$pattern_495
+@support_496 agent.support node=$obligation_492 fact=$known_fact_31
+@pattern_497 agent.pattern concept="database" theme="db" property="migrated" polarity="positive"
+@obligation_493 agent.obligation assessment=$assessment_489 source="task.want_2" kind="want" concept="database" state="missing" parent=$obligation_491 relation="want" pattern=$pattern_497
+@pattern_499 agent.pattern concept="database" theme="db" property="migrated" polarity="positive"
+@proof_498 agent.proof assessment=$assessment_489 kind="tool" pattern=$pattern_499 provider="migrate" call="p29_call_2" selected=false cost=1
+@pattern_501 agent.pattern concept="service" theme="api" property="stopped" polarity="positive"
+@proof_500 agent.proof assessment=$assessment_489 kind="tool" pattern=$pattern_501 parent=$proof_498 provider="stop" call="p29_call_1" selected=true cost=1
+@pattern_503 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@proof_502 agent.proof assessment=$assessment_489 kind="fact" pattern=$pattern_503 parent=$proof_500
+@support_504 agent.support node=$proof_502 fact=$known_fact_31
+@pattern_506 agent.pattern concept="database" theme="db" property="pending" polarity="positive"
+@proof_505 agent.proof assessment=$assessment_489 kind="fact" pattern=$pattern_506 parent=$proof_498
+@support_507 agent.support node=$proof_505 fact=$known_fact_2
+@pattern_509 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@assessment_508 agent.assessment iteration=30 beliefRevision=31 root="task" concept="deploy" status="pending" reason="achieve_task" goal=$pattern_509
+@obligation_510 agent.obligation assessment=$assessment_508 source="task" kind="task" concept="deploy" state="missing"
+@pattern_513 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@obligation_511 agent.obligation assessment=$assessment_508 source="task.want_1" kind="want" concept="service" state="missing" parent=$obligation_510 relation="want" pattern=$pattern_513
+@pattern_514 agent.pattern concept="database" theme="db" property="migrated" polarity="positive"
+@obligation_512 agent.obligation assessment=$assessment_508 source="task.want_2" kind="want" concept="database" state="missing" parent=$obligation_510 relation="want" pattern=$pattern_514
+@pattern_516 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@proof_515 agent.proof assessment=$assessment_508 kind="tool" pattern=$pattern_516 provider="start" call="p30_call_1" selected=true cost=1
+@pattern_518 agent.pattern concept="service" theme="api" property="stopped" polarity="positive"
+@proof_517 agent.proof assessment=$assessment_508 kind="fact" pattern=$pattern_518 parent=$proof_515
+@support_519 agent.support node=$proof_517 fact=$known_fact_32
+@pattern_521 agent.pattern concept="database" theme="db" property="migrated" polarity="positive"
+@assessment_520 agent.assessment iteration=31 beliefRevision=32 root="task" concept="deploy" status="pending" reason="achieve_task" goal=$pattern_521
+@obligation_522 agent.obligation assessment=$assessment_520 source="task" kind="task" concept="deploy" state="missing"
+@support_525 agent.support node=$obligation_522 fact=$known_fact_33
+@pattern_526 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@obligation_523 agent.obligation assessment=$assessment_520 source="task.want_1" kind="want" concept="service" state="supported" parent=$obligation_522 relation="want" pattern=$pattern_526
+@support_527 agent.support node=$obligation_523 fact=$known_fact_33
+@pattern_528 agent.pattern concept="database" theme="db" property="migrated" polarity="positive"
+@obligation_524 agent.obligation assessment=$assessment_520 source="task.want_2" kind="want" concept="database" state="missing" parent=$obligation_522 relation="want" pattern=$pattern_528
+@pattern_530 agent.pattern concept="database" theme="db" property="migrated" polarity="positive"
+@proof_529 agent.proof assessment=$assessment_520 kind="tool" pattern=$pattern_530 provider="migrate" call="p31_call_2" selected=false cost=1
+@pattern_532 agent.pattern concept="service" theme="api" property="stopped" polarity="positive"
+@proof_531 agent.proof assessment=$assessment_520 kind="tool" pattern=$pattern_532 parent=$proof_529 provider="stop" call="p31_call_1" selected=true cost=1
+@pattern_534 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@proof_533 agent.proof assessment=$assessment_520 kind="fact" pattern=$pattern_534 parent=$proof_531
+@support_535 agent.support node=$proof_533 fact=$known_fact_33
+@pattern_537 agent.pattern concept="database" theme="db" property="pending" polarity="positive"
+@proof_536 agent.proof assessment=$assessment_520 kind="fact" pattern=$pattern_537 parent=$proof_529
+@support_538 agent.support node=$proof_536 fact=$known_fact_2
+@pattern_540 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@assessment_539 agent.assessment iteration=32 beliefRevision=33 root="task" concept="deploy" status="pending" reason="achieve_task" goal=$pattern_540
+@obligation_541 agent.obligation assessment=$assessment_539 source="task" kind="task" concept="deploy" state="missing"
+@pattern_544 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@obligation_542 agent.obligation assessment=$assessment_539 source="task.want_1" kind="want" concept="service" state="missing" parent=$obligation_541 relation="want" pattern=$pattern_544
+@pattern_545 agent.pattern concept="database" theme="db" property="migrated" polarity="positive"
+@obligation_543 agent.obligation assessment=$assessment_539 source="task.want_2" kind="want" concept="database" state="missing" parent=$obligation_541 relation="want" pattern=$pattern_545
+@pattern_547 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@proof_546 agent.proof assessment=$assessment_539 kind="tool" pattern=$pattern_547 provider="start" call="p32_call_1" selected=true cost=1
+@pattern_549 agent.pattern concept="service" theme="api" property="stopped" polarity="positive"
+@proof_548 agent.proof assessment=$assessment_539 kind="fact" pattern=$pattern_549 parent=$proof_546
+@support_550 agent.support node=$proof_548 fact=$known_fact_34
+@pattern_552 agent.pattern concept="database" theme="db" property="migrated" polarity="positive"
+@assessment_551 agent.assessment iteration=33 beliefRevision=34 root="task" concept="deploy" status="pending" reason="achieve_task" goal=$pattern_552
+@obligation_553 agent.obligation assessment=$assessment_551 source="task" kind="task" concept="deploy" state="missing"
+@support_556 agent.support node=$obligation_553 fact=$known_fact_35
+@pattern_557 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@obligation_554 agent.obligation assessment=$assessment_551 source="task.want_1" kind="want" concept="service" state="supported" parent=$obligation_553 relation="want" pattern=$pattern_557
+@support_558 agent.support node=$obligation_554 fact=$known_fact_35
+@pattern_559 agent.pattern concept="database" theme="db" property="migrated" polarity="positive"
+@obligation_555 agent.obligation assessment=$assessment_551 source="task.want_2" kind="want" concept="database" state="missing" parent=$obligation_553 relation="want" pattern=$pattern_559
+@pattern_561 agent.pattern concept="database" theme="db" property="migrated" polarity="positive"
+@proof_560 agent.proof assessment=$assessment_551 kind="tool" pattern=$pattern_561 provider="migrate" call="p33_call_2" selected=false cost=1
+@pattern_563 agent.pattern concept="service" theme="api" property="stopped" polarity="positive"
+@proof_562 agent.proof assessment=$assessment_551 kind="tool" pattern=$pattern_563 parent=$proof_560 provider="stop" call="p33_call_1" selected=true cost=1
+@pattern_565 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@proof_564 agent.proof assessment=$assessment_551 kind="fact" pattern=$pattern_565 parent=$proof_562
+@support_566 agent.support node=$proof_564 fact=$known_fact_35
+@pattern_568 agent.pattern concept="database" theme="db" property="pending" polarity="positive"
+@proof_567 agent.proof assessment=$assessment_551 kind="fact" pattern=$pattern_568 parent=$proof_560
+@support_569 agent.support node=$proof_567 fact=$known_fact_2
+@pattern_571 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@assessment_570 agent.assessment iteration=34 beliefRevision=35 root="task" concept="deploy" status="pending" reason="achieve_task" goal=$pattern_571
+@obligation_572 agent.obligation assessment=$assessment_570 source="task" kind="task" concept="deploy" state="missing"
+@pattern_575 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@obligation_573 agent.obligation assessment=$assessment_570 source="task.want_1" kind="want" concept="service" state="missing" parent=$obligation_572 relation="want" pattern=$pattern_575
+@pattern_576 agent.pattern concept="database" theme="db" property="migrated" polarity="positive"
+@obligation_574 agent.obligation assessment=$assessment_570 source="task.want_2" kind="want" concept="database" state="missing" parent=$obligation_572 relation="want" pattern=$pattern_576
+@pattern_578 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@proof_577 agent.proof assessment=$assessment_570 kind="tool" pattern=$pattern_578 provider="start" call="p34_call_1" selected=true cost=1
+@pattern_580 agent.pattern concept="service" theme="api" property="stopped" polarity="positive"
+@proof_579 agent.proof assessment=$assessment_570 kind="fact" pattern=$pattern_580 parent=$proof_577
+@support_581 agent.support node=$proof_579 fact=$known_fact_36
+@pattern_583 agent.pattern concept="database" theme="db" property="migrated" polarity="positive"
+@assessment_582 agent.assessment iteration=35 beliefRevision=36 root="task" concept="deploy" status="pending" reason="achieve_task" goal=$pattern_583
+@obligation_584 agent.obligation assessment=$assessment_582 source="task" kind="task" concept="deploy" state="missing"
+@support_587 agent.support node=$obligation_584 fact=$known_fact_37
+@pattern_588 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@obligation_585 agent.obligation assessment=$assessment_582 source="task.want_1" kind="want" concept="service" state="supported" parent=$obligation_584 relation="want" pattern=$pattern_588
+@support_589 agent.support node=$obligation_585 fact=$known_fact_37
+@pattern_590 agent.pattern concept="database" theme="db" property="migrated" polarity="positive"
+@obligation_586 agent.obligation assessment=$assessment_582 source="task.want_2" kind="want" concept="database" state="missing" parent=$obligation_584 relation="want" pattern=$pattern_590
+@pattern_592 agent.pattern concept="database" theme="db" property="migrated" polarity="positive"
+@proof_591 agent.proof assessment=$assessment_582 kind="tool" pattern=$pattern_592 provider="migrate" call="p35_call_2" selected=false cost=1
+@pattern_594 agent.pattern concept="service" theme="api" property="stopped" polarity="positive"
+@proof_593 agent.proof assessment=$assessment_582 kind="tool" pattern=$pattern_594 parent=$proof_591 provider="stop" call="p35_call_1" selected=true cost=1
+@pattern_596 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@proof_595 agent.proof assessment=$assessment_582 kind="fact" pattern=$pattern_596 parent=$proof_593
+@support_597 agent.support node=$proof_595 fact=$known_fact_37
+@pattern_599 agent.pattern concept="database" theme="db" property="pending" polarity="positive"
+@proof_598 agent.proof assessment=$assessment_582 kind="fact" pattern=$pattern_599 parent=$proof_591
+@support_600 agent.support node=$proof_598 fact=$known_fact_2
+@pattern_602 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@assessment_601 agent.assessment iteration=36 beliefRevision=37 root="task" concept="deploy" status="pending" reason="achieve_task" goal=$pattern_602
+@obligation_603 agent.obligation assessment=$assessment_601 source="task" kind="task" concept="deploy" state="missing"
+@pattern_606 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@obligation_604 agent.obligation assessment=$assessment_601 source="task.want_1" kind="want" concept="service" state="missing" parent=$obligation_603 relation="want" pattern=$pattern_606
+@pattern_607 agent.pattern concept="database" theme="db" property="migrated" polarity="positive"
+@obligation_605 agent.obligation assessment=$assessment_601 source="task.want_2" kind="want" concept="database" state="missing" parent=$obligation_603 relation="want" pattern=$pattern_607
+@pattern_609 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@proof_608 agent.proof assessment=$assessment_601 kind="tool" pattern=$pattern_609 provider="start" call="p36_call_1" selected=true cost=1
+@pattern_611 agent.pattern concept="service" theme="api" property="stopped" polarity="positive"
+@proof_610 agent.proof assessment=$assessment_601 kind="fact" pattern=$pattern_611 parent=$proof_608
+@support_612 agent.support node=$proof_610 fact=$known_fact_38
+@pattern_614 agent.pattern concept="database" theme="db" property="migrated" polarity="positive"
+@assessment_613 agent.assessment iteration=37 beliefRevision=38 root="task" concept="deploy" status="pending" reason="achieve_task" goal=$pattern_614
+@obligation_615 agent.obligation assessment=$assessment_613 source="task" kind="task" concept="deploy" state="missing"
+@support_618 agent.support node=$obligation_615 fact=$known_fact_39
+@pattern_619 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@obligation_616 agent.obligation assessment=$assessment_613 source="task.want_1" kind="want" concept="service" state="supported" parent=$obligation_615 relation="want" pattern=$pattern_619
+@support_620 agent.support node=$obligation_616 fact=$known_fact_39
+@pattern_621 agent.pattern concept="database" theme="db" property="migrated" polarity="positive"
+@obligation_617 agent.obligation assessment=$assessment_613 source="task.want_2" kind="want" concept="database" state="missing" parent=$obligation_615 relation="want" pattern=$pattern_621
+@pattern_623 agent.pattern concept="database" theme="db" property="migrated" polarity="positive"
+@proof_622 agent.proof assessment=$assessment_613 kind="tool" pattern=$pattern_623 provider="migrate" call="p37_call_2" selected=false cost=1
+@pattern_625 agent.pattern concept="service" theme="api" property="stopped" polarity="positive"
+@proof_624 agent.proof assessment=$assessment_613 kind="tool" pattern=$pattern_625 parent=$proof_622 provider="stop" call="p37_call_1" selected=true cost=1
+@pattern_627 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@proof_626 agent.proof assessment=$assessment_613 kind="fact" pattern=$pattern_627 parent=$proof_624
+@support_628 agent.support node=$proof_626 fact=$known_fact_39
+@pattern_630 agent.pattern concept="database" theme="db" property="pending" polarity="positive"
+@proof_629 agent.proof assessment=$assessment_613 kind="fact" pattern=$pattern_630 parent=$proof_622
+@support_631 agent.support node=$proof_629 fact=$known_fact_2
+@pattern_633 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@assessment_632 agent.assessment iteration=38 beliefRevision=39 root="task" concept="deploy" status="pending" reason="achieve_task" goal=$pattern_633
+@obligation_634 agent.obligation assessment=$assessment_632 source="task" kind="task" concept="deploy" state="missing"
+@pattern_637 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@obligation_635 agent.obligation assessment=$assessment_632 source="task.want_1" kind="want" concept="service" state="missing" parent=$obligation_634 relation="want" pattern=$pattern_637
+@pattern_638 agent.pattern concept="database" theme="db" property="migrated" polarity="positive"
+@obligation_636 agent.obligation assessment=$assessment_632 source="task.want_2" kind="want" concept="database" state="missing" parent=$obligation_634 relation="want" pattern=$pattern_638
+@pattern_640 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@proof_639 agent.proof assessment=$assessment_632 kind="tool" pattern=$pattern_640 provider="start" call="p38_call_1" selected=true cost=1
+@pattern_642 agent.pattern concept="service" theme="api" property="stopped" polarity="positive"
+@proof_641 agent.proof assessment=$assessment_632 kind="fact" pattern=$pattern_642 parent=$proof_639
+@support_643 agent.support node=$proof_641 fact=$known_fact_40
+@pattern_645 agent.pattern concept="database" theme="db" property="migrated" polarity="positive"
+@assessment_644 agent.assessment iteration=39 beliefRevision=40 root="task" concept="deploy" status="pending" reason="achieve_task" goal=$pattern_645
+@obligation_646 agent.obligation assessment=$assessment_644 source="task" kind="task" concept="deploy" state="missing"
+@support_649 agent.support node=$obligation_646 fact=$known_fact_41
+@pattern_650 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@obligation_647 agent.obligation assessment=$assessment_644 source="task.want_1" kind="want" concept="service" state="supported" parent=$obligation_646 relation="want" pattern=$pattern_650
+@support_651 agent.support node=$obligation_647 fact=$known_fact_41
+@pattern_652 agent.pattern concept="database" theme="db" property="migrated" polarity="positive"
+@obligation_648 agent.obligation assessment=$assessment_644 source="task.want_2" kind="want" concept="database" state="missing" parent=$obligation_646 relation="want" pattern=$pattern_652
+@pattern_654 agent.pattern concept="database" theme="db" property="migrated" polarity="positive"
+@proof_653 agent.proof assessment=$assessment_644 kind="tool" pattern=$pattern_654 provider="migrate" call="p39_call_2" selected=false cost=1
+@pattern_656 agent.pattern concept="service" theme="api" property="stopped" polarity="positive"
+@proof_655 agent.proof assessment=$assessment_644 kind="tool" pattern=$pattern_656 parent=$proof_653 provider="stop" call="p39_call_1" selected=true cost=1
+@pattern_658 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@proof_657 agent.proof assessment=$assessment_644 kind="fact" pattern=$pattern_658 parent=$proof_655
+@support_659 agent.support node=$proof_657 fact=$known_fact_41
+@pattern_661 agent.pattern concept="database" theme="db" property="pending" polarity="positive"
+@proof_660 agent.proof assessment=$assessment_644 kind="fact" pattern=$pattern_661 parent=$proof_653
+@support_662 agent.support node=$proof_660 fact=$known_fact_2
+@pattern_664 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@assessment_663 agent.assessment iteration=40 beliefRevision=41 root="task" concept="deploy" status="pending" reason="achieve_task" goal=$pattern_664
+@obligation_665 agent.obligation assessment=$assessment_663 source="task" kind="task" concept="deploy" state="missing"
+@pattern_668 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@obligation_666 agent.obligation assessment=$assessment_663 source="task.want_1" kind="want" concept="service" state="missing" parent=$obligation_665 relation="want" pattern=$pattern_668
+@pattern_669 agent.pattern concept="database" theme="db" property="migrated" polarity="positive"
+@obligation_667 agent.obligation assessment=$assessment_663 source="task.want_2" kind="want" concept="database" state="missing" parent=$obligation_665 relation="want" pattern=$pattern_669
+@change_670 agent.change iteration=0 kind="confirmed" fact=$known_fact_1
+@change_671 agent.change iteration=0 kind="confirmed" fact=$known_fact_2
+@evidence_672 agent.evidence fact=$known_fact_1 revision=1 iteration=0 source="context"
+@evidence_673 agent.evidence fact=$known_fact_2 revision=1 iteration=0 source="context"
+@change_674 agent.change iteration=0 kind="confirmed" fact=$known_fact_3
+@change_675 agent.change iteration=0 kind="invalidated" fact=$known_fact_1
+@evidence_676 agent.evidence fact=$known_fact_3 revision=2 iteration=0 source="service.start" observedAt=1796801617395
+@change_677 agent.change iteration=1 kind="confirmed" fact=$known_fact_4
+@change_678 agent.change iteration=1 kind="invalidated" fact=$known_fact_3
+@evidence_679 agent.evidence fact=$known_fact_4 revision=3 iteration=1 source="service.stop" observedAt=1796801617402
+@change_680 agent.change iteration=2 kind="confirmed" fact=$known_fact_5
+@change_681 agent.change iteration=2 kind="invalidated" fact=$known_fact_4
+@evidence_682 agent.evidence fact=$known_fact_5 revision=4 iteration=2 source="service.start" observedAt=1796801617404
+@change_683 agent.change iteration=3 kind="confirmed" fact=$known_fact_6
+@change_684 agent.change iteration=3 kind="invalidated" fact=$known_fact_5
+@evidence_685 agent.evidence fact=$known_fact_6 revision=5 iteration=3 source="service.stop" observedAt=1796801617408
+@change_686 agent.change iteration=4 kind="confirmed" fact=$known_fact_7
+@change_687 agent.change iteration=4 kind="invalidated" fact=$known_fact_6
+@evidence_688 agent.evidence fact=$known_fact_7 revision=6 iteration=4 source="service.start" observedAt=1796801617409
+@change_689 agent.change iteration=5 kind="confirmed" fact=$known_fact_8
+@change_690 agent.change iteration=5 kind="invalidated" fact=$known_fact_7
+@evidence_691 agent.evidence fact=$known_fact_8 revision=7 iteration=5 source="service.stop" observedAt=1796801617411
+@change_692 agent.change iteration=6 kind="confirmed" fact=$known_fact_9
+@change_693 agent.change iteration=6 kind="invalidated" fact=$known_fact_8
+@evidence_694 agent.evidence fact=$known_fact_9 revision=8 iteration=6 source="service.start" observedAt=1796801617412
+@change_695 agent.change iteration=7 kind="confirmed" fact=$known_fact_10
+@change_696 agent.change iteration=7 kind="invalidated" fact=$known_fact_9
+@evidence_697 agent.evidence fact=$known_fact_10 revision=9 iteration=7 source="service.stop" observedAt=1796801617413
+@change_698 agent.change iteration=8 kind="confirmed" fact=$known_fact_11
+@change_699 agent.change iteration=8 kind="invalidated" fact=$known_fact_10
+@evidence_700 agent.evidence fact=$known_fact_11 revision=10 iteration=8 source="service.start" observedAt=1796801617413
+@change_701 agent.change iteration=9 kind="confirmed" fact=$known_fact_12
+@change_702 agent.change iteration=9 kind="invalidated" fact=$known_fact_11
+@evidence_703 agent.evidence fact=$known_fact_12 revision=11 iteration=9 source="service.stop" observedAt=1796801617414
+@change_704 agent.change iteration=10 kind="confirmed" fact=$known_fact_13
+@change_705 agent.change iteration=10 kind="invalidated" fact=$known_fact_12
+@evidence_706 agent.evidence fact=$known_fact_13 revision=12 iteration=10 source="service.start" observedAt=1796801617415
+@change_707 agent.change iteration=11 kind="confirmed" fact=$known_fact_14
+@change_708 agent.change iteration=11 kind="invalidated" fact=$known_fact_13
+@evidence_709 agent.evidence fact=$known_fact_14 revision=13 iteration=11 source="service.stop" observedAt=1796801617416
+@change_710 agent.change iteration=12 kind="confirmed" fact=$known_fact_15
+@change_711 agent.change iteration=12 kind="invalidated" fact=$known_fact_14
+@evidence_712 agent.evidence fact=$known_fact_15 revision=14 iteration=12 source="service.start" observedAt=1796801617417
+@change_713 agent.change iteration=13 kind="confirmed" fact=$known_fact_16
+@change_714 agent.change iteration=13 kind="invalidated" fact=$known_fact_15
+@evidence_715 agent.evidence fact=$known_fact_16 revision=15 iteration=13 source="service.stop" observedAt=1796801617419
+@change_716 agent.change iteration=14 kind="confirmed" fact=$known_fact_17
+@change_717 agent.change iteration=14 kind="invalidated" fact=$known_fact_16
+@evidence_718 agent.evidence fact=$known_fact_17 revision=16 iteration=14 source="service.start" observedAt=1796801617420
+@change_719 agent.change iteration=15 kind="confirmed" fact=$known_fact_18
+@change_720 agent.change iteration=15 kind="invalidated" fact=$known_fact_17
+@evidence_721 agent.evidence fact=$known_fact_18 revision=17 iteration=15 source="service.stop" observedAt=1796801617425
+@change_722 agent.change iteration=16 kind="confirmed" fact=$known_fact_19
+@change_723 agent.change iteration=16 kind="invalidated" fact=$known_fact_18
+@evidence_724 agent.evidence fact=$known_fact_19 revision=18 iteration=16 source="service.start" observedAt=1796801617426
+@change_725 agent.change iteration=17 kind="confirmed" fact=$known_fact_20
+@change_726 agent.change iteration=17 kind="invalidated" fact=$known_fact_19
+@evidence_727 agent.evidence fact=$known_fact_20 revision=19 iteration=17 source="service.stop" observedAt=1796801617427
+@change_728 agent.change iteration=18 kind="confirmed" fact=$known_fact_21
+@change_729 agent.change iteration=18 kind="invalidated" fact=$known_fact_20
+@evidence_730 agent.evidence fact=$known_fact_21 revision=20 iteration=18 source="service.start" observedAt=1796801617427
+@change_731 agent.change iteration=19 kind="confirmed" fact=$known_fact_22
+@change_732 agent.change iteration=19 kind="invalidated" fact=$known_fact_21
+@evidence_733 agent.evidence fact=$known_fact_22 revision=21 iteration=19 source="service.stop" observedAt=1796801617429
+@change_734 agent.change iteration=20 kind="confirmed" fact=$known_fact_23
+@change_735 agent.change iteration=20 kind="invalidated" fact=$known_fact_22
+@evidence_736 agent.evidence fact=$known_fact_23 revision=22 iteration=20 source="service.start" observedAt=1796801617431
+@change_737 agent.change iteration=21 kind="confirmed" fact=$known_fact_24
+@change_738 agent.change iteration=21 kind="invalidated" fact=$known_fact_23
+@evidence_739 agent.evidence fact=$known_fact_24 revision=23 iteration=21 source="service.stop" observedAt=1796801617432
+@change_740 agent.change iteration=22 kind="confirmed" fact=$known_fact_25
+@change_741 agent.change iteration=22 kind="invalidated" fact=$known_fact_24
+@evidence_742 agent.evidence fact=$known_fact_25 revision=24 iteration=22 source="service.start" observedAt=1796801617433
+@change_743 agent.change iteration=23 kind="confirmed" fact=$known_fact_26
+@change_744 agent.change iteration=23 kind="invalidated" fact=$known_fact_25
+@evidence_745 agent.evidence fact=$known_fact_26 revision=25 iteration=23 source="service.stop" observedAt=1796801617434
+@change_746 agent.change iteration=24 kind="confirmed" fact=$known_fact_27
+@change_747 agent.change iteration=24 kind="invalidated" fact=$known_fact_26
+@evidence_748 agent.evidence fact=$known_fact_27 revision=26 iteration=24 source="service.start" observedAt=1796801617435
+@change_749 agent.change iteration=25 kind="confirmed" fact=$known_fact_28
+@change_750 agent.change iteration=25 kind="invalidated" fact=$known_fact_27
+@evidence_751 agent.evidence fact=$known_fact_28 revision=27 iteration=25 source="service.stop" observedAt=1796801617437
+@change_752 agent.change iteration=26 kind="confirmed" fact=$known_fact_29
+@change_753 agent.change iteration=26 kind="invalidated" fact=$known_fact_28
+@evidence_754 agent.evidence fact=$known_fact_29 revision=28 iteration=26 source="service.start" observedAt=1796801617439
+@change_755 agent.change iteration=27 kind="confirmed" fact=$known_fact_30
+@change_756 agent.change iteration=27 kind="invalidated" fact=$known_fact_29
+@evidence_757 agent.evidence fact=$known_fact_30 revision=29 iteration=27 source="service.stop" observedAt=1796801617441
+@change_758 agent.change iteration=28 kind="confirmed" fact=$known_fact_31
+@change_759 agent.change iteration=28 kind="invalidated" fact=$known_fact_30
+@evidence_760 agent.evidence fact=$known_fact_31 revision=30 iteration=28 source="service.start" observedAt=1796801617442
+@change_761 agent.change iteration=29 kind="confirmed" fact=$known_fact_32
+@change_762 agent.change iteration=29 kind="invalidated" fact=$known_fact_31
+@evidence_763 agent.evidence fact=$known_fact_32 revision=31 iteration=29 source="service.stop" observedAt=1796801617445
+@change_764 agent.change iteration=30 kind="confirmed" fact=$known_fact_33
+@change_765 agent.change iteration=30 kind="invalidated" fact=$known_fact_32
+@evidence_766 agent.evidence fact=$known_fact_33 revision=32 iteration=30 source="service.start" observedAt=1796801617446
+@change_767 agent.change iteration=31 kind="confirmed" fact=$known_fact_34
+@change_768 agent.change iteration=31 kind="invalidated" fact=$known_fact_33
+@evidence_769 agent.evidence fact=$known_fact_34 revision=33 iteration=31 source="service.stop" observedAt=1796801617447
+@change_770 agent.change iteration=32 kind="confirmed" fact=$known_fact_35
+@change_771 agent.change iteration=32 kind="invalidated" fact=$known_fact_34
+@evidence_772 agent.evidence fact=$known_fact_35 revision=34 iteration=32 source="service.start" observedAt=1796801617448
+@change_773 agent.change iteration=33 kind="confirmed" fact=$known_fact_36
+@change_774 agent.change iteration=33 kind="invalidated" fact=$known_fact_35
+@evidence_775 agent.evidence fact=$known_fact_36 revision=35 iteration=33 source="service.stop" observedAt=1796801617450
+@change_776 agent.change iteration=34 kind="confirmed" fact=$known_fact_37
+@change_777 agent.change iteration=34 kind="invalidated" fact=$known_fact_36
+@evidence_778 agent.evidence fact=$known_fact_37 revision=36 iteration=34 source="service.start" observedAt=1796801617451
+@change_779 agent.change iteration=35 kind="confirmed" fact=$known_fact_38
+@change_780 agent.change iteration=35 kind="invalidated" fact=$known_fact_37
+@evidence_781 agent.evidence fact=$known_fact_38 revision=37 iteration=35 source="service.stop" observedAt=1796801617452
+@change_782 agent.change iteration=36 kind="confirmed" fact=$known_fact_39
+@change_783 agent.change iteration=36 kind="invalidated" fact=$known_fact_38
+@evidence_784 agent.evidence fact=$known_fact_39 revision=38 iteration=36 source="service.start" observedAt=1796801617452
+@change_785 agent.change iteration=37 kind="confirmed" fact=$known_fact_40
+@change_786 agent.change iteration=37 kind="invalidated" fact=$known_fact_39
+@evidence_787 agent.evidence fact=$known_fact_40 revision=39 iteration=37 source="service.stop" observedAt=1796801617454
+@change_788 agent.change iteration=38 kind="confirmed" fact=$known_fact_41
+@change_789 agent.change iteration=38 kind="invalidated" fact=$known_fact_40
+@evidence_790 agent.evidence fact=$known_fact_41 revision=40 iteration=38 source="service.start" observedAt=1796801617454
+@change_791 agent.change iteration=39 kind="confirmed" fact=$known_fact_42
+@change_792 agent.change iteration=39 kind="invalidated" fact=$known_fact_41
+@evidence_793 agent.evidence fact=$known_fact_42 revision=41 iteration=39 source="service.stop" observedAt=1796801617456
+@completion agent.completion execution="global_reactive" status="budget" detail="Invocation budget exhausted"

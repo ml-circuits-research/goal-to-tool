@@ -1,0 +1,15 @@
+@plan_1 agent.plan execution="demo_11_csv_total_report" revision=1 beliefRevision=2 complete=true cost=2 reason="resolve_query"
+@p1_call_1 agent.call plan=$plan_1 tool="fs.read" contract="fs_read" ready=true selected=true operation="demo_11_csv_total_report_operation_2"
+@p1_call_1_arg_path agent.argument call=$p1_call_1 name="path" value="/docs/sales.csv"
+@p1_call_1_output_text agent.output call=$p1_call_1 name="text" datatype="text"
+@p1_call_1_output_version agent.output call=$p1_call_1 name="version" datatype="integer"
+@p1_call_2 agent.call plan=$plan_1 tool="cmd.sum" contract="cmd_sum" ready=false selected=false executable="csv-sum"
+@p1_call_2_arg_path agent.argument call=$p1_call_2 name="path" value="/docs/sales.csv"
+@p1_call_2_arg_version agent.argument call=$p1_call_2 name="version" value=$p1_call_1_output_version
+@p1_call_2_arg_column agent.argument call=$p1_call_2 name="column" value="amount"
+@p1_call_2_output_result agent.output call=$p1_call_2 name="result" datatype="integer"
+@p1_call_2_depends_0 agent.dependency before=$p1_call_1 after=$p1_call_2
+@p1_call_2_argv_0 agent.argv call=$p1_call_2 order=1 value="--column"
+@p1_call_2_argv_1 agent.argv call=$p1_call_2 order=2 value="amount"
+@p1_call_2_argv_2 agent.argv call=$p1_call_2 order=3 value="--"
+@p1_call_2_argv_3 agent.argv call=$p1_call_2 order=4 value="/docs/sales.csv"

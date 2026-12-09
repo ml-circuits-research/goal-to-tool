@@ -1,0 +1,14 @@
+@pattern_1 agent.pattern concept="service" property="stopped" theme="api" polarity="positive"
+@known_fact_1 agent.fact name="fact_1" active=true mode="state" revision=1 pattern=$pattern_1 source="context"
+@pattern_2 agent.pattern concept="database" property="pending" theme="db" polarity="positive"
+@known_fact_2 agent.fact name="fact_2" active=true mode="state" revision=1 pattern=$pattern_2 source="context"
+@pattern_4 agent.pattern concept="service" theme="api" property="crashed" polarity="positive"
+@assessment_3 agent.assessment iteration=0 beliefRevision=1 root="task" concept="crash" status="pending" reason="achieve_task" goal=$pattern_4
+@obligation_5 agent.obligation assessment=$assessment_3 source="task" kind="task" concept="crash" state="missing"
+@pattern_7 agent.pattern concept="service" theme="api" property="crashed" polarity="positive"
+@obligation_6 agent.obligation assessment=$assessment_3 source="task.want_1" kind="want" concept="service" state="missing" parent=$obligation_5 relation="want" pattern=$pattern_7
+@change_8 agent.change iteration=0 kind="confirmed" fact=$known_fact_1
+@change_9 agent.change iteration=0 kind="confirmed" fact=$known_fact_2
+@evidence_10 agent.evidence fact=$known_fact_1 revision=1 iteration=0 source="context"
+@evidence_11 agent.evidence fact=$known_fact_2 revision=1 iteration=0 source="context"
+@completion agent.completion execution="global_unreachable" status="blocked" detail="No modeled path satisfies the conjunction in the finite grounded state space"

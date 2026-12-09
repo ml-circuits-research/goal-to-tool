@@ -1,0 +1,4 @@
+@assessment_1 agent.assessment iteration=0 beliefRevision=0 root="configure" concept="configure" status="invalid_input"
+@obligation_2 agent.obligation assessment=$assessment_1 source="configure" kind="task" concept="configure" state="unbound"
+@obligation_3 agent.obligation assessment=$assessment_1 source="configure.want_1" kind="want" concept="settings-applied" state="unbound" parent=$obligation_2 relation="want"
+@completion agent.completion execution="structured_invalid" status="invalid_input" detail="settings-applied: theme must be Settings"

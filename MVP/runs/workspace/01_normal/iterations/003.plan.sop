@@ -1,0 +1,9 @@
+@plan_2 agent.plan execution="workspace_01_normal" revision=2 beliefRevision=3 complete=true cost=1 reason="achieve_task"
+@p2_call_1 agent.call plan=$plan_2 tool="workspace.activate" contract="activate" ready=true selected=true operation="workspace_01_normal_operation_3"
+@p2_call_1_arg_resource agent.argument call=$p2_call_1 name="resource" value="workspace-17"
+@p2_call_1_arg_version agent.argument call=$p2_call_1 name="version" value=1
+@p2_call_1_output_newVersion agent.output call=$p2_call_1 name="newVersion" datatype="integer"
+@p2_call_1_output_observedStatus agent.output call=$p2_call_1 name="observedStatus" datatype="string"
+@p2_call_1_output_observedOwner agent.output call=$p2_call_1 name="observedOwner" datatype="string"
+@p2_call_1_output_observedPlan agent.output call=$p2_call_1 name="observedPlan" datatype="string"
+@p2_call_1_output_accountVersion agent.output call=$p2_call_1 name="accountVersion" datatype="integer"

@@ -1,0 +1,5 @@
+@plan_6 agent.plan execution="demo_07_read_upper_write" revision=6 beliefRevision=7 complete=true cost=1 reason="achieve_task"
+@p6_call_1 agent.call plan=$plan_6 tool="fs.write" contract="fs_write" ready=true selected=true operation="demo_07_read_upper_write_operation_7"
+@p6_call_1_arg_path agent.argument call=$p6_call_1 name="path" value="/out/upper.txt"
+@p6_call_1_arg_text agent.argument call=$p6_call_1 name="text" value="HELLO SYMBOLIC AGENT.\n"
+@p6_call_1_output_version agent.output call=$p6_call_1 name="version" datatype="integer"

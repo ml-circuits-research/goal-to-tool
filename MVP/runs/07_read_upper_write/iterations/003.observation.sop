@@ -1,0 +1,4 @@
+@observation semantic-goal.info concept="tool-result" name="demo_07_read_upper_write_operation_3" property="ok" agent="text.upper" given=$observation_fact_1
+@observation_fact_1 semantic-goal.info concept="upper" property=$observation_value_2 theme=$observation_value_1
+@observation_value_1 semantic-goal.attachment concept="text" text="Hello symbolic agent.\n"
+@observation_value_2 semantic-goal.attachment concept="text" text="HELLO SYMBOLIC AGENT.\n"

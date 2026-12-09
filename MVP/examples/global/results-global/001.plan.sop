@@ -1,0 +1,3 @@
+@plan_1 agent.plan execution="global_global" revision=1 beliefRevision=2 complete=true cost=1 reason="achieve_task"
+@p1_call_1 agent.call plan=$plan_1 tool="service.start" contract="start" ready=true selected=true operation="global_global_operation_2"
+@p1_call_1_arg_service agent.argument call=$p1_call_1 name="service" value="api"

@@ -1,0 +1,69 @@
+# Exact options interpreted from semantic-goal.preference. An omitted default means no additional constraint.
+@control_execution_max_steps control.option concept="execution" property="max-steps" kind="integer" scope="global" default=40 minimum=0
+@control_execution_max_cost control.option concept="execution" property="max-cost" kind="number" scope="global" minimum=0
+@control_execution_max_retries control.option concept="execution" property="max-retries" kind="integer" scope="global" minimum=0
+@control_execution_max_replays control.option concept="execution" property="max-replays" kind="integer" scope="global" default=3 minimum=0
+@control_execution_yield_after control.option concept="execution" property="yield-after" kind="integer" scope="global" minimum=1
+@control_execution_persistence control.option concept="execution" property="persistence" kind="enum" scope="global" default="memory"
+@control_execution_persistence_choice_1 control.choice option=$control_execution_persistence value="memory"
+@control_execution_persistence_choice_2 control.choice option=$control_execution_persistence value="durable"
+@control_execution_resume control.option concept="execution" property="resume" kind="enum" scope="global" default="auto"
+@control_execution_resume_choice_1 control.choice option=$control_execution_resume value="auto"
+@control_execution_resume_choice_2 control.choice option=$control_execution_resume value="require"
+@control_execution_resume_choice_3 control.choice option=$control_execution_resume value="never"
+@control_execution_on_uncertain control.option concept="execution" property="on-uncertain" kind="enum" scope="global" default="reconcile"
+@control_execution_on_uncertain_choice_1 control.choice option=$control_execution_on_uncertain value="reconcile"
+@control_execution_on_uncertain_choice_2 control.choice option=$control_execution_on_uncertain value="stop"
+@control_execution_allow_write control.option concept="execution" property="allow-write" kind="boolean" scope="global" default=true
+@control_execution_task_binding control.option concept="execution" property="task-binding" kind="enum" scope="global" default="stable"
+@control_execution_task_binding_choice_1 control.choice option=$control_execution_task_binding value="stable"
+@control_execution_task_binding_choice_2 control.choice option=$control_execution_task_binding value="live"
+@control_planning_mode control.option concept="planning" property="mode" kind="enum" scope="global" default="auto"
+@control_planning_mode_choice_1 control.choice option=$control_planning_mode value="auto"
+@control_planning_mode_choice_2 control.choice option=$control_planning_mode value="global"
+@control_planning_mode_choice_3 control.choice option=$control_planning_mode value="reactive"
+@control_planning_max_depth control.option concept="planning" property="max-depth" kind="integer" scope="global" default=18 minimum=1
+@control_planning_max_expansions control.option concept="planning" property="max-expansions" kind="integer" scope="global" default=15000 minimum=1
+@control_planning_max_solutions control.option concept="planning" property="max-solutions" kind="integer" scope="global" default=256 minimum=1
+@control_planning_max_states control.option concept="planning" property="max-states" kind="integer" scope="global" default=2000 minimum=1
+@control_planning_global_depth control.option concept="planning" property="global-depth" kind="integer" scope="global" default=30 minimum=1
+@control_planning_max_groundings control.option concept="planning" property="max-groundings" kind="integer" scope="global" default=50000 minimum=1
+@control_inference_strategy control.option concept="inference" property="strategy" kind="enum" scope="global" default="incremental"
+@control_inference_strategy_choice_1 control.choice option=$control_inference_strategy value="incremental"
+@control_inference_strategy_choice_2 control.choice option=$control_inference_strategy value="full"
+@control_inference_max_rounds control.option concept="inference" property="max-rounds" kind="integer" scope="global" default=64 minimum=1
+@control_inference_max_matches control.option concept="inference" property="max-matches" kind="integer" scope="global" default=50000 minimum=1
+@control_inference_max_derived control.option concept="inference" property="max-derived" kind="integer" scope="global" default=10000 minimum=1
+@control_knowledge_max_age control.option concept="knowledge" property="max-age" kind="duration" scope="concept-or-query" minimum=1
+@control_knowledge_max_age_unit_millisecond control.unit option=$control_knowledge_max_age name="millisecond" factor=1
+@control_knowledge_max_age_unit_second control.unit option=$control_knowledge_max_age name="second" factor=1000
+@control_knowledge_max_age_unit_minute control.unit option=$control_knowledge_max_age name="minute" factor=60000
+@control_knowledge_max_age_unit_hour control.unit option=$control_knowledge_max_age name="hour" factor=3600000
+@control_knowledge_max_age_unit_day control.unit option=$control_knowledge_max_age name="day" factor=86400000
+@control_knowledge_observed_after control.option concept="knowledge" property="observed-after" kind="time" scope="concept-or-query"
+@control_knowledge_freshness control.option concept="knowledge" property="freshness" kind="enum" scope="concept-or-query" default="known"
+@control_knowledge_freshness_choice_1 control.choice option=$control_knowledge_freshness value="known"
+@control_knowledge_freshness_choice_2 control.choice option=$control_knowledge_freshness value="current-run"
+@control_knowledge_coverage control.option concept="knowledge" property="coverage" kind="enum" scope="concept-or-query" default="known"
+@control_knowledge_coverage_choice_1 control.choice option=$control_knowledge_coverage value="known"
+@control_knowledge_coverage_choice_2 control.choice option=$control_knowledge_coverage value="complete"
+@control_knowledge_source control.option concept="knowledge" property="source" kind="string" scope="concept-or-query"
+@control_knowledge_store control.option concept="knowledge" property="store" kind="enum" scope="global" default="memory"
+@control_knowledge_store_choice_1 control.choice option=$control_knowledge_store value="memory"
+@control_knowledge_store_choice_2 control.choice option=$control_knowledge_store value="external"
+@control_knowledge_index control.option concept="knowledge" property="index" kind="enum" scope="global" default="role"
+@control_knowledge_index_choice_1 control.choice option=$control_knowledge_index value="role"
+@control_knowledge_index_choice_2 control.choice option=$control_knowledge_index value="scan"
+@control_query_selection control.option concept="query" property="selection" kind="enum" scope="concept-or-query" default="unique"
+@control_query_selection_choice_1 control.choice option=$control_query_selection value="unique"
+@control_query_selection_choice_2 control.choice option=$control_query_selection value="first"
+@control_query_selection_choice_3 control.choice option=$control_query_selection value="all"
+@control_retrieval_page_size control.option concept="retrieval" property="page-size" kind="integer" scope="global" default=100 minimum=1
+@control_retrieval_max_pages control.option concept="retrieval" property="max-pages" kind="integer" scope="global" default=100 minimum=1
+@control_retrieval_max_facts control.option concept="retrieval" property="max-facts" kind="integer" scope="global" default=10000 minimum=1
+@control_retrieval_max_depth control.option concept="retrieval" property="max-depth" kind="integer" scope="global" default=18 minimum=1
+@control_retrieval_max_patterns control.option concept="retrieval" property="max-patterns" kind="integer" scope="global" default=128 minimum=1
+@control_retrieval_max_expansions control.option concept="retrieval" property="max-expansions" kind="integer" scope="global" default=5000 minimum=1
+@control_tool_enabled control.option concept="tool" property="enabled" kind="boolean" scope="tool" default=true
+@control_tool_penalty control.option concept="tool" property="penalty" kind="number" scope="tool" default=0 minimum=0
+@control_tool_max_retries control.option concept="tool" property="max-retries" kind="integer" scope="tool" minimum=0

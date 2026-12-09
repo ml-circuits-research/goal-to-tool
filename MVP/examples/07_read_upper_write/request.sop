@@ -1,0 +1,3 @@
+@task semantic-goal.task concept="write" agent=assistant theme=$upper destination="/out/upper.txt"
+@upper semantic-goal.query concept="upper" property="asked" theme=$source_text
+@source_text semantic-goal.query concept="content" property="asked" theme="/docs/input.txt"

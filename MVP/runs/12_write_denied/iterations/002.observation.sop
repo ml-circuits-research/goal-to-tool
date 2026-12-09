@@ -1,0 +1,2 @@
+@observation semantic-goal.info concept="tool-result" name="demo_12_write_denied_operation_2" property="denied" agent="fs.write" given=$observation_fact_1
+@observation_fact_1 semantic-goal.info concept="problem" property="denied" theme="/docs/blocked.txt"

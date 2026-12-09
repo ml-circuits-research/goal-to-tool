@@ -1,0 +1,6 @@
+@plan_1 agent.plan execution="demo_13_copy_version_conflict" revision=1 beliefRevision=2 complete=true cost=1 reason="achieve_task"
+@p1_call_1 agent.call plan=$plan_1 tool="fs.copy" contract="fs_copy" ready=true selected=true operation="demo_13_copy_version_conflict_operation_2"
+@p1_call_1_arg_source agent.argument call=$p1_call_1 name="source" value="/docs/source.txt"
+@p1_call_1_arg_destination agent.argument call=$p1_call_1 name="destination" value="/docs/copy.txt"
+@p1_call_1_arg_version agent.argument call=$p1_call_1 name="version" value=1
+@p1_call_1_output_writtenVersion agent.output call=$p1_call_1 name="writtenVersion" datatype="integer"

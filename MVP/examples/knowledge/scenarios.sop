@@ -1,0 +1,8 @@
+@known knowledge.case title="Prima valoare cunoscută" folder="01_known" request="request-known.sop" events="events-none.sop" maxSteps=40 expected="solved"
+@fresh knowledge.case title="Valoare veche și cerință de prospețime" folder="02_fresh" request="request-fresh.sop" events="events-none.sop" maxSteps=40 expected="solved"
+@complete knowledge.case title="Toate valorile dintr-o sursă complet parcursă" folder="03_complete" request="request-complete.sop" events="events-none.sop" maxSteps=40 expected="solved"
+@unique knowledge.case title="Mai multe valori împiedică unicitatea" folder="04_unique" request="request-unique.sop" events="events-none.sop" maxSteps=40 expected="needs_input"
+@empty knowledge.case title="Absență confirmată prin căutare completă" folder="05_empty" request="request-empty.sop" events="events-none.sop" maxSteps=40 expected="solved"
+@changed knowledge.case title="Sursa se schimbă între pagini" folder="06_changed" request="request-complete.sop" events="events-changed.sop" maxSteps=40 expected="solved"
+@uncertified knowledge.case title="Pagina nu include certificatul cerut" folder="07_uncertified" request="request-complete.sop" events="events-uncertified.sop" maxSteps=40 expected="invalid_observation"
+@stuck knowledge.case title="Cursorul nu avansează" folder="08_stuck_cursor" request="request-complete.sop" events="events-stuck.sop" maxSteps=40 expected="invalid_observation"

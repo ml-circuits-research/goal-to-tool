@@ -1,0 +1,19 @@
+# fact-store-protocol profile 3.0.0
+@store_schema_store_packet schema name="store.packet" closed=true
+@store_schema_store_packet_operation slot schema=$store_schema_store_packet name="operation" kind="string" required=true order=1
+@store_schema_store_packet_status slot schema=$store_schema_store_packet name="status" kind="string" required=true order=2
+@store_schema_store_packet_payload slot schema=$store_schema_store_packet name="payload" kind="ref" required=true order=3
+@store_schema_store_environment schema name="store.environment" closed=true
+@store_schema_store_environment_node slot schema=$store_schema_store_environment name="node" kind="string" required=true order=1
+@store_schema_store_environment_platform slot schema=$store_schema_store_environment name="platform" kind="string" required=true order=2
+@store_schema_store_environment_arch slot schema=$store_schema_store_environment name="arch" kind="string" required=true order=3
+@store_schema_store_environment_facts slot schema=$store_schema_store_environment name="facts" kind="number" required=true order=4
+@store_schema_store_benchmark schema name="store.benchmark" closed=true
+@store_schema_store_benchmark_name slot schema=$store_schema_store_benchmark name="name" kind="string" required=true order=1
+@store_schema_store_benchmark_facts slot schema=$store_schema_store_benchmark name="facts" kind="number" required=true order=2
+@store_schema_store_benchmark_milliseconds slot schema=$store_schema_store_benchmark name="milliseconds" kind="number" required=true order=3
+@store_schema_store_benchmark_returned slot schema=$store_schema_store_benchmark name="returned" kind="number" required=false order=4
+@store_schema_store_benchmark_examined slot schema=$store_schema_store_benchmark name="examined" kind="number" required=false order=5
+@store_schema_store_benchmark_matches slot schema=$store_schema_store_benchmark name="matches" kind="number" required=false order=6
+@store_schema_store_benchmark_bytes slot schema=$store_schema_store_benchmark name="bytes" kind="number" required=false order=7
+@store_schema_store_benchmark_equal slot schema=$store_schema_store_benchmark name="equal" kind="boolean" required=false order=8

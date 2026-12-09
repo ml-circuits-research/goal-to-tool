@@ -1,0 +1,42 @@
+@pattern_1 agent.pattern concept="item" property="red" theme="old-item" polarity="positive"
+@known_fact_1 agent.fact name="fact_1" active=false mode="state" revision=1 pattern=$pattern_1 observedAt=1796709600000 source="inventory"
+@pattern_2 agent.pattern concept="item" property="red" theme="drill" polarity="positive"
+@known_fact_2 agent.fact name="fact_2" active=true mode="state" revision=2 pattern=$pattern_2 observedAt=1796796000000 source="inventory"
+@pattern_3 agent.pattern concept="item" property="red" theme="hammer" polarity="positive"
+@known_fact_3 agent.fact name="fact_3" active=true mode="state" revision=2 pattern=$pattern_3 observedAt=1796796000000 source="inventory"
+@pattern_4 agent.pattern concept="item" property="red" theme="saw" polarity="positive"
+@known_fact_4 agent.fact name="fact_4" active=true mode="state" revision=3 pattern=$pattern_4 observedAt=1796796000000 source="inventory"
+@pattern_6 agent.pattern concept="item" polarity="positive" property="red" theme=?v_1
+@assessment_5 agent.assessment iteration=0 beliefRevision=1 root="task" concept="answer" status="pending" reason="complete_query" goal=$pattern_6
+@obligation_7 agent.obligation assessment=$assessment_5 source="task" kind="task" concept="answer" state="unbound"
+@pattern_10 agent.pattern concept="item" polarity="positive" property="red"
+@obligation_8 agent.obligation assessment=$assessment_5 source="query" kind="query" concept="item" state="missing" parent=$obligation_7 relation="theme" pattern=$pattern_10 candidates=1
+@obligation_9 agent.obligation assessment=$assessment_5 source="task.want_1" kind="want" concept="answer" state="unbound" parent=$obligation_7 relation="want"
+@pattern_12 agent.pattern concept="item" polarity="positive" property="red" theme=?v_1
+@proof_11 agent.proof assessment=$assessment_5 kind="tool" pattern=$pattern_12 provider="scan" call="p0_call_1" selected=true cost=1
+@pattern_14 agent.pattern concept="item" polarity="positive" property="red" theme=?v_1
+@assessment_13 agent.assessment iteration=1 beliefRevision=2 root="task" concept="answer" status="pending" reason="complete_query" goal=$pattern_14
+@obligation_15 agent.obligation assessment=$assessment_13 source="task" kind="task" concept="answer" state="unbound"
+@pattern_18 agent.pattern concept="item" polarity="positive" property="red"
+@obligation_16 agent.obligation assessment=$assessment_13 source="query" kind="query" concept="item" state="missing" parent=$obligation_15 relation="theme" pattern=$pattern_18 candidates=3
+@obligation_17 agent.obligation assessment=$assessment_13 source="task.want_1" kind="want" concept="answer" state="unbound" parent=$obligation_15 relation="want"
+@pattern_20 agent.pattern concept="item" polarity="positive" property="red" theme=?v_1
+@proof_19 agent.proof assessment=$assessment_13 kind="tool" pattern=$pattern_20 provider="scan" call="p1_call_1" selected=true cost=1
+@assessment_21 agent.assessment iteration=2 beliefRevision=3 root="task" concept="answer" status="needs_input"
+@obligation_22 agent.obligation assessment=$assessment_21 source="task" kind="task" concept="answer" state="unbound"
+@pattern_25 agent.pattern concept="item" polarity="positive" property="red"
+@obligation_23 agent.obligation assessment=$assessment_21 source="query" kind="query" concept="item" state="ambiguous" parent=$obligation_22 relation="theme" pattern=$pattern_25 candidates=3
+@support_26 agent.support node=$obligation_23 fact=$known_fact_2
+@support_27 agent.support node=$obligation_23 fact=$known_fact_3
+@support_28 agent.support node=$obligation_23 fact=$known_fact_4
+@obligation_24 agent.obligation assessment=$assessment_21 source="task.want_1" kind="want" concept="answer" state="unbound" parent=$obligation_22 relation="want"
+@change_29 agent.change iteration=0 kind="confirmed" fact=$known_fact_1
+@evidence_30 agent.evidence fact=$known_fact_1 revision=1 iteration=0 source="inventory" observedAt=1796709600000
+@change_31 agent.change iteration=0 kind="confirmed" fact=$known_fact_2
+@change_32 agent.change iteration=0 kind="confirmed" fact=$known_fact_3
+@evidence_33 agent.evidence fact=$known_fact_2 revision=2 iteration=0 source="inventory" observedAt=1796796000000
+@evidence_34 agent.evidence fact=$known_fact_3 revision=2 iteration=0 source="inventory" observedAt=1796796000000
+@change_35 agent.change iteration=1 kind="confirmed" fact=$known_fact_4
+@change_36 agent.change iteration=1 kind="invalidated" fact=$known_fact_1
+@evidence_37 agent.evidence fact=$known_fact_4 revision=3 iteration=1 source="inventory" observedAt=1796796000000
+@completion agent.completion execution="knowledge_unique" status="needs_input" detail="Query @query has 3 different values"

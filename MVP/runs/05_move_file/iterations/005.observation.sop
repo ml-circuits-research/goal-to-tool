@@ -1,0 +1,2 @@
+@observation semantic-goal.info concept="tool-result" name="demo_05_move_file_operation_5" property="ok" agent="fs.delete" given=$observation_fact_1
+@observation_fact_1 semantic-goal.info concept="exists" polarity=negative theme="/docs/source.txt"

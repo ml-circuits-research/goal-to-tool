@@ -1,0 +1,1 @@
+@report agent.report execution="demo_16_unresolved_write_outcome" status="needs_observation" steps=3 plans=3 observations=3 beliefRevision=2 detail="Reconciliation did not confirm the original operation and result"

@@ -1,0 +1,1 @@
+@event_0 simulation.event handler="fs.write" occurrence=1 kind="lost"

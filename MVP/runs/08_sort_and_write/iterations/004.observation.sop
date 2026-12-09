@@ -1,0 +1,2 @@
+@observation semantic-goal.info concept="tool-result" name="demo_08_sort_and_write_operation_4" property="ok" agent="path.parent" given=$observation_fact_1
+@observation_fact_1 semantic-goal.info concept="parent" theme="/docs/sorted.txt" location="/docs"

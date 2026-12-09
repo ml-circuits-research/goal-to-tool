@@ -1,0 +1,8 @@
+@plan_5 agent.plan execution="demo_07_read_upper_write" revision=5 beliefRevision=6 complete=true cost=2 reason="achieve_task"
+@p5_call_1 agent.call plan=$plan_5 tool="fs.mkdir" contract="fs_mkdir" ready=true selected=true operation="demo_07_read_upper_write_operation_6"
+@p5_call_1_arg_path agent.argument call=$p5_call_1 name="path" value="/out"
+@p5_call_2 agent.call plan=$plan_5 tool="fs.write" contract="fs_write" ready=false selected=false
+@p5_call_2_arg_path agent.argument call=$p5_call_2 name="path" value="/out/upper.txt"
+@p5_call_2_arg_text agent.argument call=$p5_call_2 name="text" value="HELLO SYMBOLIC AGENT.\n"
+@p5_call_2_output_version agent.output call=$p5_call_2 name="version" datatype="integer"
+@p5_call_2_depends_0 agent.dependency before=$p5_call_1 after=$p5_call_2

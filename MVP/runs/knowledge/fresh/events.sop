@@ -1,0 +1,7 @@
+@event_1 agent.event order=1 kind="planned" iteration=0 operation="knowledge_fresh_operation_1" tool="inventory.scan" beliefRevision=1 detail="observation_frontier"
+@event_2 agent.event order=2 kind="invoked" iteration=0 operation="knowledge_fresh_operation_1" tool="inventory.scan"
+@event_3 agent.event order=3 kind="observed" iteration=0 operation="knowledge_fresh_operation_1" tool="inventory.scan" outcome="ok" added=3 removed=1 beliefRevision=2
+@event_4 agent.event order=4 kind="planned" iteration=1 operation="knowledge_fresh_operation_2" tool="answer.render" beliefRevision=2 detail="observation_frontier"
+@event_5 agent.event order=5 kind="invoked" iteration=1 operation="knowledge_fresh_operation_2" tool="answer.render"
+@event_6 agent.event order=6 kind="observed" iteration=1 operation="knowledge_fresh_operation_2" tool="answer.render" outcome="ok" added=1 removed=0 beliefRevision=3
+@event_7 agent.event order=7 kind="finished" iteration=2 beliefRevision=3

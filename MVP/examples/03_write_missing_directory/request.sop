@@ -1,0 +1,2 @@
+@task semantic-goal.task concept="write" agent=assistant theme=$text destination="/nested/out/result.txt"
+@text semantic-goal.attachment concept="text" text="Salut din circuit.\n"

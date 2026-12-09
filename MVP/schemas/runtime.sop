@@ -1,0 +1,50 @@
+# agent-runtime profile 3.0.0
+@runtime_schema_agent_plan schema name="agent.plan" closed=true
+@runtime_schema_agent_plan_execution slot schema=$runtime_schema_agent_plan name="execution" kind="string" required=true order=1
+@runtime_schema_agent_plan_revision slot schema=$runtime_schema_agent_plan name="revision" kind="number" required=true order=2
+@runtime_schema_agent_plan_beliefRevision slot schema=$runtime_schema_agent_plan name="beliefRevision" kind="number" required=true order=3
+@runtime_schema_agent_plan_complete slot schema=$runtime_schema_agent_plan name="complete" kind="boolean" required=true order=4
+@runtime_schema_agent_plan_cost slot schema=$runtime_schema_agent_plan name="cost" kind="number" required=true order=5
+@runtime_schema_agent_plan_reason slot schema=$runtime_schema_agent_plan name="reason" kind="string" required=true order=6
+@runtime_schema_agent_call schema name="agent.call" closed=true
+@runtime_schema_agent_call_plan slot schema=$runtime_schema_agent_call name="plan" kind="ref" required=true order=1
+@runtime_schema_agent_call_tool slot schema=$runtime_schema_agent_call name="tool" kind="string" required=true order=2
+@runtime_schema_agent_call_contract slot schema=$runtime_schema_agent_call name="contract" kind="string" required=true order=3
+@runtime_schema_agent_call_ready slot schema=$runtime_schema_agent_call name="ready" kind="boolean" required=true order=4
+@runtime_schema_agent_call_selected slot schema=$runtime_schema_agent_call name="selected" kind="boolean" required=true order=5
+@runtime_schema_agent_call_operation slot schema=$runtime_schema_agent_call name="operation" kind="string" required=false order=6
+@runtime_schema_agent_call_executable slot schema=$runtime_schema_agent_call name="executable" kind="string" required=false order=7
+@runtime_schema_agent_argument schema name="agent.argument" closed=true
+@runtime_schema_agent_argument_call slot schema=$runtime_schema_agent_argument name="call" kind="ref" required=true order=1
+@runtime_schema_agent_argument_name slot schema=$runtime_schema_agent_argument name="name" kind="string" required=true order=2
+@runtime_schema_agent_argument_value slot schema=$runtime_schema_agent_argument name="value" kind="term" required=true order=3
+@runtime_schema_agent_output schema name="agent.output" closed=true
+@runtime_schema_agent_output_call slot schema=$runtime_schema_agent_output name="call" kind="ref" required=true order=1
+@runtime_schema_agent_output_name slot schema=$runtime_schema_agent_output name="name" kind="string" required=true order=2
+@runtime_schema_agent_output_datatype slot schema=$runtime_schema_agent_output name="datatype" kind="string" required=true order=3
+@runtime_schema_agent_dependency schema name="agent.dependency" closed=true
+@runtime_schema_agent_dependency_before slot schema=$runtime_schema_agent_dependency name="before" kind="ref" required=true order=1
+@runtime_schema_agent_dependency_after slot schema=$runtime_schema_agent_dependency name="after" kind="ref" required=true order=2
+@runtime_schema_agent_argv schema name="agent.argv" closed=true
+@runtime_schema_agent_argv_call slot schema=$runtime_schema_agent_argv name="call" kind="ref" required=true order=1
+@runtime_schema_agent_argv_order slot schema=$runtime_schema_agent_argv name="order" kind="number" required=true order=2
+@runtime_schema_agent_argv_value slot schema=$runtime_schema_agent_argv name="value" kind="term" required=true order=3
+@runtime_schema_agent_event schema name="agent.event" closed=true
+@runtime_schema_agent_event_order slot schema=$runtime_schema_agent_event name="order" kind="number" required=true order=1
+@runtime_schema_agent_event_kind slot schema=$runtime_schema_agent_event name="kind" kind="string" required=true order=2
+@runtime_schema_agent_event_iteration slot schema=$runtime_schema_agent_event name="iteration" kind="number" required=true order=3
+@runtime_schema_agent_event_operation slot schema=$runtime_schema_agent_event name="operation" kind="string" required=false order=4
+@runtime_schema_agent_event_tool slot schema=$runtime_schema_agent_event name="tool" kind="string" required=false order=5
+@runtime_schema_agent_event_outcome slot schema=$runtime_schema_agent_event name="outcome" kind="string" required=false order=6
+@runtime_schema_agent_event_detail slot schema=$runtime_schema_agent_event name="detail" kind="string" required=false order=7
+@runtime_schema_agent_event_added slot schema=$runtime_schema_agent_event name="added" kind="number" required=false order=8
+@runtime_schema_agent_event_removed slot schema=$runtime_schema_agent_event name="removed" kind="number" required=false order=9
+@runtime_schema_agent_event_beliefRevision slot schema=$runtime_schema_agent_event name="beliefRevision" kind="number" required=false order=10
+@runtime_schema_agent_report schema name="agent.report" closed=true
+@runtime_schema_agent_report_execution slot schema=$runtime_schema_agent_report name="execution" kind="string" required=true order=1
+@runtime_schema_agent_report_status slot schema=$runtime_schema_agent_report name="status" kind="string" required=true order=2
+@runtime_schema_agent_report_steps slot schema=$runtime_schema_agent_report name="steps" kind="number" required=true order=3
+@runtime_schema_agent_report_plans slot schema=$runtime_schema_agent_report name="plans" kind="number" required=true order=4
+@runtime_schema_agent_report_observations slot schema=$runtime_schema_agent_report name="observations" kind="number" required=true order=5
+@runtime_schema_agent_report_beliefRevision slot schema=$runtime_schema_agent_report name="beliefRevision" kind="number" required=true order=6
+@runtime_schema_agent_report_detail slot schema=$runtime_schema_agent_report name="detail" kind="string" required=true order=7

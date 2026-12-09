@@ -1,0 +1,5 @@
+@normal workspace.case title="Descoperă proprietarul și abonamentul, deduce eligibilitatea și activează" folder="01_normal" maxSteps=20 expected="solved"
+@already workspace.case title="Scop satisfăcut de o stare activă confirmată" folder="02_already_active" maxSteps=20 expected="solved"
+@ineligible workspace.case title="Abonamentul basic nu justifică activarea" folder="03_ineligible" maxSteps=20 expected="blocked"
+@conflict workspace.case title="Schimbarea proprietarului invalidează eligibilitatea și cere o nouă verificare" folder="04_conflict" maxSteps=20 expected="solved"
+@uncertain workspace.case title="Activare aplicată, răspuns pierdut și confirmare prin registru" folder="05_uncertain" maxSteps=20 expected="solved"

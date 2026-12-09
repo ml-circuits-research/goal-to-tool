@@ -1,0 +1,2 @@
+@observation semantic-goal.info concept="tool-result" name="demo_03_write_missing_directory_operation_1" property="ok" agent="path.parent" given=$observation_fact_1
+@observation_fact_1 semantic-goal.info concept="parent" theme="/nested/out/result.txt" location="/nested/out"

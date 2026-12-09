@@ -1,0 +1,1 @@
+@report agent.report execution="demo_17_reject_task_observation" status="invalid_observation" steps=2 plans=2 observations=2 beliefRevision=2 detail="Expected a tool-result semantic observation root"

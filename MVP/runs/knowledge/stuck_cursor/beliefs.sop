@@ -1,0 +1,2 @@
+@observation semantic-goal.info concept="tool-result" name="knowledge_stuck_cursor_final" property="invalid_observation" agent="agent.memory" given=$observation_fact_1
+@observation_fact_1 semantic-goal.info concept="item" property="red" theme="old-item"

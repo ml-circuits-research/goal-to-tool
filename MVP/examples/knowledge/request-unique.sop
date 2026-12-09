@@ -1,0 +1,4 @@
+@task semantic-goal.task concept="answer" agent=assistant theme=$query given=$complete given=$page
+@query semantic-goal.query concept="item" property="red" theme=asked
+@complete semantic-goal.preference concept="knowledge" property="coverage" theme="complete" topic=$query
+@page semantic-goal.preference concept="retrieval" property="page-size" quantity=2

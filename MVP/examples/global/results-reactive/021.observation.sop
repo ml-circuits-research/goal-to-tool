@@ -1,0 +1,2 @@
+@observation semantic-goal.info concept="tool-result" name="global_reactive_operation_22" property="ok" agent="service.stop" given=$observation_fact_1
+@observation_fact_1 semantic-goal.info concept="service" property="stopped" theme="api"

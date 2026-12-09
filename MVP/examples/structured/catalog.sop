@@ -1,0 +1,47 @@
+@mode type.spec name="ExecutionMode" kind="scalar" base="string"
+@safe type.enum of=$mode value="safe"
+@fast type.enum of=$mode value="fast"
+@module type.spec name="ModuleName" kind="scalar" base="string"
+@search type.enum of=$module value="search"
+@cache type.enum of=$module value="cache"
+@audit type.enum of=$module value="audit"
+@modules type.spec name="Modules" kind="list" item="ModuleName" minimum=1 maximum=6
+@retries type.spec name="RetryCount" kind="scalar" base="integer" minimum=0 maximum=3
+@timeout type.spec name="TimeoutSeconds" kind="scalar" base="number" minimum=0.1 maximum=10
+@limits type.spec name="ExecutionLimits" kind="record" closed=true
+@limits_retries type.field of=$limits name="retries" datatype="RetryCount" required=true
+@limits_timeout type.field of=$limits name="timeout" datatype="TimeoutSeconds" required=true
+@settings type.spec name="Settings" kind="record" closed=true
+@settings_workspace type.field of=$settings name="workspace" datatype="path" required=true
+@settings_mode type.field of=$settings name="mode" datatype="ExecutionMode" required=true
+@settings_modules type.field of=$settings name="modules" datatype="Modules" required=true
+@settings_limits type.field of=$settings name="limits" datatype="ExecutionLimits" required=true
+
+@validated_fact fact.spec concept="settings-validated" mode="derived"
+@validated_input fact.slot fact=$validated_fact role="theme" datatype="Settings" required=true
+@validated_output fact.slot fact=$validated_fact role="property" datatype="Settings" required=true
+@validated_key fact.key fact=$validated_fact role="theme" order=1
+@applied_fact fact.spec concept="settings-applied" mode="receipt"
+@applied_input fact.slot fact=$applied_fact role="theme" datatype="Settings" required=true
+@applied_output fact.slot fact=$applied_fact role="property" datatype="Settings" required=true
+
+@validate tool.spec name="settings.validate" handler="settings.validate" kind="pure" cost=1 retries=0 idempotent=true description="Validate typed settings and produce a canonical list of unique module names."
+@validate_input tool.param tool=$validate name="input" variable=?original datatype="Settings" required=true
+@validate_output tool.output tool=$validate name="settings" variable=?canonical datatype="Settings" scope="call"
+@validated sg.pattern concept="settings-validated" theme=?original property=?canonical
+@validate_provide tool.provide tool=$validate pattern=$validated
+@validate_ok tool.outcome tool=$validate name="ok" action="continue" applied="none"
+@validate_observed tool.observe outcome=$validate_ok pattern=$validated required=true
+
+@apply tool.spec name="settings.apply" handler="settings.apply" kind="write" cost=1 retries=0 idempotent=true description="Apply the canonical settings to the simulated application and confirm their source."
+@apply_original tool.param tool=$apply name="original" variable=?original datatype="Settings" required=true
+@apply_settings tool.param tool=$apply name="settings" variable=?canonical datatype="Settings" required=true
+@apply_need tool.need tool=$apply order=1 pattern=$validated
+@applied sg.pattern concept="settings-applied" theme=?original property=?canonical
+@apply_provide tool.provide tool=$apply pattern=$applied
+@apply_ok tool.outcome tool=$apply name="ok" action="continue" applied="yes"
+@apply_observed tool.observe outcome=$apply_ok pattern=$applied required=true
+
+@configure goal.intent concept="configure"
+@configured sg.pattern concept="settings-applied" theme=?theme
+@configure_want goal.want intent=$configure order=1 pattern=$configured

@@ -1,0 +1,4 @@
+@observation semantic-goal.info concept="tool-result" name="demo_13_copy_version_conflict_operation_2" property="conflict" agent="fs.copy" given=$observation_fact_1 given=$observation_fact_2
+@observation_fact_1 semantic-goal.info concept="content" property=$observation_value_1 quantity=2 theme="/docs/source.txt"
+@observation_fact_2 semantic-goal.info concept="problem" property="conflict" theme="/docs/source.txt"
+@observation_value_1 semantic-goal.attachment concept="text" text="approved version\n"

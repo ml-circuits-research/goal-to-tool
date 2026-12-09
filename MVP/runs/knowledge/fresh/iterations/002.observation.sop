@@ -1,0 +1,3 @@
+@observation semantic-goal.info concept="tool-result" name="knowledge_fresh_operation_2" property="ok" agent="answer.render" given=$observation_fact_1
+@observation_fact_1 semantic-goal.info concept="answer" property=$observation_value_1 theme="drill"
+@observation_value_1 semantic-goal.attachment concept="text" text="Found: drill."

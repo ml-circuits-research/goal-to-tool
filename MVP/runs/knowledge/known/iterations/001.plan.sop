@@ -1,0 +1,4 @@
+@plan_0 agent.plan execution="knowledge_known" revision=0 beliefRevision=1 complete=true cost=0.1 reason="achieve_task"
+@p0_call_1 agent.call plan=$plan_0 tool="answer.render" contract="render" ready=true selected=true operation="knowledge_known_operation_1"
+@p0_call_1_arg_value agent.argument call=$p0_call_1 name="value" value="old-item"
+@p0_call_1_output_text agent.output call=$p0_call_1 name="text" datatype="text"

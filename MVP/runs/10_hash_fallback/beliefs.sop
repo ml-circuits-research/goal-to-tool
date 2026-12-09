@@ -1,0 +1,8 @@
+@observation semantic-goal.info concept="tool-result" name="demo_10_hash_fallback_final" property="solved" agent="agent.memory" given=$observation_fact_1 given=$observation_fact_2 given=$observation_fact_3 given=$observation_fact_4 given=$observation_fact_5 given=$observation_fact_6 given=$observation_fact_7
+@observation_fact_1 semantic-goal.info concept="directory" location="/"
+@observation_fact_2 semantic-goal.info concept="directory" location="/docs"
+@observation_fact_3 semantic-goal.info concept="exists" theme="/docs/input.txt"
+@observation_fact_4 semantic-goal.info concept="file" name="input.txt" location="/docs/input.txt"
+@observation_fact_5 semantic-goal.info concept="content" property="abc" quantity=1 theme="/docs/input.txt"
+@observation_fact_6 semantic-goal.info concept="problem" property="unavailable" theme="/docs/input.txt"
+@observation_fact_7 semantic-goal.info concept="digest" property="ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad" theme="/docs/input.txt"

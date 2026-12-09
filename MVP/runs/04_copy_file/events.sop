@@ -1,0 +1,13 @@
+@event_1 agent.event order=1 kind="planned" iteration=0 operation="demo_04_copy_file_operation_1" tool="fs.stat" beliefRevision=1 detail="observation_frontier"
+@event_2 agent.event order=2 kind="invoked" iteration=0 operation="demo_04_copy_file_operation_1" tool="fs.stat"
+@event_3 agent.event order=3 kind="observed" iteration=0 operation="demo_04_copy_file_operation_1" tool="fs.stat" outcome="ok" added=2 removed=0 beliefRevision=2
+@event_4 agent.event order=4 kind="planned" iteration=1 operation="demo_04_copy_file_operation_2" tool="fs.read" beliefRevision=2 detail="observation_frontier"
+@event_5 agent.event order=5 kind="invoked" iteration=1 operation="demo_04_copy_file_operation_2" tool="fs.read"
+@event_6 agent.event order=6 kind="observed" iteration=1 operation="demo_04_copy_file_operation_2" tool="fs.read" outcome="ok" added=1 removed=0 beliefRevision=3
+@event_7 agent.event order=7 kind="planned" iteration=2 operation="demo_04_copy_file_operation_3" tool="path.parent" beliefRevision=3 detail="observation_frontier"
+@event_8 agent.event order=8 kind="invoked" iteration=2 operation="demo_04_copy_file_operation_3" tool="path.parent"
+@event_9 agent.event order=9 kind="observed" iteration=2 operation="demo_04_copy_file_operation_3" tool="path.parent" outcome="ok" added=1 removed=0 beliefRevision=4
+@event_10 agent.event order=10 kind="planned" iteration=3 operation="demo_04_copy_file_operation_4" tool="fs.copy" beliefRevision=4 detail="observation_frontier"
+@event_11 agent.event order=11 kind="invoked" iteration=3 operation="demo_04_copy_file_operation_4" tool="fs.copy"
+@event_12 agent.event order=12 kind="observed" iteration=3 operation="demo_04_copy_file_operation_4" tool="fs.copy" outcome="ok" added=4 removed=0 beliefRevision=5
+@event_13 agent.event order=13 kind="finished" iteration=4 beliefRevision=5

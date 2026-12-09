@@ -1,0 +1,7 @@
+@restart_result schema name="restart.result" closed=true
+@restart_result_first_exit slot schema=$restart_result name="firstExit" kind="number" required=true order=1
+@restart_result_status slot schema=$restart_result name="status" kind="string" required=true order=2
+@restart_result_effects slot schema=$restart_result name="effects" kind="number" required=true order=3
+@restart_result_calls slot schema=$restart_result name="calls" kind="number" required=true order=4
+@restart_result_pending_generation slot schema=$restart_result name="pendingGeneration" kind="number" required=true order=5
+@restart_result_original_operation slot schema=$restart_result name="originalOperation" kind="string" required=true order=6

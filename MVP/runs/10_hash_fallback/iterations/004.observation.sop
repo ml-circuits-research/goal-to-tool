@@ -1,0 +1,2 @@
+@observation semantic-goal.info concept="tool-result" name="demo_10_hash_fallback_operation_4" property="ok" agent="cmd.hash.local" given=$observation_fact_1
+@observation_fact_1 semantic-goal.info concept="digest" property="ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad" theme="/docs/input.txt"

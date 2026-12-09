@@ -1,0 +1,2 @@
+@observation semantic-goal.info concept="tool-result" name="workspace_04_conflict_operation_6" property="ok" agent="workspace.activate" given=$observation_fact_1
+@observation_fact_1 semantic-goal.info concept="workspace" property="active" quantity=3 theme="workspace-17" possessor="account-8"

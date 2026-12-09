@@ -1,0 +1,5 @@
+@plan_2 agent.plan execution="demo_16_unresolved_write_outcome" revision=2 beliefRevision=2 complete=true cost=1 reason="reconcile"
+@p2_call_1 agent.call plan=$plan_2 tool="operation.status" contract="operation_status" ready=true selected=true operation="demo_16_unresolved_write_outcome_operation_3"
+@p2_call_1_arg_operation agent.argument call=$p2_call_1 name="operation" value="demo_16_unresolved_write_outcome_operation_2"
+@p2_call_1_output_observed agent.output call=$p2_call_1 name="observed" datatype="string"
+@p2_call_1_output_sign agent.output call=$p2_call_1 name="sign" datatype="string"

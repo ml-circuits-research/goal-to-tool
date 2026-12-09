@@ -1,0 +1,8 @@
+@plan_0 agent.plan execution="demo_18_missing_file" revision=0 beliefRevision=1 complete=true cost=1.5 reason="achieve_task"
+@p0_call_1 agent.call plan=$plan_0 tool="fs.stat" contract="fs_stat" ready=true selected=true operation="demo_18_missing_file_operation_1"
+@p0_call_1_arg_path agent.argument call=$p0_call_1 name="path" value="/docs/absent.txt"
+@p0_call_2 agent.call plan=$plan_0 tool="fs.read" contract="fs_read" ready=false selected=false
+@p0_call_2_arg_path agent.argument call=$p0_call_2 name="path" value="/docs/absent.txt"
+@p0_call_2_output_text agent.output call=$p0_call_2 name="text" datatype="text"
+@p0_call_2_output_version agent.output call=$p0_call_2 name="version" datatype="integer"
+@p0_call_2_depends_0 agent.dependency before=$p0_call_1 after=$p0_call_2

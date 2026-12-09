@@ -1,0 +1,2 @@
+@task semantic-goal.task concept="answer" agent=assistant theme=$query
+@query semantic-goal.query concept="item" property="red" theme=asked

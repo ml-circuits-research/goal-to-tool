@@ -1,0 +1,7 @@
+@plan_35 agent.plan execution="global_reactive" revision=35 beliefRevision=36 complete=true cost=2 reason="achieve_task"
+@p35_call_1 agent.call plan=$plan_35 tool="service.stop" contract="stop" ready=true selected=true operation="global_reactive_operation_36"
+@p35_call_1_arg_service agent.argument call=$p35_call_1 name="service" value="api"
+@p35_call_2 agent.call plan=$plan_35 tool="database.migrate" contract="migrate" ready=false selected=false
+@p35_call_2_arg_service agent.argument call=$p35_call_2 name="service" value="api"
+@p35_call_2_arg_database agent.argument call=$p35_call_2 name="database" value="db"
+@p35_call_2_depends_0 agent.dependency before=$p35_call_1 after=$p35_call_2

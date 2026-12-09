@@ -1,0 +1,16 @@
+@event_1 agent.event order=1 kind="planned" iteration=0 operation="workspace_05_uncertain_operation_1" tool="workspace.inspect" beliefRevision=0 detail="observation_frontier"
+@event_2 agent.event order=2 kind="invoked" iteration=0 operation="workspace_05_uncertain_operation_1" tool="workspace.inspect"
+@event_3 agent.event order=3 kind="observed" iteration=0 operation="workspace_05_uncertain_operation_1" tool="workspace.inspect" outcome="ok" added=1 removed=0 beliefRevision=1
+@event_4 agent.event order=4 kind="planned" iteration=1 operation="workspace_05_uncertain_operation_2" tool="account.inspect" beliefRevision=1 detail="observation_frontier"
+@event_5 agent.event order=5 kind="invoked" iteration=1 operation="workspace_05_uncertain_operation_2" tool="account.inspect"
+@event_6 agent.event order=6 kind="observed" iteration=1 operation="workspace_05_uncertain_operation_2" tool="account.inspect" outcome="ok" added=1 removed=0 beliefRevision=2
+@event_7 agent.event order=7 kind="inferred" iteration=1 added=1 beliefRevision=3
+@event_8 agent.event order=8 kind="planned" iteration=2 operation="workspace_05_uncertain_operation_3" tool="workspace.activate" beliefRevision=3 detail="observation_frontier"
+@event_9 agent.event order=9 kind="invoked" iteration=2 operation="workspace_05_uncertain_operation_3" tool="workspace.activate"
+@event_10 agent.event order=10 kind="observed" iteration=2 operation="workspace_05_uncertain_operation_3" tool="workspace.activate" outcome="uncertain" added=0 removed=0 beliefRevision=3
+@event_11 agent.event order=11 kind="planned" iteration=3 operation="workspace_05_uncertain_operation_4" tool="operation.status" beliefRevision=3 detail="reconciliation"
+@event_12 agent.event order=12 kind="invoked" iteration=3 operation="workspace_05_uncertain_operation_4" tool="operation.status"
+@event_13 agent.event order=13 kind="reconciled" iteration=3 operation="workspace_05_uncertain_operation_4" tool="operation.status" detail="workspace_05_uncertain_operation_3"
+@event_14 agent.event order=14 kind="observed" iteration=3 operation="workspace_05_uncertain_operation_4" tool="operation.status" outcome="ok" added=2 removed=2 beliefRevision=4
+@event_15 agent.event order=15 kind="inferred" iteration=3 added=1 beliefRevision=5
+@event_16 agent.event order=16 kind="finished" iteration=4 beliefRevision=5

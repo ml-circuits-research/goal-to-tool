@@ -1,0 +1,7 @@
+@plan_3 agent.plan execution="workspace_05_uncertain" revision=3 beliefRevision=3 complete=true cost=0.2 reason="reconcile"
+@p3_call_1 agent.call plan=$plan_3 tool="operation.status" contract="status" ready=true selected=true operation="workspace_05_uncertain_operation_4"
+@p3_call_1_arg_operation agent.argument call=$p3_call_1 name="operation" value="workspace_05_uncertain_operation_3"
+@p3_call_1_output_resource agent.output call=$p3_call_1 name="resource" datatype="string"
+@p3_call_1_output_status agent.output call=$p3_call_1 name="status" datatype="string"
+@p3_call_1_output_version agent.output call=$p3_call_1 name="version" datatype="integer"
+@p3_call_1_output_owner agent.output call=$p3_call_1 name="owner" datatype="string"

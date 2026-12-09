@@ -1,0 +1,4 @@
+@observation semantic-goal.info concept="tool-result" name="global_global_final" property="solved" agent="agent.memory" given=$observation_fact_1 given=$observation_fact_2 given=$observation_fact_3
+@observation_fact_1 semantic-goal.info concept="database" property="migrated" theme="db"
+@observation_fact_2 semantic-goal.info concept="service" property="running" theme="api"
+@observation_fact_3 semantic-goal.info concept="deployment-ready" theme="api" instrument="db"

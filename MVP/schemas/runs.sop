@@ -1,0 +1,12 @@
+# run-report profile 3.0.0
+@runs_schema_simulation_result schema name="simulation.result" closed=true
+@runs_schema_simulation_result_folder slot schema=$runs_schema_simulation_result name="folder" kind="string" required=true order=1
+@runs_schema_simulation_result_title slot schema=$runs_schema_simulation_result name="title" kind="string" required=true order=2
+@runs_schema_simulation_result_expected slot schema=$runs_schema_simulation_result name="expected" kind="string" required=true order=3
+@runs_schema_simulation_result_status slot schema=$runs_schema_simulation_result name="status" kind="string" required=true order=4
+@runs_schema_simulation_result_statusMatches slot schema=$runs_schema_simulation_result name="statusMatches" kind="boolean" required=true order=5
+@runs_schema_simulation_result_calls slot schema=$runs_schema_simulation_result name="calls" kind="number" required=true order=6
+@runs_schema_simulation_result_plans slot schema=$runs_schema_simulation_result name="plans" kind="number" required=true order=7
+@runs_schema_simulation_result_observations slot schema=$runs_schema_simulation_result name="observations" kind="number" required=true order=8
+@runs_schema_simulation_result_mutations slot schema=$runs_schema_simulation_result name="mutations" kind="number" required=true order=9
+@runs_schema_simulation_result_milliseconds slot schema=$runs_schema_simulation_result name="milliseconds" kind="number" required=true order=10

@@ -1,0 +1,7 @@
+@event_1 agent.event order=1 kind="planned" iteration=0 operation="durable_demo_operation_1" tool="resource.enable" beliefRevision=0 detail="observation_frontier"
+@event_2 agent.event order=2 kind="resumed" iteration=1 detail="checkpoint generation 1"
+@event_3 agent.event order=3 kind="planned" iteration=1 operation="durable_demo_operation_2" tool="operation.inspect" beliefRevision=0 detail="reconciliation"
+@event_4 agent.event order=4 kind="invoked" iteration=1 operation="durable_demo_operation_2" tool="operation.inspect"
+@event_5 agent.event order=5 kind="reconciled" iteration=1 operation="durable_demo_operation_2" tool="operation.inspect" detail="durable_demo_operation_1"
+@event_6 agent.event order=6 kind="observed" iteration=1 operation="durable_demo_operation_2" tool="operation.inspect" outcome="ok" added=2 removed=0 beliefRevision=1
+@event_7 agent.event order=7 kind="finished" iteration=2 beliefRevision=1

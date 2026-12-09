@@ -1,0 +1,4 @@
+@plan_4 agent.plan execution="demo_05_move_file" revision=4 beliefRevision=5 complete=true cost=1 reason="achieve_task"
+@p4_call_1 agent.call plan=$plan_4 tool="fs.delete" contract="fs_delete" ready=true selected=true operation="demo_05_move_file_operation_5"
+@p4_call_1_arg_path agent.argument call=$p4_call_1 name="path" value="/docs/source.txt"
+@p4_call_1_arg_version agent.argument call=$p4_call_1 name="version" value=1

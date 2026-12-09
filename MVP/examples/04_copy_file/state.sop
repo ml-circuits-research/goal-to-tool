@@ -1,0 +1,3 @@
+@directory_0 simulation.directory path="/"
+@directory_1 simulation.directory path="/docs"
+@file_0 simulation.file path="/docs/source.txt" text="source payload\n" version=1

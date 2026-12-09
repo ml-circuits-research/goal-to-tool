@@ -1,0 +1,128 @@
+@pattern_1 agent.pattern concept="item" property="red" theme="old-item" polarity="positive"
+@known_fact_1 agent.fact name="fact_1" active=false mode="state" revision=1 pattern=$pattern_1 observedAt=1796709600000 source="inventory"
+@pattern_2 agent.pattern concept="item" property="red" theme="drill" polarity="positive"
+@known_fact_2 agent.fact name="fact_2" active=false mode="state" revision=2 pattern=$pattern_2 observedAt=1796796000000 source="inventory"
+@pattern_3 agent.pattern concept="item" property="red" theme="hammer" polarity="positive"
+@known_fact_3 agent.fact name="fact_3" active=false mode="state" revision=2 pattern=$pattern_3 observedAt=1796796000000 source="inventory"
+@pattern_4 agent.pattern concept="item" property="red" theme="axe" polarity="positive"
+@known_fact_4 agent.fact name="fact_4" active=true mode="state" revision=4 pattern=$pattern_4 observedAt=1796796000000 source="inventory"
+@pattern_5 agent.pattern concept="item" property="red" theme="drill" polarity="positive"
+@known_fact_5 agent.fact name="fact_5" active=true mode="state" revision=4 pattern=$pattern_5 observedAt=1796796000000 source="inventory"
+@pattern_6 agent.pattern concept="item" property="red" theme="hammer" polarity="positive"
+@known_fact_6 agent.fact name="fact_6" active=true mode="state" revision=5 pattern=$pattern_6 observedAt=1796796000000 source="inventory"
+@pattern_7 agent.pattern concept="item" property="red" theme="saw" polarity="positive"
+@known_fact_7 agent.fact name="fact_7" active=true mode="state" revision=5 pattern=$pattern_7 observedAt=1796796000000 source="inventory"
+@pattern_8 agent.pattern concept="answer" property="Found: axe, drill, hammer, saw." theme=$progress_value_1 polarity="positive"
+@known_fact_8 agent.fact name="fact_8" active=true mode="derived" revision=6 pattern=$pattern_8 observedAt=1796796000000 source="answer.render"
+@pattern_10 agent.pattern concept="item" polarity="positive" property="red" theme=?v_1
+@assessment_9 agent.assessment iteration=0 beliefRevision=1 root="task" concept="answer" status="pending" reason="complete_query" goal=$pattern_10
+@obligation_11 agent.obligation assessment=$assessment_9 source="task" kind="task" concept="answer" state="unbound"
+@pattern_14 agent.pattern concept="item" polarity="positive" property="red"
+@obligation_12 agent.obligation assessment=$assessment_9 source="query" kind="query" concept="item" state="missing" parent=$obligation_11 relation="theme" pattern=$pattern_14 candidates=1
+@obligation_13 agent.obligation assessment=$assessment_9 source="task.want_1" kind="want" concept="answer" state="unbound" parent=$obligation_11 relation="want"
+@pattern_16 agent.pattern concept="item" polarity="positive" property="red" theme=?v_1
+@proof_15 agent.proof assessment=$assessment_9 kind="tool" pattern=$pattern_16 provider="scan" call="p0_call_1" selected=true cost=1
+@pattern_18 agent.pattern concept="item" polarity="positive" property="red" theme=?v_1
+@assessment_17 agent.assessment iteration=1 beliefRevision=2 root="task" concept="answer" status="pending" reason="complete_query" goal=$pattern_18
+@obligation_19 agent.obligation assessment=$assessment_17 source="task" kind="task" concept="answer" state="unbound"
+@pattern_22 agent.pattern concept="item" polarity="positive" property="red"
+@obligation_20 agent.obligation assessment=$assessment_17 source="query" kind="query" concept="item" state="missing" parent=$obligation_19 relation="theme" pattern=$pattern_22 candidates=3
+@obligation_21 agent.obligation assessment=$assessment_17 source="task.want_1" kind="want" concept="answer" state="unbound" parent=$obligation_19 relation="want"
+@pattern_24 agent.pattern concept="item" polarity="positive" property="red" theme=?v_1
+@proof_23 agent.proof assessment=$assessment_17 kind="tool" pattern=$pattern_24 provider="scan" call="p1_call_1" selected=true cost=1
+@pattern_26 agent.pattern concept="item" polarity="positive" property="red" theme=?v_1
+@assessment_25 agent.assessment iteration=2 beliefRevision=3 root="task" concept="answer" status="pending" reason="complete_query" goal=$pattern_26
+@obligation_27 agent.obligation assessment=$assessment_25 source="task" kind="task" concept="answer" state="unbound"
+@pattern_30 agent.pattern concept="item" polarity="positive" property="red"
+@obligation_28 agent.obligation assessment=$assessment_25 source="query" kind="query" concept="item" state="missing" parent=$obligation_27 relation="theme" pattern=$pattern_30 candidates=0
+@obligation_29 agent.obligation assessment=$assessment_25 source="task.want_1" kind="want" concept="answer" state="unbound" parent=$obligation_27 relation="want"
+@pattern_32 agent.pattern concept="item" polarity="positive" property="red" theme=?v_1
+@proof_31 agent.proof assessment=$assessment_25 kind="tool" pattern=$pattern_32 provider="scan" call="p2_call_1" selected=true cost=1
+@pattern_34 agent.pattern concept="item" polarity="positive" property="red" theme=?v_1
+@assessment_33 agent.assessment iteration=3 beliefRevision=4 root="task" concept="answer" status="pending" reason="complete_query" goal=$pattern_34
+@obligation_35 agent.obligation assessment=$assessment_33 source="task" kind="task" concept="answer" state="unbound"
+@pattern_38 agent.pattern concept="item" polarity="positive" property="red"
+@obligation_36 agent.obligation assessment=$assessment_33 source="query" kind="query" concept="item" state="missing" parent=$obligation_35 relation="theme" pattern=$pattern_38 candidates=2
+@obligation_37 agent.obligation assessment=$assessment_33 source="task.want_1" kind="want" concept="answer" state="unbound" parent=$obligation_35 relation="want"
+@pattern_40 agent.pattern concept="item" polarity="positive" property="red" theme=?v_1
+@proof_39 agent.proof assessment=$assessment_33 kind="tool" pattern=$pattern_40 provider="scan" call="p3_call_1" selected=true cost=1
+@pattern_42 agent.pattern concept="answer" theme=$progress_value_6 polarity="positive"
+@assessment_41 agent.assessment iteration=4 beliefRevision=5 root="task" concept="answer" status="pending" reason="achieve_task" goal=$pattern_42
+@obligation_43 agent.obligation assessment=$assessment_41 source="task" kind="task" concept="answer" state="missing"
+@pattern_46 agent.pattern concept="item" polarity="positive" property="red"
+@obligation_44 agent.obligation assessment=$assessment_41 source="query" kind="query" concept="item" state="bound" parent=$obligation_43 relation="theme" pattern=$pattern_46 value=$progress_value_11 candidates=4
+@support_47 agent.support node=$obligation_44 fact=$known_fact_4
+@support_48 agent.support node=$obligation_44 fact=$known_fact_5
+@support_49 agent.support node=$obligation_44 fact=$known_fact_6
+@support_50 agent.support node=$obligation_44 fact=$known_fact_7
+@pattern_51 agent.pattern concept="answer" theme=$progress_value_16 polarity="positive"
+@obligation_45 agent.obligation assessment=$assessment_41 source="task.want_1" kind="want" concept="answer" state="missing" parent=$obligation_43 relation="want" pattern=$pattern_51
+@pattern_53 agent.pattern concept="answer" theme=$progress_value_21 polarity="positive"
+@proof_52 agent.proof assessment=$assessment_41 kind="tool" pattern=$pattern_53 provider="render" call="p4_call_1" selected=true cost=0.1
+@assessment_54 agent.assessment iteration=5 beliefRevision=6 root="task" concept="answer" status="solved"
+@obligation_55 agent.obligation assessment=$assessment_54 source="task" kind="task" concept="answer" state="supported"
+@support_58 agent.support node=$obligation_55 fact=$known_fact_8
+@pattern_59 agent.pattern concept="item" polarity="positive" property="red"
+@obligation_56 agent.obligation assessment=$assessment_54 source="query" kind="query" concept="item" state="bound" parent=$obligation_55 relation="theme" pattern=$pattern_59 value=$progress_value_26 candidates=4
+@support_60 agent.support node=$obligation_56 fact=$known_fact_4
+@support_61 agent.support node=$obligation_56 fact=$known_fact_5
+@support_62 agent.support node=$obligation_56 fact=$known_fact_6
+@support_63 agent.support node=$obligation_56 fact=$known_fact_7
+@pattern_64 agent.pattern concept="answer" theme=$progress_value_31 polarity="positive"
+@obligation_57 agent.obligation assessment=$assessment_54 source="task.want_1" kind="want" concept="answer" state="supported" parent=$obligation_55 relation="want" pattern=$pattern_64
+@support_65 agent.support node=$obligation_57 fact=$known_fact_8
+@change_66 agent.change iteration=0 kind="confirmed" fact=$known_fact_1
+@evidence_67 agent.evidence fact=$known_fact_1 revision=1 iteration=0 source="inventory" observedAt=1796709600000
+@change_68 agent.change iteration=0 kind="confirmed" fact=$known_fact_2
+@change_69 agent.change iteration=0 kind="confirmed" fact=$known_fact_3
+@evidence_70 agent.evidence fact=$known_fact_2 revision=2 iteration=0 source="inventory" observedAt=1796796000000
+@evidence_71 agent.evidence fact=$known_fact_3 revision=2 iteration=0 source="inventory" observedAt=1796796000000
+@change_72 agent.change iteration=1 kind="invalidated" fact=$known_fact_1
+@change_73 agent.change iteration=1 kind="invalidated" fact=$known_fact_2
+@change_74 agent.change iteration=1 kind="invalidated" fact=$known_fact_3
+@change_75 agent.change iteration=2 kind="confirmed" fact=$known_fact_4
+@change_76 agent.change iteration=2 kind="confirmed" fact=$known_fact_5
+@evidence_77 agent.evidence fact=$known_fact_4 revision=4 iteration=2 source="inventory" observedAt=1796796000000
+@evidence_78 agent.evidence fact=$known_fact_5 revision=4 iteration=2 source="inventory" observedAt=1796796000000
+@change_79 agent.change iteration=3 kind="confirmed" fact=$known_fact_6
+@change_80 agent.change iteration=3 kind="confirmed" fact=$known_fact_7
+@evidence_81 agent.evidence fact=$known_fact_6 revision=5 iteration=3 source="inventory" observedAt=1796796000000
+@evidence_82 agent.evidence fact=$known_fact_7 revision=5 iteration=3 source="inventory" observedAt=1796796000000
+@change_83 agent.change iteration=4 kind="confirmed" fact=$known_fact_8
+@evidence_84 agent.evidence fact=$known_fact_8 revision=6 iteration=4 source="answer.render" observedAt=1796796000000
+@completion agent.completion execution="knowledge_changed" status="solved" detail=""
+@progress_value_1 semantic-goal.info concept="value-list" quantity=4 theme=$progress_value_2 theme=$progress_value_3 theme=$progress_value_4 theme=$progress_value_5
+@progress_value_2 semantic-goal.info concept="value-item" quantity=1 theme="axe"
+@progress_value_3 semantic-goal.info concept="value-item" quantity=2 theme="drill"
+@progress_value_4 semantic-goal.info concept="value-item" quantity=3 theme="hammer"
+@progress_value_5 semantic-goal.info concept="value-item" quantity=4 theme="saw"
+@progress_value_6 semantic-goal.info concept="value-list" quantity=4 theme=$progress_value_7 theme=$progress_value_8 theme=$progress_value_9 theme=$progress_value_10
+@progress_value_7 semantic-goal.info concept="value-item" quantity=1 theme="axe"
+@progress_value_8 semantic-goal.info concept="value-item" quantity=2 theme="drill"
+@progress_value_9 semantic-goal.info concept="value-item" quantity=3 theme="hammer"
+@progress_value_10 semantic-goal.info concept="value-item" quantity=4 theme="saw"
+@progress_value_11 semantic-goal.info concept="value-list" quantity=4 theme=$progress_value_12 theme=$progress_value_13 theme=$progress_value_14 theme=$progress_value_15
+@progress_value_12 semantic-goal.info concept="value-item" quantity=1 theme="axe"
+@progress_value_13 semantic-goal.info concept="value-item" quantity=2 theme="drill"
+@progress_value_14 semantic-goal.info concept="value-item" quantity=3 theme="hammer"
+@progress_value_15 semantic-goal.info concept="value-item" quantity=4 theme="saw"
+@progress_value_16 semantic-goal.info concept="value-list" quantity=4 theme=$progress_value_17 theme=$progress_value_18 theme=$progress_value_19 theme=$progress_value_20
+@progress_value_17 semantic-goal.info concept="value-item" quantity=1 theme="axe"
+@progress_value_18 semantic-goal.info concept="value-item" quantity=2 theme="drill"
+@progress_value_19 semantic-goal.info concept="value-item" quantity=3 theme="hammer"
+@progress_value_20 semantic-goal.info concept="value-item" quantity=4 theme="saw"
+@progress_value_21 semantic-goal.info concept="value-list" quantity=4 theme=$progress_value_22 theme=$progress_value_23 theme=$progress_value_24 theme=$progress_value_25
+@progress_value_22 semantic-goal.info concept="value-item" quantity=1 theme="axe"
+@progress_value_23 semantic-goal.info concept="value-item" quantity=2 theme="drill"
+@progress_value_24 semantic-goal.info concept="value-item" quantity=3 theme="hammer"
+@progress_value_25 semantic-goal.info concept="value-item" quantity=4 theme="saw"
+@progress_value_26 semantic-goal.info concept="value-list" quantity=4 theme=$progress_value_27 theme=$progress_value_28 theme=$progress_value_29 theme=$progress_value_30
+@progress_value_27 semantic-goal.info concept="value-item" quantity=1 theme="axe"
+@progress_value_28 semantic-goal.info concept="value-item" quantity=2 theme="drill"
+@progress_value_29 semantic-goal.info concept="value-item" quantity=3 theme="hammer"
+@progress_value_30 semantic-goal.info concept="value-item" quantity=4 theme="saw"
+@progress_value_31 semantic-goal.info concept="value-list" quantity=4 theme=$progress_value_32 theme=$progress_value_33 theme=$progress_value_34 theme=$progress_value_35
+@progress_value_32 semantic-goal.info concept="value-item" quantity=1 theme="axe"
+@progress_value_33 semantic-goal.info concept="value-item" quantity=2 theme="drill"
+@progress_value_34 semantic-goal.info concept="value-item" quantity=3 theme="hammer"
+@progress_value_35 semantic-goal.info concept="value-item" quantity=4 theme="saw"

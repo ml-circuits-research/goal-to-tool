@@ -1,0 +1,2 @@
+@observation semantic-goal.info concept="tool-result" name="global_global_operation_1" property="ok" agent="database.migrate" given=$observation_fact_1
+@observation_fact_1 semantic-goal.info concept="database" property="migrated" theme="db"

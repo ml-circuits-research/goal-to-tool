@@ -1,0 +1,122 @@
+# Canonical facts: current API snapshots, derived eligibility, historical receipts.
+@workspace fact.spec concept="workspace" mode="state" description="Observed workspace snapshot; quantity is its optimistic concurrency version."
+@workspace_id fact.slot fact=$workspace role="theme" datatype="string" required=true
+@workspace_status fact.slot fact=$workspace role="property" datatype="string" required=true
+@workspace_version fact.slot fact=$workspace role="quantity" datatype="integer" required=true
+@workspace_owner fact.slot fact=$workspace role="possessor" datatype="string" required=true
+@workspace_key fact.key fact=$workspace role="theme" order=1
+@subscription fact.spec concept="subscription" mode="state" description="Observed account plan; quantity is the account version."
+@subscription_id fact.slot fact=$subscription role="theme" datatype="string" required=true
+@subscription_plan fact.slot fact=$subscription role="property" datatype="string" required=true
+@subscription_version fact.slot fact=$subscription role="quantity" datatype="integer" required=true
+@subscription_key fact.key fact=$subscription role="theme" order=1
+@eligible fact.spec concept="eligible" mode="derived" description="Activation eligibility inferred from the current owner and its subscription."
+@eligible_id fact.slot fact=$eligible role="theme" datatype="string" required=true
+@eligible_purpose fact.slot fact=$eligible role="purpose" datatype="string" required=true
+@eligible_key fact.key fact=$eligible role="theme" order=1
+@problem fact.spec concept="problem" mode="receipt" description="Observed operation failure; it does not establish a desired state."
+@problem_id fact.slot fact=$problem role="theme" datatype="string" required=true
+@problem_code fact.slot fact=$problem role="property" datatype="string" required=true
+@operation fact.spec concept="operation" mode="receipt" description="Confirmation tied to the original operation identity."
+@operation_id fact.slot fact=$operation role="theme" datatype="string" required=true
+@operation_status fact.slot fact=$operation role="property" datatype="string" required=true
+
+# Task meaning: the workspace must be observed active.
+@activate_intent goal.intent concept="activate" description="Ensure that the specified workspace is active."
+@activate_wanted sg.pattern concept="workspace" theme=?theme property="active"
+@activate_want goal.want intent=$activate_intent order=1 pattern=$activate_wanted
+
+# Auxiliary knowledge. Applying this rule performs no API request or world mutation.
+@pro_eligibility rule.spec name="pro-owner-can-activate"
+@rule_owner sg.pattern concept="workspace" theme=?resource possessor=?account
+@rule_subscription sg.pattern concept="subscription" theme=?account property="pro"
+@rule_eligible sg.pattern concept="eligible" theme=?resource purpose="activate"
+@eligibility_owner rule.when rule=$pro_eligibility order=1 pattern=$rule_owner
+@eligibility_subscription rule.when rule=$pro_eligibility order=2 pattern=$rule_subscription
+@eligibility_result rule.then rule=$pro_eligibility pattern=$rule_eligible
+
+# Resource inspection supplies unknown owner, status, and revision.
+@inspect tool.spec name="workspace.inspect" handler="workspace.inspect" kind="read" cost=0.2 retries=0 idempotent=true description="Read one API resource snapshot by workspace ID."
+@inspect_resource tool.param tool=$inspect name="resource" variable=?resource datatype="string" required=true
+@inspect_status tool.output tool=$inspect name="status" variable=?status datatype="string"
+@inspect_version tool.output tool=$inspect name="version" variable=?version datatype="integer"
+@inspect_owner tool.output tool=$inspect name="owner" variable=?owner datatype="string"
+@inspect_snapshot sg.pattern concept="workspace" theme=?resource property=?status quantity=?version possessor=?owner
+@inspect_selector sg.pattern concept="workspace" theme=?resource
+@inspect_problem sg.pattern concept="problem" theme=?resource
+@inspect_provide tool.provide tool=$inspect pattern=$inspect_snapshot
+@inspect_ok tool.outcome tool=$inspect name="ok" action="continue" applied="none"
+@inspect_observed tool.observe outcome=$inspect_ok pattern=$inspect_snapshot required=true
+@inspect_missing tool.outcome tool=$inspect name="missing" action="stop" applied="none"
+@inspect_missing_observed tool.observe outcome=$inspect_missing pattern=$inspect_problem required=true
+@inspect_missing_invalidate tool.invalidate outcome=$inspect_missing pattern=$inspect_selector
+
+# Account inspection is discoverable through the eligibility rule's body.
+@account_inspect tool.spec name="account.inspect" handler="workspace.account.inspect" kind="read" cost=0.2 retries=0 idempotent=true description="Read the account plan and its current version."
+@account_param tool.param tool=$account_inspect name="account" variable=?account datatype="string" required=true
+@account_plan tool.output tool=$account_inspect name="plan" variable=?plan datatype="string"
+@account_version tool.output tool=$account_inspect name="version" variable=?version datatype="integer"
+@account_snapshot sg.pattern concept="subscription" theme=?account property=?plan quantity=?version
+@account_selector sg.pattern concept="subscription" theme=?account
+@account_problem sg.pattern concept="problem" theme=?account
+@account_provide tool.provide tool=$account_inspect pattern=$account_snapshot
+@account_ok tool.outcome tool=$account_inspect name="ok" action="continue" applied="none"
+@account_observed tool.observe outcome=$account_ok pattern=$account_snapshot required=true
+@account_missing tool.outcome tool=$account_inspect name="missing" action="stop" applied="none"
+@account_missing_observed tool.observe outcome=$account_missing pattern=$account_problem required=true
+@account_missing_invalidate tool.invalidate outcome=$account_missing pattern=$account_selector
+
+# Mutating API call. It checks the expected version and subscription in the actual world.
+@activate tool.spec name="workspace.activate" handler="workspace.activate" kind="write" cost=1 retries=0 idempotent=true description="Activate a draft workspace using an expected version; only pro owners qualify."
+@activate_resource tool.param tool=$activate name="resource" variable=?resource datatype="string" required=true
+@activate_version tool.param tool=$activate name="version" variable=?version datatype="integer" required=true
+@activate_owner tool.local tool=$activate variable=?owner datatype="string" description="Owner obtained from the confirmed workspace precondition."
+@activate_new_version tool.output tool=$activate name="newVersion" variable=?newVersion datatype="integer"
+@activate_observed_status tool.output tool=$activate name="observedStatus" variable=?observedStatus datatype="string"
+@activate_observed_owner tool.output tool=$activate name="observedOwner" variable=?observedOwner datatype="string"
+@activate_observed_plan tool.output tool=$activate name="observedPlan" variable=?observedPlan datatype="string"
+@activate_account_version tool.output tool=$activate name="accountVersion" variable=?accountVersion datatype="integer"
+@activate_draft sg.pattern concept="workspace" theme=?resource property="draft" quantity=?version possessor=?owner
+@activate_eligible sg.pattern concept="eligible" theme=?resource purpose="activate"
+@activate_active sg.pattern concept="workspace" theme=?resource property="active" quantity=?newVersion possessor=?owner
+@activate_changed sg.pattern concept="workspace" theme=?resource property=?observedStatus quantity=?newVersion possessor=?observedOwner
+@activate_subscription sg.pattern concept="subscription" theme=?owner property=?observedPlan quantity=?accountVersion
+@activate_selector sg.pattern concept="workspace" theme=?resource
+@activate_problem sg.pattern concept="problem" theme=?resource
+@activate_need_draft tool.need tool=$activate order=1 pattern=$activate_draft
+@activate_need_eligibility tool.need tool=$activate order=2 pattern=$activate_eligible
+@activate_provide tool.provide tool=$activate pattern=$activate_active
+@activate_ok tool.outcome tool=$activate name="ok" action="continue" applied="yes"
+@activate_ok_observed tool.observe outcome=$activate_ok pattern=$activate_active required=true
+@activate_ok_invalidate tool.invalidate outcome=$activate_ok pattern=$activate_selector
+@activate_already tool.outcome tool=$activate name="already" action="continue" applied="none"
+@activate_already_observed tool.observe outcome=$activate_already pattern=$activate_active required=true
+@activate_already_invalidate tool.invalidate outcome=$activate_already pattern=$activate_selector
+@activate_conflict tool.outcome tool=$activate name="conflict" action="continue" applied="none"
+@activate_conflict_observed tool.observe outcome=$activate_conflict pattern=$activate_changed required=true
+@activate_conflict_problem tool.observe outcome=$activate_conflict pattern=$activate_problem required=false
+@activate_conflict_invalidate tool.invalidate outcome=$activate_conflict pattern=$activate_selector
+@activate_denied tool.outcome tool=$activate name="denied" action="stop" applied="none"
+@activate_denied_subscription tool.observe outcome=$activate_denied pattern=$activate_subscription required=true
+@activate_denied_problem tool.observe outcome=$activate_denied pattern=$activate_problem required=true
+@activate_missing tool.outcome tool=$activate name="missing" action="stop" applied="none"
+@activate_missing_observed tool.observe outcome=$activate_missing pattern=$activate_problem required=true
+@activate_missing_invalidate tool.invalidate outcome=$activate_missing pattern=$activate_selector
+@activate_uncertain tool.outcome tool=$activate name="uncertain" action="reconcile" applied="unknown"
+@activate_reconcile tool.reconcile tool=$activate using=$status port="operation" receipt=$status_confirmation
+
+# Receipt lookup is invoked only by the executive, never as a goal-producing shortcut.
+@status tool.spec name="operation.status" handler="workspace.operation.status" kind="read" cost=0.2 retries=0 idempotent=true description="Read the receipt of one original activation operation."
+@status_operation tool.param tool=$status name="operation" variable=?operation datatype="string" required=true
+@status_resource tool.output tool=$status name="resource" variable=?resource datatype="string"
+@status_state tool.output tool=$status name="status" variable=?status datatype="string"
+@status_version tool.output tool=$status name="version" variable=?version datatype="integer"
+@status_owner tool.output tool=$status name="owner" variable=?owner datatype="string"
+@status_confirmation sg.pattern concept="operation" theme=?operation property="confirmed"
+@status_workspace sg.pattern concept="workspace" theme=?resource property=?status quantity=?version possessor=?owner
+@status_problem sg.pattern concept="problem" theme=?operation property="unknown"
+@status_ok tool.outcome tool=$status name="ok" action="continue" applied="none"
+@status_confirmed tool.observe outcome=$status_ok pattern=$status_confirmation required=true
+@status_result tool.observe outcome=$status_ok pattern=$status_workspace required=true
+@status_unknown tool.outcome tool=$status name="unknown" action="stop" applied="none"
+@status_unknown_observed tool.observe outcome=$status_unknown pattern=$status_problem required=true

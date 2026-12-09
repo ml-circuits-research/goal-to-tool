@@ -1,0 +1,138 @@
+@pattern_1 agent.pattern concept="workspace" property="draft" quantity=1 theme="workspace-17" possessor="account-7" polarity="positive"
+@known_fact_1 agent.fact name="fact_1" active=false mode="state" revision=1 pattern=$pattern_1 observedAt=1796801617480 source="workspace.inspect"
+@pattern_2 agent.pattern concept="subscription" property="pro" quantity=1 theme="account-7" polarity="positive"
+@known_fact_2 agent.fact name="fact_2" active=true mode="state" revision=2 pattern=$pattern_2 observedAt=1796801617485 source="account.inspect"
+@pattern_3 agent.pattern concept="eligible" theme="workspace-17" purpose="activate" polarity="positive"
+@known_fact_3 agent.fact name="fact_3" active=false mode="derived" revision=3 pattern=$pattern_3 observedAt=1796801617480 source="inference"
+@support_4 agent.support node=$known_fact_3 fact=$known_fact_1
+@support_5 agent.support node=$known_fact_3 fact=$known_fact_2
+@pattern_6 agent.pattern concept="workspace" property="draft" quantity=2 theme="workspace-17" possessor="account-8" polarity="positive"
+@known_fact_4 agent.fact name="fact_4" active=false mode="state" revision=4 pattern=$pattern_6 observedAt=1796801617493 source="workspace.inspect"
+@pattern_7 agent.pattern concept="problem" property="conflict" theme="workspace-17" polarity="positive"
+@known_fact_5 agent.fact name="fact_5" active=true mode="receipt" revision=4 pattern=$pattern_7 observedAt=1796801617490 source="workspace.activate"
+@pattern_8 agent.pattern concept="subscription" property="pro" quantity=3 theme="account-8" polarity="positive"
+@known_fact_6 agent.fact name="fact_6" active=true mode="state" revision=6 pattern=$pattern_8 observedAt=1796801617500 source="account.inspect"
+@pattern_9 agent.pattern concept="eligible" theme="workspace-17" purpose="activate" polarity="positive"
+@known_fact_7 agent.fact name="fact_7" active=false mode="derived" revision=7 pattern=$pattern_9 observedAt=1796801617493 source="inference"
+@support_10 agent.support node=$known_fact_7 fact=$known_fact_4
+@support_11 agent.support node=$known_fact_7 fact=$known_fact_6
+@pattern_12 agent.pattern concept="workspace" property="active" quantity=3 theme="workspace-17" possessor="account-8" polarity="positive"
+@known_fact_8 agent.fact name="fact_8" active=true mode="state" revision=8 pattern=$pattern_12 observedAt=1796801617503 source="workspace.activate"
+@pattern_13 agent.pattern concept="eligible" theme="workspace-17" purpose="activate" polarity="positive"
+@known_fact_9 agent.fact name="fact_9" active=true mode="derived" revision=9 pattern=$pattern_13 observedAt=1796801617500 source="inference"
+@support_14 agent.support node=$known_fact_9 fact=$known_fact_8
+@support_15 agent.support node=$known_fact_9 fact=$known_fact_6
+@pattern_17 agent.pattern concept="workspace" theme="workspace-17" property="active" polarity="positive"
+@assessment_16 agent.assessment iteration=0 beliefRevision=0 root="task" concept="activate" status="pending" reason="achieve_task" goal=$pattern_17
+@obligation_18 agent.obligation assessment=$assessment_16 source="task" kind="task" concept="activate" state="missing"
+@pattern_20 agent.pattern concept="workspace" theme="workspace-17" property="active" polarity="positive"
+@obligation_19 agent.obligation assessment=$assessment_16 source="task.want_1" kind="want" concept="workspace" state="missing" parent=$obligation_18 relation="want" pattern=$pattern_20
+@pattern_22 agent.pattern concept="workspace" theme="workspace-17" property="active" polarity="positive"
+@proof_21 agent.proof assessment=$assessment_16 kind="tool" pattern=$pattern_22 provider="inspect" call="p0_call_1" selected=true cost=0.2
+@pattern_24 agent.pattern concept="workspace" theme="workspace-17" property="active" polarity="positive"
+@assessment_23 agent.assessment iteration=1 beliefRevision=1 root="task" concept="activate" status="pending" reason="achieve_task" goal=$pattern_24
+@obligation_25 agent.obligation assessment=$assessment_23 source="task" kind="task" concept="activate" state="missing"
+@pattern_27 agent.pattern concept="workspace" theme="workspace-17" property="active" polarity="positive"
+@obligation_26 agent.obligation assessment=$assessment_23 source="task.want_1" kind="want" concept="workspace" state="missing" parent=$obligation_25 relation="want" pattern=$pattern_27
+@pattern_29 agent.pattern concept="workspace" theme="workspace-17" property="active" polarity="positive"
+@proof_28 agent.proof assessment=$assessment_23 kind="tool" pattern=$pattern_29 provider="activate" call="p1_call_2" selected=false cost=1
+@pattern_31 agent.pattern concept="workspace" theme="workspace-17" property="draft" quantity=1 possessor="account-7" polarity="positive"
+@proof_30 agent.proof assessment=$assessment_23 kind="fact" pattern=$pattern_31 parent=$proof_28
+@support_32 agent.support node=$proof_30 fact=$known_fact_1
+@pattern_34 agent.pattern concept="eligible" theme="workspace-17" purpose="activate" polarity="positive"
+@proof_33 agent.proof assessment=$assessment_23 kind="rule" pattern=$pattern_34 parent=$proof_28 provider="pro_eligibility"
+@pattern_36 agent.pattern concept="workspace" theme="workspace-17" possessor="account-7" polarity="positive"
+@proof_35 agent.proof assessment=$assessment_23 kind="fact" pattern=$pattern_36 parent=$proof_33
+@support_37 agent.support node=$proof_35 fact=$known_fact_1
+@pattern_39 agent.pattern concept="subscription" theme="account-7" property="pro" polarity="positive"
+@proof_38 agent.proof assessment=$assessment_23 kind="tool" pattern=$pattern_39 parent=$proof_33 provider="account_inspect" call="p1_call_1" selected=true cost=0.2
+@pattern_41 agent.pattern concept="workspace" theme="workspace-17" property="active" polarity="positive"
+@assessment_40 agent.assessment iteration=2 beliefRevision=3 root="task" concept="activate" status="pending" reason="achieve_task" goal=$pattern_41
+@obligation_42 agent.obligation assessment=$assessment_40 source="task" kind="task" concept="activate" state="missing"
+@pattern_44 agent.pattern concept="workspace" theme="workspace-17" property="active" polarity="positive"
+@obligation_43 agent.obligation assessment=$assessment_40 source="task.want_1" kind="want" concept="workspace" state="missing" parent=$obligation_42 relation="want" pattern=$pattern_44
+@pattern_46 agent.pattern concept="workspace" theme="workspace-17" property="active" polarity="positive"
+@proof_45 agent.proof assessment=$assessment_40 kind="tool" pattern=$pattern_46 provider="activate" call="p2_call_1" selected=true cost=1
+@pattern_48 agent.pattern concept="workspace" theme="workspace-17" property="draft" quantity=1 possessor="account-7" polarity="positive"
+@proof_47 agent.proof assessment=$assessment_40 kind="fact" pattern=$pattern_48 parent=$proof_45
+@support_49 agent.support node=$proof_47 fact=$known_fact_1
+@pattern_51 agent.pattern concept="eligible" theme="workspace-17" purpose="activate" polarity="positive"
+@proof_50 agent.proof assessment=$assessment_40 kind="fact" pattern=$pattern_51 parent=$proof_45
+@support_52 agent.support node=$proof_50 fact=$known_fact_3
+@pattern_54 agent.pattern concept="workspace" theme="workspace-17" property="active" polarity="positive"
+@assessment_53 agent.assessment iteration=3 beliefRevision=4 root="task" concept="activate" status="pending" reason="achieve_task" goal=$pattern_54
+@obligation_55 agent.obligation assessment=$assessment_53 source="task" kind="task" concept="activate" state="missing"
+@pattern_57 agent.pattern concept="workspace" theme="workspace-17" property="active" polarity="positive"
+@obligation_56 agent.obligation assessment=$assessment_53 source="task.want_1" kind="want" concept="workspace" state="missing" parent=$obligation_55 relation="want" pattern=$pattern_57
+@pattern_59 agent.pattern concept="workspace" theme="workspace-17" property="active" polarity="positive"
+@proof_58 agent.proof assessment=$assessment_53 kind="tool" pattern=$pattern_59 provider="inspect" call="p3_call_1" selected=true cost=0.2
+@pattern_61 agent.pattern concept="workspace" theme="workspace-17" property="active" polarity="positive"
+@assessment_60 agent.assessment iteration=4 beliefRevision=5 root="task" concept="activate" status="pending" reason="achieve_task" goal=$pattern_61
+@obligation_62 agent.obligation assessment=$assessment_60 source="task" kind="task" concept="activate" state="missing"
+@pattern_64 agent.pattern concept="workspace" theme="workspace-17" property="active" polarity="positive"
+@obligation_63 agent.obligation assessment=$assessment_60 source="task.want_1" kind="want" concept="workspace" state="missing" parent=$obligation_62 relation="want" pattern=$pattern_64
+@pattern_66 agent.pattern concept="workspace" theme="workspace-17" property="active" polarity="positive"
+@proof_65 agent.proof assessment=$assessment_60 kind="tool" pattern=$pattern_66 provider="activate" call="p4_call_2" selected=false cost=1
+@pattern_68 agent.pattern concept="workspace" theme="workspace-17" property="draft" quantity=2 possessor="account-8" polarity="positive"
+@proof_67 agent.proof assessment=$assessment_60 kind="fact" pattern=$pattern_68 parent=$proof_65
+@support_69 agent.support node=$proof_67 fact=$known_fact_4
+@pattern_71 agent.pattern concept="eligible" theme="workspace-17" purpose="activate" polarity="positive"
+@proof_70 agent.proof assessment=$assessment_60 kind="rule" pattern=$pattern_71 parent=$proof_65 provider="pro_eligibility"
+@pattern_73 agent.pattern concept="workspace" theme="workspace-17" possessor="account-8" polarity="positive"
+@proof_72 agent.proof assessment=$assessment_60 kind="fact" pattern=$pattern_73 parent=$proof_70
+@support_74 agent.support node=$proof_72 fact=$known_fact_4
+@pattern_76 agent.pattern concept="subscription" theme="account-8" property="pro" polarity="positive"
+@proof_75 agent.proof assessment=$assessment_60 kind="tool" pattern=$pattern_76 parent=$proof_70 provider="account_inspect" call="p4_call_1" selected=true cost=0.2
+@pattern_78 agent.pattern concept="workspace" theme="workspace-17" property="active" polarity="positive"
+@assessment_77 agent.assessment iteration=5 beliefRevision=7 root="task" concept="activate" status="pending" reason="achieve_task" goal=$pattern_78
+@obligation_79 agent.obligation assessment=$assessment_77 source="task" kind="task" concept="activate" state="missing"
+@pattern_81 agent.pattern concept="workspace" theme="workspace-17" property="active" polarity="positive"
+@obligation_80 agent.obligation assessment=$assessment_77 source="task.want_1" kind="want" concept="workspace" state="missing" parent=$obligation_79 relation="want" pattern=$pattern_81
+@pattern_83 agent.pattern concept="workspace" theme="workspace-17" property="active" polarity="positive"
+@proof_82 agent.proof assessment=$assessment_77 kind="tool" pattern=$pattern_83 provider="activate" call="p5_call_1" selected=true cost=1
+@pattern_85 agent.pattern concept="workspace" theme="workspace-17" property="draft" quantity=2 possessor="account-8" polarity="positive"
+@proof_84 agent.proof assessment=$assessment_77 kind="fact" pattern=$pattern_85 parent=$proof_82
+@support_86 agent.support node=$proof_84 fact=$known_fact_4
+@pattern_88 agent.pattern concept="eligible" theme="workspace-17" purpose="activate" polarity="positive"
+@proof_87 agent.proof assessment=$assessment_77 kind="fact" pattern=$pattern_88 parent=$proof_82
+@support_89 agent.support node=$proof_87 fact=$known_fact_7
+@assessment_90 agent.assessment iteration=6 beliefRevision=9 root="task" concept="activate" status="solved"
+@obligation_91 agent.obligation assessment=$assessment_90 source="task" kind="task" concept="activate" state="supported"
+@support_93 agent.support node=$obligation_91 fact=$known_fact_8
+@pattern_94 agent.pattern concept="workspace" theme="workspace-17" property="active" polarity="positive"
+@obligation_92 agent.obligation assessment=$assessment_90 source="task.want_1" kind="want" concept="workspace" state="supported" parent=$obligation_91 relation="want" pattern=$pattern_94
+@support_95 agent.support node=$obligation_92 fact=$known_fact_8
+@change_96 agent.change iteration=0 kind="confirmed" fact=$known_fact_1
+@evidence_97 agent.evidence fact=$known_fact_1 revision=1 iteration=0 source="workspace.inspect" observedAt=1796801617480
+@change_98 agent.change iteration=1 kind="confirmed" fact=$known_fact_2
+@evidence_99 agent.evidence fact=$known_fact_2 revision=2 iteration=1 source="account.inspect" observedAt=1796801617485
+@change_100 agent.change iteration=1 kind="confirmed" fact=$known_fact_3
+@evidence_101 agent.evidence fact=$known_fact_3 revision=3 iteration=1 source="inference" observedAt=1796801617480
+@change_102 agent.change iteration=2 kind="confirmed" fact=$known_fact_4
+@change_103 agent.change iteration=2 kind="confirmed" fact=$known_fact_5
+@change_104 agent.change iteration=2 kind="invalidated" fact=$known_fact_1
+@change_105 agent.change iteration=2 kind="invalidated" fact=$known_fact_3
+@evidence_106 agent.evidence fact=$known_fact_4 revision=4 iteration=2 source="workspace.activate" observedAt=1796801617490
+@evidence_107 agent.evidence fact=$known_fact_5 revision=4 iteration=2 source="workspace.activate" observedAt=1796801617490
+@change_108 agent.change iteration=3 kind="reobserved" fact=$known_fact_4
+@evidence_109 agent.evidence fact=$known_fact_4 revision=5 iteration=3 source="workspace.inspect" observedAt=1796801617493
+@change_110 agent.change iteration=4 kind="confirmed" fact=$known_fact_6
+@evidence_111 agent.evidence fact=$known_fact_6 revision=6 iteration=4 source="account.inspect" observedAt=1796801617500
+@change_112 agent.change iteration=4 kind="confirmed" fact=$known_fact_7
+@evidence_113 agent.evidence fact=$known_fact_7 revision=7 iteration=4 source="inference" observedAt=1796801617493
+@change_114 agent.change iteration=5 kind="confirmed" fact=$known_fact_8
+@change_115 agent.change iteration=5 kind="invalidated" fact=$known_fact_4
+@change_116 agent.change iteration=5 kind="invalidated" fact=$known_fact_7
+@evidence_117 agent.evidence fact=$known_fact_8 revision=8 iteration=5 source="workspace.activate" observedAt=1796801617503
+@change_118 agent.change iteration=5 kind="confirmed" fact=$known_fact_9
+@evidence_119 agent.evidence fact=$known_fact_9 revision=9 iteration=5 source="inference" observedAt=1796801617500
+@inference_120 agent.inference iteration=1 rule="pro_eligibility" conclusion=$known_fact_3
+@support_121 agent.support node=$inference_120 fact=$known_fact_1
+@support_122 agent.support node=$inference_120 fact=$known_fact_2
+@inference_123 agent.inference iteration=4 rule="pro_eligibility" conclusion=$known_fact_7
+@support_124 agent.support node=$inference_123 fact=$known_fact_4
+@support_125 agent.support node=$inference_123 fact=$known_fact_6
+@inference_126 agent.inference iteration=5 rule="pro_eligibility" conclusion=$known_fact_9
+@support_127 agent.support node=$inference_126 fact=$known_fact_8
+@support_128 agent.support node=$inference_126 fact=$known_fact_6
+@completion agent.completion execution="workspace_04_conflict" status="solved" detail=""

@@ -1,0 +1,6 @@
+@observation semantic-goal.info concept="tool-result" name="knowledge_fresh_final" property="solved" agent="agent.memory" given=$observation_fact_1 given=$observation_fact_2 given=$observation_fact_3 given=$observation_fact_4
+@observation_fact_1 semantic-goal.info concept="item" property="red" theme="drill"
+@observation_fact_2 semantic-goal.info concept="item" property="red" theme="hammer"
+@observation_fact_3 semantic-goal.info concept="item" property="red" theme="saw"
+@observation_fact_4 semantic-goal.info concept="answer" property=$observation_value_1 theme="drill"
+@observation_value_1 semantic-goal.attachment concept="text" text="Found: drill."

@@ -1,0 +1,1 @@
+@report agent.report execution="demo_18_missing_file" status="blocked" steps=1 plans=1 observations=1 beliefRevision=2 detail="No eligible continuation under current observations"

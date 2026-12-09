@@ -1,0 +1,3 @@
+@observation_fact_1 semantic-goal.info concept="directory" location="/"
+@observation_fact_2 semantic-goal.info concept="directory" location="/a"
+@observation_fact_3 semantic-goal.info concept="directory" location="/b"

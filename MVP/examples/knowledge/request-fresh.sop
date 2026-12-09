@@ -1,0 +1,4 @@
+@task semantic-goal.task concept="answer" agent=assistant theme=$query given=$fresh given=$selection
+@query semantic-goal.query concept="item" property="red" theme=asked
+@fresh semantic-goal.preference concept="knowledge" property="max-age" quantity=5 unit="second" topic="item"
+@selection semantic-goal.preference concept="query" property="selection" theme="first" topic=$query

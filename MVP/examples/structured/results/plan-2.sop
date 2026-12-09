@@ -1,0 +1,29 @@
+@plan_1 agent.plan execution="structured_valid" revision=1 beliefRevision=1 complete=true cost=1 reason="achieve_task"
+@p1_call_1 agent.call plan=$plan_1 tool="settings.apply" contract="apply" ready=true selected=true operation="structured_valid_operation_2"
+@p1_call_1_arg_original agent.argument call=$p1_call_1 name="original" value=$p1_value_1
+@p1_call_1_arg_settings agent.argument call=$p1_call_1 name="settings" value=$p1_value_14
+@p1_value_1 semantic-goal.info concept="value-record" quantity=4 theme=$p1_value_2 theme=$p1_value_3 theme=$p1_value_4 theme=$p1_value_9
+@p1_value_2 semantic-goal.info concept="value-field" property="workspace" theme="/work/project"
+@p1_value_3 semantic-goal.info concept="value-field" property="mode" theme="safe"
+@p1_value_4 semantic-goal.info concept="value-field" property="modules" theme=$p1_value_5
+@p1_value_5 semantic-goal.info concept="value-list" quantity=3 theme=$p1_value_6 theme=$p1_value_7 theme=$p1_value_8
+@p1_value_6 semantic-goal.info concept="value-item" quantity=1 theme="audit"
+@p1_value_7 semantic-goal.info concept="value-item" quantity=2 theme="cache"
+@p1_value_8 semantic-goal.info concept="value-item" quantity=3 theme="audit"
+@p1_value_9 semantic-goal.info concept="value-field" property="limits" theme=$p1_value_10
+@p1_value_10 semantic-goal.info concept="value-record" quantity=2 theme=$p1_value_11 theme=$p1_value_12
+@p1_value_11 semantic-goal.info concept="value-field" property="retries" theme=2
+@p1_value_12 semantic-goal.info concept="value-field" property="timeout" theme=$p1_value_13
+@p1_value_13 semantic-goal.info concept="number" property="1.25"
+@p1_value_14 semantic-goal.info concept="value-record" quantity=4 theme=$p1_value_15 theme=$p1_value_16 theme=$p1_value_17 theme=$p1_value_21
+@p1_value_15 semantic-goal.info concept="value-field" property="workspace" theme="/work/project"
+@p1_value_16 semantic-goal.info concept="value-field" property="mode" theme="safe"
+@p1_value_17 semantic-goal.info concept="value-field" property="modules" theme=$p1_value_18
+@p1_value_18 semantic-goal.info concept="value-list" quantity=2 theme=$p1_value_19 theme=$p1_value_20
+@p1_value_19 semantic-goal.info concept="value-item" quantity=1 theme="audit"
+@p1_value_20 semantic-goal.info concept="value-item" quantity=2 theme="cache"
+@p1_value_21 semantic-goal.info concept="value-field" property="limits" theme=$p1_value_22
+@p1_value_22 semantic-goal.info concept="value-record" quantity=2 theme=$p1_value_23 theme=$p1_value_24
+@p1_value_23 semantic-goal.info concept="value-field" property="retries" theme=2
+@p1_value_24 semantic-goal.info concept="value-field" property="timeout" theme=$p1_value_25
+@p1_value_25 semantic-goal.info concept="number" property="1.25"

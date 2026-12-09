@@ -1,0 +1,8 @@
+@observation semantic-goal.info concept="tool-result" name="knowledge_changed_operation_4" property="ok" agent="inventory.scan" given=$observation_fact_1 given=$observation_fact_2 given=$observation_page
+@observation_fact_1 semantic-goal.info concept="item" property="red" theme="hammer"
+@observation_fact_2 semantic-goal.info concept="item" property="red" theme="saw"
+@observation_page semantic-goal.info concept="search-page" name="inventory-2" property="complete" quantity=2 theme=$observation_value_1 location="2" time="2026-12-09T06:00:00.000Z" source="inventory" topic="item"
+@observation_value_1 semantic-goal.info concept="value-record" quantity=3 theme=$observation_value_2 theme=$observation_value_3 theme=$observation_value_4
+@observation_value_2 semantic-goal.info concept="value-field" property="concept" theme="item"
+@observation_value_3 semantic-goal.info concept="value-field" property="property" theme="red"
+@observation_value_4 semantic-goal.info concept="value-field" property="polarity" theme="positive"

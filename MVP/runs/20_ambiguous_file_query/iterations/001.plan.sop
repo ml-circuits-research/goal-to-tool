@@ -1,0 +1,4 @@
+@plan_0 agent.plan execution="demo_20_ambiguous_file_query" revision=0 beliefRevision=1 complete=true cost=1 reason="resolve_query"
+@p0_call_1 agent.call plan=$plan_0 tool="fs.find" contract="fs_find" ready=true selected=true operation="demo_20_ambiguous_file_query_operation_1"
+@p0_call_1_arg_name agent.argument call=$p0_call_1 name="name" value="report.txt"
+@p0_call_1_output_path agent.output call=$p0_call_1 name="path" datatype="path"

@@ -1,0 +1,90 @@
+@pattern_1 agent.pattern concept="directory" location="/" polarity="positive"
+@known_fact_1 agent.fact name="fact_1" active=true mode="state" revision=1 pattern=$pattern_1 source="context"
+@pattern_2 agent.pattern concept="parent" theme="/nested/out/result.txt" location="/nested/out" polarity="positive"
+@known_fact_2 agent.fact name="fact_2" active=true mode="derived" revision=2 pattern=$pattern_2 observedAt=1796801617457 source="path.parent"
+@pattern_3 agent.pattern concept="exists" polarity="negative" theme="/nested/out/result.txt"
+@known_fact_3 agent.fact name="fact_3" active=false mode="state" revision=3 pattern=$pattern_3 observedAt=1796801617459 source="fs.stat"
+@pattern_4 agent.pattern concept="problem" property="missing" theme="/nested/out/result.txt" polarity="positive"
+@known_fact_4 agent.fact name="fact_4" active=true mode="receipt" revision=3 pattern=$pattern_4 observedAt=1796801617459 source="fs.stat"
+@pattern_5 agent.pattern concept="directory" location="/nested/out" polarity="positive"
+@known_fact_5 agent.fact name="fact_5" active=true mode="state" revision=4 pattern=$pattern_5 observedAt=1796801617461 source="fs.mkdir"
+@pattern_6 agent.pattern concept="exists" theme="/nested/out" polarity="positive"
+@known_fact_6 agent.fact name="fact_6" active=true mode="state" revision=4 pattern=$pattern_6 observedAt=1796801617461 source="fs.mkdir"
+@pattern_7 agent.pattern concept="content" property="Salut din circuit.\n" quantity=1 theme="/nested/out/result.txt" polarity="positive"
+@known_fact_7 agent.fact name="fact_7" active=true mode="state" revision=5 pattern=$pattern_7 observedAt=1796801617466 source="fs.write"
+@pattern_8 agent.pattern concept="exists" theme="/nested/out/result.txt" polarity="positive"
+@known_fact_8 agent.fact name="fact_8" active=true mode="state" revision=5 pattern=$pattern_8 observedAt=1796801617466 source="fs.write"
+@pattern_9 agent.pattern concept="file" name="result.txt" location="/nested/out/result.txt" polarity="positive"
+@known_fact_9 agent.fact name="fact_9" active=true mode="state" revision=5 pattern=$pattern_9 observedAt=1796801617466 source="fs.write"
+@pattern_11 agent.pattern concept="content" theme="/nested/out/result.txt" property="Salut din circuit.\n" polarity="positive"
+@assessment_10 agent.assessment iteration=0 beliefRevision=1 root="task" concept="write" status="pending" reason="achieve_task" goal=$pattern_11
+@obligation_12 agent.obligation assessment=$assessment_10 source="task" kind="task" concept="write" state="missing"
+@pattern_14 agent.pattern concept="content" theme="/nested/out/result.txt" property="Salut din circuit.\n" polarity="positive"
+@obligation_13 agent.obligation assessment=$assessment_10 source="task.want_1" kind="want" concept="content" state="missing" parent=$obligation_12 relation="want" pattern=$pattern_14
+@pattern_16 agent.pattern concept="content" theme="/nested/out/result.txt" property="Salut din circuit.\n" polarity="positive"
+@proof_15 agent.proof assessment=$assessment_10 kind="tool" pattern=$pattern_16 provider="fs_write" call="p0_call_2" selected=false cost=1
+@pattern_18 agent.pattern concept="parent" theme="/nested/out/result.txt" location="/" polarity="positive"
+@proof_17 agent.proof assessment=$assessment_10 kind="tool" pattern=$pattern_18 parent=$proof_15 provider="path_parent" call="p0_call_1" selected=true cost=0.1
+@pattern_20 agent.pattern concept="directory" location="/" polarity="positive"
+@proof_19 agent.proof assessment=$assessment_10 kind="fact" pattern=$pattern_20 parent=$proof_15
+@support_21 agent.support node=$proof_19 fact=$known_fact_1
+@pattern_23 agent.pattern concept="content" theme="/nested/out/result.txt" property="Salut din circuit.\n" polarity="positive"
+@assessment_22 agent.assessment iteration=1 beliefRevision=2 root="task" concept="write" status="pending" reason="achieve_task" goal=$pattern_23
+@obligation_24 agent.obligation assessment=$assessment_22 source="task" kind="task" concept="write" state="missing"
+@pattern_26 agent.pattern concept="content" theme="/nested/out/result.txt" property="Salut din circuit.\n" polarity="positive"
+@obligation_25 agent.obligation assessment=$assessment_22 source="task.want_1" kind="want" concept="content" state="missing" parent=$obligation_24 relation="want" pattern=$pattern_26
+@pattern_28 agent.pattern concept="content" theme="/nested/out/result.txt" property="Salut din circuit.\n" polarity="positive"
+@proof_27 agent.proof assessment=$assessment_22 kind="tool" pattern=$pattern_28 provider="fs_read" call="p1_call_2" selected=false cost=1
+@pattern_30 agent.pattern concept="exists" theme="/nested/out/result.txt" polarity="positive"
+@proof_29 agent.proof assessment=$assessment_22 kind="tool" pattern=$pattern_30 parent=$proof_27 provider="fs_stat" call="p1_call_1" selected=true cost=0.5
+@pattern_32 agent.pattern concept="content" theme="/nested/out/result.txt" property="Salut din circuit.\n" polarity="positive"
+@assessment_31 agent.assessment iteration=2 beliefRevision=3 root="task" concept="write" status="pending" reason="achieve_task" goal=$pattern_32
+@obligation_33 agent.obligation assessment=$assessment_31 source="task" kind="task" concept="write" state="missing"
+@pattern_35 agent.pattern concept="content" theme="/nested/out/result.txt" property="Salut din circuit.\n" polarity="positive"
+@obligation_34 agent.obligation assessment=$assessment_31 source="task.want_1" kind="want" concept="content" state="missing" parent=$obligation_33 relation="want" pattern=$pattern_35
+@pattern_37 agent.pattern concept="content" theme="/nested/out/result.txt" property="Salut din circuit.\n" polarity="positive"
+@proof_36 agent.proof assessment=$assessment_31 kind="tool" pattern=$pattern_37 provider="fs_write" call="p2_call_2" selected=false cost=1
+@pattern_39 agent.pattern concept="parent" theme="/nested/out/result.txt" location="/nested/out" polarity="positive"
+@proof_38 agent.proof assessment=$assessment_31 kind="fact" pattern=$pattern_39 parent=$proof_36
+@support_40 agent.support node=$proof_38 fact=$known_fact_2
+@pattern_42 agent.pattern concept="directory" location="/nested/out" polarity="positive"
+@proof_41 agent.proof assessment=$assessment_31 kind="tool" pattern=$pattern_42 parent=$proof_36 provider="fs_mkdir" call="p2_call_1" selected=true cost=1
+@pattern_44 agent.pattern concept="content" theme="/nested/out/result.txt" property="Salut din circuit.\n" polarity="positive"
+@assessment_43 agent.assessment iteration=3 beliefRevision=4 root="task" concept="write" status="pending" reason="achieve_task" goal=$pattern_44
+@obligation_45 agent.obligation assessment=$assessment_43 source="task" kind="task" concept="write" state="missing"
+@pattern_47 agent.pattern concept="content" theme="/nested/out/result.txt" property="Salut din circuit.\n" polarity="positive"
+@obligation_46 agent.obligation assessment=$assessment_43 source="task.want_1" kind="want" concept="content" state="missing" parent=$obligation_45 relation="want" pattern=$pattern_47
+@pattern_49 agent.pattern concept="content" theme="/nested/out/result.txt" property="Salut din circuit.\n" polarity="positive"
+@proof_48 agent.proof assessment=$assessment_43 kind="tool" pattern=$pattern_49 provider="fs_write" call="p3_call_1" selected=true cost=1
+@pattern_51 agent.pattern concept="parent" theme="/nested/out/result.txt" location="/nested/out" polarity="positive"
+@proof_50 agent.proof assessment=$assessment_43 kind="fact" pattern=$pattern_51 parent=$proof_48
+@support_52 agent.support node=$proof_50 fact=$known_fact_2
+@pattern_54 agent.pattern concept="directory" location="/nested/out" polarity="positive"
+@proof_53 agent.proof assessment=$assessment_43 kind="fact" pattern=$pattern_54 parent=$proof_48
+@support_55 agent.support node=$proof_53 fact=$known_fact_5
+@assessment_56 agent.assessment iteration=4 beliefRevision=5 root="task" concept="write" status="solved"
+@obligation_57 agent.obligation assessment=$assessment_56 source="task" kind="task" concept="write" state="supported"
+@support_59 agent.support node=$obligation_57 fact=$known_fact_7
+@pattern_60 agent.pattern concept="content" theme="/nested/out/result.txt" property="Salut din circuit.\n" polarity="positive"
+@obligation_58 agent.obligation assessment=$assessment_56 source="task.want_1" kind="want" concept="content" state="supported" parent=$obligation_57 relation="want" pattern=$pattern_60
+@support_61 agent.support node=$obligation_58 fact=$known_fact_7
+@change_62 agent.change iteration=0 kind="confirmed" fact=$known_fact_1
+@evidence_63 agent.evidence fact=$known_fact_1 revision=1 iteration=0 source="context"
+@change_64 agent.change iteration=0 kind="confirmed" fact=$known_fact_2
+@evidence_65 agent.evidence fact=$known_fact_2 revision=2 iteration=0 source="path.parent" observedAt=1796801617457
+@change_66 agent.change iteration=1 kind="confirmed" fact=$known_fact_3
+@change_67 agent.change iteration=1 kind="confirmed" fact=$known_fact_4
+@evidence_68 agent.evidence fact=$known_fact_3 revision=3 iteration=1 source="fs.stat" observedAt=1796801617459
+@evidence_69 agent.evidence fact=$known_fact_4 revision=3 iteration=1 source="fs.stat" observedAt=1796801617459
+@change_70 agent.change iteration=2 kind="confirmed" fact=$known_fact_5
+@change_71 agent.change iteration=2 kind="confirmed" fact=$known_fact_6
+@evidence_72 agent.evidence fact=$known_fact_5 revision=4 iteration=2 source="fs.mkdir" observedAt=1796801617461
+@evidence_73 agent.evidence fact=$known_fact_6 revision=4 iteration=2 source="fs.mkdir" observedAt=1796801617461
+@change_74 agent.change iteration=3 kind="confirmed" fact=$known_fact_7
+@change_75 agent.change iteration=3 kind="confirmed" fact=$known_fact_8
+@change_76 agent.change iteration=3 kind="confirmed" fact=$known_fact_9
+@change_77 agent.change iteration=3 kind="invalidated" fact=$known_fact_3
+@evidence_78 agent.evidence fact=$known_fact_7 revision=5 iteration=3 source="fs.write" observedAt=1796801617466
+@evidence_79 agent.evidence fact=$known_fact_8 revision=5 iteration=3 source="fs.write" observedAt=1796801617466
+@evidence_80 agent.evidence fact=$known_fact_9 revision=5 iteration=3 source="fs.write" observedAt=1796801617466
+@completion agent.completion execution="demo_03_write_missing_directory" status="solved" detail=""

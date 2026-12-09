@@ -1,0 +1,20 @@
+@checkpoint checkpoint.snapshot format=3 execution="world" generation=1 identity="985407436f4b8350bdc9ceebe5bff09ac7f1ce976e9275aae5adb09b1d0f5fd0" root=$checkpoint_value_1 checksum="9081af703a9b4df0e640d4dc8573154aa3f5e73b1dca8e45e048782166f43dde"
+@checkpoint_value_1 checkpoint.value kind="record" size=2
+@checkpoint_value_2 checkpoint.value kind="number" value=1
+@checkpoint_value_3 checkpoint.field owner=$checkpoint_value_1 name="effects" value=$checkpoint_value_2
+@checkpoint_value_4 checkpoint.value kind="list" size=1
+@checkpoint_value_5 checkpoint.value kind="record" size=3
+@checkpoint_value_6 checkpoint.value kind="string" value="durable_demo_operation_1"
+@checkpoint_value_7 checkpoint.field owner=$checkpoint_value_5 name="operation" value=$checkpoint_value_6
+@checkpoint_value_8 checkpoint.value kind="string" value="device-17"
+@checkpoint_value_9 checkpoint.field owner=$checkpoint_value_5 name="resource" value=$checkpoint_value_8
+@checkpoint_value_10 checkpoint.value kind="record" size=3
+@checkpoint_value_11 checkpoint.value kind="string" value="enabled"
+@checkpoint_value_12 checkpoint.field owner=$checkpoint_value_10 name="concept" value=$checkpoint_value_11
+@checkpoint_value_13 checkpoint.value kind="string" value="device-17"
+@checkpoint_value_14 checkpoint.field owner=$checkpoint_value_10 name="theme" value=$checkpoint_value_13
+@checkpoint_value_15 checkpoint.value kind="number" value=1
+@checkpoint_value_16 checkpoint.field owner=$checkpoint_value_10 name="quantity" value=$checkpoint_value_15
+@checkpoint_value_17 checkpoint.field owner=$checkpoint_value_5 name="fact" value=$checkpoint_value_10
+@checkpoint_value_18 checkpoint.item owner=$checkpoint_value_4 order=1 value=$checkpoint_value_5
+@checkpoint_value_19 checkpoint.field owner=$checkpoint_value_1 name="receipts" value=$checkpoint_value_4

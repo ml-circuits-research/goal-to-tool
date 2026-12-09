@@ -1,0 +1,3 @@
+@task semantic-goal.task concept="write" agent=assistant theme=$formatted destination="/reports/total.txt"
+@formatted semantic-goal.query concept="formatted" property="asked" theme=$total
+@total semantic-goal.query concept="total" quantity=asked theme="/docs/sales.csv" topic="amount"

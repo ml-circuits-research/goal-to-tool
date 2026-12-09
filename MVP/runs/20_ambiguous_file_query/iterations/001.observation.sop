@@ -1,0 +1,3 @@
+@observation semantic-goal.info concept="tool-result" name="demo_20_ambiguous_file_query_operation_1" property="ok" agent="fs.find" given=$observation_fact_1 given=$observation_fact_2
+@observation_fact_1 semantic-goal.info concept="file" name="report.txt" location="/a/report.txt"
+@observation_fact_2 semantic-goal.info concept="file" name="report.txt" location="/b/report.txt"

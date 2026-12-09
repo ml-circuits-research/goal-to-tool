@@ -1,0 +1,2 @@
+@api semantic-goal.info concept="service" property="stopped" theme="api"
+@db semantic-goal.info concept="database" property="pending" theme="db"

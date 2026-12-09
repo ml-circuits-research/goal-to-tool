@@ -1,0 +1,14 @@
+@event_1 agent.event order=1 kind="planned" iteration=0 operation="global_changed_operation_1" tool="database.migrate" beliefRevision=1 detail="global_conjunction"
+@event_2 agent.event order=2 kind="invoked" iteration=0 operation="global_changed_operation_1" tool="database.migrate"
+@event_3 agent.event order=3 kind="observed" iteration=0 operation="global_changed_operation_1" tool="database.migrate" outcome="conflict" added=1 removed=1 beliefRevision=2
+@event_4 agent.event order=4 kind="planned" iteration=1 operation="global_changed_operation_2" tool="service.stop" beliefRevision=2 detail="global_conjunction"
+@event_5 agent.event order=5 kind="invoked" iteration=1 operation="global_changed_operation_2" tool="service.stop"
+@event_6 agent.event order=6 kind="observed" iteration=1 operation="global_changed_operation_2" tool="service.stop" outcome="ok" added=1 removed=1 beliefRevision=3
+@event_7 agent.event order=7 kind="planned" iteration=2 operation="global_changed_operation_3" tool="database.migrate" beliefRevision=3 detail="global_conjunction"
+@event_8 agent.event order=8 kind="invoked" iteration=2 operation="global_changed_operation_3" tool="database.migrate"
+@event_9 agent.event order=9 kind="observed" iteration=2 operation="global_changed_operation_3" tool="database.migrate" outcome="ok" added=1 removed=1 beliefRevision=4
+@event_10 agent.event order=10 kind="planned" iteration=3 operation="global_changed_operation_4" tool="service.start" beliefRevision=4 detail="global_conjunction"
+@event_11 agent.event order=11 kind="invoked" iteration=3 operation="global_changed_operation_4" tool="service.start"
+@event_12 agent.event order=12 kind="observed" iteration=3 operation="global_changed_operation_4" tool="service.start" outcome="ok" added=1 removed=1 beliefRevision=5
+@event_13 agent.event order=13 kind="inferred" iteration=3 added=1 beliefRevision=6
+@event_14 agent.event order=14 kind="finished" iteration=4 beliefRevision=6

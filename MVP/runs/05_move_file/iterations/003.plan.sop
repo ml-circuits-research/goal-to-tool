@@ -1,0 +1,10 @@
+@plan_2 agent.plan execution="demo_05_move_file" revision=2 beliefRevision=3 complete=true cost=1.1 reason="achieve_task"
+@p2_call_1 agent.call plan=$plan_2 tool="path.parent" contract="path_parent" ready=true selected=true operation="demo_05_move_file_operation_3"
+@p2_call_1_arg_path agent.argument call=$p2_call_1 name="path" value="/docs/moved.txt"
+@p2_call_1_output_parent agent.output call=$p2_call_1 name="parent" datatype="path"
+@p2_call_2 agent.call plan=$plan_2 tool="fs.copy" contract="fs_copy" ready=false selected=false
+@p2_call_2_arg_source agent.argument call=$p2_call_2 name="source" value="/docs/source.txt"
+@p2_call_2_arg_destination agent.argument call=$p2_call_2 name="destination" value="/docs/moved.txt"
+@p2_call_2_arg_version agent.argument call=$p2_call_2 name="version" value=1
+@p2_call_2_output_writtenVersion agent.output call=$p2_call_2 name="writtenVersion" datatype="integer"
+@p2_call_2_depends_0 agent.dependency before=$p2_call_1 after=$p2_call_2

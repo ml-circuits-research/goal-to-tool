@@ -1,0 +1,4 @@
+@plan_3 agent.plan execution="demo_11_csv_total_report" revision=3 beliefRevision=4 complete=true cost=0.1 reason="resolve_query"
+@p3_call_1 agent.call plan=$plan_3 tool="text.number" contract="text_number" ready=true selected=true operation="demo_11_csv_total_report_operation_4"
+@p3_call_1_arg_number agent.argument call=$p3_call_1 name="number" value=17
+@p3_call_1_output_result agent.output call=$p3_call_1 name="result" datatype="text"

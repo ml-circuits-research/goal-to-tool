@@ -1,0 +1,6 @@
+@plan_0 agent.plan execution="knowledge_complete" revision=0 beliefRevision=1 complete=true cost=1 reason="complete_query"
+@p0_call_1 agent.call plan=$plan_0 tool="inventory.scan" contract="scan" ready=true selected=true operation="knowledge_complete_operation_1"
+@p0_call_1_arg_category agent.argument call=$p0_call_1 name="category" value="red"
+@p0_call_1_arg_cursor agent.argument call=$p0_call_1 name="cursor" value="start"
+@p0_call_1_arg_limit agent.argument call=$p0_call_1 name="limit" value=2
+@p0_call_1_output_name agent.output call=$p0_call_1 name="name" datatype="string"

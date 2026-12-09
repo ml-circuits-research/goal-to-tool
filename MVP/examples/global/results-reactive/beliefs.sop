@@ -1,0 +1,3 @@
+@observation semantic-goal.info concept="tool-result" name="global_reactive_final" property="budget" agent="agent.memory" given=$observation_fact_1 given=$observation_fact_2
+@observation_fact_1 semantic-goal.info concept="database" property="pending" theme="db"
+@observation_fact_2 semantic-goal.info concept="service" property="stopped" theme="api"

@@ -1,0 +1,8 @@
+@observation semantic-goal.info concept="tool-result" name="knowledge_changed_operation_5" property="ok" agent="answer.render" given=$observation_fact_1
+@observation_fact_1 semantic-goal.info concept="answer" property=$observation_value_6 theme=$observation_value_1
+@observation_value_1 semantic-goal.info concept="value-list" quantity=4 theme=$observation_value_2 theme=$observation_value_3 theme=$observation_value_4 theme=$observation_value_5
+@observation_value_2 semantic-goal.info concept="value-item" quantity=1 theme="axe"
+@observation_value_3 semantic-goal.info concept="value-item" quantity=2 theme="drill"
+@observation_value_4 semantic-goal.info concept="value-item" quantity=3 theme="hammer"
+@observation_value_5 semantic-goal.info concept="value-item" quantity=4 theme="saw"
+@observation_value_6 semantic-goal.attachment concept="text" text="Found: axe, drill, hammer, saw."

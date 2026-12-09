@@ -1,0 +1,8 @@
+@plan_6 agent.plan execution="demo_11_csv_total_report" revision=6 beliefRevision=7 complete=true cost=2 reason="achieve_task"
+@p6_call_1 agent.call plan=$plan_6 tool="fs.mkdir" contract="fs_mkdir" ready=true selected=true operation="demo_11_csv_total_report_operation_7"
+@p6_call_1_arg_path agent.argument call=$p6_call_1 name="path" value="/reports"
+@p6_call_2 agent.call plan=$plan_6 tool="fs.write" contract="fs_write" ready=false selected=false
+@p6_call_2_arg_path agent.argument call=$p6_call_2 name="path" value="/reports/total.txt"
+@p6_call_2_arg_text agent.argument call=$p6_call_2 name="text" value="17"
+@p6_call_2_output_version agent.output call=$p6_call_2 name="version" datatype="integer"
+@p6_call_2_depends_0 agent.dependency before=$p6_call_1 after=$p6_call_2

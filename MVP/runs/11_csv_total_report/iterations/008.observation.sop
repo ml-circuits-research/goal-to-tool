@@ -1,0 +1,4 @@
+@observation semantic-goal.info concept="tool-result" name="demo_11_csv_total_report_operation_8" property="ok" agent="fs.write" given=$observation_fact_1 given=$observation_fact_2 given=$observation_fact_3
+@observation_fact_1 semantic-goal.info concept="content" property="17" quantity=1 theme="/reports/total.txt"
+@observation_fact_2 semantic-goal.info concept="exists" theme="/reports/total.txt"
+@observation_fact_3 semantic-goal.info concept="file" name="total.txt" location="/reports/total.txt"

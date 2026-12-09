@@ -1,0 +1,17 @@
+@event_1 agent.event order=1 kind="planned" iteration=0 operation="knowledge_changed_operation_1" tool="inventory.scan" beliefRevision=1 detail="observation_frontier"
+@event_2 agent.event order=2 kind="invoked" iteration=0 operation="knowledge_changed_operation_1" tool="inventory.scan"
+@event_3 agent.event order=3 kind="observed" iteration=0 operation="knowledge_changed_operation_1" tool="inventory.scan" outcome="ok" added=2 removed=0 beliefRevision=2
+@event_4 agent.event order=4 kind="planned" iteration=1 operation="knowledge_changed_operation_2" tool="inventory.scan" beliefRevision=2 detail="observation_frontier"
+@event_5 agent.event order=5 kind="invoked" iteration=1 operation="knowledge_changed_operation_2" tool="inventory.scan"
+@event_6 agent.event order=6 kind="observed" iteration=1 operation="knowledge_changed_operation_2" tool="inventory.scan" outcome="ok" added=0 removed=3 beliefRevision=3
+@event_7 agent.event order=7 kind="coverage_restart" iteration=1 operation="knowledge_changed_operation_2" tool="inventory.scan" detail="Source changed snapshot; enumeration restarts from its initial cursor"
+@event_8 agent.event order=8 kind="planned" iteration=2 operation="knowledge_changed_operation_3" tool="inventory.scan" beliefRevision=3 detail="observation_frontier"
+@event_9 agent.event order=9 kind="invoked" iteration=2 operation="knowledge_changed_operation_3" tool="inventory.scan"
+@event_10 agent.event order=10 kind="observed" iteration=2 operation="knowledge_changed_operation_3" tool="inventory.scan" outcome="ok" added=2 removed=0 beliefRevision=4
+@event_11 agent.event order=11 kind="planned" iteration=3 operation="knowledge_changed_operation_4" tool="inventory.scan" beliefRevision=4 detail="observation_frontier"
+@event_12 agent.event order=12 kind="invoked" iteration=3 operation="knowledge_changed_operation_4" tool="inventory.scan"
+@event_13 agent.event order=13 kind="observed" iteration=3 operation="knowledge_changed_operation_4" tool="inventory.scan" outcome="ok" added=2 removed=0 beliefRevision=5
+@event_14 agent.event order=14 kind="planned" iteration=4 operation="knowledge_changed_operation_5" tool="answer.render" beliefRevision=5 detail="observation_frontier"
+@event_15 agent.event order=15 kind="invoked" iteration=4 operation="knowledge_changed_operation_5" tool="answer.render"
+@event_16 agent.event order=16 kind="observed" iteration=4 operation="knowledge_changed_operation_5" tool="answer.render" outcome="ok" added=1 removed=0 beliefRevision=6
+@event_17 agent.event order=17 kind="finished" iteration=5 beliefRevision=6

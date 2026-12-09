@@ -1,0 +1,3 @@
+@observation semantic-goal.info concept="tool-result" name="workspace_05_uncertain_operation_4" property="ok" agent="operation.status" given=$observation_fact_1 given=$observation_fact_2
+@observation_fact_1 semantic-goal.info concept="operation" property="confirmed" theme="workspace_05_uncertain_operation_3"
+@observation_fact_2 semantic-goal.info concept="workspace" property="active" quantity=2 theme="workspace-17" possessor="account-7"

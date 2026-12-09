@@ -1,0 +1,13 @@
+@pattern_1 agent.pattern concept="item" property="red" theme="old-item" polarity="positive"
+@known_fact_1 agent.fact name="fact_1" active=true mode="state" revision=1 pattern=$pattern_1 observedAt=1796709600000 source="inventory"
+@pattern_3 agent.pattern concept="item" polarity="positive" property="red" theme=?v_1
+@assessment_2 agent.assessment iteration=0 beliefRevision=1 root="task" concept="answer" status="pending" reason="complete_query" goal=$pattern_3
+@obligation_4 agent.obligation assessment=$assessment_2 source="task" kind="task" concept="answer" state="unbound"
+@pattern_7 agent.pattern concept="item" polarity="positive" property="red"
+@obligation_5 agent.obligation assessment=$assessment_2 source="query" kind="query" concept="item" state="missing" parent=$obligation_4 relation="theme" pattern=$pattern_7 candidates=1
+@obligation_6 agent.obligation assessment=$assessment_2 source="task.want_1" kind="want" concept="answer" state="unbound" parent=$obligation_4 relation="want"
+@pattern_9 agent.pattern concept="item" polarity="positive" property="red" theme=?v_1
+@proof_8 agent.proof assessment=$assessment_2 kind="tool" pattern=$pattern_9 provider="scan" call="p0_call_1" selected=true cost=1
+@change_10 agent.change iteration=0 kind="confirmed" fact=$known_fact_1
+@evidence_11 agent.evidence fact=$known_fact_1 revision=1 iteration=0 source="inventory" observedAt=1796709600000
+@completion agent.completion execution="knowledge_stuck_cursor" status="invalid_observation" detail="Search pagination cannot make progress"

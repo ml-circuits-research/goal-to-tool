@@ -1,0 +1,3 @@
+@observation semantic-goal.info concept="tool-result" name="demo_09_count_lines_operation_1" property="ok" agent="fs.stat" given=$observation_fact_1 given=$observation_fact_2
+@observation_fact_1 semantic-goal.info concept="exists" theme="/docs/lines.txt"
+@observation_fact_2 semantic-goal.info concept="file" name="lines.txt" location="/docs/lines.txt"

@@ -1,0 +1,10 @@
+@observation semantic-goal.info concept="tool-result" name="demo_03_write_missing_directory_final" property="solved" agent="agent.memory" given=$observation_fact_1 given=$observation_fact_2 given=$observation_fact_3 given=$observation_fact_4 given=$observation_fact_5 given=$observation_fact_6 given=$observation_fact_7 given=$observation_fact_8
+@observation_fact_1 semantic-goal.info concept="directory" location="/"
+@observation_fact_2 semantic-goal.info concept="parent" theme="/nested/out/result.txt" location="/nested/out"
+@observation_fact_3 semantic-goal.info concept="problem" property="missing" theme="/nested/out/result.txt"
+@observation_fact_4 semantic-goal.info concept="directory" location="/nested/out"
+@observation_fact_5 semantic-goal.info concept="exists" theme="/nested/out"
+@observation_fact_6 semantic-goal.info concept="content" property=$observation_value_1 quantity=1 theme="/nested/out/result.txt"
+@observation_fact_7 semantic-goal.info concept="exists" theme="/nested/out/result.txt"
+@observation_fact_8 semantic-goal.info concept="file" name="result.txt" location="/nested/out/result.txt"
+@observation_value_1 semantic-goal.attachment concept="text" text="Salut din circuit.\n"

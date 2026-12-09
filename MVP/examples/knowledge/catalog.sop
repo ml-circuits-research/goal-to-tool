@@ -1,0 +1,38 @@
+@names type.spec name="Names" kind="list" item="string" minimum=0 maximum=10000
+@result type.spec name="Result" kind="union"
+@single type.option of=$result datatype="string"
+@many type.option of=$result datatype="Names"
+
+@item fact.spec concept="item" mode="state"
+@item_id fact.slot fact=$item role="theme" datatype="string" required=true
+@item_category fact.slot fact=$item role="property" datatype="string" required=true
+@item_key fact.key fact=$item role="theme" order=1
+@answer fact.spec concept="answer" mode="derived"
+@answer_value fact.slot fact=$answer role="theme" datatype="Result" required=true
+@answer_text fact.slot fact=$answer role="property" datatype="text" required=true
+@answer_key fact.key fact=$answer role="theme" order=1
+
+@answer_intent goal.intent concept="answer"
+@answer_wanted sg.pattern concept="answer" theme=?theme
+@answer_want goal.want intent=$answer_intent order=1 pattern=$answer_wanted
+@item_binding query.binding concept="item" role="theme"
+
+@scan tool.spec name="inventory.scan" handler="inventory.scan" kind="read" cost=1 retries=0 idempotent=true
+@category tool.param tool=$scan name="category" variable=?category datatype="string" required=true
+@cursor tool.param tool=$scan name="cursor" variable=?cursor datatype="string" required=false default="start"
+@limit tool.param tool=$scan name="limit" variable=?limit datatype="integer" required=false default=2
+@name tool.output tool=$scan name="name" variable=?name datatype="string" scope="row"
+@row sg.pattern concept="item" theme=?name property=?category
+@scope sg.pattern concept="item" property=?category
+@scan_provide tool.provide tool=$scan pattern=$row
+@scan_ok tool.outcome tool=$scan name="ok" action="continue" applied="none"
+@scan_rows tool.observe outcome=$scan_ok pattern=$row required=false
+@scan_search tool.search tool=$scan pattern=$scope source="inventory" cursor="cursor" pageSize="limit"
+
+@render tool.spec name="answer.render" handler="answer.render" kind="pure" cost=0.1 retries=0 idempotent=true
+@render_value tool.param tool=$render name="value" variable=?value datatype="Result" required=true
+@render_text tool.output tool=$render name="text" variable=?text datatype="text"
+@rendered sg.pattern concept="answer" theme=?value property=?text
+@render_provide tool.provide tool=$render pattern=$rendered
+@render_ok tool.outcome tool=$render name="ok" action="continue" applied="none"
+@render_observed tool.observe outcome=$render_ok pattern=$rendered required=true

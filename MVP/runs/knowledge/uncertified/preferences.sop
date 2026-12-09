@@ -1,0 +1,3 @@
+@effective_preference_1 semantic-goal.preference concept="knowledge" property="coverage" theme="complete" topic="@query"
+@effective_preference_2 semantic-goal.preference concept="query" property="selection" theme="all" topic="@query"
+@effective_preference_3 semantic-goal.preference concept="retrieval" property="page-size" quantity=2

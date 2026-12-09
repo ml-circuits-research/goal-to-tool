@@ -1,0 +1,6 @@
+@observation semantic-goal.info concept="tool-result" name="demo_20_ambiguous_file_query_final" property="needs_input" agent="agent.memory" given=$observation_fact_1 given=$observation_fact_2 given=$observation_fact_3 given=$observation_fact_4 given=$observation_fact_5
+@observation_fact_1 semantic-goal.info concept="directory" location="/"
+@observation_fact_2 semantic-goal.info concept="directory" location="/a"
+@observation_fact_3 semantic-goal.info concept="directory" location="/b"
+@observation_fact_4 semantic-goal.info concept="file" name="report.txt" location="/a/report.txt"
+@observation_fact_5 semantic-goal.info concept="file" name="report.txt" location="/b/report.txt"

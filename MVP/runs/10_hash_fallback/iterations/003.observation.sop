@@ -1,0 +1,2 @@
+@observation semantic-goal.info concept="tool-result" name="demo_10_hash_fallback_operation_3" property="unavailable" agent="cmd.hash.remote" given=$observation_fact_1
+@observation_fact_1 semantic-goal.info concept="problem" property="unavailable" theme="/docs/input.txt"

@@ -1,0 +1,1 @@
+@report agent.report execution="global_reactive" status="budget" steps=40 plans=40 observations=40 beliefRevision=41 detail="Invocation budget exhausted"

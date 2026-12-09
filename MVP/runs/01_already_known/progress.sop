@@ -1,0 +1,19 @@
+@pattern_1 agent.pattern concept="directory" location="/" polarity="positive"
+@known_fact_1 agent.fact name="fact_1" active=true mode="state" revision=1 pattern=$pattern_1 source="context"
+@pattern_2 agent.pattern concept="directory" location="/docs" polarity="positive"
+@known_fact_2 agent.fact name="fact_2" active=true mode="state" revision=1 pattern=$pattern_2 source="context"
+@pattern_3 agent.pattern concept="content" property="Already known.\n" quantity=1 theme="/docs/input.txt" polarity="positive"
+@known_fact_3 agent.fact name="fact_3" active=true mode="state" revision=1 pattern=$pattern_3 source="context"
+@assessment_4 agent.assessment iteration=0 beliefRevision=1 root="task" concept="read" status="solved"
+@obligation_5 agent.obligation assessment=$assessment_4 source="task" kind="task" concept="read" state="supported"
+@support_7 agent.support node=$obligation_5 fact=$known_fact_3
+@pattern_8 agent.pattern concept="content" theme="/docs/input.txt" polarity="positive"
+@obligation_6 agent.obligation assessment=$assessment_4 source="task.want_1" kind="want" concept="content" state="supported" parent=$obligation_5 relation="want" pattern=$pattern_8
+@support_9 agent.support node=$obligation_6 fact=$known_fact_3
+@change_10 agent.change iteration=0 kind="confirmed" fact=$known_fact_1
+@change_11 agent.change iteration=0 kind="confirmed" fact=$known_fact_2
+@change_12 agent.change iteration=0 kind="confirmed" fact=$known_fact_3
+@evidence_13 agent.evidence fact=$known_fact_1 revision=1 iteration=0 source="context"
+@evidence_14 agent.evidence fact=$known_fact_2 revision=1 iteration=0 source="context"
+@evidence_15 agent.evidence fact=$known_fact_3 revision=1 iteration=0 source="context"
+@completion agent.completion execution="demo_01_already_known" status="solved" detail=""

@@ -1,0 +1,15 @@
+# Operational control registry schema 3.0.0
+@controls_schema_control_option schema name="control.option" closed=true
+@controls_schema_control_option_concept slot schema=$controls_schema_control_option name="concept" kind="string" required=true order=1
+@controls_schema_control_option_property slot schema=$controls_schema_control_option name="property" kind="string" required=true order=2
+@controls_schema_control_option_kind slot schema=$controls_schema_control_option name="kind" kind="string" required=true order=3
+@controls_schema_control_option_scope slot schema=$controls_schema_control_option name="scope" kind="string" required=true order=4
+@controls_schema_control_option_default slot schema=$controls_schema_control_option name="default" kind="term" required=false order=5
+@controls_schema_control_option_minimum slot schema=$controls_schema_control_option name="minimum" kind="number" required=false order=6
+@controls_schema_control_choice schema name="control.choice" closed=true
+@controls_schema_control_choice_option slot schema=$controls_schema_control_choice name="option" kind="ref" required=true order=1
+@controls_schema_control_choice_value slot schema=$controls_schema_control_choice name="value" kind="string" required=true order=2
+@controls_schema_control_unit schema name="control.unit" closed=true
+@controls_schema_control_unit_option slot schema=$controls_schema_control_unit name="option" kind="ref" required=true order=1
+@controls_schema_control_unit_name slot schema=$controls_schema_control_unit name="name" kind="string" required=true order=2
+@controls_schema_control_unit_factor slot schema=$controls_schema_control_unit name="factor" kind="number" required=true order=3

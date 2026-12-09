@@ -1,0 +1,8 @@
+@plan_2 agent.plan execution="demo_03_write_missing_directory" revision=2 beliefRevision=3 complete=true cost=2 reason="achieve_task"
+@p2_call_1 agent.call plan=$plan_2 tool="fs.mkdir" contract="fs_mkdir" ready=true selected=true operation="demo_03_write_missing_directory_operation_3"
+@p2_call_1_arg_path agent.argument call=$p2_call_1 name="path" value="/nested/out"
+@p2_call_2 agent.call plan=$plan_2 tool="fs.write" contract="fs_write" ready=false selected=false
+@p2_call_2_arg_path agent.argument call=$p2_call_2 name="path" value="/nested/out/result.txt"
+@p2_call_2_arg_text agent.argument call=$p2_call_2 name="text" value="Salut din circuit.\n"
+@p2_call_2_output_version agent.output call=$p2_call_2 name="version" datatype="integer"
+@p2_call_2_depends_0 agent.dependency before=$p2_call_1 after=$p2_call_2

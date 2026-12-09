@@ -1,0 +1,16 @@
+# deployment-fixtures profile 3.0.0
+@deployment_simulation_schema_deployment_service schema name="deployment.service" closed=true
+@deployment_simulation_schema_deployment_service_name slot schema=$deployment_simulation_schema_deployment_service name="name" kind="string" required=true order=1
+@deployment_simulation_schema_deployment_service_status slot schema=$deployment_simulation_schema_deployment_service name="status" kind="string" required=true order=2
+@deployment_simulation_schema_deployment_database schema name="deployment.database" closed=true
+@deployment_simulation_schema_deployment_database_name slot schema=$deployment_simulation_schema_deployment_database name="name" kind="string" required=true order=1
+@deployment_simulation_schema_deployment_database_status slot schema=$deployment_simulation_schema_deployment_database name="status" kind="string" required=true order=2
+@deployment_simulation_schema_deployment_event schema name="deployment.event" closed=true
+@deployment_simulation_schema_deployment_event_kind slot schema=$deployment_simulation_schema_deployment_event name="kind" kind="string" required=true order=1
+@deployment_simulation_schema_deployment_case schema name="deployment.case" closed=true
+@deployment_simulation_schema_deployment_case_title slot schema=$deployment_simulation_schema_deployment_case name="title" kind="string" required=true order=1
+@deployment_simulation_schema_deployment_case_folder slot schema=$deployment_simulation_schema_deployment_case name="folder" kind="string" required=true order=2
+@deployment_simulation_schema_deployment_case_request slot schema=$deployment_simulation_schema_deployment_case name="request" kind="string" required=true order=3
+@deployment_simulation_schema_deployment_case_events slot schema=$deployment_simulation_schema_deployment_case name="events" kind="string" required=true order=4
+@deployment_simulation_schema_deployment_case_maxSteps slot schema=$deployment_simulation_schema_deployment_case name="maxSteps" kind="number" required=true order=5
+@deployment_simulation_schema_deployment_case_expected slot schema=$deployment_simulation_schema_deployment_case name="expected" kind="string" required=true order=6

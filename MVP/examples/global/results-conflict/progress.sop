@@ -1,0 +1,18 @@
+@pattern_1 agent.pattern concept="service" property="stopped" theme="api" polarity="positive"
+@known_fact_1 agent.fact name="fact_1" active=true mode="state" revision=1 pattern=$pattern_1 source="context"
+@pattern_2 agent.pattern concept="database" property="pending" theme="db" polarity="positive"
+@known_fact_2 agent.fact name="fact_2" active=true mode="state" revision=1 pattern=$pattern_2 source="context"
+@pattern_4 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@assessment_3 agent.assessment iteration=0 beliefRevision=1 root="task" concept="contradict" status="pending" reason="achieve_task" goal=$pattern_4
+@obligation_5 agent.obligation assessment=$assessment_3 source="task" kind="task" concept="contradict" state="missing"
+@support_8 agent.support node=$obligation_5 fact=$known_fact_1
+@pattern_9 agent.pattern concept="service" theme="api" property="running" polarity="positive"
+@obligation_6 agent.obligation assessment=$assessment_3 source="task.want_1" kind="want" concept="service" state="missing" parent=$obligation_5 relation="want" pattern=$pattern_9
+@pattern_10 agent.pattern concept="service" theme="api" property="stopped" polarity="positive"
+@obligation_7 agent.obligation assessment=$assessment_3 source="task.want_2" kind="want" concept="service" state="supported" parent=$obligation_5 relation="want" pattern=$pattern_10
+@support_11 agent.support node=$obligation_7 fact=$known_fact_1
+@change_12 agent.change iteration=0 kind="confirmed" fact=$known_fact_1
+@change_13 agent.change iteration=0 kind="confirmed" fact=$known_fact_2
+@evidence_14 agent.evidence fact=$known_fact_1 revision=1 iteration=0 source="context"
+@evidence_15 agent.evidence fact=$known_fact_2 revision=1 iteration=0 source="context"
+@completion agent.completion execution="global_conflict" status="inconsistent_goal" detail="The goal requests incompatible values for one state identity"

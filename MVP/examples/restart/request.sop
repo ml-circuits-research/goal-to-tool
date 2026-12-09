@@ -1,0 +1,3 @@
+@task semantic-goal.task concept="enable" agent=assistant theme="device-17" given=$persist given=$resume
+@persist semantic-goal.preference concept="execution" property="persistence" theme="durable"
+@resume semantic-goal.preference concept="execution" property="resume" theme="auto"

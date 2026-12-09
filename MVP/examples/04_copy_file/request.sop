@@ -1,0 +1,1 @@
+@task semantic-goal.task concept="copy" agent=assistant theme="/docs/source.txt" destination="/docs/copy.txt"

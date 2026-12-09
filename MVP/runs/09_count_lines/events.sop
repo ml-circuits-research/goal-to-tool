@@ -1,0 +1,10 @@
+@event_1 agent.event order=1 kind="planned" iteration=0 operation="demo_09_count_lines_operation_1" tool="fs.stat" beliefRevision=1 detail="observation_frontier"
+@event_2 agent.event order=2 kind="invoked" iteration=0 operation="demo_09_count_lines_operation_1" tool="fs.stat"
+@event_3 agent.event order=3 kind="observed" iteration=0 operation="demo_09_count_lines_operation_1" tool="fs.stat" outcome="ok" added=2 removed=0 beliefRevision=2
+@event_4 agent.event order=4 kind="planned" iteration=1 operation="demo_09_count_lines_operation_2" tool="fs.read" beliefRevision=2 detail="observation_frontier"
+@event_5 agent.event order=5 kind="invoked" iteration=1 operation="demo_09_count_lines_operation_2" tool="fs.read"
+@event_6 agent.event order=6 kind="observed" iteration=1 operation="demo_09_count_lines_operation_2" tool="fs.read" outcome="ok" added=1 removed=0 beliefRevision=3
+@event_7 agent.event order=7 kind="planned" iteration=2 operation="demo_09_count_lines_operation_3" tool="cmd.count" beliefRevision=3 detail="observation_frontier"
+@event_8 agent.event order=8 kind="invoked" iteration=2 operation="demo_09_count_lines_operation_3" tool="cmd.count"
+@event_9 agent.event order=9 kind="observed" iteration=2 operation="demo_09_count_lines_operation_3" tool="cmd.count" outcome="ok" added=1 removed=0 beliefRevision=4
+@event_10 agent.event order=10 kind="finished" iteration=3 beliefRevision=4

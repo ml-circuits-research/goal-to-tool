@@ -1,0 +1,144 @@
+@pattern_1 agent.pattern concept="directory" location="/" polarity="positive"
+@known_fact_1 agent.fact name="fact_1" active=true mode="state" revision=1 pattern=$pattern_1 source="context"
+@pattern_2 agent.pattern concept="directory" location="/docs" polarity="positive"
+@known_fact_2 agent.fact name="fact_2" active=true mode="state" revision=1 pattern=$pattern_2 source="context"
+@pattern_3 agent.pattern concept="exists" theme="/docs/source.txt" polarity="positive"
+@known_fact_3 agent.fact name="fact_3" active=false mode="state" revision=2 pattern=$pattern_3 observedAt=1796801617553 source="fs.stat"
+@pattern_4 agent.pattern concept="file" name="source.txt" location="/docs/source.txt" polarity="positive"
+@known_fact_4 agent.fact name="fact_4" active=false mode="state" revision=2 pattern=$pattern_4 observedAt=1796801617553 source="fs.stat"
+@pattern_5 agent.pattern concept="content" property="move me\n" quantity=1 theme="/docs/source.txt" polarity="positive"
+@known_fact_5 agent.fact name="fact_5" active=false mode="state" revision=3 pattern=$pattern_5 observedAt=1796801617556 source="fs.read"
+@pattern_6 agent.pattern concept="parent" theme="/docs/moved.txt" location="/docs" polarity="positive"
+@known_fact_6 agent.fact name="fact_6" active=true mode="derived" revision=4 pattern=$pattern_6 observedAt=1796801617558 source="path.parent"
+@pattern_7 agent.pattern concept="copied" quantity=1 theme="/docs/source.txt" destination="/docs/moved.txt" polarity="positive"
+@known_fact_7 agent.fact name="fact_7" active=true mode="state" revision=5 pattern=$pattern_7 observedAt=1796801617561 source="fs.copy"
+@pattern_8 agent.pattern concept="content" property="move me\n" quantity=1 theme="/docs/moved.txt" polarity="positive"
+@known_fact_8 agent.fact name="fact_8" active=true mode="state" revision=5 pattern=$pattern_8 observedAt=1796801617561 source="fs.copy"
+@pattern_9 agent.pattern concept="exists" theme="/docs/moved.txt" polarity="positive"
+@known_fact_9 agent.fact name="fact_9" active=true mode="state" revision=5 pattern=$pattern_9 observedAt=1796801617561 source="fs.copy"
+@pattern_10 agent.pattern concept="file" name="moved.txt" location="/docs/moved.txt" polarity="positive"
+@known_fact_10 agent.fact name="fact_10" active=true mode="state" revision=5 pattern=$pattern_10 observedAt=1796801617561 source="fs.copy"
+@pattern_11 agent.pattern concept="exists" polarity="negative" theme="/docs/source.txt"
+@known_fact_11 agent.fact name="fact_11" active=true mode="state" revision=6 pattern=$pattern_11 observedAt=1796801617562 source="fs.delete"
+@pattern_13 agent.pattern concept="copied" theme="/docs/source.txt" destination="/docs/moved.txt" polarity="positive"
+@assessment_12 agent.assessment iteration=0 beliefRevision=1 root="task" concept="move" status="pending" reason="achieve_task" goal=$pattern_13
+@obligation_14 agent.obligation assessment=$assessment_12 source="task" kind="task" concept="move" state="missing"
+@pattern_17 agent.pattern concept="copied" theme="/docs/source.txt" destination="/docs/moved.txt" polarity="positive"
+@obligation_15 agent.obligation assessment=$assessment_12 source="task.want_1" kind="want" concept="copied" state="missing" parent=$obligation_14 relation="want" pattern=$pattern_17
+@pattern_18 agent.pattern concept="exists" theme="/docs/source.txt" polarity="negative"
+@obligation_16 agent.obligation assessment=$assessment_12 source="task.want_2" kind="want" concept="exists" state="missing" parent=$obligation_14 relation="want" pattern=$pattern_18
+@pattern_20 agent.pattern concept="copied" theme="/docs/source.txt" destination="/docs/moved.txt" polarity="positive"
+@proof_19 agent.proof assessment=$assessment_12 kind="tool" pattern=$pattern_20 provider="fs_copy" call="p0_call_4" selected=false cost=1
+@pattern_22 agent.pattern concept="content" theme="/docs/source.txt" property=?v_1 quantity=?v_2 polarity="positive"
+@proof_21 agent.proof assessment=$assessment_12 kind="tool" pattern=$pattern_22 parent=$proof_19 provider="fs_read" call="p0_call_2" selected=false cost=1
+@pattern_24 agent.pattern concept="exists" theme="/docs/source.txt" polarity="positive"
+@proof_23 agent.proof assessment=$assessment_12 kind="tool" pattern=$pattern_24 parent=$proof_21 provider="fs_stat" call="p0_call_1" selected=true cost=0.5
+@pattern_26 agent.pattern concept="parent" theme="/docs/moved.txt" location="/" polarity="positive"
+@proof_25 agent.proof assessment=$assessment_12 kind="tool" pattern=$pattern_26 parent=$proof_19 provider="path_parent" call="p0_call_3" selected=false cost=0.1
+@pattern_28 agent.pattern concept="directory" location="/" polarity="positive"
+@proof_27 agent.proof assessment=$assessment_12 kind="fact" pattern=$pattern_28 parent=$proof_19
+@support_29 agent.support node=$proof_27 fact=$known_fact_1
+@pattern_31 agent.pattern concept="copied" theme="/docs/source.txt" destination="/docs/moved.txt" polarity="positive"
+@assessment_30 agent.assessment iteration=1 beliefRevision=2 root="task" concept="move" status="pending" reason="achieve_task" goal=$pattern_31
+@obligation_32 agent.obligation assessment=$assessment_30 source="task" kind="task" concept="move" state="missing"
+@pattern_35 agent.pattern concept="copied" theme="/docs/source.txt" destination="/docs/moved.txt" polarity="positive"
+@obligation_33 agent.obligation assessment=$assessment_30 source="task.want_1" kind="want" concept="copied" state="missing" parent=$obligation_32 relation="want" pattern=$pattern_35
+@pattern_36 agent.pattern concept="exists" theme="/docs/source.txt" polarity="negative"
+@obligation_34 agent.obligation assessment=$assessment_30 source="task.want_2" kind="want" concept="exists" state="missing" parent=$obligation_32 relation="want" pattern=$pattern_36
+@pattern_38 agent.pattern concept="copied" theme="/docs/source.txt" destination="/docs/moved.txt" polarity="positive"
+@proof_37 agent.proof assessment=$assessment_30 kind="tool" pattern=$pattern_38 provider="fs_copy" call="p1_call_3" selected=false cost=1
+@pattern_40 agent.pattern concept="content" theme="/docs/source.txt" property=?v_1 quantity=?v_2 polarity="positive"
+@proof_39 agent.proof assessment=$assessment_30 kind="tool" pattern=$pattern_40 parent=$proof_37 provider="fs_read" call="p1_call_1" selected=true cost=1
+@pattern_42 agent.pattern concept="exists" theme="/docs/source.txt" polarity="positive"
+@proof_41 agent.proof assessment=$assessment_30 kind="fact" pattern=$pattern_42 parent=$proof_39
+@support_43 agent.support node=$proof_41 fact=$known_fact_3
+@pattern_45 agent.pattern concept="parent" theme="/docs/moved.txt" location="/" polarity="positive"
+@proof_44 agent.proof assessment=$assessment_30 kind="tool" pattern=$pattern_45 parent=$proof_37 provider="path_parent" call="p1_call_2" selected=false cost=0.1
+@pattern_47 agent.pattern concept="directory" location="/" polarity="positive"
+@proof_46 agent.proof assessment=$assessment_30 kind="fact" pattern=$pattern_47 parent=$proof_37
+@support_48 agent.support node=$proof_46 fact=$known_fact_1
+@pattern_50 agent.pattern concept="copied" theme="/docs/source.txt" destination="/docs/moved.txt" polarity="positive"
+@assessment_49 agent.assessment iteration=2 beliefRevision=3 root="task" concept="move" status="pending" reason="achieve_task" goal=$pattern_50
+@obligation_51 agent.obligation assessment=$assessment_49 source="task" kind="task" concept="move" state="missing"
+@pattern_54 agent.pattern concept="copied" theme="/docs/source.txt" destination="/docs/moved.txt" polarity="positive"
+@obligation_52 agent.obligation assessment=$assessment_49 source="task.want_1" kind="want" concept="copied" state="missing" parent=$obligation_51 relation="want" pattern=$pattern_54
+@pattern_55 agent.pattern concept="exists" theme="/docs/source.txt" polarity="negative"
+@obligation_53 agent.obligation assessment=$assessment_49 source="task.want_2" kind="want" concept="exists" state="missing" parent=$obligation_51 relation="want" pattern=$pattern_55
+@pattern_57 agent.pattern concept="copied" theme="/docs/source.txt" destination="/docs/moved.txt" polarity="positive"
+@proof_56 agent.proof assessment=$assessment_49 kind="tool" pattern=$pattern_57 provider="fs_copy" call="p2_call_2" selected=false cost=1
+@pattern_59 agent.pattern concept="content" theme="/docs/source.txt" property="move me\n" quantity=1 polarity="positive"
+@proof_58 agent.proof assessment=$assessment_49 kind="fact" pattern=$pattern_59 parent=$proof_56
+@support_60 agent.support node=$proof_58 fact=$known_fact_5
+@pattern_62 agent.pattern concept="parent" theme="/docs/moved.txt" location="/" polarity="positive"
+@proof_61 agent.proof assessment=$assessment_49 kind="tool" pattern=$pattern_62 parent=$proof_56 provider="path_parent" call="p2_call_1" selected=true cost=0.1
+@pattern_64 agent.pattern concept="directory" location="/" polarity="positive"
+@proof_63 agent.proof assessment=$assessment_49 kind="fact" pattern=$pattern_64 parent=$proof_56
+@support_65 agent.support node=$proof_63 fact=$known_fact_1
+@pattern_67 agent.pattern concept="copied" theme="/docs/source.txt" destination="/docs/moved.txt" polarity="positive"
+@assessment_66 agent.assessment iteration=3 beliefRevision=4 root="task" concept="move" status="pending" reason="achieve_task" goal=$pattern_67
+@obligation_68 agent.obligation assessment=$assessment_66 source="task" kind="task" concept="move" state="missing"
+@pattern_71 agent.pattern concept="copied" theme="/docs/source.txt" destination="/docs/moved.txt" polarity="positive"
+@obligation_69 agent.obligation assessment=$assessment_66 source="task.want_1" kind="want" concept="copied" state="missing" parent=$obligation_68 relation="want" pattern=$pattern_71
+@pattern_72 agent.pattern concept="exists" theme="/docs/source.txt" polarity="negative"
+@obligation_70 agent.obligation assessment=$assessment_66 source="task.want_2" kind="want" concept="exists" state="missing" parent=$obligation_68 relation="want" pattern=$pattern_72
+@pattern_74 agent.pattern concept="copied" theme="/docs/source.txt" destination="/docs/moved.txt" polarity="positive"
+@proof_73 agent.proof assessment=$assessment_66 kind="tool" pattern=$pattern_74 provider="fs_copy" call="p3_call_1" selected=true cost=1
+@pattern_76 agent.pattern concept="content" theme="/docs/source.txt" property="move me\n" quantity=1 polarity="positive"
+@proof_75 agent.proof assessment=$assessment_66 kind="fact" pattern=$pattern_76 parent=$proof_73
+@support_77 agent.support node=$proof_75 fact=$known_fact_5
+@pattern_79 agent.pattern concept="parent" theme="/docs/moved.txt" location="/docs" polarity="positive"
+@proof_78 agent.proof assessment=$assessment_66 kind="fact" pattern=$pattern_79 parent=$proof_73
+@support_80 agent.support node=$proof_78 fact=$known_fact_6
+@pattern_82 agent.pattern concept="directory" location="/docs" polarity="positive"
+@proof_81 agent.proof assessment=$assessment_66 kind="fact" pattern=$pattern_82 parent=$proof_73
+@support_83 agent.support node=$proof_81 fact=$known_fact_2
+@pattern_85 agent.pattern concept="exists" theme="/docs/source.txt" polarity="negative"
+@assessment_84 agent.assessment iteration=4 beliefRevision=5 root="task" concept="move" status="pending" reason="achieve_task" goal=$pattern_85
+@obligation_86 agent.obligation assessment=$assessment_84 source="task" kind="task" concept="move" state="missing"
+@support_89 agent.support node=$obligation_86 fact=$known_fact_7
+@pattern_90 agent.pattern concept="copied" theme="/docs/source.txt" destination="/docs/moved.txt" polarity="positive"
+@obligation_87 agent.obligation assessment=$assessment_84 source="task.want_1" kind="want" concept="copied" state="supported" parent=$obligation_86 relation="want" pattern=$pattern_90
+@support_91 agent.support node=$obligation_87 fact=$known_fact_7
+@pattern_92 agent.pattern concept="exists" theme="/docs/source.txt" polarity="negative"
+@obligation_88 agent.obligation assessment=$assessment_84 source="task.want_2" kind="want" concept="exists" state="missing" parent=$obligation_86 relation="want" pattern=$pattern_92
+@pattern_94 agent.pattern concept="exists" theme="/docs/source.txt" polarity="negative"
+@proof_93 agent.proof assessment=$assessment_84 kind="tool" pattern=$pattern_94 provider="fs_delete" call="p4_call_1" selected=true cost=1
+@pattern_96 agent.pattern concept="content" theme="/docs/source.txt" property="move me\n" quantity=1 polarity="positive"
+@proof_95 agent.proof assessment=$assessment_84 kind="fact" pattern=$pattern_96 parent=$proof_93
+@support_97 agent.support node=$proof_95 fact=$known_fact_5
+@assessment_98 agent.assessment iteration=5 beliefRevision=6 root="task" concept="move" status="solved"
+@obligation_99 agent.obligation assessment=$assessment_98 source="task" kind="task" concept="move" state="supported"
+@support_102 agent.support node=$obligation_99 fact=$known_fact_7
+@support_103 agent.support node=$obligation_99 fact=$known_fact_11
+@pattern_104 agent.pattern concept="copied" theme="/docs/source.txt" destination="/docs/moved.txt" polarity="positive"
+@obligation_100 agent.obligation assessment=$assessment_98 source="task.want_1" kind="want" concept="copied" state="supported" parent=$obligation_99 relation="want" pattern=$pattern_104
+@support_105 agent.support node=$obligation_100 fact=$known_fact_7
+@pattern_106 agent.pattern concept="exists" theme="/docs/source.txt" polarity="negative"
+@obligation_101 agent.obligation assessment=$assessment_98 source="task.want_2" kind="want" concept="exists" state="supported" parent=$obligation_99 relation="want" pattern=$pattern_106
+@support_107 agent.support node=$obligation_101 fact=$known_fact_11
+@change_108 agent.change iteration=0 kind="confirmed" fact=$known_fact_1
+@change_109 agent.change iteration=0 kind="confirmed" fact=$known_fact_2
+@evidence_110 agent.evidence fact=$known_fact_1 revision=1 iteration=0 source="context"
+@evidence_111 agent.evidence fact=$known_fact_2 revision=1 iteration=0 source="context"
+@change_112 agent.change iteration=0 kind="confirmed" fact=$known_fact_3
+@change_113 agent.change iteration=0 kind="confirmed" fact=$known_fact_4
+@evidence_114 agent.evidence fact=$known_fact_3 revision=2 iteration=0 source="fs.stat" observedAt=1796801617553
+@evidence_115 agent.evidence fact=$known_fact_4 revision=2 iteration=0 source="fs.stat" observedAt=1796801617553
+@change_116 agent.change iteration=1 kind="confirmed" fact=$known_fact_5
+@evidence_117 agent.evidence fact=$known_fact_5 revision=3 iteration=1 source="fs.read" observedAt=1796801617556
+@change_118 agent.change iteration=2 kind="confirmed" fact=$known_fact_6
+@evidence_119 agent.evidence fact=$known_fact_6 revision=4 iteration=2 source="path.parent" observedAt=1796801617558
+@change_120 agent.change iteration=3 kind="confirmed" fact=$known_fact_7
+@change_121 agent.change iteration=3 kind="confirmed" fact=$known_fact_8
+@change_122 agent.change iteration=3 kind="confirmed" fact=$known_fact_9
+@change_123 agent.change iteration=3 kind="confirmed" fact=$known_fact_10
+@evidence_124 agent.evidence fact=$known_fact_7 revision=5 iteration=3 source="fs.copy" observedAt=1796801617561
+@evidence_125 agent.evidence fact=$known_fact_8 revision=5 iteration=3 source="fs.copy" observedAt=1796801617561
+@evidence_126 agent.evidence fact=$known_fact_9 revision=5 iteration=3 source="fs.copy" observedAt=1796801617561
+@evidence_127 agent.evidence fact=$known_fact_10 revision=5 iteration=3 source="fs.copy" observedAt=1796801617561
+@change_128 agent.change iteration=4 kind="confirmed" fact=$known_fact_11
+@change_129 agent.change iteration=4 kind="invalidated" fact=$known_fact_5
+@change_130 agent.change iteration=4 kind="invalidated" fact=$known_fact_4
+@change_131 agent.change iteration=4 kind="invalidated" fact=$known_fact_3
+@evidence_132 agent.evidence fact=$known_fact_11 revision=6 iteration=4 source="fs.delete" observedAt=1796801617562
+@completion agent.completion execution="demo_05_move_file" status="solved" detail=""

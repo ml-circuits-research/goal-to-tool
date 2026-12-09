@@ -1,0 +1,1 @@
+@report agent.report execution="global_conflict" status="inconsistent_goal" steps=0 plans=0 observations=0 beliefRevision=1 detail="The goal requests incompatible values for one state identity"

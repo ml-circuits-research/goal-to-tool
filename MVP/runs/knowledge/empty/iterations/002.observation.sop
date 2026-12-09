@@ -1,0 +1,4 @@
+@observation semantic-goal.info concept="tool-result" name="knowledge_empty_operation_2" property="ok" agent="answer.render" given=$observation_fact_1
+@observation_fact_1 semantic-goal.info concept="answer" property=$observation_value_2 theme=$observation_value_1
+@observation_value_1 semantic-goal.info concept="value-list" quantity=0
+@observation_value_2 semantic-goal.attachment concept="text" text="No matching item exists in the inspected source."

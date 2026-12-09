@@ -1,0 +1,27 @@
+@observation semantic-goal.info concept="tool-result" name="structured_valid_operation_2" property="ok" agent="settings.apply" given=$observation_fact_1
+@observation_fact_1 semantic-goal.info concept="settings-applied" property=$observation_value_14 theme=$observation_value_1
+@observation_value_1 semantic-goal.info concept="value-record" quantity=4 theme=$observation_value_2 theme=$observation_value_3 theme=$observation_value_4 theme=$observation_value_9
+@observation_value_2 semantic-goal.info concept="value-field" property="workspace" theme="/work/project"
+@observation_value_3 semantic-goal.info concept="value-field" property="mode" theme="safe"
+@observation_value_4 semantic-goal.info concept="value-field" property="modules" theme=$observation_value_5
+@observation_value_5 semantic-goal.info concept="value-list" quantity=3 theme=$observation_value_6 theme=$observation_value_7 theme=$observation_value_8
+@observation_value_6 semantic-goal.info concept="value-item" quantity=1 theme="audit"
+@observation_value_7 semantic-goal.info concept="value-item" quantity=2 theme="cache"
+@observation_value_8 semantic-goal.info concept="value-item" quantity=3 theme="audit"
+@observation_value_9 semantic-goal.info concept="value-field" property="limits" theme=$observation_value_10
+@observation_value_10 semantic-goal.info concept="value-record" quantity=2 theme=$observation_value_11 theme=$observation_value_12
+@observation_value_11 semantic-goal.info concept="value-field" property="retries" theme=2
+@observation_value_12 semantic-goal.info concept="value-field" property="timeout" theme=$observation_value_13
+@observation_value_13 semantic-goal.info concept="number" property="1.25"
+@observation_value_14 semantic-goal.info concept="value-record" quantity=4 theme=$observation_value_15 theme=$observation_value_16 theme=$observation_value_17 theme=$observation_value_21
+@observation_value_15 semantic-goal.info concept="value-field" property="workspace" theme="/work/project"
+@observation_value_16 semantic-goal.info concept="value-field" property="mode" theme="safe"
+@observation_value_17 semantic-goal.info concept="value-field" property="modules" theme=$observation_value_18
+@observation_value_18 semantic-goal.info concept="value-list" quantity=2 theme=$observation_value_19 theme=$observation_value_20
+@observation_value_19 semantic-goal.info concept="value-item" quantity=1 theme="audit"
+@observation_value_20 semantic-goal.info concept="value-item" quantity=2 theme="cache"
+@observation_value_21 semantic-goal.info concept="value-field" property="limits" theme=$observation_value_22
+@observation_value_22 semantic-goal.info concept="value-record" quantity=2 theme=$observation_value_23 theme=$observation_value_24
+@observation_value_23 semantic-goal.info concept="value-field" property="retries" theme=2
+@observation_value_24 semantic-goal.info concept="value-field" property="timeout" theme=$observation_value_25
+@observation_value_25 semantic-goal.info concept="number" property="1.25"

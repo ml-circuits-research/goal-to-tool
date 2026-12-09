@@ -1,0 +1,2 @@
+@old semantic-goal.info concept="item" property="red" theme="old-item"
+@old_evidence semantic-goal.info concept="evidence" theme=$old time="2026-12-08T06:00:00Z" source="inventory"

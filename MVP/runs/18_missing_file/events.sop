@@ -1,0 +1,3 @@
+@event_1 agent.event order=1 kind="planned" iteration=0 operation="demo_18_missing_file_operation_1" tool="fs.stat" beliefRevision=1 detail="observation_frontier"
+@event_2 agent.event order=2 kind="invoked" iteration=0 operation="demo_18_missing_file_operation_1" tool="fs.stat"
+@event_3 agent.event order=3 kind="observed" iteration=0 operation="demo_18_missing_file_operation_1" tool="fs.stat" outcome="missing" added=2 removed=0 beliefRevision=2

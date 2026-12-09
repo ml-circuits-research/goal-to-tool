@@ -1,0 +1,4 @@
+@observation semantic-goal.info concept="tool-result" name="demo_16_unresolved_write_outcome_final" property="needs_observation" agent="agent.memory" given=$observation_fact_1 given=$observation_fact_2 given=$observation_fact_3
+@observation_fact_1 semantic-goal.info concept="directory" location="/"
+@observation_fact_2 semantic-goal.info concept="directory" location="/docs"
+@observation_fact_3 semantic-goal.info concept="parent" theme="/docs/result.txt" location="/docs"

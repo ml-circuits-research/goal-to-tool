@@ -1,0 +1,19 @@
+# simulation-fixtures profile 3.0.0
+@simulation_schema_simulation_directory schema name="simulation.directory" closed=true
+@simulation_schema_simulation_directory_path slot schema=$simulation_schema_simulation_directory name="path" kind="string" required=true order=1
+@simulation_schema_simulation_file schema name="simulation.file" closed=true
+@simulation_schema_simulation_file_path slot schema=$simulation_schema_simulation_file name="path" kind="string" required=true order=1
+@simulation_schema_simulation_file_text slot schema=$simulation_schema_simulation_file name="text" kind="string" required=true order=2
+@simulation_schema_simulation_file_version slot schema=$simulation_schema_simulation_file name="version" kind="number" required=true order=3
+@simulation_schema_simulation_event schema name="simulation.event" closed=true
+@simulation_schema_simulation_event_handler slot schema=$simulation_schema_simulation_event name="handler" kind="string" required=true order=1
+@simulation_schema_simulation_event_occurrence slot schema=$simulation_schema_simulation_event name="occurrence" kind="number" required=true order=2
+@simulation_schema_simulation_event_kind slot schema=$simulation_schema_simulation_event name="kind" kind="string" required=true order=3
+@simulation_schema_simulation_event_path slot schema=$simulation_schema_simulation_event name="path" kind="string" required=false order=4
+@simulation_schema_simulation_event_text slot schema=$simulation_schema_simulation_event name="text" kind="string" required=false order=5
+@simulation_schema_simulation_event_outcome slot schema=$simulation_schema_simulation_event name="outcome" kind="string" required=false order=6
+@simulation_schema_simulation_case schema name="simulation.case" closed=true
+@simulation_schema_simulation_case_title slot schema=$simulation_schema_simulation_case name="title" kind="string" required=true order=1
+@simulation_schema_simulation_case_folder slot schema=$simulation_schema_simulation_case name="folder" kind="string" required=true order=2
+@simulation_schema_simulation_case_maxSteps slot schema=$simulation_schema_simulation_case name="maxSteps" kind="number" required=true order=3
+@simulation_schema_simulation_case_expected slot schema=$simulation_schema_simulation_case name="expected" kind="string" required=true order=4

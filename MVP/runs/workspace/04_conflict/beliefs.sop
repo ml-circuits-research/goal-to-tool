@@ -1,0 +1,6 @@
+@observation semantic-goal.info concept="tool-result" name="workspace_04_conflict_final" property="solved" agent="agent.memory" given=$observation_fact_1 given=$observation_fact_2 given=$observation_fact_3 given=$observation_fact_4 given=$observation_fact_5
+@observation_fact_1 semantic-goal.info concept="subscription" property="pro" quantity=1 theme="account-7"
+@observation_fact_2 semantic-goal.info concept="problem" property="conflict" theme="workspace-17"
+@observation_fact_3 semantic-goal.info concept="subscription" property="pro" quantity=3 theme="account-8"
+@observation_fact_4 semantic-goal.info concept="workspace" property="active" quantity=3 theme="workspace-17" possessor="account-8"
+@observation_fact_5 semantic-goal.info concept="eligible" theme="workspace-17" purpose="activate"

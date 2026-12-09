@@ -1,0 +1,14 @@
+@plan_4 agent.plan execution="workspace_04_conflict" revision=4 beliefRevision=5 complete=true cost=1.2 reason="achieve_task"
+@p4_call_1 agent.call plan=$plan_4 tool="account.inspect" contract="account_inspect" ready=true selected=true operation="workspace_04_conflict_operation_5"
+@p4_call_1_arg_account agent.argument call=$p4_call_1 name="account" value="account-8"
+@p4_call_1_output_plan agent.output call=$p4_call_1 name="plan" datatype="string"
+@p4_call_1_output_version agent.output call=$p4_call_1 name="version" datatype="integer"
+@p4_call_2 agent.call plan=$plan_4 tool="workspace.activate" contract="activate" ready=false selected=false
+@p4_call_2_arg_resource agent.argument call=$p4_call_2 name="resource" value="workspace-17"
+@p4_call_2_arg_version agent.argument call=$p4_call_2 name="version" value=2
+@p4_call_2_output_newVersion agent.output call=$p4_call_2 name="newVersion" datatype="integer"
+@p4_call_2_output_observedStatus agent.output call=$p4_call_2 name="observedStatus" datatype="string"
+@p4_call_2_output_observedOwner agent.output call=$p4_call_2 name="observedOwner" datatype="string"
+@p4_call_2_output_observedPlan agent.output call=$p4_call_2 name="observedPlan" datatype="string"
+@p4_call_2_output_accountVersion agent.output call=$p4_call_2 name="accountVersion" datatype="integer"
+@p4_call_2_depends_0 agent.dependency before=$p4_call_1 after=$p4_call_2

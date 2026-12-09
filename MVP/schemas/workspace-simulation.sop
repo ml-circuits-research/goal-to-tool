@@ -1,0 +1,21 @@
+# workspace-fixtures profile 3.0.0
+@workspace_simulation_schema_workspace_resource schema name="workspace.resource" closed=true
+@workspace_simulation_schema_workspace_resource_name slot schema=$workspace_simulation_schema_workspace_resource name="name" kind="string" required=true order=1
+@workspace_simulation_schema_workspace_resource_status slot schema=$workspace_simulation_schema_workspace_resource name="status" kind="string" required=true order=2
+@workspace_simulation_schema_workspace_resource_version slot schema=$workspace_simulation_schema_workspace_resource name="version" kind="number" required=true order=3
+@workspace_simulation_schema_workspace_resource_owner slot schema=$workspace_simulation_schema_workspace_resource name="owner" kind="string" required=true order=4
+@workspace_simulation_schema_workspace_account schema name="workspace.account" closed=true
+@workspace_simulation_schema_workspace_account_name slot schema=$workspace_simulation_schema_workspace_account name="name" kind="string" required=true order=1
+@workspace_simulation_schema_workspace_account_plan slot schema=$workspace_simulation_schema_workspace_account name="plan" kind="string" required=true order=2
+@workspace_simulation_schema_workspace_account_version slot schema=$workspace_simulation_schema_workspace_account name="version" kind="number" required=true order=3
+@workspace_simulation_schema_workspace_incident schema name="workspace.incident" closed=true
+@workspace_simulation_schema_workspace_incident_handler slot schema=$workspace_simulation_schema_workspace_incident name="handler" kind="string" required=true order=1
+@workspace_simulation_schema_workspace_incident_occurrence slot schema=$workspace_simulation_schema_workspace_incident name="occurrence" kind="number" required=true order=2
+@workspace_simulation_schema_workspace_incident_kind slot schema=$workspace_simulation_schema_workspace_incident name="kind" kind="string" required=true order=3
+@workspace_simulation_schema_workspace_incident_resource slot schema=$workspace_simulation_schema_workspace_incident name="resource" kind="string" required=false order=4
+@workspace_simulation_schema_workspace_incident_owner slot schema=$workspace_simulation_schema_workspace_incident name="owner" kind="string" required=false order=5
+@workspace_simulation_schema_workspace_case schema name="workspace.case" closed=true
+@workspace_simulation_schema_workspace_case_title slot schema=$workspace_simulation_schema_workspace_case name="title" kind="string" required=true order=1
+@workspace_simulation_schema_workspace_case_folder slot schema=$workspace_simulation_schema_workspace_case name="folder" kind="string" required=true order=2
+@workspace_simulation_schema_workspace_case_maxSteps slot schema=$workspace_simulation_schema_workspace_case name="maxSteps" kind="number" required=true order=3
+@workspace_simulation_schema_workspace_case_expected slot schema=$workspace_simulation_schema_workspace_case name="expected" kind="string" required=true order=4

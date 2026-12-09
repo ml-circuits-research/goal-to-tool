@@ -1,0 +1,120 @@
+@event_1 agent.event order=1 kind="planned" iteration=0 operation="global_reactive_operation_1" tool="service.start" beliefRevision=1 detail="observation_frontier"
+@event_2 agent.event order=2 kind="invoked" iteration=0 operation="global_reactive_operation_1" tool="service.start"
+@event_3 agent.event order=3 kind="observed" iteration=0 operation="global_reactive_operation_1" tool="service.start" outcome="ok" added=1 removed=1 beliefRevision=2
+@event_4 agent.event order=4 kind="planned" iteration=1 operation="global_reactive_operation_2" tool="service.stop" beliefRevision=2 detail="observation_frontier"
+@event_5 agent.event order=5 kind="invoked" iteration=1 operation="global_reactive_operation_2" tool="service.stop"
+@event_6 agent.event order=6 kind="observed" iteration=1 operation="global_reactive_operation_2" tool="service.stop" outcome="ok" added=1 removed=1 beliefRevision=3
+@event_7 agent.event order=7 kind="planned" iteration=2 operation="global_reactive_operation_3" tool="service.start" beliefRevision=3 detail="observation_frontier"
+@event_8 agent.event order=8 kind="invoked" iteration=2 operation="global_reactive_operation_3" tool="service.start"
+@event_9 agent.event order=9 kind="observed" iteration=2 operation="global_reactive_operation_3" tool="service.start" outcome="ok" added=1 removed=1 beliefRevision=4
+@event_10 agent.event order=10 kind="planned" iteration=3 operation="global_reactive_operation_4" tool="service.stop" beliefRevision=4 detail="observation_frontier"
+@event_11 agent.event order=11 kind="invoked" iteration=3 operation="global_reactive_operation_4" tool="service.stop"
+@event_12 agent.event order=12 kind="observed" iteration=3 operation="global_reactive_operation_4" tool="service.stop" outcome="ok" added=1 removed=1 beliefRevision=5
+@event_13 agent.event order=13 kind="planned" iteration=4 operation="global_reactive_operation_5" tool="service.start" beliefRevision=5 detail="observation_frontier"
+@event_14 agent.event order=14 kind="invoked" iteration=4 operation="global_reactive_operation_5" tool="service.start"
+@event_15 agent.event order=15 kind="observed" iteration=4 operation="global_reactive_operation_5" tool="service.start" outcome="ok" added=1 removed=1 beliefRevision=6
+@event_16 agent.event order=16 kind="planned" iteration=5 operation="global_reactive_operation_6" tool="service.stop" beliefRevision=6 detail="observation_frontier"
+@event_17 agent.event order=17 kind="invoked" iteration=5 operation="global_reactive_operation_6" tool="service.stop"
+@event_18 agent.event order=18 kind="observed" iteration=5 operation="global_reactive_operation_6" tool="service.stop" outcome="ok" added=1 removed=1 beliefRevision=7
+@event_19 agent.event order=19 kind="planned" iteration=6 operation="global_reactive_operation_7" tool="service.start" beliefRevision=7 detail="observation_frontier"
+@event_20 agent.event order=20 kind="invoked" iteration=6 operation="global_reactive_operation_7" tool="service.start"
+@event_21 agent.event order=21 kind="observed" iteration=6 operation="global_reactive_operation_7" tool="service.start" outcome="ok" added=1 removed=1 beliefRevision=8
+@event_22 agent.event order=22 kind="planned" iteration=7 operation="global_reactive_operation_8" tool="service.stop" beliefRevision=8 detail="observation_frontier"
+@event_23 agent.event order=23 kind="invoked" iteration=7 operation="global_reactive_operation_8" tool="service.stop"
+@event_24 agent.event order=24 kind="observed" iteration=7 operation="global_reactive_operation_8" tool="service.stop" outcome="ok" added=1 removed=1 beliefRevision=9
+@event_25 agent.event order=25 kind="planned" iteration=8 operation="global_reactive_operation_9" tool="service.start" beliefRevision=9 detail="observation_frontier"
+@event_26 agent.event order=26 kind="invoked" iteration=8 operation="global_reactive_operation_9" tool="service.start"
+@event_27 agent.event order=27 kind="observed" iteration=8 operation="global_reactive_operation_9" tool="service.start" outcome="ok" added=1 removed=1 beliefRevision=10
+@event_28 agent.event order=28 kind="planned" iteration=9 operation="global_reactive_operation_10" tool="service.stop" beliefRevision=10 detail="observation_frontier"
+@event_29 agent.event order=29 kind="invoked" iteration=9 operation="global_reactive_operation_10" tool="service.stop"
+@event_30 agent.event order=30 kind="observed" iteration=9 operation="global_reactive_operation_10" tool="service.stop" outcome="ok" added=1 removed=1 beliefRevision=11
+@event_31 agent.event order=31 kind="planned" iteration=10 operation="global_reactive_operation_11" tool="service.start" beliefRevision=11 detail="observation_frontier"
+@event_32 agent.event order=32 kind="invoked" iteration=10 operation="global_reactive_operation_11" tool="service.start"
+@event_33 agent.event order=33 kind="observed" iteration=10 operation="global_reactive_operation_11" tool="service.start" outcome="ok" added=1 removed=1 beliefRevision=12
+@event_34 agent.event order=34 kind="planned" iteration=11 operation="global_reactive_operation_12" tool="service.stop" beliefRevision=12 detail="observation_frontier"
+@event_35 agent.event order=35 kind="invoked" iteration=11 operation="global_reactive_operation_12" tool="service.stop"
+@event_36 agent.event order=36 kind="observed" iteration=11 operation="global_reactive_operation_12" tool="service.stop" outcome="ok" added=1 removed=1 beliefRevision=13
+@event_37 agent.event order=37 kind="planned" iteration=12 operation="global_reactive_operation_13" tool="service.start" beliefRevision=13 detail="observation_frontier"
+@event_38 agent.event order=38 kind="invoked" iteration=12 operation="global_reactive_operation_13" tool="service.start"
+@event_39 agent.event order=39 kind="observed" iteration=12 operation="global_reactive_operation_13" tool="service.start" outcome="ok" added=1 removed=1 beliefRevision=14
+@event_40 agent.event order=40 kind="planned" iteration=13 operation="global_reactive_operation_14" tool="service.stop" beliefRevision=14 detail="observation_frontier"
+@event_41 agent.event order=41 kind="invoked" iteration=13 operation="global_reactive_operation_14" tool="service.stop"
+@event_42 agent.event order=42 kind="observed" iteration=13 operation="global_reactive_operation_14" tool="service.stop" outcome="ok" added=1 removed=1 beliefRevision=15
+@event_43 agent.event order=43 kind="planned" iteration=14 operation="global_reactive_operation_15" tool="service.start" beliefRevision=15 detail="observation_frontier"
+@event_44 agent.event order=44 kind="invoked" iteration=14 operation="global_reactive_operation_15" tool="service.start"
+@event_45 agent.event order=45 kind="observed" iteration=14 operation="global_reactive_operation_15" tool="service.start" outcome="ok" added=1 removed=1 beliefRevision=16
+@event_46 agent.event order=46 kind="planned" iteration=15 operation="global_reactive_operation_16" tool="service.stop" beliefRevision=16 detail="observation_frontier"
+@event_47 agent.event order=47 kind="invoked" iteration=15 operation="global_reactive_operation_16" tool="service.stop"
+@event_48 agent.event order=48 kind="observed" iteration=15 operation="global_reactive_operation_16" tool="service.stop" outcome="ok" added=1 removed=1 beliefRevision=17
+@event_49 agent.event order=49 kind="planned" iteration=16 operation="global_reactive_operation_17" tool="service.start" beliefRevision=17 detail="observation_frontier"
+@event_50 agent.event order=50 kind="invoked" iteration=16 operation="global_reactive_operation_17" tool="service.start"
+@event_51 agent.event order=51 kind="observed" iteration=16 operation="global_reactive_operation_17" tool="service.start" outcome="ok" added=1 removed=1 beliefRevision=18
+@event_52 agent.event order=52 kind="planned" iteration=17 operation="global_reactive_operation_18" tool="service.stop" beliefRevision=18 detail="observation_frontier"
+@event_53 agent.event order=53 kind="invoked" iteration=17 operation="global_reactive_operation_18" tool="service.stop"
+@event_54 agent.event order=54 kind="observed" iteration=17 operation="global_reactive_operation_18" tool="service.stop" outcome="ok" added=1 removed=1 beliefRevision=19
+@event_55 agent.event order=55 kind="planned" iteration=18 operation="global_reactive_operation_19" tool="service.start" beliefRevision=19 detail="observation_frontier"
+@event_56 agent.event order=56 kind="invoked" iteration=18 operation="global_reactive_operation_19" tool="service.start"
+@event_57 agent.event order=57 kind="observed" iteration=18 operation="global_reactive_operation_19" tool="service.start" outcome="ok" added=1 removed=1 beliefRevision=20
+@event_58 agent.event order=58 kind="planned" iteration=19 operation="global_reactive_operation_20" tool="service.stop" beliefRevision=20 detail="observation_frontier"
+@event_59 agent.event order=59 kind="invoked" iteration=19 operation="global_reactive_operation_20" tool="service.stop"
+@event_60 agent.event order=60 kind="observed" iteration=19 operation="global_reactive_operation_20" tool="service.stop" outcome="ok" added=1 removed=1 beliefRevision=21
+@event_61 agent.event order=61 kind="planned" iteration=20 operation="global_reactive_operation_21" tool="service.start" beliefRevision=21 detail="observation_frontier"
+@event_62 agent.event order=62 kind="invoked" iteration=20 operation="global_reactive_operation_21" tool="service.start"
+@event_63 agent.event order=63 kind="observed" iteration=20 operation="global_reactive_operation_21" tool="service.start" outcome="ok" added=1 removed=1 beliefRevision=22
+@event_64 agent.event order=64 kind="planned" iteration=21 operation="global_reactive_operation_22" tool="service.stop" beliefRevision=22 detail="observation_frontier"
+@event_65 agent.event order=65 kind="invoked" iteration=21 operation="global_reactive_operation_22" tool="service.stop"
+@event_66 agent.event order=66 kind="observed" iteration=21 operation="global_reactive_operation_22" tool="service.stop" outcome="ok" added=1 removed=1 beliefRevision=23
+@event_67 agent.event order=67 kind="planned" iteration=22 operation="global_reactive_operation_23" tool="service.start" beliefRevision=23 detail="observation_frontier"
+@event_68 agent.event order=68 kind="invoked" iteration=22 operation="global_reactive_operation_23" tool="service.start"
+@event_69 agent.event order=69 kind="observed" iteration=22 operation="global_reactive_operation_23" tool="service.start" outcome="ok" added=1 removed=1 beliefRevision=24
+@event_70 agent.event order=70 kind="planned" iteration=23 operation="global_reactive_operation_24" tool="service.stop" beliefRevision=24 detail="observation_frontier"
+@event_71 agent.event order=71 kind="invoked" iteration=23 operation="global_reactive_operation_24" tool="service.stop"
+@event_72 agent.event order=72 kind="observed" iteration=23 operation="global_reactive_operation_24" tool="service.stop" outcome="ok" added=1 removed=1 beliefRevision=25
+@event_73 agent.event order=73 kind="planned" iteration=24 operation="global_reactive_operation_25" tool="service.start" beliefRevision=25 detail="observation_frontier"
+@event_74 agent.event order=74 kind="invoked" iteration=24 operation="global_reactive_operation_25" tool="service.start"
+@event_75 agent.event order=75 kind="observed" iteration=24 operation="global_reactive_operation_25" tool="service.start" outcome="ok" added=1 removed=1 beliefRevision=26
+@event_76 agent.event order=76 kind="planned" iteration=25 operation="global_reactive_operation_26" tool="service.stop" beliefRevision=26 detail="observation_frontier"
+@event_77 agent.event order=77 kind="invoked" iteration=25 operation="global_reactive_operation_26" tool="service.stop"
+@event_78 agent.event order=78 kind="observed" iteration=25 operation="global_reactive_operation_26" tool="service.stop" outcome="ok" added=1 removed=1 beliefRevision=27
+@event_79 agent.event order=79 kind="planned" iteration=26 operation="global_reactive_operation_27" tool="service.start" beliefRevision=27 detail="observation_frontier"
+@event_80 agent.event order=80 kind="invoked" iteration=26 operation="global_reactive_operation_27" tool="service.start"
+@event_81 agent.event order=81 kind="observed" iteration=26 operation="global_reactive_operation_27" tool="service.start" outcome="ok" added=1 removed=1 beliefRevision=28
+@event_82 agent.event order=82 kind="planned" iteration=27 operation="global_reactive_operation_28" tool="service.stop" beliefRevision=28 detail="observation_frontier"
+@event_83 agent.event order=83 kind="invoked" iteration=27 operation="global_reactive_operation_28" tool="service.stop"
+@event_84 agent.event order=84 kind="observed" iteration=27 operation="global_reactive_operation_28" tool="service.stop" outcome="ok" added=1 removed=1 beliefRevision=29
+@event_85 agent.event order=85 kind="planned" iteration=28 operation="global_reactive_operation_29" tool="service.start" beliefRevision=29 detail="observation_frontier"
+@event_86 agent.event order=86 kind="invoked" iteration=28 operation="global_reactive_operation_29" tool="service.start"
+@event_87 agent.event order=87 kind="observed" iteration=28 operation="global_reactive_operation_29" tool="service.start" outcome="ok" added=1 removed=1 beliefRevision=30
+@event_88 agent.event order=88 kind="planned" iteration=29 operation="global_reactive_operation_30" tool="service.stop" beliefRevision=30 detail="observation_frontier"
+@event_89 agent.event order=89 kind="invoked" iteration=29 operation="global_reactive_operation_30" tool="service.stop"
+@event_90 agent.event order=90 kind="observed" iteration=29 operation="global_reactive_operation_30" tool="service.stop" outcome="ok" added=1 removed=1 beliefRevision=31
+@event_91 agent.event order=91 kind="planned" iteration=30 operation="global_reactive_operation_31" tool="service.start" beliefRevision=31 detail="observation_frontier"
+@event_92 agent.event order=92 kind="invoked" iteration=30 operation="global_reactive_operation_31" tool="service.start"
+@event_93 agent.event order=93 kind="observed" iteration=30 operation="global_reactive_operation_31" tool="service.start" outcome="ok" added=1 removed=1 beliefRevision=32
+@event_94 agent.event order=94 kind="planned" iteration=31 operation="global_reactive_operation_32" tool="service.stop" beliefRevision=32 detail="observation_frontier"
+@event_95 agent.event order=95 kind="invoked" iteration=31 operation="global_reactive_operation_32" tool="service.stop"
+@event_96 agent.event order=96 kind="observed" iteration=31 operation="global_reactive_operation_32" tool="service.stop" outcome="ok" added=1 removed=1 beliefRevision=33
+@event_97 agent.event order=97 kind="planned" iteration=32 operation="global_reactive_operation_33" tool="service.start" beliefRevision=33 detail="observation_frontier"
+@event_98 agent.event order=98 kind="invoked" iteration=32 operation="global_reactive_operation_33" tool="service.start"
+@event_99 agent.event order=99 kind="observed" iteration=32 operation="global_reactive_operation_33" tool="service.start" outcome="ok" added=1 removed=1 beliefRevision=34
+@event_100 agent.event order=100 kind="planned" iteration=33 operation="global_reactive_operation_34" tool="service.stop" beliefRevision=34 detail="observation_frontier"
+@event_101 agent.event order=101 kind="invoked" iteration=33 operation="global_reactive_operation_34" tool="service.stop"
+@event_102 agent.event order=102 kind="observed" iteration=33 operation="global_reactive_operation_34" tool="service.stop" outcome="ok" added=1 removed=1 beliefRevision=35
+@event_103 agent.event order=103 kind="planned" iteration=34 operation="global_reactive_operation_35" tool="service.start" beliefRevision=35 detail="observation_frontier"
+@event_104 agent.event order=104 kind="invoked" iteration=34 operation="global_reactive_operation_35" tool="service.start"
+@event_105 agent.event order=105 kind="observed" iteration=34 operation="global_reactive_operation_35" tool="service.start" outcome="ok" added=1 removed=1 beliefRevision=36
+@event_106 agent.event order=106 kind="planned" iteration=35 operation="global_reactive_operation_36" tool="service.stop" beliefRevision=36 detail="observation_frontier"
+@event_107 agent.event order=107 kind="invoked" iteration=35 operation="global_reactive_operation_36" tool="service.stop"
+@event_108 agent.event order=108 kind="observed" iteration=35 operation="global_reactive_operation_36" tool="service.stop" outcome="ok" added=1 removed=1 beliefRevision=37
+@event_109 agent.event order=109 kind="planned" iteration=36 operation="global_reactive_operation_37" tool="service.start" beliefRevision=37 detail="observation_frontier"
+@event_110 agent.event order=110 kind="invoked" iteration=36 operation="global_reactive_operation_37" tool="service.start"
+@event_111 agent.event order=111 kind="observed" iteration=36 operation="global_reactive_operation_37" tool="service.start" outcome="ok" added=1 removed=1 beliefRevision=38
+@event_112 agent.event order=112 kind="planned" iteration=37 operation="global_reactive_operation_38" tool="service.stop" beliefRevision=38 detail="observation_frontier"
+@event_113 agent.event order=113 kind="invoked" iteration=37 operation="global_reactive_operation_38" tool="service.stop"
+@event_114 agent.event order=114 kind="observed" iteration=37 operation="global_reactive_operation_38" tool="service.stop" outcome="ok" added=1 removed=1 beliefRevision=39
+@event_115 agent.event order=115 kind="planned" iteration=38 operation="global_reactive_operation_39" tool="service.start" beliefRevision=39 detail="observation_frontier"
+@event_116 agent.event order=116 kind="invoked" iteration=38 operation="global_reactive_operation_39" tool="service.start"
+@event_117 agent.event order=117 kind="observed" iteration=38 operation="global_reactive_operation_39" tool="service.start" outcome="ok" added=1 removed=1 beliefRevision=40
+@event_118 agent.event order=118 kind="planned" iteration=39 operation="global_reactive_operation_40" tool="service.stop" beliefRevision=40 detail="observation_frontier"
+@event_119 agent.event order=119 kind="invoked" iteration=39 operation="global_reactive_operation_40" tool="service.stop"
+@event_120 agent.event order=120 kind="observed" iteration=39 operation="global_reactive_operation_40" tool="service.stop" outcome="ok" added=1 removed=1 beliefRevision=41

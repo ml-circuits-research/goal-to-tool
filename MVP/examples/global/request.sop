@@ -1,0 +1,2 @@
+@task semantic-goal.task concept="deploy" agent=assistant theme="api" instrument="db" given=$global
+@global semantic-goal.preference concept="planning" property="mode" theme="global"

@@ -1,0 +1,25 @@
+@event_1 agent.event order=1 kind="planned" iteration=0 operation="demo_11_csv_total_report_operation_1" tool="fs.stat" beliefRevision=1 detail="observation_frontier"
+@event_2 agent.event order=2 kind="invoked" iteration=0 operation="demo_11_csv_total_report_operation_1" tool="fs.stat"
+@event_3 agent.event order=3 kind="observed" iteration=0 operation="demo_11_csv_total_report_operation_1" tool="fs.stat" outcome="ok" added=2 removed=0 beliefRevision=2
+@event_4 agent.event order=4 kind="planned" iteration=1 operation="demo_11_csv_total_report_operation_2" tool="fs.read" beliefRevision=2 detail="observation_frontier"
+@event_5 agent.event order=5 kind="invoked" iteration=1 operation="demo_11_csv_total_report_operation_2" tool="fs.read"
+@event_6 agent.event order=6 kind="observed" iteration=1 operation="demo_11_csv_total_report_operation_2" tool="fs.read" outcome="ok" added=1 removed=0 beliefRevision=3
+@event_7 agent.event order=7 kind="planned" iteration=2 operation="demo_11_csv_total_report_operation_3" tool="cmd.sum" beliefRevision=3 detail="observation_frontier"
+@event_8 agent.event order=8 kind="invoked" iteration=2 operation="demo_11_csv_total_report_operation_3" tool="cmd.sum"
+@event_9 agent.event order=9 kind="observed" iteration=2 operation="demo_11_csv_total_report_operation_3" tool="cmd.sum" outcome="ok" added=1 removed=0 beliefRevision=4
+@event_10 agent.event order=10 kind="planned" iteration=3 operation="demo_11_csv_total_report_operation_4" tool="text.number" beliefRevision=4 detail="observation_frontier"
+@event_11 agent.event order=11 kind="invoked" iteration=3 operation="demo_11_csv_total_report_operation_4" tool="text.number"
+@event_12 agent.event order=12 kind="observed" iteration=3 operation="demo_11_csv_total_report_operation_4" tool="text.number" outcome="ok" added=1 removed=0 beliefRevision=5
+@event_13 agent.event order=13 kind="planned" iteration=4 operation="demo_11_csv_total_report_operation_5" tool="path.parent" beliefRevision=5 detail="observation_frontier"
+@event_14 agent.event order=14 kind="invoked" iteration=4 operation="demo_11_csv_total_report_operation_5" tool="path.parent"
+@event_15 agent.event order=15 kind="observed" iteration=4 operation="demo_11_csv_total_report_operation_5" tool="path.parent" outcome="ok" added=1 removed=0 beliefRevision=6
+@event_16 agent.event order=16 kind="planned" iteration=5 operation="demo_11_csv_total_report_operation_6" tool="fs.stat" beliefRevision=6 detail="observation_frontier"
+@event_17 agent.event order=17 kind="invoked" iteration=5 operation="demo_11_csv_total_report_operation_6" tool="fs.stat"
+@event_18 agent.event order=18 kind="observed" iteration=5 operation="demo_11_csv_total_report_operation_6" tool="fs.stat" outcome="missing" added=2 removed=0 beliefRevision=7
+@event_19 agent.event order=19 kind="planned" iteration=6 operation="demo_11_csv_total_report_operation_7" tool="fs.mkdir" beliefRevision=7 detail="observation_frontier"
+@event_20 agent.event order=20 kind="invoked" iteration=6 operation="demo_11_csv_total_report_operation_7" tool="fs.mkdir"
+@event_21 agent.event order=21 kind="observed" iteration=6 operation="demo_11_csv_total_report_operation_7" tool="fs.mkdir" outcome="ok" added=2 removed=0 beliefRevision=8
+@event_22 agent.event order=22 kind="planned" iteration=7 operation="demo_11_csv_total_report_operation_8" tool="fs.write" beliefRevision=8 detail="observation_frontier"
+@event_23 agent.event order=23 kind="invoked" iteration=7 operation="demo_11_csv_total_report_operation_8" tool="fs.write"
+@event_24 agent.event order=24 kind="observed" iteration=7 operation="demo_11_csv_total_report_operation_8" tool="fs.write" outcome="ok" added=3 removed=1 beliefRevision=9
+@event_25 agent.event order=25 kind="finished" iteration=8 beliefRevision=9

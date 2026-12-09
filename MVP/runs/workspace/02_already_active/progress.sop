@@ -1,0 +1,11 @@
+@pattern_1 agent.pattern concept="workspace" property="active" quantity=4 theme="workspace-17" possessor="account-7" polarity="positive"
+@known_fact_1 agent.fact name="fact_1" active=true mode="state" revision=1 pattern=$pattern_1 source="context"
+@assessment_2 agent.assessment iteration=0 beliefRevision=1 root="task" concept="activate" status="solved"
+@obligation_3 agent.obligation assessment=$assessment_2 source="task" kind="task" concept="activate" state="supported"
+@support_5 agent.support node=$obligation_3 fact=$known_fact_1
+@pattern_6 agent.pattern concept="workspace" theme="workspace-17" property="active" polarity="positive"
+@obligation_4 agent.obligation assessment=$assessment_2 source="task.want_1" kind="want" concept="workspace" state="supported" parent=$obligation_3 relation="want" pattern=$pattern_6
+@support_7 agent.support node=$obligation_4 fact=$known_fact_1
+@change_8 agent.change iteration=0 kind="confirmed" fact=$known_fact_1
+@evidence_9 agent.evidence fact=$known_fact_1 revision=1 iteration=0 source="context"
+@completion agent.completion execution="workspace_02_already_active" status="solved" detail=""

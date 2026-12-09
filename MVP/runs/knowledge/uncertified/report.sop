@@ -1,0 +1,1 @@
+@report agent.report execution="knowledge_uncertified" status="invalid_observation" steps=1 plans=1 observations=1 beliefRevision=1 detail="A search continuation must report its coverage"

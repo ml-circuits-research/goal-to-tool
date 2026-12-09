@@ -1,0 +1,2 @@
+@api deployment.service name="api" status="stopped"
+@db deployment.database name="db" status="pending"

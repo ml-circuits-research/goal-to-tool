@@ -1,0 +1,8 @@
+@plan_4 agent.plan execution="demo_07_read_upper_write" revision=4 beliefRevision=5 complete=true cost=1.5 reason="achieve_task"
+@p4_call_1 agent.call plan=$plan_4 tool="fs.stat" contract="fs_stat" ready=true selected=true operation="demo_07_read_upper_write_operation_5"
+@p4_call_1_arg_path agent.argument call=$p4_call_1 name="path" value="/out/upper.txt"
+@p4_call_2 agent.call plan=$plan_4 tool="fs.read" contract="fs_read" ready=false selected=false
+@p4_call_2_arg_path agent.argument call=$p4_call_2 name="path" value="/out/upper.txt"
+@p4_call_2_output_text agent.output call=$p4_call_2 name="text" datatype="text"
+@p4_call_2_output_version agent.output call=$p4_call_2 name="version" datatype="integer"
+@p4_call_2_depends_0 agent.dependency before=$p4_call_1 after=$p4_call_2

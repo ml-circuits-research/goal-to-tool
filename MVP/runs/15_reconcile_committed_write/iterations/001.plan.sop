@@ -1,0 +1,9 @@
+@plan_0 agent.plan execution="demo_15_reconcile_committed_write" revision=0 beliefRevision=1 complete=true cost=1.1 reason="achieve_task"
+@p0_call_1 agent.call plan=$plan_0 tool="path.parent" contract="path_parent" ready=true selected=true operation="demo_15_reconcile_committed_write_operation_1"
+@p0_call_1_arg_path agent.argument call=$p0_call_1 name="path" value="/docs/result.txt"
+@p0_call_1_output_parent agent.output call=$p0_call_1 name="parent" datatype="path"
+@p0_call_2 agent.call plan=$plan_0 tool="fs.write" contract="fs_write" ready=false selected=false
+@p0_call_2_arg_path agent.argument call=$p0_call_2 name="path" value="/docs/result.txt"
+@p0_call_2_arg_text agent.argument call=$p0_call_2 name="text" value="committed exactly once\n"
+@p0_call_2_output_version agent.output call=$p0_call_2 name="version" datatype="integer"
+@p0_call_2_depends_0 agent.dependency before=$p0_call_1 after=$p0_call_2

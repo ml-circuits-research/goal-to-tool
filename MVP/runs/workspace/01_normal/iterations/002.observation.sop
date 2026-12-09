@@ -1,0 +1,2 @@
+@observation semantic-goal.info concept="tool-result" name="workspace_01_normal_operation_2" property="ok" agent="account.inspect" given=$observation_fact_1
+@observation_fact_1 semantic-goal.info concept="subscription" property="pro" quantity=1 theme="account-7"

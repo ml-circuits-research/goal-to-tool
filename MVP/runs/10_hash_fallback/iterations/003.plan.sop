@@ -1,0 +1,7 @@
+@plan_2 agent.plan execution="demo_10_hash_fallback" revision=2 beliefRevision=3 complete=true cost=0.5 reason="achieve_task"
+@p2_call_1 agent.call plan=$plan_2 tool="cmd.hash.remote" contract="cmd_hash_remote" ready=true selected=true operation="demo_10_hash_fallback_operation_3" executable="remote-sha256"
+@p2_call_1_arg_path agent.argument call=$p2_call_1 name="path" value="/docs/input.txt"
+@p2_call_1_arg_version agent.argument call=$p2_call_1 name="version" value=1
+@p2_call_1_output_result agent.output call=$p2_call_1 name="result" datatype="string"
+@p2_call_1_argv_0 agent.argv call=$p2_call_1 order=1 value="--"
+@p2_call_1_argv_1 agent.argv call=$p2_call_1 order=2 value="/docs/input.txt"

@@ -1,0 +1,2 @@
+@resource workspace.resource name="workspace-17" status="draft" version=1 owner="account-7"
+@account workspace.account name="account-7" plan="pro" version=1

@@ -1,0 +1,357 @@
+@fact_exists fact.spec concept="exists" mode="state" description="Declared exists evidence"
+@fact_exists_theme fact.slot fact=$fact_exists role="theme" datatype="path" required=true
+@fact_exists_key_1 fact.key fact=$fact_exists role="theme" order=1
+@fact_directory fact.spec concept="directory" mode="state" description="Declared directory evidence"
+@fact_directory_location fact.slot fact=$fact_directory role="location" datatype="path" required=true
+@fact_directory_key_1 fact.key fact=$fact_directory role="location" order=1
+@fact_parent fact.spec concept="parent" mode="derived" description="Declared parent evidence"
+@fact_parent_theme fact.slot fact=$fact_parent role="theme" datatype="path" required=true
+@fact_parent_location fact.slot fact=$fact_parent role="location" datatype="path" required=true
+@fact_parent_key_1 fact.key fact=$fact_parent role="theme" order=1
+@fact_content fact.spec concept="content" mode="state" description="Declared content evidence"
+@fact_content_theme fact.slot fact=$fact_content role="theme" datatype="path" required=true
+@fact_content_property fact.slot fact=$fact_content role="property" datatype="text" required=true
+@fact_content_quantity fact.slot fact=$fact_content role="quantity" datatype="integer" required=true
+@fact_content_key_1 fact.key fact=$fact_content role="theme" order=1
+@fact_copied fact.spec concept="copied" mode="state" description="Declared copied evidence"
+@fact_copied_theme fact.slot fact=$fact_copied role="theme" datatype="path" required=true
+@fact_copied_destination fact.slot fact=$fact_copied role="destination" datatype="path" required=true
+@fact_copied_quantity fact.slot fact=$fact_copied role="quantity" datatype="integer" required=true
+@fact_copied_key_1 fact.key fact=$fact_copied role="theme" order=1
+@fact_copied_key_2 fact.key fact=$fact_copied role="destination" order=2
+@fact_file fact.spec concept="file" mode="state" description="Declared file evidence"
+@fact_file_name fact.slot fact=$fact_file role="name" datatype="string" required=true
+@fact_file_location fact.slot fact=$fact_file role="location" datatype="path" required=true
+@fact_file_key_1 fact.key fact=$fact_file role="location" order=1
+@fact_upper fact.spec concept="upper" mode="derived" description="Declared upper evidence"
+@fact_upper_theme fact.slot fact=$fact_upper role="theme" datatype="text" required=true
+@fact_upper_property fact.slot fact=$fact_upper role="property" datatype="text" required=true
+@fact_upper_key_1 fact.key fact=$fact_upper role="theme" order=1
+@fact_sorted fact.spec concept="sorted" mode="derived" description="Declared sorted evidence"
+@fact_sorted_theme fact.slot fact=$fact_sorted role="theme" datatype="path" required=true
+@fact_sorted_property fact.slot fact=$fact_sorted role="property" datatype="text" required=true
+@fact_sorted_key_1 fact.key fact=$fact_sorted role="theme" order=1
+@fact_linecount fact.spec concept="linecount" mode="derived" description="Declared linecount evidence"
+@fact_linecount_theme fact.slot fact=$fact_linecount role="theme" datatype="path" required=true
+@fact_linecount_quantity fact.slot fact=$fact_linecount role="quantity" datatype="integer" required=true
+@fact_linecount_key_1 fact.key fact=$fact_linecount role="theme" order=1
+@fact_digest fact.spec concept="digest" mode="derived" description="Declared digest evidence"
+@fact_digest_theme fact.slot fact=$fact_digest role="theme" datatype="path" required=true
+@fact_digest_property fact.slot fact=$fact_digest role="property" datatype="string" required=true
+@fact_digest_key_1 fact.key fact=$fact_digest role="theme" order=1
+@fact_total fact.spec concept="total" mode="derived" description="Declared total evidence"
+@fact_total_theme fact.slot fact=$fact_total role="theme" datatype="path" required=true
+@fact_total_topic fact.slot fact=$fact_total role="topic" datatype="string" required=true
+@fact_total_quantity fact.slot fact=$fact_total role="quantity" datatype="integer" required=true
+@fact_total_key_1 fact.key fact=$fact_total role="theme" order=1
+@fact_total_key_2 fact.key fact=$fact_total role="topic" order=2
+@fact_formatted fact.spec concept="formatted" mode="derived" description="Declared formatted evidence"
+@fact_formatted_theme fact.slot fact=$fact_formatted role="theme" datatype="integer" required=true
+@fact_formatted_property fact.slot fact=$fact_formatted role="property" datatype="text" required=true
+@fact_formatted_key_1 fact.key fact=$fact_formatted role="theme" order=1
+@fact_problem fact.spec concept="problem" mode="receipt" description="Declared problem evidence"
+@fact_problem_theme fact.slot fact=$fact_problem role="theme" datatype="string" required=true
+@fact_problem_property fact.slot fact=$fact_problem role="property" datatype="string" required=true
+@fact_operation fact.spec concept="operation" mode="receipt" description="A confirmed operation identity in the adapter ledger"
+@fact_operation_theme fact.slot fact=$fact_operation role="theme" datatype="string" required=true
+@fact_operation_property fact.slot fact=$fact_operation role="property" datatype="string" required=true
+@p_operation_confirmed sg.pattern concept="operation" theme=?operation property="confirmed"
+@p_exists sg.pattern concept="exists" theme=?path
+@p_absent sg.pattern concept="exists" theme=?path polarity="negative"
+@p_dir sg.pattern concept="directory" location=?path
+@p_dir_parent sg.pattern concept="directory" location=?parent
+@p_parent sg.pattern concept="parent" theme=?path location=?parent
+@p_content sg.pattern concept="content" theme=?path property=?text quantity=?version
+@p_content_selector sg.pattern concept="content" theme=?path
+@p_file sg.pattern concept="file" name=?name location=?foundPath
+@p_file_at sg.pattern concept="file" location=?path
+@p_problem sg.pattern concept="problem"
+@p_copied sg.pattern concept="copied" theme=?source destination=?destination quantity=?version
+@p_copied_path sg.pattern concept="copied" theme=?path
+@p_source_content sg.pattern concept="content" theme=?source property=?body quantity=?version
+@p_source_refresh sg.pattern concept="content" theme=?source
+@p_source_absent sg.pattern concept="exists" theme=?source polarity="negative"
+@p_dest_parent sg.pattern concept="parent" theme=?destination location=?parent
+@p_dest_content sg.pattern concept="content" theme=?destination property=?body quantity=?writtenVersion
+@p_dest_content_selector sg.pattern concept="content" theme=?destination
+@p_dest_exists sg.pattern concept="exists" theme=?destination
+@p_dest_file sg.pattern concept="file" location=?destination
+@p_upper sg.pattern concept="upper" theme=?text property=?result
+@p_formatted sg.pattern concept="formatted" theme=?number property=?result
+@p_sorted sg.pattern concept="sorted" theme=?path property=?result
+@p_count sg.pattern concept="linecount" theme=?path quantity=?result
+@p_digest sg.pattern concept="digest" theme=?path property=?result
+@p_total sg.pattern concept="total" theme=?path topic=?column quantity=?result
+@p_any sg.pattern concept=?observed polarity=?sign
+@operation_status tool.spec name="operation.status" handler="operation.status" kind="read" cost=1 retries=0 idempotent=true description="Read the recorded effects for one operation identity"
+@operation_status_param_operation tool.param tool=$operation_status name="operation" variable=?operation datatype="string" required=true description="operation parameter"
+@operation_status_output_observed tool.output tool=$operation_status name="observed" variable=?observed datatype="string" scope="row"
+@operation_status_output_sign tool.output tool=$operation_status name="sign" variable=?sign datatype="string" scope="row"
+@operation_status_ok tool.outcome tool=$operation_status name="ok" action="continue" applied="none"
+@operation_status_ok_correlation tool.observe outcome=$operation_status_ok pattern=$p_operation_confirmed required=true
+@operation_status_ok_obs_1 tool.observe outcome=$operation_status_ok pattern=$p_any required=false
+@operation_status_unknown tool.outcome tool=$operation_status name="unknown" action="stop" applied="none"
+@operation_status_unknown_obs_1 tool.observe outcome=$operation_status_unknown pattern=$p_problem required=true
+@path_parent tool.spec name="path.parent" handler="path.parent" kind="pure" cost=0.1 retries=0 idempotent=true description="Compute the lexical parent directory of an absolute path"
+@path_parent_param_path tool.param tool=$path_parent name="path" variable=?path datatype="path" required=true description="path parameter"
+@path_parent_output_parent tool.output tool=$path_parent name="parent" variable=?parent datatype="path"
+@path_parent_provide_1 tool.provide tool=$path_parent pattern=$p_parent
+@path_parent_ok tool.outcome tool=$path_parent name="ok" action="continue" applied="none"
+@path_parent_ok_obs_1 tool.observe outcome=$path_parent_ok pattern=$p_parent required=true
+@fs_stat tool.spec name="fs.stat" handler="fs.stat" kind="read" cost=0.5 retries=0 idempotent=true description="Observe whether a virtual path exists"
+@fs_stat_param_path tool.param tool=$fs_stat name="path" variable=?path datatype="path" required=true description="path parameter"
+@fs_stat_provide_1 tool.provide tool=$fs_stat pattern=$p_exists
+@fs_stat_ok tool.outcome tool=$fs_stat name="ok" action="continue" applied="none"
+@fs_stat_ok_obs_1 tool.observe outcome=$fs_stat_ok pattern=$p_exists required=true
+@fs_stat_ok_obs_2 tool.observe outcome=$fs_stat_ok pattern=$p_dir required=false
+@fs_stat_ok_obs_3 tool.observe outcome=$fs_stat_ok pattern=$p_file_at required=false
+@fs_stat_missing tool.outcome tool=$fs_stat name="missing" action="continue" applied="none"
+@fs_stat_missing_obs_1 tool.observe outcome=$fs_stat_missing pattern=$p_absent required=true
+@fs_stat_missing_obs_2 tool.observe outcome=$fs_stat_missing pattern=$p_problem required=false
+@fs_read tool.spec name="fs.read" handler="fs.read" kind="read" cost=1 retries=2 idempotent=true description="Read file bytes and its version as semantic-goal content"
+@fs_read_param_path tool.param tool=$fs_read name="path" variable=?path datatype="path" required=true description="path parameter"
+@fs_read_output_text tool.output tool=$fs_read name="text" variable=?text datatype="text"
+@fs_read_output_version tool.output tool=$fs_read name="version" variable=?version datatype="integer"
+@fs_read_need_1 tool.need tool=$fs_read order=1 pattern=$p_exists
+@fs_read_provide_1 tool.provide tool=$fs_read pattern=$p_content
+@fs_read_ok tool.outcome tool=$fs_read name="ok" action="continue" applied="none"
+@fs_read_ok_obs_1 tool.observe outcome=$fs_read_ok pattern=$p_content required=true
+@fs_read_ok_invalidate_1 tool.invalidate outcome=$fs_read_ok pattern=$p_content_selector
+@fs_read_ok_invalidate_2 tool.invalidate outcome=$fs_read_ok pattern=$p_copied_path
+@fs_read_missing tool.outcome tool=$fs_read name="missing" action="stop" applied="none"
+@fs_read_missing_obs_1 tool.observe outcome=$fs_read_missing pattern=$p_absent required=true
+@fs_read_missing_obs_2 tool.observe outcome=$fs_read_missing pattern=$p_problem required=false
+@fs_read_missing_invalidate_1 tool.invalidate outcome=$fs_read_missing pattern=$p_content_selector
+@fs_read_missing_invalidate_2 tool.invalidate outcome=$fs_read_missing pattern=$p_file_at
+@fs_read_busy tool.outcome tool=$fs_read name="busy" action="retry" applied="none"
+@fs_read_busy_obs_1 tool.observe outcome=$fs_read_busy pattern=$p_problem required=true
+@fs_mkdir tool.spec name="fs.mkdir" handler="fs.mkdir" kind="write" cost=1 retries=0 idempotent=true description="Create a directory and any missing ancestor directories"
+@fs_mkdir_param_path tool.param tool=$fs_mkdir name="path" variable=?path datatype="path" required=true description="path parameter"
+@fs_mkdir_provide_1 tool.provide tool=$fs_mkdir pattern=$p_dir
+@fs_mkdir_ok tool.outcome tool=$fs_mkdir name="ok" action="continue" applied="yes"
+@fs_mkdir_ok_obs_1 tool.observe outcome=$fs_mkdir_ok pattern=$p_dir required=true
+@fs_mkdir_ok_obs_2 tool.observe outcome=$fs_mkdir_ok pattern=$p_exists required=false
+@fs_mkdir_denied tool.outcome tool=$fs_mkdir name="denied" action="stop" applied="none"
+@fs_mkdir_denied_obs_1 tool.observe outcome=$fs_mkdir_denied pattern=$p_problem required=true
+@fs_write tool.spec name="fs.write" handler="fs.write" kind="write" cost=1 retries=0 idempotent=true description="Write exact supplied text, create or replace the file, return new version"
+@fs_write_local_parent tool.local tool=$fs_write variable=?parent datatype="path"
+@fs_write_param_path tool.param tool=$fs_write name="path" variable=?path datatype="path" required=true description="path parameter"
+@fs_write_param_text tool.param tool=$fs_write name="text" variable=?text datatype="text" required=true description="text parameter"
+@fs_write_output_version tool.output tool=$fs_write name="version" variable=?version datatype="integer"
+@fs_write_need_1 tool.need tool=$fs_write order=1 pattern=$p_parent
+@fs_write_need_2 tool.need tool=$fs_write order=2 pattern=$p_dir_parent
+@fs_write_provide_1 tool.provide tool=$fs_write pattern=$p_content
+@fs_write_ok tool.outcome tool=$fs_write name="ok" action="continue" applied="yes"
+@fs_write_ok_obs_1 tool.observe outcome=$fs_write_ok pattern=$p_content required=true
+@fs_write_ok_obs_2 tool.observe outcome=$fs_write_ok pattern=$p_exists required=false
+@fs_write_ok_obs_3 tool.observe outcome=$fs_write_ok pattern=$p_file_at required=false
+@fs_write_ok_invalidate_1 tool.invalidate outcome=$fs_write_ok pattern=$p_content_selector
+@fs_write_ok_invalidate_2 tool.invalidate outcome=$fs_write_ok pattern=$p_copied_path
+@fs_write_denied tool.outcome tool=$fs_write name="denied" action="stop" applied="none"
+@fs_write_denied_obs_1 tool.observe outcome=$fs_write_denied pattern=$p_problem required=true
+@fs_write_uncertain tool.outcome tool=$fs_write name="uncertain" action="reconcile" applied="unknown"
+@fs_write_reconcile tool.reconcile tool=$fs_write using=$operation_status port="operation" receipt=$p_operation_confirmed
+@fs_copy tool.spec name="fs.copy" handler="fs.copy" kind="write" cost=1 retries=0 idempotent=true description="Copy only if source version still matches the version read by the plan"
+@fs_copy_local_body tool.local tool=$fs_copy variable=?body datatype="text"
+@fs_copy_local_parent tool.local tool=$fs_copy variable=?parent datatype="path"
+@fs_copy_param_source tool.param tool=$fs_copy name="source" variable=?source datatype="path" required=true description="source parameter"
+@fs_copy_param_destination tool.param tool=$fs_copy name="destination" variable=?destination datatype="path" required=true description="destination parameter"
+@fs_copy_param_version tool.param tool=$fs_copy name="version" variable=?version datatype="integer" required=true description="version parameter"
+@fs_copy_output_writtenVersion tool.output tool=$fs_copy name="writtenVersion" variable=?writtenVersion datatype="integer"
+@fs_copy_need_1 tool.need tool=$fs_copy order=1 pattern=$p_source_content
+@fs_copy_need_2 tool.need tool=$fs_copy order=2 pattern=$p_dest_parent
+@fs_copy_need_3 tool.need tool=$fs_copy order=3 pattern=$p_dir_parent
+@fs_copy_provide_1 tool.provide tool=$fs_copy pattern=$p_copied
+@fs_copy_ok tool.outcome tool=$fs_copy name="ok" action="continue" applied="yes"
+@fs_copy_ok_obs_1 tool.observe outcome=$fs_copy_ok pattern=$p_copied required=true
+@fs_copy_ok_obs_2 tool.observe outcome=$fs_copy_ok pattern=$p_dest_content required=false
+@fs_copy_ok_obs_3 tool.observe outcome=$fs_copy_ok pattern=$p_dest_exists required=false
+@fs_copy_ok_obs_4 tool.observe outcome=$fs_copy_ok pattern=$p_dest_file required=false
+@fs_copy_ok_invalidate_1 tool.invalidate outcome=$fs_copy_ok pattern=$p_dest_content_selector
+@fs_copy_conflict tool.outcome tool=$fs_copy name="conflict" action="continue" applied="none"
+@fs_copy_conflict_obs_1 tool.observe outcome=$fs_copy_conflict pattern=$p_source_refresh required=true
+@fs_copy_conflict_obs_2 tool.observe outcome=$fs_copy_conflict pattern=$p_problem required=false
+@fs_copy_conflict_invalidate_1 tool.invalidate outcome=$fs_copy_conflict pattern=$p_source_refresh
+@fs_copy_missing tool.outcome tool=$fs_copy name="missing" action="stop" applied="none"
+@fs_copy_missing_obs_1 tool.observe outcome=$fs_copy_missing pattern=$p_source_absent required=true
+@fs_copy_missing_obs_2 tool.observe outcome=$fs_copy_missing pattern=$p_problem required=false
+@fs_copy_missing_invalidate_1 tool.invalidate outcome=$fs_copy_missing pattern=$p_source_refresh
+@fs_copy_denied tool.outcome tool=$fs_copy name="denied" action="stop" applied="none"
+@fs_copy_denied_obs_1 tool.observe outcome=$fs_copy_denied pattern=$p_problem required=true
+@fs_delete tool.spec name="fs.delete" handler="fs.delete" kind="write" cost=1 retries=0 idempotent=true description="Delete a file only if its last observed version still matches"
+@fs_delete_local_text tool.local tool=$fs_delete variable=?text datatype="text"
+@fs_delete_param_path tool.param tool=$fs_delete name="path" variable=?path datatype="path" required=true description="path parameter"
+@fs_delete_param_version tool.param tool=$fs_delete name="version" variable=?version datatype="integer" required=true description="version parameter"
+@fs_delete_need_1 tool.need tool=$fs_delete order=1 pattern=$p_content
+@fs_delete_provide_1 tool.provide tool=$fs_delete pattern=$p_absent
+@fs_delete_ok tool.outcome tool=$fs_delete name="ok" action="continue" applied="yes"
+@fs_delete_ok_obs_1 tool.observe outcome=$fs_delete_ok pattern=$p_absent required=true
+@fs_delete_ok_invalidate_1 tool.invalidate outcome=$fs_delete_ok pattern=$p_content_selector
+@fs_delete_ok_invalidate_2 tool.invalidate outcome=$fs_delete_ok pattern=$p_file_at
+@fs_delete_conflict tool.outcome tool=$fs_delete name="conflict" action="continue" applied="none"
+@fs_delete_conflict_obs_1 tool.observe outcome=$fs_delete_conflict pattern=$p_content_selector required=true
+@fs_delete_conflict_obs_2 tool.observe outcome=$fs_delete_conflict pattern=$p_problem required=false
+@fs_delete_conflict_invalidate_1 tool.invalidate outcome=$fs_delete_conflict pattern=$p_content_selector
+@fs_delete_conflict_invalidate_2 tool.invalidate outcome=$fs_delete_conflict pattern=$p_copied_path
+@fs_delete_denied tool.outcome tool=$fs_delete name="denied" action="stop" applied="none"
+@fs_delete_denied_obs_1 tool.observe outcome=$fs_delete_denied pattern=$p_problem required=true
+@fs_find tool.spec name="fs.find" handler="fs.find" kind="read" cost=1 retries=0 idempotent=true description="Return every file with the requested basename lookup key; whitespace basenames use URI encoding"
+@fs_find_param_name tool.param tool=$fs_find name="name" variable=?name datatype="string" required=true description="name parameter"
+@fs_find_output_path tool.output tool=$fs_find name="path" variable=?foundPath datatype="path" scope="row"
+@fs_find_provide_1 tool.provide tool=$fs_find pattern=$p_file
+@fs_find_ok tool.outcome tool=$fs_find name="ok" action="continue" applied="none"
+@fs_find_ok_obs_1 tool.observe outcome=$fs_find_ok pattern=$p_file required=true
+@fs_find_missing tool.outcome tool=$fs_find name="missing" action="stop" applied="none"
+@fs_find_missing_obs_1 tool.observe outcome=$fs_find_missing pattern=$p_problem required=true
+@text_upper tool.spec name="text.upper" handler="text.upper" kind="pure" cost=0.1 retries=0 idempotent=true description="Apply Unicode uppercase to the supplied text value"
+@text_upper_param_text tool.param tool=$text_upper name="text" variable=?text datatype="text" required=true description="text parameter"
+@text_upper_output_result tool.output tool=$text_upper name="result" variable=?result datatype="text"
+@text_upper_provide_1 tool.provide tool=$text_upper pattern=$p_upper
+@text_upper_ok tool.outcome tool=$text_upper name="ok" action="continue" applied="none"
+@text_upper_ok_obs_1 tool.observe outcome=$text_upper_ok pattern=$p_upper required=true
+@text_number tool.spec name="text.number" handler="text.number" kind="pure" cost=0.1 retries=0 idempotent=true description="Format one safe integer as decimal text"
+@text_number_param_number tool.param tool=$text_number name="number" variable=?number datatype="integer" required=true description="number parameter"
+@text_number_output_result tool.output tool=$text_number name="result" variable=?result datatype="text"
+@text_number_provide_1 tool.provide tool=$text_number pattern=$p_formatted
+@text_number_ok tool.outcome tool=$text_number name="ok" action="continue" applied="none"
+@text_number_ok_obs_1 tool.observe outcome=$text_number_ok pattern=$p_formatted required=true
+@text_number_bad_data tool.outcome tool=$text_number name="bad_data" action="stop" applied="none"
+@text_number_bad_data_obs_1 tool.observe outcome=$text_number_bad_data pattern=$p_problem required=true
+@cmd_sort tool.spec name="cmd.sort" handler="cmd.sort" kind="read" cost=1 retries=0 idempotent=true description="Sort lines using a deterministic lexical ordering" executable="sort"
+@cmd_sort_local_text tool.local tool=$cmd_sort variable=?text datatype="text"
+@cmd_sort_param_path tool.param tool=$cmd_sort name="path" variable=?path datatype="path" required=true description="path parameter"
+@cmd_sort_param_version tool.param tool=$cmd_sort name="version" variable=?version datatype="integer" required=true description="version parameter"
+@cmd_sort_output_result tool.output tool=$cmd_sort name="result" variable=?result datatype="text"
+@cmd_sort_need_1 tool.need tool=$cmd_sort order=1 pattern=$p_content
+@cmd_sort_provide_1 tool.provide tool=$cmd_sort pattern=$p_sorted
+@cmd_sort_argv_1 tool.argv tool=$cmd_sort order=1 value="--"
+@cmd_sort_argv_2 tool.argv tool=$cmd_sort order=2 value=?path
+@cmd_sort_ok tool.outcome tool=$cmd_sort name="ok" action="continue" applied="none"
+@cmd_sort_ok_obs_1 tool.observe outcome=$cmd_sort_ok pattern=$p_sorted required=true
+@cmd_sort_conflict tool.outcome tool=$cmd_sort name="conflict" action="continue" applied="none"
+@cmd_sort_conflict_obs_1 tool.observe outcome=$cmd_sort_conflict pattern=$p_content_selector required=true
+@cmd_sort_conflict_obs_2 tool.observe outcome=$cmd_sort_conflict pattern=$p_problem required=false
+@cmd_sort_conflict_invalidate_1 tool.invalidate outcome=$cmd_sort_conflict pattern=$p_content_selector
+@cmd_sort_conflict_invalidate_2 tool.invalidate outcome=$cmd_sort_conflict pattern=$p_copied_path
+@cmd_sort_missing tool.outcome tool=$cmd_sort name="missing" action="stop" applied="none"
+@cmd_sort_missing_obs_1 tool.observe outcome=$cmd_sort_missing pattern=$p_absent required=true
+@cmd_sort_missing_obs_2 tool.observe outcome=$cmd_sort_missing pattern=$p_problem required=false
+@cmd_sort_missing_invalidate_1 tool.invalidate outcome=$cmd_sort_missing pattern=$p_content_selector
+@cmd_count tool.spec name="cmd.count" handler="cmd.count" kind="read" cost=1 retries=0 idempotent=true description="Count newline characters, matching wc -l semantics" executable="wc"
+@cmd_count_local_text tool.local tool=$cmd_count variable=?text datatype="text"
+@cmd_count_param_path tool.param tool=$cmd_count name="path" variable=?path datatype="path" required=true description="path parameter"
+@cmd_count_param_version tool.param tool=$cmd_count name="version" variable=?version datatype="integer" required=true description="version parameter"
+@cmd_count_output_result tool.output tool=$cmd_count name="result" variable=?result datatype="integer"
+@cmd_count_need_1 tool.need tool=$cmd_count order=1 pattern=$p_content
+@cmd_count_provide_1 tool.provide tool=$cmd_count pattern=$p_count
+@cmd_count_argv_1 tool.argv tool=$cmd_count order=1 value="-l"
+@cmd_count_argv_2 tool.argv tool=$cmd_count order=2 value="--"
+@cmd_count_argv_3 tool.argv tool=$cmd_count order=3 value=?path
+@cmd_count_ok tool.outcome tool=$cmd_count name="ok" action="continue" applied="none"
+@cmd_count_ok_obs_1 tool.observe outcome=$cmd_count_ok pattern=$p_count required=true
+@cmd_count_conflict tool.outcome tool=$cmd_count name="conflict" action="continue" applied="none"
+@cmd_count_conflict_obs_1 tool.observe outcome=$cmd_count_conflict pattern=$p_content_selector required=true
+@cmd_count_conflict_obs_2 tool.observe outcome=$cmd_count_conflict pattern=$p_problem required=false
+@cmd_count_conflict_invalidate_1 tool.invalidate outcome=$cmd_count_conflict pattern=$p_content_selector
+@cmd_count_conflict_invalidate_2 tool.invalidate outcome=$cmd_count_conflict pattern=$p_copied_path
+@cmd_count_missing tool.outcome tool=$cmd_count name="missing" action="stop" applied="none"
+@cmd_count_missing_obs_1 tool.observe outcome=$cmd_count_missing pattern=$p_absent required=true
+@cmd_count_missing_obs_2 tool.observe outcome=$cmd_count_missing pattern=$p_problem required=false
+@cmd_count_missing_invalidate_1 tool.invalidate outcome=$cmd_count_missing pattern=$p_content_selector
+@cmd_hash_remote tool.spec name="cmd.hash.remote" handler="cmd.hash.remote" kind="read" cost=0.5 retries=0 idempotent=true description="Request SHA256 from a simulated remote digest service" executable="remote-sha256"
+@cmd_hash_remote_local_text tool.local tool=$cmd_hash_remote variable=?text datatype="text"
+@cmd_hash_remote_param_path tool.param tool=$cmd_hash_remote name="path" variable=?path datatype="path" required=true description="path parameter"
+@cmd_hash_remote_param_version tool.param tool=$cmd_hash_remote name="version" variable=?version datatype="integer" required=true description="version parameter"
+@cmd_hash_remote_output_result tool.output tool=$cmd_hash_remote name="result" variable=?result datatype="string"
+@cmd_hash_remote_need_1 tool.need tool=$cmd_hash_remote order=1 pattern=$p_content
+@cmd_hash_remote_provide_1 tool.provide tool=$cmd_hash_remote pattern=$p_digest
+@cmd_hash_remote_argv_1 tool.argv tool=$cmd_hash_remote order=1 value="--"
+@cmd_hash_remote_argv_2 tool.argv tool=$cmd_hash_remote order=2 value=?path
+@cmd_hash_remote_ok tool.outcome tool=$cmd_hash_remote name="ok" action="continue" applied="none"
+@cmd_hash_remote_ok_obs_1 tool.observe outcome=$cmd_hash_remote_ok pattern=$p_digest required=true
+@cmd_hash_remote_conflict tool.outcome tool=$cmd_hash_remote name="conflict" action="continue" applied="none"
+@cmd_hash_remote_conflict_obs_1 tool.observe outcome=$cmd_hash_remote_conflict pattern=$p_content_selector required=true
+@cmd_hash_remote_conflict_obs_2 tool.observe outcome=$cmd_hash_remote_conflict pattern=$p_problem required=false
+@cmd_hash_remote_conflict_invalidate_1 tool.invalidate outcome=$cmd_hash_remote_conflict pattern=$p_content_selector
+@cmd_hash_remote_conflict_invalidate_2 tool.invalidate outcome=$cmd_hash_remote_conflict pattern=$p_copied_path
+@cmd_hash_remote_missing tool.outcome tool=$cmd_hash_remote name="missing" action="stop" applied="none"
+@cmd_hash_remote_missing_obs_1 tool.observe outcome=$cmd_hash_remote_missing pattern=$p_absent required=true
+@cmd_hash_remote_missing_obs_2 tool.observe outcome=$cmd_hash_remote_missing pattern=$p_problem required=false
+@cmd_hash_remote_missing_invalidate_1 tool.invalidate outcome=$cmd_hash_remote_missing pattern=$p_content_selector
+@cmd_hash_remote_unavailable tool.outcome tool=$cmd_hash_remote name="unavailable" action="disable" applied="none"
+@cmd_hash_remote_unavailable_obs_1 tool.observe outcome=$cmd_hash_remote_unavailable pattern=$p_problem required=true
+@cmd_hash_local tool.spec name="cmd.hash.local" handler="cmd.hash.local" kind="read" cost=1.5 retries=0 idempotent=true description="Compute SHA256 locally from UTF-8 bytes" executable="sha256sum"
+@cmd_hash_local_local_text tool.local tool=$cmd_hash_local variable=?text datatype="text"
+@cmd_hash_local_param_path tool.param tool=$cmd_hash_local name="path" variable=?path datatype="path" required=true description="path parameter"
+@cmd_hash_local_param_version tool.param tool=$cmd_hash_local name="version" variable=?version datatype="integer" required=true description="version parameter"
+@cmd_hash_local_output_result tool.output tool=$cmd_hash_local name="result" variable=?result datatype="string"
+@cmd_hash_local_need_1 tool.need tool=$cmd_hash_local order=1 pattern=$p_content
+@cmd_hash_local_provide_1 tool.provide tool=$cmd_hash_local pattern=$p_digest
+@cmd_hash_local_argv_1 tool.argv tool=$cmd_hash_local order=1 value="--"
+@cmd_hash_local_argv_2 tool.argv tool=$cmd_hash_local order=2 value=?path
+@cmd_hash_local_ok tool.outcome tool=$cmd_hash_local name="ok" action="continue" applied="none"
+@cmd_hash_local_ok_obs_1 tool.observe outcome=$cmd_hash_local_ok pattern=$p_digest required=true
+@cmd_hash_local_conflict tool.outcome tool=$cmd_hash_local name="conflict" action="continue" applied="none"
+@cmd_hash_local_conflict_obs_1 tool.observe outcome=$cmd_hash_local_conflict pattern=$p_content_selector required=true
+@cmd_hash_local_conflict_obs_2 tool.observe outcome=$cmd_hash_local_conflict pattern=$p_problem required=false
+@cmd_hash_local_conflict_invalidate_1 tool.invalidate outcome=$cmd_hash_local_conflict pattern=$p_content_selector
+@cmd_hash_local_conflict_invalidate_2 tool.invalidate outcome=$cmd_hash_local_conflict pattern=$p_copied_path
+@cmd_hash_local_missing tool.outcome tool=$cmd_hash_local name="missing" action="stop" applied="none"
+@cmd_hash_local_missing_obs_1 tool.observe outcome=$cmd_hash_local_missing pattern=$p_absent required=true
+@cmd_hash_local_missing_obs_2 tool.observe outcome=$cmd_hash_local_missing pattern=$p_problem required=false
+@cmd_hash_local_missing_invalidate_1 tool.invalidate outcome=$cmd_hash_local_missing pattern=$p_content_selector
+@cmd_sum tool.spec name="cmd.sum" handler="cmd.sum" kind="read" cost=1 retries=0 idempotent=true description="Parse quoted CSV and sum the named safe-integer column" executable="csv-sum"
+@cmd_sum_local_text tool.local tool=$cmd_sum variable=?text datatype="text"
+@cmd_sum_param_path tool.param tool=$cmd_sum name="path" variable=?path datatype="path" required=true description="path parameter"
+@cmd_sum_param_version tool.param tool=$cmd_sum name="version" variable=?version datatype="integer" required=true description="version parameter"
+@cmd_sum_param_column tool.param tool=$cmd_sum name="column" variable=?column datatype="string" required=true description="column parameter"
+@cmd_sum_output_result tool.output tool=$cmd_sum name="result" variable=?result datatype="integer"
+@cmd_sum_need_1 tool.need tool=$cmd_sum order=1 pattern=$p_content
+@cmd_sum_provide_1 tool.provide tool=$cmd_sum pattern=$p_total
+@cmd_sum_argv_1 tool.argv tool=$cmd_sum order=1 value="--column"
+@cmd_sum_argv_2 tool.argv tool=$cmd_sum order=2 value=?column
+@cmd_sum_argv_3 tool.argv tool=$cmd_sum order=3 value="--"
+@cmd_sum_argv_4 tool.argv tool=$cmd_sum order=4 value=?path
+@cmd_sum_ok tool.outcome tool=$cmd_sum name="ok" action="continue" applied="none"
+@cmd_sum_ok_obs_1 tool.observe outcome=$cmd_sum_ok pattern=$p_total required=true
+@cmd_sum_conflict tool.outcome tool=$cmd_sum name="conflict" action="continue" applied="none"
+@cmd_sum_conflict_obs_1 tool.observe outcome=$cmd_sum_conflict pattern=$p_content_selector required=true
+@cmd_sum_conflict_obs_2 tool.observe outcome=$cmd_sum_conflict pattern=$p_problem required=false
+@cmd_sum_conflict_invalidate_1 tool.invalidate outcome=$cmd_sum_conflict pattern=$p_content_selector
+@cmd_sum_conflict_invalidate_2 tool.invalidate outcome=$cmd_sum_conflict pattern=$p_copied_path
+@cmd_sum_missing tool.outcome tool=$cmd_sum name="missing" action="stop" applied="none"
+@cmd_sum_missing_obs_1 tool.observe outcome=$cmd_sum_missing pattern=$p_absent required=true
+@cmd_sum_missing_obs_2 tool.observe outcome=$cmd_sum_missing pattern=$p_problem required=false
+@cmd_sum_missing_invalidate_1 tool.invalidate outcome=$cmd_sum_missing pattern=$p_content_selector
+@cmd_sum_bad_data tool.outcome tool=$cmd_sum name="bad_data" action="stop" applied="none"
+@cmd_sum_bad_data_obs_1 tool.observe outcome=$cmd_sum_bad_data pattern=$p_problem required=true
+@intent_read goal.intent concept="read" description="Declared result for read"
+@intent_read_pattern_1 sg.pattern concept="content" theme=?theme
+@intent_read_want_1 goal.want intent=$intent_read order=1 pattern=$intent_read_pattern_1
+@intent_write goal.intent concept="write" description="Declared result for write"
+@intent_write_pattern_1 sg.pattern concept="content" theme=?destination property=?theme
+@intent_write_want_1 goal.want intent=$intent_write order=1 pattern=$intent_write_pattern_1
+@intent_copy goal.intent concept="copy" description="Declared result for copy"
+@intent_copy_pattern_1 sg.pattern concept="copied" theme=?theme destination=?destination
+@intent_copy_want_1 goal.want intent=$intent_copy order=1 pattern=$intent_copy_pattern_1
+@intent_move goal.intent concept="move" description="Declared result for move"
+@intent_move_pattern_1 sg.pattern concept="copied" theme=?theme destination=?destination
+@intent_move_want_1 goal.want intent=$intent_move order=1 pattern=$intent_move_pattern_1
+@intent_move_pattern_2 sg.pattern concept="exists" theme=?theme polarity="negative"
+@intent_move_want_2 goal.want intent=$intent_move order=2 pattern=$intent_move_pattern_2
+@intent_count goal.intent concept="count" description="Declared result for count"
+@intent_count_pattern_1 sg.pattern concept="linecount" theme=?theme
+@intent_count_want_1 goal.want intent=$intent_count order=1 pattern=$intent_count_pattern_1
+@intent_checksum goal.intent concept="checksum" description="Declared result for checksum"
+@intent_checksum_pattern_1 sg.pattern concept="digest" theme=?theme
+@intent_checksum_want_1 goal.want intent=$intent_checksum order=1 pattern=$intent_checksum_pattern_1
+@intent_sum goal.intent concept="sum" description="Declared result for sum"
+@intent_sum_pattern_1 sg.pattern concept="total" theme=?theme topic=?topic
+@intent_sum_want_1 goal.want intent=$intent_sum order=1 pattern=$intent_sum_pattern_1
+@intent_sort goal.intent concept="sort" description="Declared result for sort"
+@intent_sort_pattern_1 sg.pattern concept="sorted" theme=?theme
+@intent_sort_want_1 goal.want intent=$intent_sort order=1 pattern=$intent_sort_pattern_1
+@intent_delete goal.intent concept="delete" description="Declared result for delete"
+@intent_delete_pattern_1 sg.pattern concept="exists" theme=?theme polarity="negative"
+@intent_delete_want_1 goal.want intent=$intent_delete order=1 pattern=$intent_delete_pattern_1
+@bind_file query.binding concept="file" role="location"

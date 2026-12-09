@@ -1,0 +1,5 @@
+@observation semantic-goal.info concept="tool-result" name="demo_19_execution_budget_final" property="budget" agent="agent.memory" given=$observation_fact_1 given=$observation_fact_2 given=$observation_fact_3 given=$observation_fact_4
+@observation_fact_1 semantic-goal.info concept="directory" location="/"
+@observation_fact_2 semantic-goal.info concept="directory" location="/docs"
+@observation_fact_3 semantic-goal.info concept="exists" theme="/docs/input.txt"
+@observation_fact_4 semantic-goal.info concept="file" name="input.txt" location="/docs/input.txt"

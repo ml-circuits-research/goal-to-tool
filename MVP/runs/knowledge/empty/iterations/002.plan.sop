@@ -1,0 +1,5 @@
+@plan_1 agent.plan execution="knowledge_empty" revision=1 beliefRevision=1 complete=true cost=0.1 reason="achieve_task"
+@p1_call_1 agent.call plan=$plan_1 tool="answer.render" contract="render" ready=true selected=true operation="knowledge_empty_operation_2"
+@p1_call_1_arg_value agent.argument call=$p1_call_1 name="value" value=$p1_value_1
+@p1_call_1_output_text agent.output call=$p1_call_1 name="text" datatype="text"
+@p1_value_1 semantic-goal.info concept="value-list" quantity=0

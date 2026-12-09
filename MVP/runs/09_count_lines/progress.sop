@@ -1,0 +1,65 @@
+@pattern_1 agent.pattern concept="directory" location="/" polarity="positive"
+@known_fact_1 agent.fact name="fact_1" active=true mode="state" revision=1 pattern=$pattern_1 source="context"
+@pattern_2 agent.pattern concept="directory" location="/docs" polarity="positive"
+@known_fact_2 agent.fact name="fact_2" active=true mode="state" revision=1 pattern=$pattern_2 source="context"
+@pattern_3 agent.pattern concept="exists" theme="/docs/lines.txt" polarity="positive"
+@known_fact_3 agent.fact name="fact_3" active=true mode="state" revision=2 pattern=$pattern_3 observedAt=1796801617674 source="fs.stat"
+@pattern_4 agent.pattern concept="file" name="lines.txt" location="/docs/lines.txt" polarity="positive"
+@known_fact_4 agent.fact name="fact_4" active=true mode="state" revision=2 pattern=$pattern_4 observedAt=1796801617674 source="fs.stat"
+@pattern_5 agent.pattern concept="content" property="one\ntwo\nthree\n" quantity=1 theme="/docs/lines.txt" polarity="positive"
+@known_fact_5 agent.fact name="fact_5" active=true mode="state" revision=3 pattern=$pattern_5 observedAt=1796801617675 source="fs.read"
+@pattern_6 agent.pattern concept="linecount" quantity=3 theme="/docs/lines.txt" polarity="positive"
+@known_fact_6 agent.fact name="fact_6" active=true mode="derived" revision=4 pattern=$pattern_6 observedAt=1796801617676 source="cmd.count"
+@support_7 agent.support node=$known_fact_6 fact=$known_fact_5
+@pattern_9 agent.pattern concept="linecount" theme="/docs/lines.txt" polarity="positive"
+@assessment_8 agent.assessment iteration=0 beliefRevision=1 root="task" concept="count" status="pending" reason="achieve_task" goal=$pattern_9
+@obligation_10 agent.obligation assessment=$assessment_8 source="task" kind="task" concept="count" state="missing"
+@pattern_12 agent.pattern concept="linecount" theme="/docs/lines.txt" polarity="positive"
+@obligation_11 agent.obligation assessment=$assessment_8 source="task.want_1" kind="want" concept="linecount" state="missing" parent=$obligation_10 relation="want" pattern=$pattern_12
+@pattern_14 agent.pattern concept="linecount" theme="/docs/lines.txt" polarity="positive"
+@proof_13 agent.proof assessment=$assessment_8 kind="tool" pattern=$pattern_14 provider="cmd_count" call="p0_call_3" selected=false cost=1
+@pattern_16 agent.pattern concept="content" theme="/docs/lines.txt" property=?v_1 quantity=?v_2 polarity="positive"
+@proof_15 agent.proof assessment=$assessment_8 kind="tool" pattern=$pattern_16 parent=$proof_13 provider="fs_read" call="p0_call_2" selected=false cost=1
+@pattern_18 agent.pattern concept="exists" theme="/docs/lines.txt" polarity="positive"
+@proof_17 agent.proof assessment=$assessment_8 kind="tool" pattern=$pattern_18 parent=$proof_15 provider="fs_stat" call="p0_call_1" selected=true cost=0.5
+@pattern_20 agent.pattern concept="linecount" theme="/docs/lines.txt" polarity="positive"
+@assessment_19 agent.assessment iteration=1 beliefRevision=2 root="task" concept="count" status="pending" reason="achieve_task" goal=$pattern_20
+@obligation_21 agent.obligation assessment=$assessment_19 source="task" kind="task" concept="count" state="missing"
+@pattern_23 agent.pattern concept="linecount" theme="/docs/lines.txt" polarity="positive"
+@obligation_22 agent.obligation assessment=$assessment_19 source="task.want_1" kind="want" concept="linecount" state="missing" parent=$obligation_21 relation="want" pattern=$pattern_23
+@pattern_25 agent.pattern concept="linecount" theme="/docs/lines.txt" polarity="positive"
+@proof_24 agent.proof assessment=$assessment_19 kind="tool" pattern=$pattern_25 provider="cmd_count" call="p1_call_2" selected=false cost=1
+@pattern_27 agent.pattern concept="content" theme="/docs/lines.txt" property=?v_1 quantity=?v_2 polarity="positive"
+@proof_26 agent.proof assessment=$assessment_19 kind="tool" pattern=$pattern_27 parent=$proof_24 provider="fs_read" call="p1_call_1" selected=true cost=1
+@pattern_29 agent.pattern concept="exists" theme="/docs/lines.txt" polarity="positive"
+@proof_28 agent.proof assessment=$assessment_19 kind="fact" pattern=$pattern_29 parent=$proof_26
+@support_30 agent.support node=$proof_28 fact=$known_fact_3
+@pattern_32 agent.pattern concept="linecount" theme="/docs/lines.txt" polarity="positive"
+@assessment_31 agent.assessment iteration=2 beliefRevision=3 root="task" concept="count" status="pending" reason="achieve_task" goal=$pattern_32
+@obligation_33 agent.obligation assessment=$assessment_31 source="task" kind="task" concept="count" state="missing"
+@pattern_35 agent.pattern concept="linecount" theme="/docs/lines.txt" polarity="positive"
+@obligation_34 agent.obligation assessment=$assessment_31 source="task.want_1" kind="want" concept="linecount" state="missing" parent=$obligation_33 relation="want" pattern=$pattern_35
+@pattern_37 agent.pattern concept="linecount" theme="/docs/lines.txt" polarity="positive"
+@proof_36 agent.proof assessment=$assessment_31 kind="tool" pattern=$pattern_37 provider="cmd_count" call="p2_call_1" selected=true cost=1
+@pattern_39 agent.pattern concept="content" theme="/docs/lines.txt" property="one\ntwo\nthree\n" quantity=1 polarity="positive"
+@proof_38 agent.proof assessment=$assessment_31 kind="fact" pattern=$pattern_39 parent=$proof_36
+@support_40 agent.support node=$proof_38 fact=$known_fact_5
+@assessment_41 agent.assessment iteration=3 beliefRevision=4 root="task" concept="count" status="solved"
+@obligation_42 agent.obligation assessment=$assessment_41 source="task" kind="task" concept="count" state="supported"
+@support_44 agent.support node=$obligation_42 fact=$known_fact_6
+@pattern_45 agent.pattern concept="linecount" theme="/docs/lines.txt" polarity="positive"
+@obligation_43 agent.obligation assessment=$assessment_41 source="task.want_1" kind="want" concept="linecount" state="supported" parent=$obligation_42 relation="want" pattern=$pattern_45
+@support_46 agent.support node=$obligation_43 fact=$known_fact_6
+@change_47 agent.change iteration=0 kind="confirmed" fact=$known_fact_1
+@change_48 agent.change iteration=0 kind="confirmed" fact=$known_fact_2
+@evidence_49 agent.evidence fact=$known_fact_1 revision=1 iteration=0 source="context"
+@evidence_50 agent.evidence fact=$known_fact_2 revision=1 iteration=0 source="context"
+@change_51 agent.change iteration=0 kind="confirmed" fact=$known_fact_3
+@change_52 agent.change iteration=0 kind="confirmed" fact=$known_fact_4
+@evidence_53 agent.evidence fact=$known_fact_3 revision=2 iteration=0 source="fs.stat" observedAt=1796801617674
+@evidence_54 agent.evidence fact=$known_fact_4 revision=2 iteration=0 source="fs.stat" observedAt=1796801617674
+@change_55 agent.change iteration=1 kind="confirmed" fact=$known_fact_5
+@evidence_56 agent.evidence fact=$known_fact_5 revision=3 iteration=1 source="fs.read" observedAt=1796801617675
+@change_57 agent.change iteration=2 kind="confirmed" fact=$known_fact_6
+@evidence_58 agent.evidence fact=$known_fact_6 revision=4 iteration=2 source="cmd.count" observedAt=1796801617676
+@completion agent.completion execution="demo_09_count_lines" status="solved" detail=""

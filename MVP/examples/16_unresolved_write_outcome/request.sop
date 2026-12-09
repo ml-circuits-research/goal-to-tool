@@ -1,0 +1,2 @@
+@task semantic-goal.task concept="write" agent=assistant theme=$text destination="/docs/result.txt"
+@text semantic-goal.attachment concept="text" text="effect exists but receipt is lost\n"

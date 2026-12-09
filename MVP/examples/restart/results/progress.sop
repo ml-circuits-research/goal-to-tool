@@ -1,0 +1,23 @@
+@pattern_1 agent.pattern concept="operation" property="confirmed" theme="durable_demo_operation_1" polarity="positive"
+@known_fact_1 agent.fact name="fact_1" active=true mode="receipt" revision=1 pattern=$pattern_1 observedAt=1796801617616 source="operation.inspect"
+@pattern_2 agent.pattern concept="enabled" quantity=1 theme="device-17" polarity="positive"
+@known_fact_2 agent.fact name="fact_2" active=true mode="state" revision=1 pattern=$pattern_2 observedAt=1796801617616 source="operation.inspect"
+@pattern_4 agent.pattern concept="enabled" theme="device-17" polarity="positive"
+@assessment_3 agent.assessment iteration=0 beliefRevision=0 root="task" concept="enable" status="pending" reason="achieve_task" goal=$pattern_4
+@obligation_5 agent.obligation assessment=$assessment_3 source="task" kind="task" concept="enable" state="missing"
+@pattern_7 agent.pattern concept="enabled" theme="device-17" polarity="positive"
+@obligation_6 agent.obligation assessment=$assessment_3 source="task.want_1" kind="want" concept="enabled" state="missing" parent=$obligation_5 relation="want" pattern=$pattern_7
+@pattern_9 agent.pattern concept="enabled" theme="device-17" polarity="positive"
+@proof_8 agent.proof assessment=$assessment_3 kind="tool" pattern=$pattern_9 provider="enable" call="p0_call_1" selected=true cost=1
+@assessment_10 agent.assessment iteration=1 beliefRevision=0 root="task" concept="enable" status="reconciling" reason="reconcile"
+@assessment_11 agent.assessment iteration=2 beliefRevision=1 root="task" concept="enable" status="solved"
+@obligation_12 agent.obligation assessment=$assessment_11 source="task" kind="task" concept="enable" state="supported"
+@support_14 agent.support node=$obligation_12 fact=$known_fact_2
+@pattern_15 agent.pattern concept="enabled" theme="device-17" polarity="positive"
+@obligation_13 agent.obligation assessment=$assessment_11 source="task.want_1" kind="want" concept="enabled" state="supported" parent=$obligation_12 relation="want" pattern=$pattern_15
+@support_16 agent.support node=$obligation_13 fact=$known_fact_2
+@change_17 agent.change iteration=1 kind="confirmed" fact=$known_fact_1
+@change_18 agent.change iteration=1 kind="confirmed" fact=$known_fact_2
+@evidence_19 agent.evidence fact=$known_fact_1 revision=1 iteration=1 source="operation.inspect" observedAt=1796801617616
+@evidence_20 agent.evidence fact=$known_fact_2 revision=1 iteration=1 source="operation.inspect" observedAt=1796801617616
+@completion agent.completion execution="durable_demo" status="solved" detail=""

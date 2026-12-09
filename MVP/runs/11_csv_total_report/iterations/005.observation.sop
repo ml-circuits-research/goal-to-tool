@@ -1,0 +1,2 @@
+@observation semantic-goal.info concept="tool-result" name="demo_11_csv_total_report_operation_5" property="ok" agent="path.parent" given=$observation_fact_1
+@observation_fact_1 semantic-goal.info concept="parent" theme="/reports/total.txt" location="/reports"

@@ -1,0 +1,14 @@
+@configure semantic-goal.task concept="configure" agent=assistant theme=$settings_1
+@settings_1 semantic-goal.info concept="value-record" quantity=4 theme=$settings_2 theme=$settings_3 theme=$settings_4 theme=$settings_9
+@settings_2 semantic-goal.info concept="value-field" property="workspace" theme="/work/project"
+@settings_3 semantic-goal.info concept="value-field" property="mode" theme="safe"
+@settings_4 semantic-goal.info concept="value-field" property="modules" theme=$settings_5
+@settings_5 semantic-goal.info concept="value-list" quantity=3 theme=$settings_6 theme=$settings_7 theme=$settings_8
+@settings_6 semantic-goal.info concept="value-item" quantity=1 theme="audit"
+@settings_7 semantic-goal.info concept="value-item" quantity=2 theme="cache"
+@settings_8 semantic-goal.info concept="value-item" quantity=3 theme="audit"
+@settings_9 semantic-goal.info concept="value-field" property="limits" theme=$settings_10
+@settings_10 semantic-goal.info concept="value-record" quantity=2 theme=$settings_11 theme=$settings_12
+@settings_11 semantic-goal.info concept="value-field" property="retries" theme=2
+@settings_12 semantic-goal.info concept="value-field" property="timeout" theme=$settings_13
+@settings_13 semantic-goal.info concept="number" property="1.25"

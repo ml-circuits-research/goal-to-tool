@@ -1,0 +1,20 @@
+# agent-checkpoint profile 3.0.0
+@checkpoint_schema_checkpoint_snapshot schema name="checkpoint.snapshot" closed=true
+@checkpoint_schema_checkpoint_snapshot_format slot schema=$checkpoint_schema_checkpoint_snapshot name="format" kind="number" required=true order=1
+@checkpoint_schema_checkpoint_snapshot_execution slot schema=$checkpoint_schema_checkpoint_snapshot name="execution" kind="string" required=true order=2
+@checkpoint_schema_checkpoint_snapshot_generation slot schema=$checkpoint_schema_checkpoint_snapshot name="generation" kind="number" required=true order=3
+@checkpoint_schema_checkpoint_snapshot_identity slot schema=$checkpoint_schema_checkpoint_snapshot name="identity" kind="string" required=true order=4
+@checkpoint_schema_checkpoint_snapshot_checksum slot schema=$checkpoint_schema_checkpoint_snapshot name="checksum" kind="string" required=true order=5
+@checkpoint_schema_checkpoint_snapshot_root slot schema=$checkpoint_schema_checkpoint_snapshot name="root" kind="ref" required=true order=6
+@checkpoint_schema_checkpoint_value schema name="checkpoint.value" closed=true
+@checkpoint_schema_checkpoint_value_kind slot schema=$checkpoint_schema_checkpoint_value name="kind" kind="string" required=true order=1
+@checkpoint_schema_checkpoint_value_value slot schema=$checkpoint_schema_checkpoint_value name="value" kind="term" required=false order=2
+@checkpoint_schema_checkpoint_value_size slot schema=$checkpoint_schema_checkpoint_value name="size" kind="number" required=false order=3
+@checkpoint_schema_checkpoint_field schema name="checkpoint.field" closed=true
+@checkpoint_schema_checkpoint_field_owner slot schema=$checkpoint_schema_checkpoint_field name="owner" kind="ref" required=true order=1
+@checkpoint_schema_checkpoint_field_name slot schema=$checkpoint_schema_checkpoint_field name="name" kind="string" required=true order=2
+@checkpoint_schema_checkpoint_field_value slot schema=$checkpoint_schema_checkpoint_field name="value" kind="ref" required=true order=3
+@checkpoint_schema_checkpoint_item schema name="checkpoint.item" closed=true
+@checkpoint_schema_checkpoint_item_owner slot schema=$checkpoint_schema_checkpoint_item name="owner" kind="ref" required=true order=1
+@checkpoint_schema_checkpoint_item_order slot schema=$checkpoint_schema_checkpoint_item name="order" kind="number" required=true order=2
+@checkpoint_schema_checkpoint_item_value slot schema=$checkpoint_schema_checkpoint_item name="value" kind="ref" required=true order=3

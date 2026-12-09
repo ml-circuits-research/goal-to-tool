@@ -1,0 +1,182 @@
+# The semantic-goal layer. DRAFT 1 of 2026-12-04, under discussion with the owner; 20 wire types since 2026-12-07.
+# The layer starts from the syntax reading and writes what was understood, without the grammar of the language.
+# One wire is one action, state or described thing: its content word in base form (`concept`) and standard
+# roles. The type of the wire says what a later stage must do with it. Articles, pronouns, auxiliaries,
+# question words and word endings do not appear as values: each becomes a type, a role, a standard value or a
+# reference to the wire it stands for. Explanation and examples: docs/semantic-goal/README.md.
+#
+# No linking word is a key (owner, 2026-12-04 21:45): every link is a standard role, and order or position is the
+# `relation` value on the thing's wire (docs/semantic-goal/form.md, settled case 23).
+#
+# Values. A slot that lists several kinds accepts any of them: a quoted word, a whole number, an atom, or a
+# reference to another wire of the same circuit. A value is never several words. The atoms of role slots are
+# user (the person writing), assistant (the one addressed) and asked (the answer is expected here).
+@semantic-goal core.module name=semantic-goal version=1 exports=info exports=query exports=task exports=constraint exports=expressive exports=attachment exports=profile exports=preference exports=desire exports=intention exports=opinion exports=suggestion exports=commitment exports=declaration exports=answer exports=correction exports=agreement exports=disagreement exports=acknowledgement exports=topic
+
+# The keys shared by every wire type.
+@semantic-goal.wire core.type of=semantic-goal.wire closed=true
+
+# Content.
+# The content word of the wire in its base form: an action, a state or a thing.
+@semantic-goal.wire.concept core.slot of=semantic-goal.wire key=concept kind=string
+# The words of a proper name, in order.
+@semantic-goal.wire.name core.slot of=semantic-goal.wire key=name kind=string many=true
+# A describing word in base form.
+@semantic-goal.wire.property core.slot of=semantic-goal.wire key=property kind=string kind=ref type=semantic-goal.wire many=true
+# A property the thing has in the highest degree ("cheapest").
+@semantic-goal.wire.most core.slot of=semantic-goal.wire key=most kind=string many=true
+# A property it has in a higher degree than what `than` names.
+@semantic-goal.wire.more core.slot of=semantic-goal.wire key=more kind=string many=true
+# A property it has in a lower degree.
+@semantic-goal.wire.less core.slot of=semantic-goal.wire key=less kind=string many=true
+# A property it has in the lowest degree.
+@semantic-goal.wire.least core.slot of=semantic-goal.wire key=least kind=string many=true
+# How many: a number, or all, some, none, several, more, less, asked (more and less: an amount with no stated
+# degree, as in "tell me more").
+@semantic-goal.wire.quantity core.slot of=semantic-goal.wire key=quantity kind=integer kind=atom
+# At least this many.
+@semantic-goal.wire.minimum core.slot of=semantic-goal.wire key=minimum kind=integer
+# At most this many.
+@semantic-goal.wire.maximum core.slot of=semantic-goal.wire key=maximum kind=integer
+# The unit a quantity is measured in: "8 ounces of milk" is concept="milk" quantity=8 unit="ounce"; "the volume in
+# cubic feet" is concept="volume" unit=$t1 (a unit with a describing word gets a wire).
+@semantic-goal.wire.unit core.slot of=semantic-goal.wire key=unit kind=string kind=ref type=semantic-goal.wire
+# The unit each quantity is counted against ("per", "a", "an", "each"): "12 euros an hour" is concept="euro"
+# quantity=12 rate="hour".
+@semantic-goal.wire.rate core.slot of=semantic-goal.wire key=rate kind=string kind=integer kind=ref type=semantic-goal.wire many=true
+# Alternatives: one of the values is meant ("tea or coffee").
+@semantic-goal.wire.either core.slot of=semantic-goal.wire key=either kind=string kind=integer kind=atom kind=ref type=semantic-goal.wire many=true
+# How the thing stands to what it is said of, in order or position (owner, 2026-12-04): the relation words are never
+# keys; the role stays standard and this value goes on the wire of the thing. "Keep it until Friday": time=$i1,
+# @i1 … concept="friday" relation=until. "between the station and the park": location=$i2, @i2 … relation=between
+# theme=… theme=…. "on Friday", "at the station" need none (time="friday", location="station"). With a number and no
+# theme it marks an approximate number: "about 4000 words" is concept="word" quantity=4000 relation=around.
+@semantic-goal.wire.relation core.slot of=semantic-goal.wire key=relation enum=before enum=after enum=until enum=since enum=during enum=within enum=between enum=around enum=near enum=inside enum=outside enum=above enum=below enum=behind enum=across enum=along enum=against enum=beyond enum=toward enum=through
+# Attachment only: the supplied text, unchanged.
+@semantic-goal.wire.text core.slot of=semantic-goal.wire key=text kind=string
+
+# What the grammar said, as standard values.
+# When the action or state holds, relative to the moment of speaking.
+@semantic-goal.wire.tense core.slot of=semantic-goal.wire key=tense enum=past enum=present enum=future
+# Ongoing, or completed with a result that still holds; both for the perfect progressive (perfect first).
+@semantic-goal.wire.aspect core.slot of=semantic-goal.wire key=aspect enum=progressive enum=perfect many=true
+# Said as possible or permitted, or as necessary or required.
+@semantic-goal.wire.modality core.slot of=semantic-goal.wire key=modality enum=possibility enum=necessity
+# negative: said not to hold. asked: the user asks whether it holds.
+@semantic-goal.wire.polarity core.slot of=semantic-goal.wire key=polarity enum=negative enum=asked
+# What the speaker adds to it (owner, 2026-12-04: keep the nuance as a semantic value, not as the word).
+# addition: also, too, as well, in addition. only: only, just (= only), merely. even: even.
+@semantic-goal.wire.focus core.slot of=semantic-goal.wire key=focus enum=addition enum=only enum=even
+# How sure the speaker is: uncertain (I think, maybe, probably, I guess), sure (definitely, certainly, of course).
+@semantic-goal.wire.certainty core.slot of=semantic-goal.wire key=certainty enum=uncertain enum=sure
+# Insistence: strong (make sure, really, absolutely, be sure to, do not forget to).
+@semantic-goal.wire.emphasis core.slot of=semantic-goal.wire key=emphasis enum=strong
+# The speaker's feeling about it: positive (luckily, fortunately, glad), negative (unfortunately, sadly), hope (hopefully).
+@semantic-goal.wire.attitude core.slot of=semantic-goal.wire key=attitude enum=positive enum=negative enum=hope
+# How far a property holds: high (very, extremely), low (slightly, a bit, somewhat), excess (too), enough (enough).
+@semantic-goal.wire.degree core.slot of=semantic-goal.wire key=degree enum=high enum=low enum=excess enum=enough
+# Who said it, when it was not the user: assistant or system for a text of that role in the session, or the wire of
+# the person a reported statement is attributed to ("she said that …": speaker=$q1; "you said that …": speaker=assistant).
+@semantic-goal.wire.speaker core.slot of=semantic-goal.wire key=speaker kind=atom kind=ref type=semantic-goal.wire
+# A supposed or imagined world, not the actual one ("suppose", "imagine", "what if"): the wire holds only there.
+@semantic-goal.wire.mood core.slot of=semantic-goal.wire key=mood enum=hypothetical
+
+# Roles: who and what takes part, and the circumstances.
+# Who does it, or who is in the state.
+@semantic-goal.wire.agent core.slot of=semantic-goal.wire key=agent kind=string kind=integer kind=atom kind=ref type=semantic-goal.wire many=true
+# What it is done to, or what it is about.
+@semantic-goal.wire.theme core.slot of=semantic-goal.wire key=theme kind=string kind=integer kind=atom kind=ref type=semantic-goal.wire many=true
+# Who receives it or is told.
+@semantic-goal.wire.recipient core.slot of=semantic-goal.wire key=recipient kind=string kind=integer kind=atom kind=ref type=semantic-goal.wire many=true
+# Whose it is.
+@semantic-goal.wire.possessor core.slot of=semantic-goal.wire key=possessor kind=string kind=integer kind=atom kind=ref type=semantic-goal.wire many=true
+# The whole the thing is a part or member of (partitive): "one of the actors" is quantity=1 whole=$q1.
+@semantic-goal.wire.whole core.slot of=semantic-goal.wire key=whole kind=string kind=integer kind=atom kind=ref type=semantic-goal.wire many=true
+# Where.
+@semantic-goal.wire.location core.slot of=semantic-goal.wire key=location kind=string kind=integer kind=atom kind=ref type=semantic-goal.wire many=true
+# When.
+@semantic-goal.wire.time core.slot of=semantic-goal.wire key=time kind=string kind=integer kind=atom kind=ref type=semantic-goal.wire many=true
+# From where or from whom.
+@semantic-goal.wire.source core.slot of=semantic-goal.wire key=source kind=string kind=integer kind=atom kind=ref type=semantic-goal.wire many=true
+# To where or into what.
+@semantic-goal.wire.destination core.slot of=semantic-goal.wire key=destination kind=string kind=integer kind=atom kind=ref type=semantic-goal.wire many=true
+# For whose benefit.
+@semantic-goal.wire.beneficiary core.slot of=semantic-goal.wire key=beneficiary kind=string kind=integer kind=atom kind=ref type=semantic-goal.wire many=true
+# With what means.
+@semantic-goal.wire.instrument core.slot of=semantic-goal.wire key=instrument kind=string kind=integer kind=atom kind=ref type=semantic-goal.wire many=true
+# In what way.
+@semantic-goal.wire.manner core.slot of=semantic-goal.wire key=manner kind=string kind=integer kind=atom kind=ref type=semantic-goal.wire many=true
+# Because of what.
+@semantic-goal.wire.cause core.slot of=semantic-goal.wire key=cause kind=string kind=integer kind=atom kind=ref type=semantic-goal.wire many=true
+# In spite of what (concession): "although it rains", "despite the cost".
+@semantic-goal.wire.concession core.slot of=semantic-goal.wire key=concession kind=string kind=integer kind=atom kind=ref type=semantic-goal.wire many=true
+# What for.
+@semantic-goal.wire.purpose core.slot of=semantic-goal.wire key=purpose kind=string kind=integer kind=atom kind=ref type=semantic-goal.wire many=true
+# Under what condition. The condition is a query: it must be checked.
+@semantic-goal.wire.condition core.slot of=semantic-goal.wire key=condition kind=string kind=integer kind=atom kind=ref type=semantic-goal.wire many=true
+# About what.
+@semantic-goal.wire.topic core.slot of=semantic-goal.wire key=topic kind=string kind=integer kind=atom kind=ref type=semantic-goal.wire many=true
+# For how long.
+@semantic-goal.wire.duration core.slot of=semantic-goal.wire key=duration kind=string kind=integer kind=atom kind=ref type=semantic-goal.wire many=true
+# How often.
+@semantic-goal.wire.frequency core.slot of=semantic-goal.wire key=frequency kind=string kind=integer kind=atom kind=ref type=semantic-goal.wire many=true
+# Together with whom or what.
+@semantic-goal.wire.accompanier core.slot of=semantic-goal.wire key=accompanier kind=string kind=integer kind=atom kind=ref type=semantic-goal.wire many=true
+
+# What a comparison is made against (the standard of comparison, "than"): "cheaper than the train" is more="cheap"
+# standard=$q1.
+@semantic-goal.wire.standard core.slot of=semantic-goal.wire key=standard kind=string kind=integer kind=atom kind=ref type=semantic-goal.wire many=true
+# What is left out ("except", "apart from"): "every day except Sunday" is concept="day" quantity=all exception="Sunday".
+@semantic-goal.wire.exception core.slot of=semantic-goal.wire key=exception kind=string kind=integer kind=atom kind=ref type=semantic-goal.wire many=true
+
+# Links between goals.
+# Earlier statements, rules or attachments to take into account; also what the speaker said of themselves, of what
+# they prefer, want, plan, think or promised, and how they answered, corrected, agreed or disagreed.
+@semantic-goal.wire.given core.slot of=semantic-goal.wire key=given kind=ref type=semantic-goal.info type=semantic-goal.constraint type=semantic-goal.attachment type=semantic-goal.profile type=semantic-goal.preference type=semantic-goal.desire type=semantic-goal.intention type=semantic-goal.opinion type=semantic-goal.commitment type=semantic-goal.declaration type=semantic-goal.answer type=semantic-goal.correction type=semantic-goal.agreement type=semantic-goal.disagreement many=true
+# Requests whose result is needed first.
+@semantic-goal.wire.depends core.slot of=semantic-goal.wire key=depends kind=ref type=semantic-goal.query type=semantic-goal.task many=true
+
+# The wire types.
+# To keep in mind: what the user states, or a new thing the user brings in.
+@semantic-goal.info core.type of=semantic-goal.info extends=semantic-goal.wire closed=true
+# To find: a question, or a thing that should already exist and must be looked up.
+@semantic-goal.query core.type of=semantic-goal.query extends=semantic-goal.wire closed=true
+# To do or to produce: a request that needs work, or a thing that must be made.
+@semantic-goal.task core.type of=semantic-goal.task extends=semantic-goal.wire closed=true
+# A rule that stays in force for the requests that follow, until another rule replaces it.
+@semantic-goal.constraint core.type of=semantic-goal.constraint extends=semantic-goal.wire closed=true
+# A greeting, thanks or reaction. Kept short, tied to what is discussed, not analysed further.
+@semantic-goal.expressive core.type of=semantic-goal.expressive extends=semantic-goal.wire closed=true
+# Text or data handed over to be worked on. Its text is kept whole and is not read.
+@semantic-goal.attachment core.type of=semantic-goal.attachment extends=semantic-goal.wire closed=true
+# The types below follow speech-act theory (Searle), the dialogue acts of ISO 24617-2, the belief-desire-intention model
+# and soft against hard constraints (docs/semantic-goal/README.md, "The kinds"). How the rules recognise each one:
+# docs/semantic-goal/form.md, "How each type is recognised".
+# A fact about the speaker, kept for the whole session ("I'm vegetarian", "my boss is Ana").
+@semantic-goal.profile core.type of=semantic-goal.profile extends=semantic-goal.wire closed=true
+# A soft constraint, used to rank and broken if nothing else fits ("I prefer window seats", "I'd rather").
+@semantic-goal.preference core.type of=semantic-goal.preference extends=semantic-goal.wire closed=true
+# What the speaker wants or needs ("I want to learn Spanish"); beside a request said as a wish, linked by given.
+@semantic-goal.desire core.type of=semantic-goal.desire extends=semantic-goal.wire closed=true
+# The speaker's plan ("I'm going to Paris next week", "I plan to").
+@semantic-goal.intention core.type of=semantic-goal.intention extends=semantic-goal.wire closed=true
+# A judgement ("I think it's too formal", "this is great").
+@semantic-goal.opinion core.type of=semantic-goal.opinion extends=semantic-goal.wire closed=true
+# A soft directive, to be weighed, not an order ("maybe try", "you could", "how about").
+@semantic-goal.suggestion core.type of=semantic-goal.suggestion extends=semantic-goal.wire closed=true
+# A promise or an offer by the speaker ("I'll send you the file", "let me check").
+@semantic-goal.commitment core.type of=semantic-goal.commitment extends=semantic-goal.wire closed=true
+# Carried out by being said: a performative ("I cancel the order", "I accept the terms").
+@semantic-goal.declaration core.type of=semantic-goal.declaration extends=semantic-goal.wire closed=true
+# Fills an open question of an earlier turn ("yes", "the blue one", "Tuesday").
+@semantic-goal.answer core.type of=semantic-goal.answer extends=semantic-goal.wire closed=true
+# Replaces an earlier value, the speaker's own or the partner's ("no, I meant Tuesday", "actually make it 3").
+@semantic-goal.correction core.type of=semantic-goal.correction extends=semantic-goal.wire closed=true
+# Accepts an earlier proposal, offer or claim ("sounds good", "ok, do it").
+@semantic-goal.agreement core.type of=semantic-goal.agreement extends=semantic-goal.wire closed=true
+# Rejects one ("no, that's wrong", "not that one").
+@semantic-goal.disagreement core.type of=semantic-goal.disagreement extends=semantic-goal.wire closed=true
+# The speaker heard or understood, with nothing accepted ("ok", "got it", "I see").
+@semantic-goal.acknowledgement core.type of=semantic-goal.acknowledgement extends=semantic-goal.wire closed=true
+# Opens, closes or switches a topic ("by the way", "anyway", "back to the flights"); `topic` says to what.
+@semantic-goal.topic core.type of=semantic-goal.topic extends=semantic-goal.wire closed=true

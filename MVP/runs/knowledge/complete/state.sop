@@ -1,0 +1,4 @@
+@item_1 semantic-goal.info concept="item" property="red" theme="drill"
+@item_2 semantic-goal.info concept="item" property="red" theme="hammer"
+@item_3 semantic-goal.info concept="item" property="red" theme="saw"
+@item_4 semantic-goal.info concept="item" property="blue" theme="brush"

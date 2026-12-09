@@ -1,0 +1,7 @@
+@plan_0 agent.plan execution="global_global" revision=0 beliefRevision=1 complete=true cost=2 reason="achieve_task"
+@p0_call_1 agent.call plan=$plan_0 tool="database.migrate" contract="migrate" ready=true selected=true operation="global_global_operation_1"
+@p0_call_1_arg_service agent.argument call=$p0_call_1 name="service" value="api"
+@p0_call_1_arg_database agent.argument call=$p0_call_1 name="database" value="db"
+@p0_call_2 agent.call plan=$plan_0 tool="service.start" contract="start" ready=false selected=false
+@p0_call_2_arg_service agent.argument call=$p0_call_2 name="service" value="api"
+@p0_call_2_depends_0 agent.dependency before=$p0_call_1 after=$p0_call_2

@@ -1,0 +1,34 @@
+/** A complete observation batch has one consistent binding for call-scoped outputs. */
+import {matchesDatatype,validateFact} from './contracts.mjs';
+import {matchRecord,subst,walk,isVar} from './terms.mjs';
+
+export function matchObserved(pattern,fact,tool,bindings){
+ const env=new Map(bindings);
+ for(const output of tool.outputs)if(output.scope==='row')env.delete(output.variable);
+ if(!matchRecord(subst(pattern,env),fact,env))return null;
+ for(const output of tool.outputs){const value=walk({$var:output.variable},env);if(!isVar(value)&&!matchesDatatype(value,output.datatype,tool.types))return null;}
+ const joined=new Map(bindings);
+ for(const output of tool.outputs)if(output.scope!=='row'){
+  const value=walk({$var:output.variable},env);if(!isVar(value))joined.set(output.variable,value);
+ }
+ return joined;
+}
+
+export function validateOutcomeFacts(facts,tool,outcome,catalog,bindings,{maxMatches=50000}={}){
+ facts.forEach(fact=>validateFact(fact,catalog));
+ const required=outcome.observe.filter(spec=>spec.required);let matches=0;
+ const match=(pattern,fact,env)=>{if(++matches>maxMatches)throw Error('Observation matching budget exhausted');return matchObserved(pattern,fact,tool,env);};
+ function cover(index,env){
+  if(index===facts.length)return env;
+  for(const spec of outcome.observe){const next=match(spec.pattern,facts[index],env);if(next){const result=cover(index+1,next);if(result)return result;}}
+  return null;
+ }
+ function requireAt(index,env){
+  if(index===required.length)return cover(0,env);
+  for(const fact of facts){const next=match(required[index].pattern,fact,env);if(next){const result=requireAt(index+1,next);if(result)return result;}}
+  return null;
+ }
+ const result=requireAt(0,new Map(bindings));
+ if(!result)throw Error('Observation facts do not consistently satisfy the declared footprint and required outputs');
+ return {bindings:result,invalidate:outcome.invalidate.map(pattern=>subst(pattern,bindings)),matches};
+}

@@ -1,0 +1,5 @@
+@global deployment.case title="Migrare și pornire planificate împreună" folder="01_global" request="request.sop" events="events-none.sop" maxSteps=40 expected="solved"
+@reactive deployment.case title="Ordinea reactivă alternează pornire și oprire" folder="02_reactive" request="request-reactive.sop" events="events-none.sop" maxSteps=40 expected="budget"
+@conflict deployment.case title="Două stări cerute simultan pentru aceeași resursă" folder="03_conflict" request="request-conflict.sop" events="events-none.sop" maxSteps=40 expected="inconsistent_goal"
+@unreachable deployment.case title="Nicio cale în modelul finit" folder="04_unreachable" request="request-unreachable.sop" events="events-none.sop" maxSteps=40 expected="blocked"
+@changed deployment.case title="Schimbare concurentă și replanificare globală" folder="05_changed" request="request.sop" events="events-changed.sop" maxSteps=40 expected="solved"

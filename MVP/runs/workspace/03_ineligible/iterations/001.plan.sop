@@ -1,0 +1,6 @@
+@plan_0 agent.plan execution="workspace_03_ineligible" revision=0 beliefRevision=0 complete=true cost=0.2 reason="achieve_task"
+@p0_call_1 agent.call plan=$plan_0 tool="workspace.inspect" contract="inspect" ready=true selected=true operation="workspace_03_ineligible_operation_1"
+@p0_call_1_arg_resource agent.argument call=$p0_call_1 name="resource" value="workspace-17"
+@p0_call_1_output_status agent.output call=$p0_call_1 name="status" datatype="string"
+@p0_call_1_output_version agent.output call=$p0_call_1 name="version" datatype="integer"
+@p0_call_1_output_owner agent.output call=$p0_call_1 name="owner" datatype="string"

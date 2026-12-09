@@ -1,0 +1,2 @@
+@task semantic-goal.task concept="write" agent=assistant theme=$text destination="/docs/blocked.txt"
+@text semantic-goal.attachment concept="text" text="must not be written"

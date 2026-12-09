@@ -1,0 +1,4 @@
+@observation_fact_1 semantic-goal.info concept="directory" location="/"
+@observation_fact_2 semantic-goal.info concept="directory" location="/docs"
+@observation_fact_3_property_value_4 semantic-goal.attachment concept="text" text="Already known.\n"
+@observation_fact_3 semantic-goal.info concept="content" property=$observation_fact_3_property_value_4 quantity=1 theme="/docs/input.txt"

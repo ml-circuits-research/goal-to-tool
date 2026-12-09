@@ -1,0 +1,626 @@
+@checkpoint checkpoint.snapshot format=3 execution="durable_demo" generation=4 identity="c862a0d17cd67459fa783223745d2a4963f9a6dd9888e39b40e16490e32c16fd" root=$checkpoint_value_1 checksum="a04b02cfca302d23fd7167f247e6b659ac0d6dcfdb04038ef3d04eea9d67e727"
+@checkpoint_value_1 checkpoint.value kind="record" size=30
+@checkpoint_value_2 checkpoint.value kind="number" value=3
+@checkpoint_value_3 checkpoint.field owner=$checkpoint_value_1 name="format" value=$checkpoint_value_2
+@checkpoint_value_4 checkpoint.value kind="string" value="solved"
+@checkpoint_value_5 checkpoint.field owner=$checkpoint_value_1 name="status" value=$checkpoint_value_4
+@checkpoint_value_6 checkpoint.value kind="string" value=""
+@checkpoint_value_7 checkpoint.field owner=$checkpoint_value_1 name="detail" value=$checkpoint_value_6
+@checkpoint_value_8 checkpoint.value kind="number" value=1796801617422
+@checkpoint_value_9 checkpoint.field owner=$checkpoint_value_1 name="startedAt" value=$checkpoint_value_8
+@checkpoint_value_10 checkpoint.value kind="number" value=2
+@checkpoint_value_11 checkpoint.field owner=$checkpoint_value_1 name="step" value=$checkpoint_value_10
+@checkpoint_value_12 checkpoint.value kind="number" value=2
+@checkpoint_value_13 checkpoint.field owner=$checkpoint_value_1 name="iteration" value=$checkpoint_value_12
+@checkpoint_value_14 checkpoint.value kind="number" value=1.1
+@checkpoint_value_15 checkpoint.field owner=$checkpoint_value_1 name="spentCost" value=$checkpoint_value_14
+@checkpoint_value_16 checkpoint.value kind="number" value=0
+@checkpoint_value_17 checkpoint.field owner=$checkpoint_value_1 name="hydratedFacts" value=$checkpoint_value_16
+@checkpoint_value_18 checkpoint.value kind="record" size=4
+@checkpoint_value_19 checkpoint.value kind="number" value=3
+@checkpoint_value_20 checkpoint.field owner=$checkpoint_value_18 name="format" value=$checkpoint_value_19
+@checkpoint_value_21 checkpoint.value kind="number" value=2
+@checkpoint_value_22 checkpoint.field owner=$checkpoint_value_18 name="serial" value=$checkpoint_value_21
+@checkpoint_value_23 checkpoint.value kind="number" value=1
+@checkpoint_value_24 checkpoint.field owner=$checkpoint_value_18 name="revision" value=$checkpoint_value_23
+@checkpoint_value_25 checkpoint.value kind="list" size=2
+@checkpoint_value_26 checkpoint.value kind="record" size=8
+@checkpoint_value_27 checkpoint.value kind="string" value="fact_1"
+@checkpoint_value_28 checkpoint.field owner=$checkpoint_value_26 name="id" value=$checkpoint_value_27
+@checkpoint_value_29 checkpoint.value kind="boolean" value=true
+@checkpoint_value_30 checkpoint.field owner=$checkpoint_value_26 name="active" value=$checkpoint_value_29
+@checkpoint_value_31 checkpoint.value kind="number" value=1
+@checkpoint_value_32 checkpoint.field owner=$checkpoint_value_26 name="revision" value=$checkpoint_value_31
+@checkpoint_value_33 checkpoint.value kind="record" size=4
+@checkpoint_value_34 checkpoint.value kind="string" value="operation"
+@checkpoint_value_35 checkpoint.field owner=$checkpoint_value_33 name="concept" value=$checkpoint_value_34
+@checkpoint_value_36 checkpoint.value kind="string" value="confirmed"
+@checkpoint_value_37 checkpoint.field owner=$checkpoint_value_33 name="property" value=$checkpoint_value_36
+@checkpoint_value_38 checkpoint.value kind="string" value="durable_demo_operation_1"
+@checkpoint_value_39 checkpoint.field owner=$checkpoint_value_33 name="theme" value=$checkpoint_value_38
+@checkpoint_value_40 checkpoint.value kind="string" value="positive"
+@checkpoint_value_41 checkpoint.field owner=$checkpoint_value_33 name="polarity" value=$checkpoint_value_40
+@checkpoint_value_42 checkpoint.field owner=$checkpoint_value_26 name="fact" value=$checkpoint_value_33
+@checkpoint_value_43 checkpoint.value kind="string" value="receipt"
+@checkpoint_value_44 checkpoint.field owner=$checkpoint_value_26 name="mode" value=$checkpoint_value_43
+@checkpoint_value_45 checkpoint.value kind="list" size=0
+@checkpoint_value_46 checkpoint.field owner=$checkpoint_value_26 name="support" value=$checkpoint_value_45
+@checkpoint_value_47 checkpoint.value kind="number" value=1796801617616
+@checkpoint_value_48 checkpoint.field owner=$checkpoint_value_26 name="observedAt" value=$checkpoint_value_47
+@checkpoint_value_49 checkpoint.value kind="string" value="operation.inspect"
+@checkpoint_value_50 checkpoint.field owner=$checkpoint_value_26 name="source" value=$checkpoint_value_49
+@checkpoint_value_51 checkpoint.item owner=$checkpoint_value_25 order=1 value=$checkpoint_value_26
+@checkpoint_value_52 checkpoint.value kind="record" size=8
+@checkpoint_value_53 checkpoint.value kind="string" value="fact_2"
+@checkpoint_value_54 checkpoint.field owner=$checkpoint_value_52 name="id" value=$checkpoint_value_53
+@checkpoint_value_55 checkpoint.value kind="boolean" value=true
+@checkpoint_value_56 checkpoint.field owner=$checkpoint_value_52 name="active" value=$checkpoint_value_55
+@checkpoint_value_57 checkpoint.value kind="number" value=1
+@checkpoint_value_58 checkpoint.field owner=$checkpoint_value_52 name="revision" value=$checkpoint_value_57
+@checkpoint_value_59 checkpoint.value kind="record" size=4
+@checkpoint_value_60 checkpoint.value kind="string" value="enabled"
+@checkpoint_value_61 checkpoint.field owner=$checkpoint_value_59 name="concept" value=$checkpoint_value_60
+@checkpoint_value_62 checkpoint.value kind="number" value=1
+@checkpoint_value_63 checkpoint.field owner=$checkpoint_value_59 name="quantity" value=$checkpoint_value_62
+@checkpoint_value_64 checkpoint.value kind="string" value="device-17"
+@checkpoint_value_65 checkpoint.field owner=$checkpoint_value_59 name="theme" value=$checkpoint_value_64
+@checkpoint_value_66 checkpoint.value kind="string" value="positive"
+@checkpoint_value_67 checkpoint.field owner=$checkpoint_value_59 name="polarity" value=$checkpoint_value_66
+@checkpoint_value_68 checkpoint.field owner=$checkpoint_value_52 name="fact" value=$checkpoint_value_59
+@checkpoint_value_69 checkpoint.value kind="string" value="state"
+@checkpoint_value_70 checkpoint.field owner=$checkpoint_value_52 name="mode" value=$checkpoint_value_69
+@checkpoint_value_71 checkpoint.value kind="list" size=0
+@checkpoint_value_72 checkpoint.field owner=$checkpoint_value_52 name="support" value=$checkpoint_value_71
+@checkpoint_value_73 checkpoint.value kind="number" value=1796801617616
+@checkpoint_value_74 checkpoint.field owner=$checkpoint_value_52 name="observedAt" value=$checkpoint_value_73
+@checkpoint_value_75 checkpoint.value kind="string" value="operation.inspect"
+@checkpoint_value_76 checkpoint.field owner=$checkpoint_value_52 name="source" value=$checkpoint_value_75
+@checkpoint_value_77 checkpoint.item owner=$checkpoint_value_25 order=2 value=$checkpoint_value_52
+@checkpoint_value_78 checkpoint.field owner=$checkpoint_value_18 name="records" value=$checkpoint_value_25
+@checkpoint_value_79 checkpoint.field owner=$checkpoint_value_1 name="state" value=$checkpoint_value_18
+@checkpoint_value_80 checkpoint.value kind="list" size=7
+@checkpoint_value_81 checkpoint.value kind="record" size=9
+@checkpoint_value_82 checkpoint.value kind="record" size=1
+@checkpoint_value_83 checkpoint.value kind="string" value="event_1"
+@checkpoint_value_84 checkpoint.field owner=$checkpoint_value_82 name="$ref" value=$checkpoint_value_83
+@checkpoint_value_85 checkpoint.field owner=$checkpoint_value_81 name="id" value=$checkpoint_value_82
+@checkpoint_value_86 checkpoint.value kind="string" value="agent.event"
+@checkpoint_value_87 checkpoint.field owner=$checkpoint_value_81 name="type" value=$checkpoint_value_86
+@checkpoint_value_88 checkpoint.value kind="number" value=1
+@checkpoint_value_89 checkpoint.field owner=$checkpoint_value_81 name="order" value=$checkpoint_value_88
+@checkpoint_value_90 checkpoint.value kind="string" value="planned"
+@checkpoint_value_91 checkpoint.field owner=$checkpoint_value_81 name="kind" value=$checkpoint_value_90
+@checkpoint_value_92 checkpoint.value kind="number" value=0
+@checkpoint_value_93 checkpoint.field owner=$checkpoint_value_81 name="iteration" value=$checkpoint_value_92
+@checkpoint_value_94 checkpoint.value kind="string" value="durable_demo_operation_1"
+@checkpoint_value_95 checkpoint.field owner=$checkpoint_value_81 name="operation" value=$checkpoint_value_94
+@checkpoint_value_96 checkpoint.value kind="string" value="resource.enable"
+@checkpoint_value_97 checkpoint.field owner=$checkpoint_value_81 name="tool" value=$checkpoint_value_96
+@checkpoint_value_98 checkpoint.value kind="number" value=0
+@checkpoint_value_99 checkpoint.field owner=$checkpoint_value_81 name="beliefRevision" value=$checkpoint_value_98
+@checkpoint_value_100 checkpoint.value kind="string" value="observation_frontier"
+@checkpoint_value_101 checkpoint.field owner=$checkpoint_value_81 name="detail" value=$checkpoint_value_100
+@checkpoint_value_102 checkpoint.item owner=$checkpoint_value_80 order=1 value=$checkpoint_value_81
+@checkpoint_value_103 checkpoint.value kind="record" size=6
+@checkpoint_value_104 checkpoint.value kind="record" size=1
+@checkpoint_value_105 checkpoint.value kind="string" value="event_2"
+@checkpoint_value_106 checkpoint.field owner=$checkpoint_value_104 name="$ref" value=$checkpoint_value_105
+@checkpoint_value_107 checkpoint.field owner=$checkpoint_value_103 name="id" value=$checkpoint_value_104
+@checkpoint_value_108 checkpoint.value kind="string" value="agent.event"
+@checkpoint_value_109 checkpoint.field owner=$checkpoint_value_103 name="type" value=$checkpoint_value_108
+@checkpoint_value_110 checkpoint.value kind="number" value=2
+@checkpoint_value_111 checkpoint.field owner=$checkpoint_value_103 name="order" value=$checkpoint_value_110
+@checkpoint_value_112 checkpoint.value kind="string" value="resumed"
+@checkpoint_value_113 checkpoint.field owner=$checkpoint_value_103 name="kind" value=$checkpoint_value_112
+@checkpoint_value_114 checkpoint.value kind="number" value=1
+@checkpoint_value_115 checkpoint.field owner=$checkpoint_value_103 name="iteration" value=$checkpoint_value_114
+@checkpoint_value_116 checkpoint.value kind="string" value="checkpoint generation 1"
+@checkpoint_value_117 checkpoint.field owner=$checkpoint_value_103 name="detail" value=$checkpoint_value_116
+@checkpoint_value_118 checkpoint.item owner=$checkpoint_value_80 order=2 value=$checkpoint_value_103
+@checkpoint_value_119 checkpoint.value kind="record" size=9
+@checkpoint_value_120 checkpoint.value kind="record" size=1
+@checkpoint_value_121 checkpoint.value kind="string" value="event_3"
+@checkpoint_value_122 checkpoint.field owner=$checkpoint_value_120 name="$ref" value=$checkpoint_value_121
+@checkpoint_value_123 checkpoint.field owner=$checkpoint_value_119 name="id" value=$checkpoint_value_120
+@checkpoint_value_124 checkpoint.value kind="string" value="agent.event"
+@checkpoint_value_125 checkpoint.field owner=$checkpoint_value_119 name="type" value=$checkpoint_value_124
+@checkpoint_value_126 checkpoint.value kind="number" value=3
+@checkpoint_value_127 checkpoint.field owner=$checkpoint_value_119 name="order" value=$checkpoint_value_126
+@checkpoint_value_128 checkpoint.value kind="string" value="planned"
+@checkpoint_value_129 checkpoint.field owner=$checkpoint_value_119 name="kind" value=$checkpoint_value_128
+@checkpoint_value_130 checkpoint.value kind="number" value=1
+@checkpoint_value_131 checkpoint.field owner=$checkpoint_value_119 name="iteration" value=$checkpoint_value_130
+@checkpoint_value_132 checkpoint.value kind="string" value="durable_demo_operation_2"
+@checkpoint_value_133 checkpoint.field owner=$checkpoint_value_119 name="operation" value=$checkpoint_value_132
+@checkpoint_value_134 checkpoint.value kind="string" value="operation.inspect"
+@checkpoint_value_135 checkpoint.field owner=$checkpoint_value_119 name="tool" value=$checkpoint_value_134
+@checkpoint_value_136 checkpoint.value kind="number" value=0
+@checkpoint_value_137 checkpoint.field owner=$checkpoint_value_119 name="beliefRevision" value=$checkpoint_value_136
+@checkpoint_value_138 checkpoint.value kind="string" value="reconciliation"
+@checkpoint_value_139 checkpoint.field owner=$checkpoint_value_119 name="detail" value=$checkpoint_value_138
+@checkpoint_value_140 checkpoint.item owner=$checkpoint_value_80 order=3 value=$checkpoint_value_119
+@checkpoint_value_141 checkpoint.value kind="record" size=7
+@checkpoint_value_142 checkpoint.value kind="record" size=1
+@checkpoint_value_143 checkpoint.value kind="string" value="event_4"
+@checkpoint_value_144 checkpoint.field owner=$checkpoint_value_142 name="$ref" value=$checkpoint_value_143
+@checkpoint_value_145 checkpoint.field owner=$checkpoint_value_141 name="id" value=$checkpoint_value_142
+@checkpoint_value_146 checkpoint.value kind="string" value="agent.event"
+@checkpoint_value_147 checkpoint.field owner=$checkpoint_value_141 name="type" value=$checkpoint_value_146
+@checkpoint_value_148 checkpoint.value kind="number" value=4
+@checkpoint_value_149 checkpoint.field owner=$checkpoint_value_141 name="order" value=$checkpoint_value_148
+@checkpoint_value_150 checkpoint.value kind="string" value="invoked"
+@checkpoint_value_151 checkpoint.field owner=$checkpoint_value_141 name="kind" value=$checkpoint_value_150
+@checkpoint_value_152 checkpoint.value kind="number" value=1
+@checkpoint_value_153 checkpoint.field owner=$checkpoint_value_141 name="iteration" value=$checkpoint_value_152
+@checkpoint_value_154 checkpoint.value kind="string" value="durable_demo_operation_2"
+@checkpoint_value_155 checkpoint.field owner=$checkpoint_value_141 name="operation" value=$checkpoint_value_154
+@checkpoint_value_156 checkpoint.value kind="string" value="operation.inspect"
+@checkpoint_value_157 checkpoint.field owner=$checkpoint_value_141 name="tool" value=$checkpoint_value_156
+@checkpoint_value_158 checkpoint.item owner=$checkpoint_value_80 order=4 value=$checkpoint_value_141
+@checkpoint_value_159 checkpoint.value kind="record" size=8
+@checkpoint_value_160 checkpoint.value kind="record" size=1
+@checkpoint_value_161 checkpoint.value kind="string" value="event_5"
+@checkpoint_value_162 checkpoint.field owner=$checkpoint_value_160 name="$ref" value=$checkpoint_value_161
+@checkpoint_value_163 checkpoint.field owner=$checkpoint_value_159 name="id" value=$checkpoint_value_160
+@checkpoint_value_164 checkpoint.value kind="string" value="agent.event"
+@checkpoint_value_165 checkpoint.field owner=$checkpoint_value_159 name="type" value=$checkpoint_value_164
+@checkpoint_value_166 checkpoint.value kind="number" value=5
+@checkpoint_value_167 checkpoint.field owner=$checkpoint_value_159 name="order" value=$checkpoint_value_166
+@checkpoint_value_168 checkpoint.value kind="string" value="reconciled"
+@checkpoint_value_169 checkpoint.field owner=$checkpoint_value_159 name="kind" value=$checkpoint_value_168
+@checkpoint_value_170 checkpoint.value kind="number" value=1
+@checkpoint_value_171 checkpoint.field owner=$checkpoint_value_159 name="iteration" value=$checkpoint_value_170
+@checkpoint_value_172 checkpoint.value kind="string" value="durable_demo_operation_2"
+@checkpoint_value_173 checkpoint.field owner=$checkpoint_value_159 name="operation" value=$checkpoint_value_172
+@checkpoint_value_174 checkpoint.value kind="string" value="operation.inspect"
+@checkpoint_value_175 checkpoint.field owner=$checkpoint_value_159 name="tool" value=$checkpoint_value_174
+@checkpoint_value_176 checkpoint.value kind="string" value="durable_demo_operation_1"
+@checkpoint_value_177 checkpoint.field owner=$checkpoint_value_159 name="detail" value=$checkpoint_value_176
+@checkpoint_value_178 checkpoint.item owner=$checkpoint_value_80 order=5 value=$checkpoint_value_159
+@checkpoint_value_179 checkpoint.value kind="record" size=11
+@checkpoint_value_180 checkpoint.value kind="record" size=1
+@checkpoint_value_181 checkpoint.value kind="string" value="event_6"
+@checkpoint_value_182 checkpoint.field owner=$checkpoint_value_180 name="$ref" value=$checkpoint_value_181
+@checkpoint_value_183 checkpoint.field owner=$checkpoint_value_179 name="id" value=$checkpoint_value_180
+@checkpoint_value_184 checkpoint.value kind="string" value="agent.event"
+@checkpoint_value_185 checkpoint.field owner=$checkpoint_value_179 name="type" value=$checkpoint_value_184
+@checkpoint_value_186 checkpoint.value kind="number" value=6
+@checkpoint_value_187 checkpoint.field owner=$checkpoint_value_179 name="order" value=$checkpoint_value_186
+@checkpoint_value_188 checkpoint.value kind="string" value="observed"
+@checkpoint_value_189 checkpoint.field owner=$checkpoint_value_179 name="kind" value=$checkpoint_value_188
+@checkpoint_value_190 checkpoint.value kind="number" value=1
+@checkpoint_value_191 checkpoint.field owner=$checkpoint_value_179 name="iteration" value=$checkpoint_value_190
+@checkpoint_value_192 checkpoint.value kind="string" value="durable_demo_operation_2"
+@checkpoint_value_193 checkpoint.field owner=$checkpoint_value_179 name="operation" value=$checkpoint_value_192
+@checkpoint_value_194 checkpoint.value kind="string" value="operation.inspect"
+@checkpoint_value_195 checkpoint.field owner=$checkpoint_value_179 name="tool" value=$checkpoint_value_194
+@checkpoint_value_196 checkpoint.value kind="string" value="ok"
+@checkpoint_value_197 checkpoint.field owner=$checkpoint_value_179 name="outcome" value=$checkpoint_value_196
+@checkpoint_value_198 checkpoint.value kind="number" value=2
+@checkpoint_value_199 checkpoint.field owner=$checkpoint_value_179 name="added" value=$checkpoint_value_198
+@checkpoint_value_200 checkpoint.value kind="number" value=0
+@checkpoint_value_201 checkpoint.field owner=$checkpoint_value_179 name="removed" value=$checkpoint_value_200
+@checkpoint_value_202 checkpoint.value kind="number" value=1
+@checkpoint_value_203 checkpoint.field owner=$checkpoint_value_179 name="beliefRevision" value=$checkpoint_value_202
+@checkpoint_value_204 checkpoint.item owner=$checkpoint_value_80 order=6 value=$checkpoint_value_179
+@checkpoint_value_205 checkpoint.value kind="record" size=6
+@checkpoint_value_206 checkpoint.value kind="record" size=1
+@checkpoint_value_207 checkpoint.value kind="string" value="event_7"
+@checkpoint_value_208 checkpoint.field owner=$checkpoint_value_206 name="$ref" value=$checkpoint_value_207
+@checkpoint_value_209 checkpoint.field owner=$checkpoint_value_205 name="id" value=$checkpoint_value_206
+@checkpoint_value_210 checkpoint.value kind="string" value="agent.event"
+@checkpoint_value_211 checkpoint.field owner=$checkpoint_value_205 name="type" value=$checkpoint_value_210
+@checkpoint_value_212 checkpoint.value kind="number" value=7
+@checkpoint_value_213 checkpoint.field owner=$checkpoint_value_205 name="order" value=$checkpoint_value_212
+@checkpoint_value_214 checkpoint.value kind="string" value="finished"
+@checkpoint_value_215 checkpoint.field owner=$checkpoint_value_205 name="kind" value=$checkpoint_value_214
+@checkpoint_value_216 checkpoint.value kind="number" value=2
+@checkpoint_value_217 checkpoint.field owner=$checkpoint_value_205 name="iteration" value=$checkpoint_value_216
+@checkpoint_value_218 checkpoint.value kind="number" value=1
+@checkpoint_value_219 checkpoint.field owner=$checkpoint_value_205 name="beliefRevision" value=$checkpoint_value_218
+@checkpoint_value_220 checkpoint.item owner=$checkpoint_value_80 order=7 value=$checkpoint_value_205
+@checkpoint_value_221 checkpoint.field owner=$checkpoint_value_1 name="events" value=$checkpoint_value_80
+@checkpoint_value_222 checkpoint.value kind="list" size=2
+@checkpoint_value_223 checkpoint.value kind="record" size=5
+@checkpoint_value_224 checkpoint.value kind="number" value=0
+@checkpoint_value_225 checkpoint.field owner=$checkpoint_value_223 name="iteration" value=$checkpoint_value_224
+@checkpoint_value_226 checkpoint.value kind="string" value="@plan_0 agent.plan execution=\"durable_demo\" revision=0 beliefRevision=0 complete=true cost=1 reason=\"achieve_task\"\n@p0_call_1 agent.call plan=$plan_0 tool=\"resource.enable\" contract=\"enable\" ready=true selected=true operation=\"durable_demo_operation_1\"\n@p0_call_1_arg_resource agent.argument call=$p0_call_1 name=\"resource\" value=\"device-17\"\n@p0_call_1_output_version agent.output call=$p0_call_1 name=\"version\" datatype=\"integer\"\n"
+@checkpoint_value_227 checkpoint.field owner=$checkpoint_value_223 name="text" value=$checkpoint_value_226
+@checkpoint_value_228 checkpoint.value kind="string" value="resource.enable"
+@checkpoint_value_229 checkpoint.field owner=$checkpoint_value_223 name="selected" value=$checkpoint_value_228
+@checkpoint_value_230 checkpoint.value kind="record" size=3
+@checkpoint_value_231 checkpoint.value kind="string" value="enabled"
+@checkpoint_value_232 checkpoint.field owner=$checkpoint_value_230 name="concept" value=$checkpoint_value_231
+@checkpoint_value_233 checkpoint.value kind="string" value="device-17"
+@checkpoint_value_234 checkpoint.field owner=$checkpoint_value_230 name="theme" value=$checkpoint_value_233
+@checkpoint_value_235 checkpoint.value kind="string" value="positive"
+@checkpoint_value_236 checkpoint.field owner=$checkpoint_value_230 name="polarity" value=$checkpoint_value_235
+@checkpoint_value_237 checkpoint.field owner=$checkpoint_value_223 name="goal" value=$checkpoint_value_230
+@checkpoint_value_238 checkpoint.value kind="record" size=7
+@checkpoint_value_239 checkpoint.value kind="string" value="tool"
+@checkpoint_value_240 checkpoint.field owner=$checkpoint_value_238 name="kind" value=$checkpoint_value_239
+@checkpoint_value_241 checkpoint.value kind="record" size=3
+@checkpoint_value_242 checkpoint.value kind="string" value="enabled"
+@checkpoint_value_243 checkpoint.field owner=$checkpoint_value_241 name="concept" value=$checkpoint_value_242
+@checkpoint_value_244 checkpoint.value kind="string" value="device-17"
+@checkpoint_value_245 checkpoint.field owner=$checkpoint_value_241 name="theme" value=$checkpoint_value_244
+@checkpoint_value_246 checkpoint.value kind="string" value="positive"
+@checkpoint_value_247 checkpoint.field owner=$checkpoint_value_241 name="polarity" value=$checkpoint_value_246
+@checkpoint_value_248 checkpoint.field owner=$checkpoint_value_238 name="wanted" value=$checkpoint_value_241
+@checkpoint_value_249 checkpoint.value kind="string" value="enable"
+@checkpoint_value_250 checkpoint.field owner=$checkpoint_value_238 name="provider" value=$checkpoint_value_249
+@checkpoint_value_251 checkpoint.value kind="string" value="call_1"
+@checkpoint_value_252 checkpoint.field owner=$checkpoint_value_238 name="call" value=$checkpoint_value_251
+@checkpoint_value_253 checkpoint.value kind="number" value=1
+@checkpoint_value_254 checkpoint.field owner=$checkpoint_value_238 name="cost" value=$checkpoint_value_253
+@checkpoint_value_255 checkpoint.value kind="list" size=0
+@checkpoint_value_256 checkpoint.field owner=$checkpoint_value_238 name="policies" value=$checkpoint_value_255
+@checkpoint_value_257 checkpoint.value kind="list" size=0
+@checkpoint_value_258 checkpoint.field owner=$checkpoint_value_238 name="children" value=$checkpoint_value_257
+@checkpoint_value_259 checkpoint.field owner=$checkpoint_value_223 name="proof" value=$checkpoint_value_238
+@checkpoint_value_260 checkpoint.item owner=$checkpoint_value_222 order=1 value=$checkpoint_value_223
+@checkpoint_value_261 checkpoint.value kind="record" size=5
+@checkpoint_value_262 checkpoint.value kind="number" value=1
+@checkpoint_value_263 checkpoint.field owner=$checkpoint_value_261 name="iteration" value=$checkpoint_value_262
+@checkpoint_value_264 checkpoint.value kind="string" value="@plan_1 agent.plan execution=\"durable_demo\" revision=1 beliefRevision=0 complete=true cost=0.1 reason=\"reconcile\"\n@p1_call_1 agent.call plan=$plan_1 tool=\"operation.inspect\" contract=\"status\" ready=true selected=true operation=\"durable_demo_operation_2\"\n@p1_call_1_arg_operation agent.argument call=$p1_call_1 name=\"operation\" value=\"durable_demo_operation_1\"\n@p1_call_1_output_resource agent.output call=$p1_call_1 name=\"resource\" datatype=\"string\"\n@p1_call_1_output_version agent.output call=$p1_call_1 name=\"version\" datatype=\"integer\"\n"
+@checkpoint_value_265 checkpoint.field owner=$checkpoint_value_261 name="text" value=$checkpoint_value_264
+@checkpoint_value_266 checkpoint.value kind="string" value="operation.inspect"
+@checkpoint_value_267 checkpoint.field owner=$checkpoint_value_261 name="selected" value=$checkpoint_value_266
+@checkpoint_value_268 checkpoint.value kind="null"
+@checkpoint_value_269 checkpoint.field owner=$checkpoint_value_261 name="goal" value=$checkpoint_value_268
+@checkpoint_value_270 checkpoint.value kind="null"
+@checkpoint_value_271 checkpoint.field owner=$checkpoint_value_261 name="proof" value=$checkpoint_value_270
+@checkpoint_value_272 checkpoint.item owner=$checkpoint_value_222 order=2 value=$checkpoint_value_261
+@checkpoint_value_273 checkpoint.field owner=$checkpoint_value_1 name="plans" value=$checkpoint_value_222
+@checkpoint_value_274 checkpoint.value kind="list" size=1
+@checkpoint_value_275 checkpoint.value kind="record" size=3
+@checkpoint_value_276 checkpoint.value kind="string" value="durable_demo_operation_2"
+@checkpoint_value_277 checkpoint.field owner=$checkpoint_value_275 name="operation" value=$checkpoint_value_276
+@checkpoint_value_278 checkpoint.value kind="string" value="operation.inspect"
+@checkpoint_value_279 checkpoint.field owner=$checkpoint_value_275 name="tool" value=$checkpoint_value_278
+@checkpoint_value_280 checkpoint.value kind="string" value="@observation semantic-goal.info concept=\"tool-result\" name=\"durable_demo_operation_2\" property=\"ok\" agent=\"operation.inspect\" given=$observation_fact_1 given=$observation_fact_2\n@observation_fact_1 semantic-goal.info concept=\"operation\" property=\"confirmed\" theme=\"durable_demo_operation_1\"\n@observation_fact_2 semantic-goal.info concept=\"enabled\" quantity=1 theme=\"device-17\"\n"
+@checkpoint_value_281 checkpoint.field owner=$checkpoint_value_275 name="text" value=$checkpoint_value_280
+@checkpoint_value_282 checkpoint.item owner=$checkpoint_value_274 order=1 value=$checkpoint_value_275
+@checkpoint_value_283 checkpoint.field owner=$checkpoint_value_1 name="observations" value=$checkpoint_value_274
+@checkpoint_value_284 checkpoint.value kind="list" size=2
+@checkpoint_value_285 checkpoint.value kind="record" size=7
+@checkpoint_value_286 checkpoint.value kind="string" value="durable_demo_operation_1"
+@checkpoint_value_287 checkpoint.field owner=$checkpoint_value_285 name="operation" value=$checkpoint_value_286
+@checkpoint_value_288 checkpoint.value kind="string" value="resource.enable"
+@checkpoint_value_289 checkpoint.field owner=$checkpoint_value_285 name="tool" value=$checkpoint_value_288
+@checkpoint_value_290 checkpoint.value kind="string" value="durable.enable"
+@checkpoint_value_291 checkpoint.field owner=$checkpoint_value_285 name="handler" value=$checkpoint_value_290
+@checkpoint_value_292 checkpoint.value kind="record" size=1
+@checkpoint_value_293 checkpoint.value kind="string" value="device-17"
+@checkpoint_value_294 checkpoint.field owner=$checkpoint_value_292 name="resource" value=$checkpoint_value_293
+@checkpoint_value_295 checkpoint.field owner=$checkpoint_value_285 name="args" value=$checkpoint_value_292
+@checkpoint_value_296 checkpoint.value kind="list" size=0
+@checkpoint_value_297 checkpoint.field owner=$checkpoint_value_285 name="argv" value=$checkpoint_value_296
+@checkpoint_value_298 checkpoint.value kind="number" value=0
+@checkpoint_value_299 checkpoint.field owner=$checkpoint_value_285 name="iteration" value=$checkpoint_value_298
+@checkpoint_value_300 checkpoint.value kind="null"
+@checkpoint_value_301 checkpoint.field owner=$checkpoint_value_285 name="recoveryOf" value=$checkpoint_value_300
+@checkpoint_value_302 checkpoint.item owner=$checkpoint_value_284 order=1 value=$checkpoint_value_285
+@checkpoint_value_303 checkpoint.value kind="record" size=7
+@checkpoint_value_304 checkpoint.value kind="string" value="durable_demo_operation_2"
+@checkpoint_value_305 checkpoint.field owner=$checkpoint_value_303 name="operation" value=$checkpoint_value_304
+@checkpoint_value_306 checkpoint.value kind="string" value="operation.inspect"
+@checkpoint_value_307 checkpoint.field owner=$checkpoint_value_303 name="tool" value=$checkpoint_value_306
+@checkpoint_value_308 checkpoint.value kind="string" value="durable.status"
+@checkpoint_value_309 checkpoint.field owner=$checkpoint_value_303 name="handler" value=$checkpoint_value_308
+@checkpoint_value_310 checkpoint.value kind="record" size=1
+@checkpoint_value_311 checkpoint.value kind="string" value="durable_demo_operation_1"
+@checkpoint_value_312 checkpoint.field owner=$checkpoint_value_310 name="operation" value=$checkpoint_value_311
+@checkpoint_value_313 checkpoint.field owner=$checkpoint_value_303 name="args" value=$checkpoint_value_310
+@checkpoint_value_314 checkpoint.value kind="list" size=0
+@checkpoint_value_315 checkpoint.field owner=$checkpoint_value_303 name="argv" value=$checkpoint_value_314
+@checkpoint_value_316 checkpoint.value kind="number" value=1
+@checkpoint_value_317 checkpoint.field owner=$checkpoint_value_303 name="iteration" value=$checkpoint_value_316
+@checkpoint_value_318 checkpoint.value kind="string" value="durable_demo_operation_1"
+@checkpoint_value_319 checkpoint.field owner=$checkpoint_value_303 name="recoveryOf" value=$checkpoint_value_318
+@checkpoint_value_320 checkpoint.item owner=$checkpoint_value_284 order=2 value=$checkpoint_value_303
+@checkpoint_value_321 checkpoint.field owner=$checkpoint_value_1 name="calls" value=$checkpoint_value_284
+@checkpoint_value_322 checkpoint.value kind="list" size=0
+@checkpoint_value_323 checkpoint.field owner=$checkpoint_value_1 name="derivations" value=$checkpoint_value_322
+@checkpoint_value_324 checkpoint.value kind="list" size=3
+@checkpoint_value_325 checkpoint.value kind="record" size=5
+@checkpoint_value_326 checkpoint.value kind="number" value=0
+@checkpoint_value_327 checkpoint.field owner=$checkpoint_value_325 name="iteration" value=$checkpoint_value_326
+@checkpoint_value_328 checkpoint.value kind="number" value=0
+@checkpoint_value_329 checkpoint.field owner=$checkpoint_value_325 name="beliefRevision" value=$checkpoint_value_328
+@checkpoint_value_330 checkpoint.value kind="record" size=9
+@checkpoint_value_331 checkpoint.value kind="boolean" value=false
+@checkpoint_value_332 checkpoint.field owner=$checkpoint_value_330 name="ready" value=$checkpoint_value_331
+@checkpoint_value_333 checkpoint.value kind="record" size=3
+@checkpoint_value_334 checkpoint.value kind="string" value="enabled"
+@checkpoint_value_335 checkpoint.field owner=$checkpoint_value_333 name="concept" value=$checkpoint_value_334
+@checkpoint_value_336 checkpoint.value kind="string" value="device-17"
+@checkpoint_value_337 checkpoint.field owner=$checkpoint_value_333 name="theme" value=$checkpoint_value_336
+@checkpoint_value_338 checkpoint.value kind="string" value="positive"
+@checkpoint_value_339 checkpoint.field owner=$checkpoint_value_333 name="polarity" value=$checkpoint_value_338
+@checkpoint_value_340 checkpoint.field owner=$checkpoint_value_330 name="goal" value=$checkpoint_value_333
+@checkpoint_value_341 checkpoint.value kind="list" size=1
+@checkpoint_value_342 checkpoint.value kind="record" size=3
+@checkpoint_value_343 checkpoint.value kind="string" value="enabled"
+@checkpoint_value_344 checkpoint.field owner=$checkpoint_value_342 name="concept" value=$checkpoint_value_343
+@checkpoint_value_345 checkpoint.value kind="string" value="device-17"
+@checkpoint_value_346 checkpoint.field owner=$checkpoint_value_342 name="theme" value=$checkpoint_value_345
+@checkpoint_value_347 checkpoint.value kind="string" value="positive"
+@checkpoint_value_348 checkpoint.field owner=$checkpoint_value_342 name="polarity" value=$checkpoint_value_347
+@checkpoint_value_349 checkpoint.item owner=$checkpoint_value_341 order=1 value=$checkpoint_value_342
+@checkpoint_value_350 checkpoint.field owner=$checkpoint_value_330 name="goals" value=$checkpoint_value_341
+@checkpoint_value_351 checkpoint.value kind="list" size=1
+@checkpoint_value_352 checkpoint.value kind="record" size=3
+@checkpoint_value_353 checkpoint.value kind="string" value="enabled"
+@checkpoint_value_354 checkpoint.field owner=$checkpoint_value_352 name="concept" value=$checkpoint_value_353
+@checkpoint_value_355 checkpoint.value kind="string" value="device-17"
+@checkpoint_value_356 checkpoint.field owner=$checkpoint_value_352 name="theme" value=$checkpoint_value_355
+@checkpoint_value_357 checkpoint.value kind="string" value="positive"
+@checkpoint_value_358 checkpoint.field owner=$checkpoint_value_352 name="polarity" value=$checkpoint_value_357
+@checkpoint_value_359 checkpoint.item owner=$checkpoint_value_351 order=1 value=$checkpoint_value_352
+@checkpoint_value_360 checkpoint.field owner=$checkpoint_value_330 name="missing" value=$checkpoint_value_351
+@checkpoint_value_361 checkpoint.value kind="list" size=0
+@checkpoint_value_362 checkpoint.field owner=$checkpoint_value_330 name="support" value=$checkpoint_value_361
+@checkpoint_value_363 checkpoint.value kind="list" size=0
+@checkpoint_value_364 checkpoint.field owner=$checkpoint_value_330 name="bindingSupport" value=$checkpoint_value_363
+@checkpoint_value_365 checkpoint.value kind="string" value="achieve_task"
+@checkpoint_value_366 checkpoint.field owner=$checkpoint_value_330 name="reason" value=$checkpoint_value_365
+@checkpoint_value_367 checkpoint.value kind="string" value="task"
+@checkpoint_value_368 checkpoint.field owner=$checkpoint_value_330 name="task" value=$checkpoint_value_367
+@checkpoint_value_369 checkpoint.value kind="list" size=2
+@checkpoint_value_370 checkpoint.value kind="record" size=5
+@checkpoint_value_371 checkpoint.value kind="string" value="task"
+@checkpoint_value_372 checkpoint.field owner=$checkpoint_value_370 name="source" value=$checkpoint_value_371
+@checkpoint_value_373 checkpoint.value kind="string" value="task"
+@checkpoint_value_374 checkpoint.field owner=$checkpoint_value_370 name="kind" value=$checkpoint_value_373
+@checkpoint_value_375 checkpoint.value kind="string" value="enable"
+@checkpoint_value_376 checkpoint.field owner=$checkpoint_value_370 name="concept" value=$checkpoint_value_375
+@checkpoint_value_377 checkpoint.value kind="string" value="missing"
+@checkpoint_value_378 checkpoint.field owner=$checkpoint_value_370 name="state" value=$checkpoint_value_377
+@checkpoint_value_379 checkpoint.value kind="list" size=0
+@checkpoint_value_380 checkpoint.field owner=$checkpoint_value_370 name="support" value=$checkpoint_value_379
+@checkpoint_value_381 checkpoint.item owner=$checkpoint_value_369 order=1 value=$checkpoint_value_370
+@checkpoint_value_382 checkpoint.value kind="record" size=8
+@checkpoint_value_383 checkpoint.value kind="string" value="task.want_1"
+@checkpoint_value_384 checkpoint.field owner=$checkpoint_value_382 name="source" value=$checkpoint_value_383
+@checkpoint_value_385 checkpoint.value kind="string" value="want"
+@checkpoint_value_386 checkpoint.field owner=$checkpoint_value_382 name="kind" value=$checkpoint_value_385
+@checkpoint_value_387 checkpoint.value kind="string" value="enabled"
+@checkpoint_value_388 checkpoint.field owner=$checkpoint_value_382 name="concept" value=$checkpoint_value_387
+@checkpoint_value_389 checkpoint.value kind="string" value="task"
+@checkpoint_value_390 checkpoint.field owner=$checkpoint_value_382 name="parent" value=$checkpoint_value_389
+@checkpoint_value_391 checkpoint.value kind="string" value="want"
+@checkpoint_value_392 checkpoint.field owner=$checkpoint_value_382 name="relation" value=$checkpoint_value_391
+@checkpoint_value_393 checkpoint.value kind="string" value="missing"
+@checkpoint_value_394 checkpoint.field owner=$checkpoint_value_382 name="state" value=$checkpoint_value_393
+@checkpoint_value_395 checkpoint.value kind="record" size=3
+@checkpoint_value_396 checkpoint.value kind="string" value="enabled"
+@checkpoint_value_397 checkpoint.field owner=$checkpoint_value_395 name="concept" value=$checkpoint_value_396
+@checkpoint_value_398 checkpoint.value kind="string" value="device-17"
+@checkpoint_value_399 checkpoint.field owner=$checkpoint_value_395 name="theme" value=$checkpoint_value_398
+@checkpoint_value_400 checkpoint.value kind="string" value="positive"
+@checkpoint_value_401 checkpoint.field owner=$checkpoint_value_395 name="polarity" value=$checkpoint_value_400
+@checkpoint_value_402 checkpoint.field owner=$checkpoint_value_382 name="pattern" value=$checkpoint_value_395
+@checkpoint_value_403 checkpoint.value kind="list" size=0
+@checkpoint_value_404 checkpoint.field owner=$checkpoint_value_382 name="support" value=$checkpoint_value_403
+@checkpoint_value_405 checkpoint.item owner=$checkpoint_value_369 order=2 value=$checkpoint_value_382
+@checkpoint_value_406 checkpoint.field owner=$checkpoint_value_330 name="trace" value=$checkpoint_value_369
+@checkpoint_value_407 checkpoint.field owner=$checkpoint_value_325 name="objective" value=$checkpoint_value_330
+@checkpoint_value_408 checkpoint.value kind="record" size=7
+@checkpoint_value_409 checkpoint.value kind="string" value="tool"
+@checkpoint_value_410 checkpoint.field owner=$checkpoint_value_408 name="kind" value=$checkpoint_value_409
+@checkpoint_value_411 checkpoint.value kind="record" size=3
+@checkpoint_value_412 checkpoint.value kind="string" value="enabled"
+@checkpoint_value_413 checkpoint.field owner=$checkpoint_value_411 name="concept" value=$checkpoint_value_412
+@checkpoint_value_414 checkpoint.value kind="string" value="device-17"
+@checkpoint_value_415 checkpoint.field owner=$checkpoint_value_411 name="theme" value=$checkpoint_value_414
+@checkpoint_value_416 checkpoint.value kind="string" value="positive"
+@checkpoint_value_417 checkpoint.field owner=$checkpoint_value_411 name="polarity" value=$checkpoint_value_416
+@checkpoint_value_418 checkpoint.field owner=$checkpoint_value_408 name="wanted" value=$checkpoint_value_411
+@checkpoint_value_419 checkpoint.value kind="string" value="enable"
+@checkpoint_value_420 checkpoint.field owner=$checkpoint_value_408 name="provider" value=$checkpoint_value_419
+@checkpoint_value_421 checkpoint.value kind="string" value="call_1"
+@checkpoint_value_422 checkpoint.field owner=$checkpoint_value_408 name="call" value=$checkpoint_value_421
+@checkpoint_value_423 checkpoint.value kind="number" value=1
+@checkpoint_value_424 checkpoint.field owner=$checkpoint_value_408 name="cost" value=$checkpoint_value_423
+@checkpoint_value_425 checkpoint.value kind="list" size=0
+@checkpoint_value_426 checkpoint.field owner=$checkpoint_value_408 name="policies" value=$checkpoint_value_425
+@checkpoint_value_427 checkpoint.value kind="list" size=0
+@checkpoint_value_428 checkpoint.field owner=$checkpoint_value_408 name="children" value=$checkpoint_value_427
+@checkpoint_value_429 checkpoint.field owner=$checkpoint_value_325 name="proof" value=$checkpoint_value_408
+@checkpoint_value_430 checkpoint.value kind="string" value="call_1"
+@checkpoint_value_431 checkpoint.field owner=$checkpoint_value_325 name="selectedCall" value=$checkpoint_value_430
+@checkpoint_value_432 checkpoint.item owner=$checkpoint_value_324 order=1 value=$checkpoint_value_325
+@checkpoint_value_433 checkpoint.value kind="record" size=6
+@checkpoint_value_434 checkpoint.value kind="number" value=1
+@checkpoint_value_435 checkpoint.field owner=$checkpoint_value_433 name="iteration" value=$checkpoint_value_434
+@checkpoint_value_436 checkpoint.value kind="number" value=0
+@checkpoint_value_437 checkpoint.field owner=$checkpoint_value_433 name="beliefRevision" value=$checkpoint_value_436
+@checkpoint_value_438 checkpoint.value kind="string" value="reconciling"
+@checkpoint_value_439 checkpoint.field owner=$checkpoint_value_433 name="status" value=$checkpoint_value_438
+@checkpoint_value_440 checkpoint.value kind="record" size=3
+@checkpoint_value_441 checkpoint.value kind="boolean" value=false
+@checkpoint_value_442 checkpoint.field owner=$checkpoint_value_440 name="ready" value=$checkpoint_value_441
+@checkpoint_value_443 checkpoint.value kind="string" value="reconcile"
+@checkpoint_value_444 checkpoint.field owner=$checkpoint_value_440 name="reason" value=$checkpoint_value_443
+@checkpoint_value_445 checkpoint.value kind="list" size=0
+@checkpoint_value_446 checkpoint.field owner=$checkpoint_value_440 name="trace" value=$checkpoint_value_445
+@checkpoint_value_447 checkpoint.field owner=$checkpoint_value_433 name="objective" value=$checkpoint_value_440
+@checkpoint_value_448 checkpoint.value kind="null"
+@checkpoint_value_449 checkpoint.field owner=$checkpoint_value_433 name="proof" value=$checkpoint_value_448
+@checkpoint_value_450 checkpoint.value kind="string" value="call_1"
+@checkpoint_value_451 checkpoint.field owner=$checkpoint_value_433 name="selectedCall" value=$checkpoint_value_450
+@checkpoint_value_452 checkpoint.item owner=$checkpoint_value_324 order=2 value=$checkpoint_value_433
+@checkpoint_value_453 checkpoint.value kind="record" size=3
+@checkpoint_value_454 checkpoint.value kind="number" value=2
+@checkpoint_value_455 checkpoint.field owner=$checkpoint_value_453 name="iteration" value=$checkpoint_value_454
+@checkpoint_value_456 checkpoint.value kind="number" value=1
+@checkpoint_value_457 checkpoint.field owner=$checkpoint_value_453 name="beliefRevision" value=$checkpoint_value_456
+@checkpoint_value_458 checkpoint.value kind="record" size=3
+@checkpoint_value_459 checkpoint.value kind="boolean" value=true
+@checkpoint_value_460 checkpoint.field owner=$checkpoint_value_458 name="ready" value=$checkpoint_value_459
+@checkpoint_value_461 checkpoint.value kind="list" size=1
+@checkpoint_value_462 checkpoint.value kind="string" value="fact_2"
+@checkpoint_value_463 checkpoint.item owner=$checkpoint_value_461 order=1 value=$checkpoint_value_462
+@checkpoint_value_464 checkpoint.field owner=$checkpoint_value_458 name="completed" value=$checkpoint_value_461
+@checkpoint_value_465 checkpoint.value kind="list" size=2
+@checkpoint_value_466 checkpoint.value kind="record" size=5
+@checkpoint_value_467 checkpoint.value kind="string" value="task"
+@checkpoint_value_468 checkpoint.field owner=$checkpoint_value_466 name="source" value=$checkpoint_value_467
+@checkpoint_value_469 checkpoint.value kind="string" value="task"
+@checkpoint_value_470 checkpoint.field owner=$checkpoint_value_466 name="kind" value=$checkpoint_value_469
+@checkpoint_value_471 checkpoint.value kind="string" value="enable"
+@checkpoint_value_472 checkpoint.field owner=$checkpoint_value_466 name="concept" value=$checkpoint_value_471
+@checkpoint_value_473 checkpoint.value kind="string" value="supported"
+@checkpoint_value_474 checkpoint.field owner=$checkpoint_value_466 name="state" value=$checkpoint_value_473
+@checkpoint_value_475 checkpoint.value kind="list" size=1
+@checkpoint_value_476 checkpoint.value kind="string" value="fact_2"
+@checkpoint_value_477 checkpoint.item owner=$checkpoint_value_475 order=1 value=$checkpoint_value_476
+@checkpoint_value_478 checkpoint.field owner=$checkpoint_value_466 name="support" value=$checkpoint_value_475
+@checkpoint_value_479 checkpoint.item owner=$checkpoint_value_465 order=1 value=$checkpoint_value_466
+@checkpoint_value_480 checkpoint.value kind="record" size=8
+@checkpoint_value_481 checkpoint.value kind="string" value="task.want_1"
+@checkpoint_value_482 checkpoint.field owner=$checkpoint_value_480 name="source" value=$checkpoint_value_481
+@checkpoint_value_483 checkpoint.value kind="string" value="want"
+@checkpoint_value_484 checkpoint.field owner=$checkpoint_value_480 name="kind" value=$checkpoint_value_483
+@checkpoint_value_485 checkpoint.value kind="string" value="enabled"
+@checkpoint_value_486 checkpoint.field owner=$checkpoint_value_480 name="concept" value=$checkpoint_value_485
+@checkpoint_value_487 checkpoint.value kind="string" value="task"
+@checkpoint_value_488 checkpoint.field owner=$checkpoint_value_480 name="parent" value=$checkpoint_value_487
+@checkpoint_value_489 checkpoint.value kind="string" value="want"
+@checkpoint_value_490 checkpoint.field owner=$checkpoint_value_480 name="relation" value=$checkpoint_value_489
+@checkpoint_value_491 checkpoint.value kind="string" value="supported"
+@checkpoint_value_492 checkpoint.field owner=$checkpoint_value_480 name="state" value=$checkpoint_value_491
+@checkpoint_value_493 checkpoint.value kind="record" size=3
+@checkpoint_value_494 checkpoint.value kind="string" value="enabled"
+@checkpoint_value_495 checkpoint.field owner=$checkpoint_value_493 name="concept" value=$checkpoint_value_494
+@checkpoint_value_496 checkpoint.value kind="string" value="device-17"
+@checkpoint_value_497 checkpoint.field owner=$checkpoint_value_493 name="theme" value=$checkpoint_value_496
+@checkpoint_value_498 checkpoint.value kind="string" value="positive"
+@checkpoint_value_499 checkpoint.field owner=$checkpoint_value_493 name="polarity" value=$checkpoint_value_498
+@checkpoint_value_500 checkpoint.field owner=$checkpoint_value_480 name="pattern" value=$checkpoint_value_493
+@checkpoint_value_501 checkpoint.value kind="list" size=1
+@checkpoint_value_502 checkpoint.value kind="string" value="fact_2"
+@checkpoint_value_503 checkpoint.item owner=$checkpoint_value_501 order=1 value=$checkpoint_value_502
+@checkpoint_value_504 checkpoint.field owner=$checkpoint_value_480 name="support" value=$checkpoint_value_501
+@checkpoint_value_505 checkpoint.item owner=$checkpoint_value_465 order=2 value=$checkpoint_value_480
+@checkpoint_value_506 checkpoint.field owner=$checkpoint_value_458 name="trace" value=$checkpoint_value_465
+@checkpoint_value_507 checkpoint.field owner=$checkpoint_value_453 name="objective" value=$checkpoint_value_458
+@checkpoint_value_508 checkpoint.item owner=$checkpoint_value_324 order=3 value=$checkpoint_value_453
+@checkpoint_value_509 checkpoint.field owner=$checkpoint_value_1 name="assessments" value=$checkpoint_value_324
+@checkpoint_value_510 checkpoint.value kind="list" size=2
+@checkpoint_value_511 checkpoint.value kind="record" size=6
+@checkpoint_value_512 checkpoint.value kind="number" value=0
+@checkpoint_value_513 checkpoint.field owner=$checkpoint_value_511 name="iteration" value=$checkpoint_value_512
+@checkpoint_value_514 checkpoint.value kind="number" value=0
+@checkpoint_value_515 checkpoint.field owner=$checkpoint_value_511 name="revision" value=$checkpoint_value_514
+@checkpoint_value_516 checkpoint.value kind="list" size=0
+@checkpoint_value_517 checkpoint.field owner=$checkpoint_value_511 name="added" value=$checkpoint_value_516
+@checkpoint_value_518 checkpoint.value kind="list" size=0
+@checkpoint_value_519 checkpoint.field owner=$checkpoint_value_511 name="removed" value=$checkpoint_value_518
+@checkpoint_value_520 checkpoint.value kind="list" size=0
+@checkpoint_value_521 checkpoint.field owner=$checkpoint_value_511 name="updated" value=$checkpoint_value_520
+@checkpoint_value_522 checkpoint.value kind="list" size=0
+@checkpoint_value_523 checkpoint.field owner=$checkpoint_value_511 name="evidence" value=$checkpoint_value_522
+@checkpoint_value_524 checkpoint.item owner=$checkpoint_value_510 order=1 value=$checkpoint_value_511
+@checkpoint_value_525 checkpoint.value kind="record" size=6
+@checkpoint_value_526 checkpoint.value kind="number" value=1
+@checkpoint_value_527 checkpoint.field owner=$checkpoint_value_525 name="iteration" value=$checkpoint_value_526
+@checkpoint_value_528 checkpoint.value kind="number" value=1
+@checkpoint_value_529 checkpoint.field owner=$checkpoint_value_525 name="revision" value=$checkpoint_value_528
+@checkpoint_value_530 checkpoint.value kind="list" size=2
+@checkpoint_value_531 checkpoint.value kind="string" value="fact_1"
+@checkpoint_value_532 checkpoint.item owner=$checkpoint_value_530 order=1 value=$checkpoint_value_531
+@checkpoint_value_533 checkpoint.value kind="string" value="fact_2"
+@checkpoint_value_534 checkpoint.item owner=$checkpoint_value_530 order=2 value=$checkpoint_value_533
+@checkpoint_value_535 checkpoint.field owner=$checkpoint_value_525 name="added" value=$checkpoint_value_530
+@checkpoint_value_536 checkpoint.value kind="list" size=0
+@checkpoint_value_537 checkpoint.field owner=$checkpoint_value_525 name="removed" value=$checkpoint_value_536
+@checkpoint_value_538 checkpoint.value kind="list" size=0
+@checkpoint_value_539 checkpoint.field owner=$checkpoint_value_525 name="updated" value=$checkpoint_value_538
+@checkpoint_value_540 checkpoint.value kind="list" size=2
+@checkpoint_value_541 checkpoint.value kind="record" size=3
+@checkpoint_value_542 checkpoint.value kind="string" value="fact_1"
+@checkpoint_value_543 checkpoint.field owner=$checkpoint_value_541 name="fact" value=$checkpoint_value_542
+@checkpoint_value_544 checkpoint.value kind="number" value=1796801617616
+@checkpoint_value_545 checkpoint.field owner=$checkpoint_value_541 name="observedAt" value=$checkpoint_value_544
+@checkpoint_value_546 checkpoint.value kind="string" value="operation.inspect"
+@checkpoint_value_547 checkpoint.field owner=$checkpoint_value_541 name="source" value=$checkpoint_value_546
+@checkpoint_value_548 checkpoint.item owner=$checkpoint_value_540 order=1 value=$checkpoint_value_541
+@checkpoint_value_549 checkpoint.value kind="record" size=3
+@checkpoint_value_550 checkpoint.value kind="string" value="fact_2"
+@checkpoint_value_551 checkpoint.field owner=$checkpoint_value_549 name="fact" value=$checkpoint_value_550
+@checkpoint_value_552 checkpoint.value kind="number" value=1796801617616
+@checkpoint_value_553 checkpoint.field owner=$checkpoint_value_549 name="observedAt" value=$checkpoint_value_552
+@checkpoint_value_554 checkpoint.value kind="string" value="operation.inspect"
+@checkpoint_value_555 checkpoint.field owner=$checkpoint_value_549 name="source" value=$checkpoint_value_554
+@checkpoint_value_556 checkpoint.item owner=$checkpoint_value_540 order=2 value=$checkpoint_value_549
+@checkpoint_value_557 checkpoint.field owner=$checkpoint_value_525 name="evidence" value=$checkpoint_value_540
+@checkpoint_value_558 checkpoint.item owner=$checkpoint_value_510 order=2 value=$checkpoint_value_525
+@checkpoint_value_559 checkpoint.field owner=$checkpoint_value_1 name="changes" value=$checkpoint_value_510
+@checkpoint_value_560 checkpoint.value kind="list" size=0
+@checkpoint_value_561 checkpoint.field owner=$checkpoint_value_1 name="retrievals" value=$checkpoint_value_560
+@checkpoint_value_562 checkpoint.value kind="list" size=1
+@checkpoint_value_563 checkpoint.value kind="list" size=2
+@checkpoint_value_564 checkpoint.value kind="string" value="[\"status\",{\"operation\":\"durable_demo_operation_1\"}]"
+@checkpoint_value_565 checkpoint.item owner=$checkpoint_value_563 order=1 value=$checkpoint_value_564
+@checkpoint_value_566 checkpoint.value kind="record" size=3
+@checkpoint_value_567 checkpoint.value kind="string" value="status"
+@checkpoint_value_568 checkpoint.field owner=$checkpoint_value_566 name="tool" value=$checkpoint_value_567
+@checkpoint_value_569 checkpoint.value kind="record" size=1
+@checkpoint_value_570 checkpoint.value kind="string" value="durable_demo_operation_1"
+@checkpoint_value_571 checkpoint.field owner=$checkpoint_value_569 name="operation" value=$checkpoint_value_570
+@checkpoint_value_572 checkpoint.field owner=$checkpoint_value_566 name="args" value=$checkpoint_value_569
+@checkpoint_value_573 checkpoint.value kind="list" size=1
+@checkpoint_value_574 checkpoint.value kind="string" value="[]"
+@checkpoint_value_575 checkpoint.item owner=$checkpoint_value_573 order=1 value=$checkpoint_value_574
+@checkpoint_value_576 checkpoint.field owner=$checkpoint_value_566 name="signatures" value=$checkpoint_value_573
+@checkpoint_value_577 checkpoint.item owner=$checkpoint_value_563 order=2 value=$checkpoint_value_566
+@checkpoint_value_578 checkpoint.item owner=$checkpoint_value_562 order=1 value=$checkpoint_value_563
+@checkpoint_value_579 checkpoint.field owner=$checkpoint_value_1 name="attempts" value=$checkpoint_value_562
+@checkpoint_value_580 checkpoint.value kind="list" size=0
+@checkpoint_value_581 checkpoint.field owner=$checkpoint_value_1 name="retryCounts" value=$checkpoint_value_580
+@checkpoint_value_582 checkpoint.value kind="list" size=1
+@checkpoint_value_583 checkpoint.value kind="list" size=2
+@checkpoint_value_584 checkpoint.value kind="string" value="task"
+@checkpoint_value_585 checkpoint.item owner=$checkpoint_value_583 order=1 value=$checkpoint_value_584
+@checkpoint_value_586 checkpoint.value kind="record" size=3
+@checkpoint_value_587 checkpoint.value kind="list" size=1
+@checkpoint_value_588 checkpoint.value kind="list" size=2
+@checkpoint_value_589 checkpoint.value kind="string" value="theme"
+@checkpoint_value_590 checkpoint.item owner=$checkpoint_value_588 order=1 value=$checkpoint_value_589
+@checkpoint_value_591 checkpoint.value kind="string" value="device-17"
+@checkpoint_value_592 checkpoint.item owner=$checkpoint_value_588 order=2 value=$checkpoint_value_591
+@checkpoint_value_593 checkpoint.item owner=$checkpoint_value_587 order=1 value=$checkpoint_value_588
+@checkpoint_value_594 checkpoint.field owner=$checkpoint_value_586 name="values" value=$checkpoint_value_587
+@checkpoint_value_595 checkpoint.value kind="list" size=0
+@checkpoint_value_596 checkpoint.field owner=$checkpoint_value_586 name="support" value=$checkpoint_value_595
+@checkpoint_value_597 checkpoint.value kind="list" size=0
+@checkpoint_value_598 checkpoint.field owner=$checkpoint_value_586 name="queries" value=$checkpoint_value_597
+@checkpoint_value_599 checkpoint.item owner=$checkpoint_value_583 order=2 value=$checkpoint_value_586
+@checkpoint_value_600 checkpoint.item owner=$checkpoint_value_582 order=1 value=$checkpoint_value_583
+@checkpoint_value_601 checkpoint.field owner=$checkpoint_value_1 name="taskBindings" value=$checkpoint_value_582
+@checkpoint_value_602 checkpoint.value kind="list" size=0
+@checkpoint_value_603 checkpoint.field owner=$checkpoint_value_1 name="replayCounts" value=$checkpoint_value_602
+@checkpoint_value_604 checkpoint.value kind="list" size=0
+@checkpoint_value_605 checkpoint.field owner=$checkpoint_value_1 name="exhaustedRetries" value=$checkpoint_value_604
+@checkpoint_value_606 checkpoint.value kind="list" size=0
+@checkpoint_value_607 checkpoint.field owner=$checkpoint_value_1 name="completedTasks" value=$checkpoint_value_606
+@checkpoint_value_608 checkpoint.value kind="list" size=0
+@checkpoint_value_609 checkpoint.field owner=$checkpoint_value_1 name="rememberedPure" value=$checkpoint_value_608
+@checkpoint_value_610 checkpoint.value kind="list" size=0
+@checkpoint_value_611 checkpoint.field owner=$checkpoint_value_1 name="disabled" value=$checkpoint_value_610
+@checkpoint_value_612 checkpoint.value kind="list" size=0
+@checkpoint_value_613 checkpoint.field owner=$checkpoint_value_1 name="disabledModels" value=$checkpoint_value_612
+@checkpoint_value_614 checkpoint.value kind="list" size=0
+@checkpoint_value_615 checkpoint.field owner=$checkpoint_value_1 name="retrievalSeen" value=$checkpoint_value_614
+@checkpoint_value_616 checkpoint.value kind="record" size=2
+@checkpoint_value_617 checkpoint.value kind="list" size=0
+@checkpoint_value_618 checkpoint.field owner=$checkpoint_value_616 name="entries" value=$checkpoint_value_617
+@checkpoint_value_619 checkpoint.value kind="number" value=0
+@checkpoint_value_620 checkpoint.field owner=$checkpoint_value_616 name="pages" value=$checkpoint_value_619
+@checkpoint_value_621 checkpoint.field owner=$checkpoint_value_1 name="coverage" value=$checkpoint_value_616
+@checkpoint_value_622 checkpoint.value kind="null"
+@checkpoint_value_623 checkpoint.field owner=$checkpoint_value_1 name="recovery" value=$checkpoint_value_622
+@checkpoint_value_624 checkpoint.value kind="null"
+@checkpoint_value_625 checkpoint.field owner=$checkpoint_value_1 name="pending" value=$checkpoint_value_624

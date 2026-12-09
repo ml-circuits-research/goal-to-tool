@@ -1,0 +1,13 @@
+# knowledge-fixtures profile 3.0.0
+@knowledge_simulation_schema_simulation_knowledge-event schema name="simulation.knowledge-event" closed=true
+@knowledge_simulation_schema_simulation_knowledge-event_occurrence slot schema=$knowledge_simulation_schema_simulation_knowledge-event name="occurrence" kind="number" required=true order=1
+@knowledge_simulation_schema_simulation_knowledge-event_kind slot schema=$knowledge_simulation_schema_simulation_knowledge-event name="kind" kind="string" required=true order=2
+@knowledge_simulation_schema_simulation_knowledge-event_name slot schema=$knowledge_simulation_schema_simulation_knowledge-event name="name" kind="string" required=false order=3
+@knowledge_simulation_schema_simulation_knowledge-event_category slot schema=$knowledge_simulation_schema_simulation_knowledge-event name="category" kind="string" required=false order=4
+@knowledge_simulation_schema_knowledge_case schema name="knowledge.case" closed=true
+@knowledge_simulation_schema_knowledge_case_title slot schema=$knowledge_simulation_schema_knowledge_case name="title" kind="string" required=true order=1
+@knowledge_simulation_schema_knowledge_case_folder slot schema=$knowledge_simulation_schema_knowledge_case name="folder" kind="string" required=true order=2
+@knowledge_simulation_schema_knowledge_case_request slot schema=$knowledge_simulation_schema_knowledge_case name="request" kind="string" required=true order=3
+@knowledge_simulation_schema_knowledge_case_events slot schema=$knowledge_simulation_schema_knowledge_case name="events" kind="string" required=true order=4
+@knowledge_simulation_schema_knowledge_case_maxSteps slot schema=$knowledge_simulation_schema_knowledge_case name="maxSteps" kind="number" required=true order=5
+@knowledge_simulation_schema_knowledge_case_expected slot schema=$knowledge_simulation_schema_knowledge_case name="expected" kind="string" required=true order=6

@@ -1,0 +1,4 @@
+@directory_0 simulation.directory path="/"
+@directory_1 simulation.directory path="/nested"
+@directory_2 simulation.directory path="/nested/out"
+@file_0 simulation.file path="/nested/out/result.txt" text="Salut din circuit.\n" version=1

@@ -1,0 +1,10 @@
+@plan_2 agent.plan execution="demo_11_csv_total_report" revision=2 beliefRevision=3 complete=true cost=1 reason="resolve_query"
+@p2_call_1 agent.call plan=$plan_2 tool="cmd.sum" contract="cmd_sum" ready=true selected=true operation="demo_11_csv_total_report_operation_3" executable="csv-sum"
+@p2_call_1_arg_path agent.argument call=$p2_call_1 name="path" value="/docs/sales.csv"
+@p2_call_1_arg_version agent.argument call=$p2_call_1 name="version" value=1
+@p2_call_1_arg_column agent.argument call=$p2_call_1 name="column" value="amount"
+@p2_call_1_output_result agent.output call=$p2_call_1 name="result" datatype="integer"
+@p2_call_1_argv_0 agent.argv call=$p2_call_1 order=1 value="--column"
+@p2_call_1_argv_1 agent.argv call=$p2_call_1 order=2 value="amount"
+@p2_call_1_argv_2 agent.argv call=$p2_call_1 order=3 value="--"
+@p2_call_1_argv_3 agent.argv call=$p2_call_1 order=4 value="/docs/sales.csv"

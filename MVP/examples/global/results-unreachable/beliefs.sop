@@ -1,0 +1,3 @@
+@observation semantic-goal.info concept="tool-result" name="global_unreachable_final" property="blocked" agent="agent.memory" given=$observation_fact_1 given=$observation_fact_2
+@observation_fact_1 semantic-goal.info concept="service" property="stopped" theme="api"
+@observation_fact_2 semantic-goal.info concept="database" property="pending" theme="db"

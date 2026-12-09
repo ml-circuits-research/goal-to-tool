@@ -1,0 +1,82 @@
+# Independent finite domain: a database migration requires a stopped API.
+@service fact.spec concept="service" mode="state"
+@service_name fact.slot fact=$service role="theme" datatype="string" required=true
+@service_status fact.slot fact=$service role="property" datatype="string" required=true
+@service_key fact.key fact=$service role="theme" order=1
+@database fact.spec concept="database" mode="state"
+@database_name fact.slot fact=$database role="theme" datatype="string" required=true
+@database_status fact.slot fact=$database role="property" datatype="string" required=true
+@database_key fact.key fact=$database role="theme" order=1
+@ready fact.spec concept="deployment-ready" mode="derived"
+@ready_service fact.slot fact=$ready role="theme" datatype="string" required=true
+@ready_database fact.slot fact=$ready role="instrument" datatype="string" required=true
+@ready_key fact.key fact=$ready role="theme" order=1
+
+@deploy goal.intent concept="deploy"
+@want_running sg.pattern concept="service" theme=?theme property="running"
+@want_migrated sg.pattern concept="database" theme=?instrument property="migrated"
+@deploy_first goal.want intent=$deploy order=1 pattern=$want_running
+@deploy_second goal.want intent=$deploy order=2 pattern=$want_migrated
+@conflict goal.intent concept="contradict"
+@want_stopped sg.pattern concept="service" theme=?theme property="stopped"
+@conflict_first goal.want intent=$conflict order=1 pattern=$want_running
+@conflict_second goal.want intent=$conflict order=2 pattern=$want_stopped
+@unreachable goal.intent concept="crash"
+@want_crashed sg.pattern concept="service" theme=?theme property="crashed"
+@unreachable_want goal.want intent=$unreachable order=1 pattern=$want_crashed
+@certify goal.intent concept="certify-deployment"
+@want_ready sg.pattern concept="deployment-ready" theme=?theme instrument=?instrument
+@certify_want goal.want intent=$certify order=1 pattern=$want_ready
+
+@ready_rule rule.spec name="deployment-is-ready"
+@rule_service sg.pattern concept="service" theme=?service property="running"
+@rule_database sg.pattern concept="database" theme=?database property="migrated"
+@rule_ready sg.pattern concept="deployment-ready" theme=?service instrument=?database
+@ready_when_service rule.when rule=$ready_rule order=1 pattern=$rule_service
+@ready_when_database rule.when rule=$ready_rule order=2 pattern=$rule_database
+@ready_then rule.then rule=$ready_rule pattern=$rule_ready
+
+@start tool.spec name="service.start" handler="deployment.start" kind="write" cost=1 retries=0 idempotent=true
+@start_service tool.param tool=$start name="service" variable=?service datatype="string" required=true
+@stopped sg.pattern concept="service" theme=?service property="stopped"
+@running sg.pattern concept="service" theme=?service property="running"
+@service_selector sg.pattern concept="service" theme=?service
+@start_need tool.need tool=$start order=1 pattern=$stopped
+@start_provide tool.provide tool=$start pattern=$running
+@start_ok tool.outcome tool=$start name="ok" action="continue" applied="yes"
+@start_seen tool.observe outcome=$start_ok pattern=$running required=true
+@start_invalidate tool.invalidate outcome=$start_ok pattern=$service_selector
+@start_transition tool.transition tool=$start outcome="ok" complete=true
+@start_delete tool.effect transition=$start_transition action="delete" pattern=$service_selector
+@start_add tool.effect transition=$start_transition action="add" pattern=$running
+
+@stop tool.spec name="service.stop" handler="deployment.stop" kind="write" cost=1 retries=0 idempotent=true
+@stop_service tool.param tool=$stop name="service" variable=?service datatype="string" required=true
+@stop_need tool.need tool=$stop order=1 pattern=$running
+@stop_provide tool.provide tool=$stop pattern=$stopped
+@stop_ok tool.outcome tool=$stop name="ok" action="continue" applied="yes"
+@stop_seen tool.observe outcome=$stop_ok pattern=$stopped required=true
+@stop_invalidate tool.invalidate outcome=$stop_ok pattern=$service_selector
+@stop_transition tool.transition tool=$stop outcome="ok" complete=true
+@stop_delete tool.effect transition=$stop_transition action="delete" pattern=$service_selector
+@stop_add tool.effect transition=$stop_transition action="add" pattern=$stopped
+
+@migrate tool.spec name="database.migrate" handler="deployment.migrate" kind="write" cost=1 retries=0 idempotent=true
+@migrate_service tool.param tool=$migrate name="service" variable=?service datatype="string" required=true
+@migrate_database tool.param tool=$migrate name="database" variable=?database datatype="string" required=true
+@pending sg.pattern concept="database" theme=?database property="pending"
+@migrated sg.pattern concept="database" theme=?database property="migrated"
+@database_selector sg.pattern concept="database" theme=?database
+@migrate_need_service tool.need tool=$migrate order=1 pattern=$stopped
+@migrate_need_database tool.need tool=$migrate order=2 pattern=$pending
+@migrate_provide tool.provide tool=$migrate pattern=$migrated
+@migrate_ok tool.outcome tool=$migrate name="ok" action="continue" applied="yes"
+@migrate_seen tool.observe outcome=$migrate_ok pattern=$migrated required=true
+@migrate_invalidate tool.invalidate outcome=$migrate_ok pattern=$database_selector
+@migrate_conflict tool.outcome tool=$migrate name="conflict" action="continue" applied="none"
+@migrate_conflict_service tool.observe outcome=$migrate_conflict pattern=$running required=true
+@migrate_conflict_database tool.observe outcome=$migrate_conflict pattern=$pending required=true
+@migrate_conflict_invalidate tool.invalidate outcome=$migrate_conflict pattern=$service_selector
+@migrate_transition tool.transition tool=$migrate outcome="ok" complete=true
+@migrate_delete tool.effect transition=$migrate_transition action="delete" pattern=$database_selector
+@migrate_add tool.effect transition=$migrate_transition action="add" pattern=$migrated

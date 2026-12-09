@@ -1,0 +1,7 @@
+@plan_3 agent.plan execution="demo_10_hash_fallback" revision=3 beliefRevision=4 complete=true cost=1.5 reason="achieve_task"
+@p3_call_1 agent.call plan=$plan_3 tool="cmd.hash.local" contract="cmd_hash_local" ready=true selected=true operation="demo_10_hash_fallback_operation_4" executable="sha256sum"
+@p3_call_1_arg_path agent.argument call=$p3_call_1 name="path" value="/docs/input.txt"
+@p3_call_1_arg_version agent.argument call=$p3_call_1 name="version" value=1
+@p3_call_1_output_result agent.output call=$p3_call_1 name="result" datatype="string"
+@p3_call_1_argv_0 agent.argv call=$p3_call_1 order=1 value="--"
+@p3_call_1_argv_1 agent.argv call=$p3_call_1 order=2 value="/docs/input.txt"
