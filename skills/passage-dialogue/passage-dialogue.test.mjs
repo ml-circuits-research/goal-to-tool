@@ -152,3 +152,30 @@ test('it can refer to a single named subject with an explicit nonhuman type, and
     assert.equal(inconsistent.status, 'needs_input');
     assert.equal(inconsistent.requestText, undefined);
 });
+
+test('supplied source recall is tied to the active passage and exact verified receipt', async () => {
+    const {createReadingSource} = await import('../evidence-qa/reading-source.mjs');
+    const readingSource = createReadingSource();
+    const source = await readingSource.set('The Time Machine was written by Herbert Wells.');
+    const start = source.text.indexOf('Herbert Wells');
+    const stage = createPassageDialogue({knowledgeText, readingSource});
+    const chat = createThinkingSession({
+        definitions: [...evidenceTools, ...passageDialogueTools],
+        context: {readingSource, passageDialogue: stage, passageQA: async () => ({
+            answer: async () => ({status: 'answered', answer: 'Herbert Wells', confidence: 0.97,
+                evidence: {passageId: source.id, start, end: start + 'Herbert Wells'.length}})
+        })}
+    });
+    const plan = groundPassageQuestion(prior.sop, {...prior, sourceId: source.id});
+    const response = await chat.submitText(plan.requestText);
+    assert.equal(response.status, 'solved');
+    stage.observe({plan, response});
+    const recall = stage.ground(sourceQuestion.sop, sourceQuestion);
+    assert.equal(recall.status, 'grounded');
+    const observed = await chat.submitText(recall.requestText);
+    assert.equal(observed.observation.value.citations[0].sourceType, 'user');
+    assert.equal(observed.observation.value.citations[0].url, '#reading-source');
+    await readingSource.set('Another passage.');
+    assert.equal(stage.readSource('citation_1'), null);
+    assert.equal(stage.ground(sourceQuestion.sop, sourceQuestion).status, 'needs_input');
+});

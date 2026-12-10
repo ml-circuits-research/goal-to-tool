@@ -3,6 +3,7 @@ import { parseSop } from '../../lib/sop.mjs';
 import { emitSemantic } from '../../lib/values.mjs';
 import { cognitiveRequest } from '../../tools/default/catalog.mjs';
 import { field, result } from '../../tools/default/reasoning-common.mjs';
+import { selectedReadingSource } from '../evidence-qa/reading-source.mjs';
 import { groundPassageQuestion, verifyTool } from '../evidence-qa/ground.mjs';
 
 export const recallTool = 'knowledge.recall-passage-source';
@@ -80,21 +81,27 @@ function sourceRequest(text, reading) {
 function boundedString(value, max) {
     return typeof value === 'string' && value.length > 0 && value.length <= max;
 }
-function cite(receipt) {
+function cite(receipt, readingSource) {
     const answer = receipt?.value?.answer;
     const citations = receipt?.value?.citations;
     if (!boundedString(answer, 240) || !Array.isArray(citations) || citations.length !== 1 ||
         receipt.epistemic !== 'observed' || receipt.complete !== true || receipt.status !== 'ok') return null;
     const source = citations[0];
+    const local = source?.sourceType === 'user';
+    if (local) {
+        const active = selectedReadingSource(readingSource, source.id);
+        if (!active || receipt.input?.sourceId !== active.id ||
+            !Object.keys(active).every(key => source[key] === active[key])) return null;
+    } else if (readingSource?.current() || receipt.input?.sourceId) return null;
     if (!source || !['id', 'title', 'url', 'source'].every(key => boundedString(source[key], 1000)) ||
-        !source.url.startsWith('https://') || !boundedString(source.text, 12_000) ||
+        (!local && !source.url.startsWith('https://')) || !boundedString(source.text, 12_000) ||
         !Number.isSafeInteger(source.start) || !Number.isSafeInteger(source.end) ||
         source.start < 0 || source.end <= source.start || source.end > source.text.length ||
         source.text.slice(source.start, source.end) !== answer) return null;
     const shownStart = Math.max(0, source.start - 64);
     const shownEnd = Math.min(source.text.length, source.end + 64);
     return {
-        answer, id: source.id, title: source.title, url: source.url, source: source.source,
+        answer, ...(local && {sourceType: 'user'}), id: source.id, title: source.title, url: source.url, source: source.source,
         text: source.text.slice(shownStart, shownEnd), start: source.start - shownStart, end: source.end - shownStart,
         sourceStart: source.start, sourceEnd: source.end, excerptStart: shownStart,
         ...Object.fromEntries(['license', 'licenseUrl', 'snapshot', 'sourceRevision', 'contributorsUrl']
@@ -194,7 +201,7 @@ function revisedGoal(reading, form, name, source, { roles }) {
 }
 
 /** Provides per-session context for one verified encyclopedia result. */
-export function createPassageDialogue({ knowledgeText = '', groundQuestion = groundPassageQuestion } = {}) {
+export function createPassageDialogue({ knowledgeText = '', readingSource, groundQuestion = groundPassageQuestion } = {}) {
     if (typeof groundQuestion !== 'function') throw new TypeError('A passage grounder is required');
     const knowledge = dialogueKnowledge(knowledgeText);
     let prior, sequence = 0;
@@ -204,7 +211,7 @@ export function createPassageDialogue({ knowledgeText = '', groundQuestion = gro
         if (response?.status !== 'solved' || plan?.tool !== verifyTool ||
             response.observation?.tool !== verifyTool || !performed(response, verifyTool)) return;
         try {
-            const citation = cite(response.observation);
+            const citation = cite(response.observation, readingSource);
             const question = questionInput(response.observation);
             if (citation && question) prior = { receipt: 'citation_' + ++sequence, citation, question,
                 execution: response.result.executionId };
@@ -214,6 +221,7 @@ export function createPassageDialogue({ knowledgeText = '', groundQuestion = gro
     }
     function ground(sop, { text, syntax } = {}) {
         if (typeof text !== 'string' || text.length > 900) return { status: 'unmatched' };
+        if (prior?.citation.sourceType === 'user' && !selectedReadingSource(readingSource, prior.citation.id)) prior = undefined;
         const normalizedText = text.trim().replace(/[.?!]$/u, '');
         try {
             const reading = analyze(sop, syntax);
@@ -225,7 +233,8 @@ export function createPassageDialogue({ knowledgeText = '', groundQuestion = gro
                     requestText: cognitiveRequest(tool, { receipt: prior.receipt }),
                     evidence: { previousExecution: prior.execution, citationId: prior.citation.id } };
             }
-            if (!reading) return { status: 'unmatched' };
+            // The encyclopedia reference resolver searches public articles. A pasted passage stays scoped.
+            if (readingSource?.current() || !reading) return { status: 'unmatched' };
             const mention = followupReference(normalizedText, reading, knowledge);
             if (!mention) return { status: 'unmatched' };
             const referent = anchor(prior, mention.form, knowledge);
@@ -245,7 +254,8 @@ export function createPassageDialogue({ knowledgeText = '', groundQuestion = gro
             return { status: 'unmatched' };
         }
     }
-    return { observe, ground, readSource: receipt => prior?.receipt === receipt ? structuredClone(prior) : null };
+    return { observe, ground, readSource: receipt => prior?.receipt === receipt &&
+        (prior.citation.sourceType !== 'user' || selectedReadingSource(readingSource, prior.citation.id)) ? structuredClone(prior) : null };
 }
 
 export const passageDialogueTools = [{
@@ -254,11 +264,11 @@ export const passageDialogueTools = [{
     kind: 'read',
     inputFields: [field('receipt', 'string')],
     sample: { input: { receipt: 'citation_1' } },
-    description: 'Recall the source and exact supporting excerpt of the preceding verified encyclopedia answer.',
+    description: 'Recall the source and exact supporting excerpt of the preceding verified passage answer.',
     semantics: 'Read a bounded verified citation from this conversation.',
     run({ receipt }, { passageDialogue } = {}) {
         const entry = passageDialogue?.readSource(receipt);
-        if (!entry) return result({}, 'There is no verified encyclopedia source for that request.', { status: 'not-found', epistemic: 'summary' });
+        if (!entry) return result({}, 'There is no verified passage source for that request.', { status: 'not-found', epistemic: 'summary' });
         const { citation, question } = entry;
         const credit = citation.license ? ' · ' + citation.license : '';
         return result({ question: question.text, answer: citation.answer, citations: [citation] },
