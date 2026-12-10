@@ -79,3 +79,18 @@ test('syntax qualifiers can block a scope the semantic reader omitted', () => {
 @p syntax.nominal head="Felix"`;
     assert.equal(session.ground(goal, {syntax}).status, 'unmatched');
 });
+
+test('a relative clause about knowledge requires agreement on who holds the facts',()=>{
+  const request='@g semantic-goal.query concept="show" agent=assistant theme=$f\n@f semantic-goal.query concept="fact" property=$k quantity=several\n@k semantic-goal.query concept="know" tense=present agent=assistant';
+  const syntax='@v syntax.clause form=imperative verb="show" complement=$f\n@f syntax.nominal head="facts"\n@a syntax.nominal head="you"\n@c syntax.clause form=declarative verb="know" subject=$a\n@r syntax.relation from=$f to=$c';
+  assert.equal(start().ground(request,{syntax}).tool,'memory.list-facts');
+  assert.equal(start().ground(request,{syntax:syntax.replace('head="you"','head="Maria"')}).status,'unmatched');
+  assert.equal(start().ground(request.replace('present agent=assistant','present agent=user'),{syntax}).status,'unmatched');
+});
+
+test('history scope distinguishes a multiword temporal modifier from distance',()=>{
+  const request='@g semantic-goal.query concept="list" agent=assistant theme=$t manner="far"\n@t semantic-goal.query concept="turn" quantity=several';
+  const syntax='@v syntax.clause form=imperative verb="list" modifier="so" modifier="far" complement=$n\n@n syntax.nominal head="turns"';
+  assert.equal(start().ground(request,{syntax}).tool,'history.list-turns');
+  assert.equal(start().ground(request,{syntax:syntax.replace('modifier="so" ','')}).status,'unmatched');
+});

@@ -1,3 +1,4 @@
+import {localScopeWitnesses} from './local-scope.mjs';
 import {checkSemanticGoal} from '../../lib/semantic-goal.mjs';
 import {parseSop} from '../../lib/sop.mjs';
 import {cognitiveRequest} from '../../tools/default/index.mjs';
@@ -37,7 +38,7 @@ const syntaxTypes = new Map([
     ['conflicts', types.get('conflict')], ['contradictions', types.get('contradiction')], ['turns', types.get('turn')],
 ]);
 
-function syntaxEvidence(source, tool) {
+function syntaxEvidence(source, tool, scopeEvidence) {
     const documents = items(source).filter(Boolean);
     if (!documents.length)
         return {safe: true, referential: false};
@@ -54,6 +55,7 @@ function syntaxEvidence(source, tool) {
             if (wire.type === 'syntax.clause' && wire.negation)
                 return {safe: false, referential: false};
             if (wire.type === 'syntax.relation') {
+                if(tool==='memory.list-facts' && scopeEvidence.has(wire.id.$ref))continue;
                 const target = byId.get(wire.to?.$ref);
                 const parent = byId.get(wire.from?.$ref);
                 const marker = lower(wire.marker);
@@ -75,7 +77,8 @@ function syntaxEvidence(source, tool) {
                 const acceptedStatus = statusByTool.get(nominalTool);
                 if (!items(wire.dependent).every(value => {
                     const word = lower(value);
-                    return detWords.has(word) || recordProperties.has(word) || acceptedStatus?.has(word);
+                    return detWords.has(word) || recordProperties.has(word) || acceptedStatus?.has(word) ||
+                        tool === 'history.list-turns' && word === 'previous' && scopeEvidence.has('history-previous');
                 })) return {safe: false, referential: false};
             }
             referential ||= references.has(noun);
@@ -86,7 +89,7 @@ function syntaxEvidence(source, tool) {
     return {safe: true, referential: false};
 }
 
-function assessGoal(wires, prior) {
+function assessGoal(wires, prior, scopeEvidence) {
     const root = wires[0];
     if (!root)
         return null;
@@ -130,13 +133,15 @@ function assessGoal(wires, prior) {
             return localScopes.has(lower(slot.value));
         if (!localScopes.has(node.attrs.concept) ||
             !node.slots.every(value => ['concept', 'inferred'].includes(value.key) ||
-                value.key === 'property' && localDeterminers.has(lower(value.value))))
+                value.key === 'property' && localDeterminers.has(lower(value.value)) ||
+                value.key === 'possessor' && participant(value, 'user') && scopeEvidence.has('shared-local-scope')))
             return false;
         marked.add(node.id);
         return true;
     }
 
     function property(slot) {
+        if (tool==='history.list-turns' && slot.value==='previous' && scopeEvidence.has('history-previous'))return true;
         if (recordProperties.has(lower(slot.value)) || recordStatus(slot.value))
             return true;
         const node = dereference(slot);
@@ -147,6 +152,15 @@ function assessGoal(wires, prior) {
             return true;
         }
         const predicate = node.attrs.concept;
+        if(tool==='memory.list-facts' && predicate==='know' && scopeEvidence.has('known-workspace-fact') &&
+           node.slots.some(s=>s.key==='agent' && participant(s,'assistant')) &&
+           node.slots.every(s=>s.key==='concept' || s.key==='tense' && s.value==='present' || s.key==='agent' && participant(s,'assistant'))){
+            marked.add(node.id); return true;
+        }
+        if(tool==='memory.list-facts' && ['save','store','record'].includes(predicate) && scopeEvidence.has('stored-local-fact') &&
+           node.slots.some(s=>s.key==='location') && node.slots.every(s=>s.key==='concept' || s.key==='location' && scope(s))){
+            marked.add(node.id); return true;
+        }
         const statusPredicate = ['be', 'remain', 'stay'].includes(predicate) && node.slots.every(value =>
             ['concept', 'inferred'].includes(value.key) || value.key === 'tense' && value.value === 'present' ||
             ['property', 'manner'].includes(value.key) && supportedStatuses?.has(lower(value.value)));
@@ -176,6 +190,8 @@ function assessGoal(wires, prior) {
         if (key === 'agent' && wire === root) return participant(slot, 'assistant');
         if (key === 'recipient' && wire === root) return participant(slot, 'user');
         if (key === 'theme' && wire === root && (fetch || summarize)) return slot === theme;
+        if (key==='theme' && wire===subject && wire!==root && tool==='history.list-turns' && scopeEvidence.has('shared-local-scope'))return scope(slot);
+        if (key==='manner' && wire===root && tool==='history.list-turns' && value==='far' && scopeEvidence.has('history-to-date'))return true;
         if (key === 'quantity') return lexicalKind === 'atom' && ['all', 'several'].includes(value);
         if (key === 'polarity') return wire === root && root.type === QUERY && value === 'asked';
         if (key === 'tense') return value === 'present';
@@ -216,14 +232,15 @@ export function createDialogueGrounder({ground}) {
             return initial;
         const checked = checkSemanticGoal(source);
         if (!checked.ok) return initial;
-        const projected = assessGoal(checked.wires, prior);
+        const scopeEvidence=localScopeWitnesses(syntax);
+        const projected = assessGoal(checked.wires, prior, scopeEvidence);
         const tool = initial.status === 'grounded' ? initial.tool : projected?.tool;
         if (!tool) {
             return projected?.referenced
                 ? {status: 'ambiguous', reason: 'missing-dialogue-antecedent', message: 'Which records should I show?'}
                 : initial;
         }
-        const evidence = syntaxEvidence(syntax, tool);
+        const evidence = syntaxEvidence(syntax, tool, scopeEvidence);
         if (!evidence.safe)
             return {status: 'unmatched', reason: 'unsupported-dialogue-scope'};
         if (evidence.referential && prior?.tool !== tool)
