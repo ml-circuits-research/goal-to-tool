@@ -1,0 +1,2 @@
+@wh_source_span routing.intent name="read-corroborated-source-span" description="Find candidate evidence for a non-polar question in the selected source and check the returned span provenance."
+@wh_source_provider routing.effect intent=$wh_source_span tool="knowledge.validate-semantic-evidence-span" cost=1

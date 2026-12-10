@@ -40,3 +40,11 @@ node skills/semantic-evidence-search/replay.mjs \
 ```
 
 The replay checks all four complete ranking orders and matching receipt ages on each row. On the archived 184 pre-tool polar misses it reproduced 184/184 exactly. The retrospective ground-truth comparison counted 108 top-three evidence hits with lexical alone and 119 with combined ranking. Those counts measure retrieval overlap. No final answer was evaluated here.
+
+## Optional corroborated WH evidence read
+
+The separate `window-tool.mjs` export `corroborateEvidenceSearchTools` includes the complete read chain. Install it with `window-intent.sop` using the existing native intent installer. Call `groundWhEvidenceIntent({text, sop}, sourceId)` to construct the abstract request for a single valid semantic query with an explicit non-polar requested role. Pass the original question, without rewriting it. The host is responsible for checking that the primary attempt was unanswered, selecting an active source, and authorizing this opt-in read. It also supplies `semanticEvidenceReader({signal})`, which returns an open reader implementing the normal passage QA `answer` interface. The model owner keeps responsibility for opening, caching and closing that reader.
+
+The planner executes ranking, bounded span corroboration, and same-source provenance validation. The first three frozen ranking positions are eligible for two separate reads of their sentence and its immediate neighborhood. The existing reader's own margin applies. Both views must return the exact same literal span at the same absolute offsets. Competing near-margin spans cause an abstention. The final observation contains `value.proposal` with coordinates, text and both view receipts. Its epistemic status stays `candidate`. Hosts must not carry these observations forward as verified answer receipts based on offset checks alone.
+
+The [archived R9 shadow procedure and results](studies/round9/README.md) distinguish evidence agreement from narrative correctness. Study scripts record model/input digests and require the separately staged local inputs. Raw source rows and reference answers remain in the evaluation workspace.

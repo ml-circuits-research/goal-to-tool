@@ -118,7 +118,9 @@ export function rankSemanticEvidence({source, assertions, question, turn, priorR
         const score = components.lexical + weight * components.semantic +
             (priorReceipt ? weight * components.history / priorReceipt.age : 0);
         const readings = sentenceReadings[index];
-        return {id: source.id, start, end, text, score, components, signal: score > 0 ? 'matched' : 'missing',
+        const neighborhood = {start: assertions[Math.max(0, index - 1)].start,
+            end: assertions[Math.min(assertions.length - 1, index + 1)].end};
+        return {id: source.id, start, end, text, neighborhood, score, components, signal: score > 0 ? 'matched' : 'missing',
             pedigree: {
                 questionSemantic: questionReading.status,
                 sentenceSemantic: !readings.length ? ['missing'] : unique(readings.map(reading => reading.status)),
