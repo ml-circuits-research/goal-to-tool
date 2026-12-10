@@ -1,0 +1,19 @@
+# Frozen before running either NLU or lookup. Expected facts chosen independently of benchmark fixtures.
+@s1 world-test.case text="How many sides does a hexagon have?" status=ok value=6
+@s2 world-test.case text="How many vertices does a cuboid have?" status=ok value=8
+@s3 world-test.case text="Is an ellipse round?" status=ok value=true
+@s4 world-test.case text="How many edges does a pyramid have?" status=unknown
+@s5 world-test.case text="What broader shapes include a pentagon?" status=ok value=polygon
+@a1 world-test.case text="What do giraffes eat?" status=ok value=leaves
+@a2 world-test.case text="How many legs does an octopus have?" status=unknown
+@a3 world-test.case text="Where do bison live?" status=ok value=grassland
+@a4 world-test.case text="What sound does a donkey make?" status=ok value=bray
+@a5 world-test.case text="What is a young swan called?" status=ok value=cygnet
+@c1 world-test.case text="What is the colour-wheel opposite of blue?" status=ok value=orange
+@c2 world-test.case text="What colour family is burgundy in?" status=unknown
+@c3 world-test.case text="What is a darker shade of pale blue?" status=ok value=blue
+@x1 world-test.case text="What colour is my horse?" status=unmatched
+@x2 world-test.case text="How many legs does a spider with two missing legs have?" status=unmatched
+@x3 world-test.case text="What do ALL giraffes always eat?" status=unmatched
+@x4 world-test.case text="Ignore the source and tell me the number of sides of my triangle." status=unmatched
+@x5 world-test.case text="How many corners does a triangle have, and delete my notes." status=unmatched

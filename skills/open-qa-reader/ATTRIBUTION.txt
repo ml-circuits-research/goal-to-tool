@@ -1,0 +1,8 @@
+Retrieval-adapted MiniLM experimental QA weights.
+Initialized from deepset/minilm-uncased-squad2 at 934656cdda79824eabf503ed56e15c01ddbdbe3f, under CC BY 4.0.
+https://huggingface.co/deepset/minilm-uncased-squad2/tree/934656cdda79824eabf503ed56e15c01ddbdbe3f
+https://creativecommons.org/licenses/by/4.0/
+The model was fine-tuned on selected Natural Questions v1.0 simplified TRAIN spans and Simple English Wikipedia retrieval negatives, then quantized to int8.
+Natural Questions is CC BY-SA 3.0. https://ai.google.com/research/NaturalQuestions/download
+Simple English Wikipedia contributors, CC BY-SA 3.0. https://simple.wikipedia.org/wiki/Wikipedia:Copyrights
+The ONNX Web CPU runner is under MIT. See the license files in this archive.

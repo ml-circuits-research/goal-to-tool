@@ -1,0 +1,5 @@
+# Frozen world-fact retrieval check
+
+The held-out rows in `HELDOUT.sop` are authored independently of the world question fixtures. Freeze them before parsing, counterchecking, or running any lookup for them. The target is bounded factual retrieval across shape, animal and colour knowledge, plus unknowns and unsafe or qualified scope. The intended answer is scored against the declared scalar or membership in the returned values. For unknowns, either a typed unknown or an unmatched route counts as abstention. The unsupported controls must leave the symbolic route unmatched. Report separately any row whose expected value the snapshot turns out to contradict.
+
+Development uses separate utterances. Freeze the implementation before looking at held-out readings and retain all original protocol rows and scores. Parse via the packaged brainVSS reader and use the checked semantic goals to exercise the world skill directly. Report exact pass counts, direct scope failures, and the stage that abstained. This small test measures routing and source coverage with natural text.
