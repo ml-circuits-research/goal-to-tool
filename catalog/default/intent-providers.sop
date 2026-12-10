@@ -1,0 +1,25 @@
+# Providers are independently registered native read/pure contracts.
+@wanted_1 routing.intent name="answer.confirmed-workspace-facts" description="List confirmed facts in the scoped workspace."
+@provider_1 routing.effect intent=$wanted_1 tool="memory.list-facts" cost=1
+@wanted_2 routing.intent name="answer.workspace-questions" description="List questions matching the requested workspace filters."
+@provider_2 routing.effect intent=$wanted_2 tool="question.list" cost=1
+@wanted_3 routing.intent name="answer.workspace-tasks" description="List tasks matching the requested workspace filters."
+@provider_3 routing.effect intent=$wanted_3 tool="task.list" cost=1
+@wanted_4 routing.intent name="answer.conflicting-workspace-facts" description="Find conflicting confirmed assertions in the workspace."
+@provider_4 routing.effect intent=$wanted_4 tool="memory.find-conflicts" cost=1
+@wanted_5 routing.intent name="answer.archived-turns" description="Return the requested ordered range of archived turns."
+@provider_5 routing.effect intent=$wanted_5 tool="history.list-turns" cost=1
+@wanted_6 routing.intent name="answer.conversation-status-summary" description="Summarize the statuses in the requested archived history range."
+@provider_6 routing.effect intent=$wanted_6 tool="history.summarize" cost=1
+@wanted_7 routing.intent name="answer.matching-workspace-facts" description="Find confirmed workspace facts matching the supplied criteria."
+@provider_7 routing.effect intent=$wanted_7 tool="memory.find-facts" cost=1
+@wanted_8 routing.intent name="answer.descriptive-statistics" description="Establish descriptive statistics for the supplied numeric values."
+@provider_8 routing.effect intent=$wanted_8 tool="math.statistics.describe" cost=1
+@wanted_9 routing.intent name="answer.minimum-weight-path" description="Establish an exact minimum-weight path in the supplied graph."
+@provider_9 routing.effect intent=$wanted_9 tool="graph.shortest-path" cost=1
+@wanted_10 routing.intent name="answer.horn-entailment" description="Check the supplied Horn conclusion against its facts and rules."
+@provider_10 routing.effect intent=$wanted_10 tool="logic.horn.backchain" cost=1
+@wanted_11 routing.intent name="answer.catalog-capabilities" description="Return available tool capabilities matching the requested filters."
+@provider_11 routing.effect intent=$wanted_11 tool="knowledge.list-capabilities" cost=1
+@wanted_12 routing.intent name="answer.exact-rational-value" description="Establish the exact rational value of the supplied expression tree."
+@provider_12 routing.effect intent=$wanted_12 tool="math.rational.evaluate" cost=1

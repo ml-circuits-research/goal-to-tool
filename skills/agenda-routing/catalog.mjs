@@ -77,12 +77,17 @@ export function installIntentRoles(compiled, source) {
     const loaded = loadCatalog(catalogText);
     const byName = new Map(loaded.tools.map(tool => [tool.name,tool]));
     const checked = new Set();
+    const offered = new Set(loaded.tools.flatMap(tool => tool.provides.map(pattern => pattern.concept)));
     function checkProvider(tool, path = new Set()) {
         if (!tool || !['pure','read'].includes(tool.kind) || path.has(tool.name))
             throw Error('An intent may reach only read-only registered providers');
         if (checked.has(tool.name)) return;
         const ancestors = new Set([...path,tool.name]);
         for (const need of tool.needs) {
+            // Existing workspace revisions are supplied by the session. A
+            // native planner can read a state prerequisite, never create it
+            // with an undeclared write.
+            if (loaded.facts.get(need.concept)?.mode === 'state' && !offered.has(need.concept)) continue;
             if (need.concept !== 'cognition-result' || typeof need.tool !== 'string')
                 throw Error('An intent provider must name its complete read-only evidence prerequisites');
             checkProvider(byName.get(need.tool),ancestors);

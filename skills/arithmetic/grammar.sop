@@ -1,3 +1,4 @@
+@answer arithmetic.intent name="answer.exact-rational-value"
 @sum arithmetic.operator op="add" surface="plus" surface="+" precedence=1
 @diff arithmetic.operator op="subtract" surface="minus" surface="-" precedence=1
 @prod arithmetic.operator op="multiply" surface="times" surface="multiplied by" surface="*" surface="×" precedence=2
