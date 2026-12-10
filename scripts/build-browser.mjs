@@ -1,4 +1,4 @@
-import { cp, copyFile, mkdir, readFile, readdir, unlink, writeFile } from 'node:fs/promises';
+import { cp, copyFile, mkdir, readFile, readdir, rm, unlink, writeFile } from 'node:fs/promises';
 import { basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
@@ -7,7 +7,6 @@ import { parseSop, serializeCircuit } from '../lib/sop.mjs';
 import { encodeInterchangeSop } from '../lib/sop-interchange.mjs';
 import { buildToolCatalog } from '../tools/default/index.mjs';
 import { conversationToolDefinitions } from '../tools/conversation-tools.mjs';
-import { buildQuestionIndex } from '../skills/qa-retrieval/build.mjs';
 import { buildPassageQA } from '../skills/passage-qa/build.mjs';
 import { buildFactualKnowledge } from '../skills/factual/build.mjs';
 
@@ -99,7 +98,8 @@ await writeFile(new URL('proof-example.zip', dist), zip({
 }));
 await buildPassageQA(fileURLToPath(dist));
 await cp(new URL('../skills/passage-search/assets/', import.meta.url), new URL('passage-search/', dist), {recursive: true});
-await buildQuestionIndex(fileURLToPath(new URL('qa-questions.zip', dist)));
+// Clear the training archive left by older builds. Applications supply their own knowledge.
+await rm(new URL('qa-questions.zip', dist), {force: true});
 await buildFactualKnowledge(fileURLToPath(new URL('factual-knowledge.zip', dist)));
 const selectionDirectory = new URL('../skills/skill-selection/', import.meta.url);
 await writeFile(new URL('skill-selection.zip', dist), zip({
