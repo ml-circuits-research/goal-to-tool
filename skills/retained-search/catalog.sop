@@ -1,0 +1,20 @@
+# The host must supply the exact graph as a structured instrument.
+# A path witness is not a shortest-path result.
+@retained_path skill.spec name="find-checked-path" kind="query" kind="task" action="find" tool="answer.progress-cnl"
+@retained_path_theme skill.match skill=$retained_path path="theme.concept" value="path"
+@retained_path_board skill.match skill=$retained_path path="instrument.concept" value="graph"
+@retained_path_from skill.argument skill=$retained_path parameter="start" path="theme.source"
+@retained_path_to skill.argument skill=$retained_path parameter="goal" path="destination"
+@retained_path_nodes skill.argument skill=$retained_path parameter="nodes" path="instrument.theme"
+@retained_path_edges skill.argument skill=$retained_path parameter="edges" path="instrument.topic"
+@retained_path_budget skill.argument skill=$retained_path parameter="expansions" value=1
+
+# Some validated syntax readers attach the destination to the path itself.
+@nested_path skill.spec name="find-checked-path-with-nested-destination" kind="query" kind="task" action="find" tool="answer.progress-cnl"
+@nested_path_theme skill.match skill=$nested_path path="theme.concept" value="path"
+@nested_path_board skill.match skill=$nested_path path="instrument.concept" value="graph"
+@nested_path_from skill.argument skill=$nested_path parameter="start" path="theme.source"
+@nested_path_to skill.argument skill=$nested_path parameter="goal" path="theme.destination"
+@nested_path_nodes skill.argument skill=$nested_path parameter="nodes" path="instrument.theme"
+@nested_path_edges skill.argument skill=$nested_path parameter="edges" path="instrument.topic"
+@nested_path_budget skill.argument skill=$nested_path parameter="expansions" value=1
