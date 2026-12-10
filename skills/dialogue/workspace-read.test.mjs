@@ -110,13 +110,22 @@ test('a verified view only uses eligible provider receipts and preserves scoped 
     const plan=project(input,{text:'How many suspended tasks are there across our workspace?',mode:'strict'});
     assert.deepEqual(plan.evidence.scope,{noun:'workspace',owner:'user'});
     assert.equal(plan.evidence.view.status,'suspended');
-    const observation={tool:'task.list',status:'ok',complete:true,usable:true,input:{status:'suspended',limit:1000},
+    const observation={tool:'task.list',status:'ok',complete:true,usable:true,epistemic:'observed',input:{status:'suspended',limit:1000},
         value:{rows:[{id:'hidden-count-identity',status:'suspended'}],total:1,offset:0,nextOffset:-1}};
     const render=receipt=>describeWorkspaceView(plan,{status:'solved',observation:receipt});
     assert.equal(render(observation),'1 matching record.');
     assert.match(render({...observation,input:{status:'active'}}),/could not verify/u);
     assert.match(render({...observation,tool:'memory.list-facts'}),/could not verify/u);
     assert.match(render({...observation,value:{...observation.value,total:2}}),/could not verify/u);
+    assert.match(render({...observation,epistemic:'candidate'}),/could not verify/u);
+    assert.equal(render({...observation,value:null}),undefined);
+    const overflow={...observation,status:'partial',complete:false,
+        value:{rows:observation.value.rows,total:1001,offset:0,nextOffset:1000}};
+    assert.equal(describeWorkspaceView(plan,{status:'tool_stopped',observation:overflow}),undefined);
+    assert.equal(render(overflow),undefined);
+    const listing={...plan,evidence:{...plan.evidence,view:{...plan.evidence.view,kind:'rows',fields:['id']}}};
+    assert.equal(describeWorkspaceView(listing,{status:'tool_stopped',observation:{...overflow,
+        value:{...overflow.value,total:51,nextOffset:50}}}),undefined);
 });
 
 test('fact list shows the declared stored values and no provenance or inactive payload columns',()=>{
@@ -125,7 +134,7 @@ test('fact list shows the declared stored values and no provenance or inactive p
         '@w semantic-goal.query concept="workspace" possessor=user';
     const plan=project({goals:[{sop}],unread:[]},{text:'Which facts are stored in our workspace?',mode:'strict'});
     const result=describeWorkspaceView(plan,{status:'solved',observation:{tool:'memory.list-facts',
-        status:'ok',complete:true,usable:true,input:{},value:{
+        status:'ok',complete:true,usable:true,epistemic:'observed',input:{},value:{
             rows:[{identity:'parcel',value:{label:'blue'},status:'accepted',source:'private_source_text'}],
             total:1,offset:0,nextOffset:-1
         }}});
@@ -140,7 +149,7 @@ test('explicit summary preserves the local recipient and reports an execution di
     const text='Give me a status summary of our session.';
     const plan=project({goals:[{sop}],unread:[]},{text,mode:'strict'});
     assert.equal(plan.evidence.recipient,'user');
-    const observation={tool:'history.summarize',status:'ok',complete:true,usable:true,
+    const observation={tool:'history.summarize',status:'ok',complete:true,usable:true,epistemic:'summary',
         value:{turns:3,statusCounts:{solved:2,needs_input:1}}};
     assert.equal(describeWorkspaceView(plan,{status:'solved',observation}),
         'Execution status summary: 3 turns · 2 solved · 1 needs input.');

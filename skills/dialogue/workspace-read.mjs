@@ -333,10 +333,15 @@ export function describeWorkspaceView(plan,response) {
     const view=plan.evidence?.view;
     if(plan.skill!=='workspace-read'||!view)return undefined;
     const receipt=response.observation;
+    if(response.status!=='solved'||receipt?.status==='partial')return undefined;
     const fail='I could not verify the requested workspace view.';
-    if(response.status!=='solved'||!view.providers.includes(receipt?.tool)||
+    if(!view.providers.includes(receipt?.tool)||
         receipt.status!=='ok'||receipt.complete!==true||receipt.usable!==true) return fail;
     const result=receipt.value;
+    if(!result||typeof result!=='object'||Array.isArray(result))return undefined;
+    const accepted=['observed','entailed'].includes(receipt.epistemic)||
+        view.kind==='status-summary'&&receipt.epistemic==='summary';
+    if(!accepted)return fail;
     if(view.kind==='status-summary') {
         const {turns,statusCounts}=result;
         const counts=Object.entries(statusCounts??{});
