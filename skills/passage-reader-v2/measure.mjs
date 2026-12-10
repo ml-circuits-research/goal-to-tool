@@ -9,7 +9,7 @@ import {openRobertaReader} from './roberta.mjs';
 import {development,sealed} from './prose.mjs';
 
 const {values} = parseArgs({options:{phase:{type:'string'},output:{type:'string'},selection:{type:'string'},
-    source:{type:'string'},host:{type:'string'},roberta:{type:'string'}}});
+    source:{type:'string'},host:{type:'string'},roberta:{type:'string'},noPrior:{type:'boolean'}}});
 const phase = values.phase;
 if (!['development','sealed','classic'].includes(phase) || !values.output || phase!=='development' && !values.selection ||
     phase==='classic' && !values.source) throw Error('Use --phase development|sealed|classic --output report.json and the required selection/source');
@@ -99,7 +99,7 @@ function instrument(policy) {
 }
 function tallies(rows) {
     const positive = rows.filter(row=>row.positive), controls = rows.filter(row=>!row.positive);
-    const mean = (subset,field)=>100*subset.reduce((n,row)=>n+row[field],0)/subset.length;
+    const mean = (subset,field)=>subset.length?100*subset.reduce((n,row)=>n+row[field],0)/subset.length:null;
     const times = rows.map(row=>row.ms).sort((a,b)=>a-b);
     const wrongPositive = positive.filter(row=>row.answered && !row.em).length;
     const wrongNegative = controls.filter(row=>row.answered).length;
@@ -117,16 +117,16 @@ function paired(baseRows,rows) {
     return {differentAnswers:count((a,b)=>a.key!==b.key),extraExact:count((a,b)=>b.em>a.em),lostExact:count((a,b)=>b.em<a.em),
         betterF1:count((a,b)=>b.f1>a.f1+1e-12),worseF1:count((a,b)=>a.f1>b.f1+1e-12)};
 }
-async function run(systems,firstTurn) {
+async function run(systems,firstTurn,cases=inputs) {
     const results = new Map(systems.map(policy=>[policy,[]]));
-    for (const [index,item] of inputs.entries()) {
+    for (const [index,item] of cases.entries()) {
         for (const policy of index%2?[...systems].reverse():systems) {
             const wrapped = instrument(policy), start = performance.now();
             const passage = {id:item.id,text:item.text,source:'Local supplied passage'};
-            const result = await firstTurn({question:item.question,passage,wrapped});
+            const result = await firstTurn({question:item.question,passage,wrapped,primingQuestion:item.primingQuestion});
             const answer = anchor(result,result.passage??passage), matched = exact(answer,item.aliases);
             results.get(policy).push({...matched,positive:Boolean(item.aliases.length),answered:Boolean(answer),key:sha(answer),
-                invalidSpan:result?.status==='answered'&&!answer,
+                invalidSpan:result?.status==='answered'&&!answer,priorVerified:Boolean(result?.priorVerified),
                 ms:performance.now()-start,...wrapped.counts()});
         }
     }
@@ -152,12 +152,18 @@ try {
             throw Error('Expected immutable host assets');
         globalThis.fetch = async ()=>{throw Error('No remote assets during evaluation');};
         const {createNodePipeline} = await import(pathToFileURL(resolve(host,'scripts/node-pipeline.mjs')));
-        const hostRows = await run(['baseline',winner],async ({question,passage,wrapped})=>{
+        const hostTurn = async ({question,passage,wrapped,primingQuestion})=>{
             resources.passageQA = wrapped;
             const host = createNodePipeline({resources,readingText:passage.text});
             try {
+                let priorVerified = false;
+                if (primingQuestion) {
+                    await host.handleTurn({id:1,text:primingQuestion,reader:'brainvss',spell:true},message=>{
+                        if (typeof message.answer==='string') priorVerified = Boolean(message.sources?.length);
+                    });
+                }
                 let event, trace;
-                await host.handleTurn({id:1,text:question,reader:'brainvss',spell:true},message=>{
+                await host.handleTurn({id:primingQuestion?2:1,text:question,reader:'brainvss',spell:true},message=>{
                     if (message.stage===3) trace = JSON.parse(message.detail);
                     if (typeof message.answer==='string') event = message;
                 });
@@ -168,13 +174,25 @@ try {
                     observation.epistemic!=='observed' || !observation.usable || event?.answer!==observation.value.answer ||
                     cite?.id!==id || cite.text!==passage.text || cite.sourceType!=='user' ||
                     !event.sources?.some(proof=>proof.id===id && proof.text===passage.text &&
-                        proof.start===cite.start && proof.end===cite.end)) return {status:'abstained'};
+                        proof.start===cite.start && proof.end===cite.end)) return {status:'abstained',priorVerified};
                 const original = {...passage,id,source:cite.source};
-                return {status:'answered',answer:event.answer,passage:original,
+                return {status:'answered',answer:event.answer,passage:original,priorVerified,
                     evidence:{passageId:id,source:cite.source,start:cite.start,end:cite.end,text:event.answer}};
             } finally {await host.close();}
-        });
-        output.firstTurnHost = {release:hostRelease,metrics:summary(hostRows)};
+        };
+        const hostRows = await run(['baseline',winner],hostTurn,values.noPrior?[]:inputs);
+        if (!values.noPrior) output.firstTurnHost = {release:hostRelease,metrics:summary(hostRows)};
+        if (values.noPrior) {
+            if (phase!=='sealed') throw Error('Use the sealed prose for the no-prior diagnostic');
+            const pairs = sealed.map(row=>({id:row.id,question:row.questions[0][0],aliases:row.questions[0][1],
+                primingQuestion:row.questions.at(-1)[0],text:row.text}));
+            const observed = await run(['baseline',winner],hostTurn,pairs);
+            const usable = pairs.map((_,index)=>!observed.get('baseline')[index].priorVerified &&
+                !observed.get(winner)[index].priorVerified);
+            const noPriorRows = new Map([...observed].map(([mode,rows])=>[mode,rows.filter((_,i)=>usable[i])]));
+            output.noPriorHost = {release:hostRelease,pairs:pairs.length,withoutVerifiedPrior:usable.filter(Boolean).length,
+                metrics:summary(noPriorRows)};
+        }
     }
 } finally {
     await base.close();
