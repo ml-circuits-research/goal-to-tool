@@ -84,10 +84,12 @@ async function evaluate(groups,options){
   const emitted=applied.filter(row=>row.emitted), unknown=applied.filter(row=>row.expected==='unknown');
   const yes=applied.filter(row=>row.expected==='yes'), no=applied.filter(row=>row.expected==='no');
   const format=cases=>({correct:cases.filter(row=>row.correct).length,total:cases.length});
+  const perSource=groups.map(group=>applied.filter(row=>row.group===group.id));
+  const sourceMacroAccuracy=perSource.reduce((sum,rows)=>sum+rows.filter(row=>row.correct).length/rows.length,0)/perSource.length;
   return {applied,total:format(applied),yes:format(yes),no:format(no),unknown:format(unknown),
     explicit:format(emitted),precision:emitted.length?emitted.filter(row=>row.correct).length/emitted.length:null,
     falseEmissionsOnUnknown:unknown.filter(row=>row.emitted).length,
-    pronoun:format(applied.filter(row=>row.pronoun)),invalid:applied.filter(row=>row.reason==='unsupported-question').length,
+    pronoun:format(applied.filter(row=>row.pronoun)),sourceMacroAccuracy,invalid:applied.filter(row=>row.reason==='unsupported-question').length,
     meanAnswerMs:totalMs/applied.length};
 }
 

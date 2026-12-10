@@ -74,7 +74,7 @@ function world(split,index) {
   const rng=random(seeds[split]+index*11), pick=values=>values[Math.floor(rng()*values.length)];
   let ordinal=0;
   const noun=()=>pick(names[split]) + ' ' + createHash('sha256').update(split+'/'+index+'/'+ordinal++)
-    .digest('hex').slice(0,6);
+    .digest('hex').slice(0,split==='conflict-audit'?12:6);
   const facts=[], turns=[];
   const add=(subject,relation,object,polarity)=>{
     const raw=pick(verbs[split][relation]);
