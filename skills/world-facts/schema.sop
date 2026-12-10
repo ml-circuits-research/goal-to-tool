@@ -1,0 +1,48 @@
+@world core.module name=world version=1 exports=slot exports=term exports=frame exports=schema-slot exports=entity exports=fact exports=lexeme
+
+@world.slot core.type of=world.slot closed=true
+@world.slot.domain core.slot of=world.slot key=domain kind=atom present=true
+@world.slot.key core.slot of=world.slot key=key kind=atom present=true
+@world.slot.label core.slot of=world.slot key=label kind=string present=true
+@world.slot.scope core.slot of=world.slot key=scope enum=typical enum=class enum=definition enum=convention present=true
+
+@world.term core.type of=world.term closed=true
+@world.term.alias core.slot of=world.term key=alias kind=atom kind=string many=true present=true
+@world.term.slot core.slot of=world.term key=slot kind=ref type=world.slot present=true
+
+@world.frame core.type of=world.frame closed=true
+@world.frame.pattern core.slot of=world.frame key=pattern kind=string present=true
+@world.frame.attribute core.slot of=world.frame key=attribute kind=atom
+@world.frame.slot core.slot of=world.frame key=slot kind=ref type=world.slot
+@world.frame.kind core.slot of=world.frame key=kind enum=integer enum=boolean enum=noncount
+
+@world.schema-slot core.type of=world.schema-slot closed=true
+@world.schema-slot.domain core.slot of=world.schema-slot key=domain kind=string present=true
+@world.schema-slot.key core.slot of=world.schema-slot key=key kind=string present=true
+@world.schema-slot.datatype core.slot of=world.schema-slot key=datatype kind=string many=true present=true
+@world.schema-slot.many core.slot of=world.schema-slot key=many kind=boolean present=true
+@world.schema-slot.declaredBy core.slot of=world.schema-slot key=declaredBy kind=string present=true
+@world.schema-slot.allowed core.slot of=world.schema-slot key=allowed kind=string many=true
+@world.schema-slot.minimum core.slot of=world.schema-slot key=minimum kind=integer
+
+@world.entity core.type of=world.entity closed=true
+@world.entity.domain core.slot of=world.entity key=domain kind=string present=true
+@world.entity.entity core.slot of=world.entity key=entity kind=string present=true
+
+@world.fact core.type of=world.fact closed=true
+@world.fact.domain core.slot of=world.fact key=domain kind=string present=true
+@world.fact.entity core.slot of=world.fact key=entity kind=string present=true
+@world.fact.slot core.slot of=world.fact key=slot kind=string present=true
+@world.fact.value core.slot of=world.fact key=value kind=string kind=integer kind=boolean many=true present=true
+@world.fact.upstreamId core.slot of=world.fact key=upstreamId kind=string present=true
+@world.fact.source core.slot of=world.fact key=source kind=string present=true
+@world.fact.url core.slot of=world.fact key=url kind=string present=true
+@world.fact.derived core.slot of=world.fact key=derived kind=boolean present=true
+@world.fact.named core.slot of=world.fact key=named kind=string
+@world.fact.ruleUrl core.slot of=world.fact key=ruleUrl kind=string
+
+@world.lexeme core.type of=world.lexeme closed=true
+@world.lexeme.label core.slot of=world.lexeme key=label kind=string many=true present=true
+@world.lexeme.meaning core.slot of=world.lexeme key=meaning kind=string present=true
+@world.lexeme.via core.slot of=world.lexeme key=via kind=string
+@world.lexeme.url core.slot of=world.lexeme key=url kind=string present=true
