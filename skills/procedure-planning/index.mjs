@@ -26,7 +26,7 @@ export function compileProcedures({methods, schemas}) {
         const compatible = schema && method.steps.length && method.steps.length <= 16 &&
             Object.values(method.goal).every(allowedGoal) && Object.values(method.bind).every(allowedBinding) &&
             method.conditions.every(c => ['before', 'after'].includes(c.when) && ['exists', 'absent'].includes(c.fact) &&
-                knownBindings.includes(c.thing) && !c.other && !c.attribute && c.value === undefined &&
+                knownBindings.includes(c.thing) && method.bind[c.thing].step.length === 1 && !c.other && !c.attribute && c.value === undefined &&
                 (c.step === undefined || indexed.has(c.step))) &&
             method.steps.every((step, i) => {
                 const shape = schema.get(step.args.find(arg => arg.role === 'kind' && !arg.attribute)?.value);
@@ -167,13 +167,15 @@ export function createProcedureWorkspace({World, worldName, schemaText, procedur
                 return structuredClone(pending);
             },
             observe(response) {
-                if (!pending || !active?.receipt) throw Error('No authorized procedure observation');
-                const receipt = active.receipt;
+                if (!pending) throw Error('No pending procedure observation');
+                const receipt = active?.receipt;
                 const calls = response?.result?.calls ?? [];
                 const row = response?.observation;
-                trace.push({requestText:pending.requestText, input:pending.input, calls, sourceStep:method.steps[i].n,
+                const sourceStep = method.steps[i].n;
+                const source = method.provenance?.find(item => item.type === 'k.procedures.step' && item.n === sourceStep);
+                trace.push({requestText:pending.requestText, input:pending.input, calls, sourceStep, source,
                     status:response?.status, ...(row?.value && {value:row.value})});
-                if (response?.status !== 'solved' || calls.length !== 1 || calls[0].handler !== tool ||
+                if (!receipt || response?.status !== 'solved' || calls.length !== 1 || calls[0].handler !== tool ||
                     calls[0].operation !== receipt.operation || stableKey(calls[0].args.input) !== stableKey(pending.input) ||
                     row?.tool !== tool || !row.complete || row.status !== 'ok' ||
                     stableKey(row.value) !== stableKey(receipt.value))
