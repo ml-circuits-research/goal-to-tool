@@ -7,6 +7,7 @@ import {catalogFactPolicies} from '../skills/catalog-read/sources.mjs';
 const parts = {
     consumerText: ['skills/agenda-routing/consumer.sop'],
     catalogReadText: catalogFactPolicies.map(name=>'skills/catalog-read/'+name),
+    catalogAttestationText: ['skills/catalog-read/attested-goals.sop'],
     catalogGoalText: ['skills/catalog-read/native-goals.sop'],
     catalogContinuationRoutingText: ['skills/catalog-read/continuation-routing.sop'],
     catalogReferenceGrammarText: ['skills/source-dialogue-grammar/grammar/pronouns.sop','skills/catalog-read/reference-forms.sop'],

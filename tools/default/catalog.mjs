@@ -61,8 +61,10 @@ export function buildToolCatalog(definitions){
   for(const field of def.inputFields)row(id+'_field_'+safe(field.name),'type.field',{of:ref(id+'_input_type'),name:field.name,datatype:field.datatype,required:field.required!==false,...(field.description?{description:field.description}:{})});
   row(id,'tool.spec',{name:def.name,handler:def.name,kind,cost:def.cost??1,retries:0,idempotent:kind!=='write'||def.idempotent!==false,description:def.description});
   row(id+'_input','tool.param',{tool:ref(id),name:'input',variable:variable('input'),datatype:inputType,required:true});
+  const inputParameters=new Set(['input']);
   for(const parameter of def.parameters??[]){
-   if(!/^[A-Za-z][A-Za-z0-9_]*$/u.test(parameter.name)||parameter.name==='input')throw Error('Invalid contract parameter '+def.name);
+   if(!/^[A-Za-z][A-Za-z0-9_]*$/u.test(parameter.name)||inputParameters.has(parameter.name))throw Error('Invalid contract parameter '+def.name);
+   inputParameters.add(parameter.name);
    row(id+'_parameter_'+parameter.name,'tool.param',{tool:ref(id),name:parameter.name,variable:variable(parameter.name),
     datatype:parameter.datatype,required:true});
   }
@@ -76,11 +78,16 @@ export function buildToolCatalog(definitions){
   }
   const typedNeeds=def.prerequisites??[];
   for(const [index,need]of typedNeeds.entries()){
+   const roles=Object.entries(need.parameters??{});
    if(!/^[A-Za-z_][A-Za-z0-9_]*$/u.test(need.as)||typeof need.concept!=='string'||
-      typeof need.inputRole!=='string'||typeof need.valueRole!=='string')throw Error('Invalid typed prerequisite '+def.name);
+      typeof need.inputRole!=='string'||typeof need.valueRole!=='string'||need.inputRole===need.valueRole||
+      roles.some(([role,parameter])=>role===need.inputRole||role===need.valueRole||!inputParameters.has(parameter)))
+    throw Error('Invalid typed prerequisite '+def.name);
    const port='evidence_'+need.as, pattern=id+'_typed_need_'+index;
    row(id+'_'+port,'tool.param',{tool:ref(id),name:port,variable:variable(port),datatype:'Record',required:true});
-   row(pattern,'kb.pattern',{concept:need.concept,[need.inputRole]:variable('input'),[need.valueRole]:variable(port)});
+   row(pattern,'kb.pattern',{concept:need.concept,
+    ...Object.fromEntries(roles.map(([role,name])=>[role,variable(name)])),
+    [need.inputRole]:variable('input'),[need.valueRole]:variable(port)});
    row(pattern+'_uses','tool.need',{tool:ref(id),order:deps.length+index+1,pattern:ref(pattern)});
   }
   const direct=def.resultMode==='sop';

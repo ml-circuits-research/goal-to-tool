@@ -4,7 +4,8 @@ import {cognitiveRequest} from '../../tools/default/catalog.mjs';
 import {result} from '../../tools/default/reasoning-common.mjs';
 import {readFactualQuery} from '../factual/index.mjs';
 import {focusedCatalogRequest,namedCatalogIntent,namedCatalogRequest} from './native-focus.mjs';
-import {createCatalogContext,createFocusedCatalogProjection} from './continuation.mjs';
+import {createAttestedCatalogProjection,createCatalogContext,createFocusedCatalogProjection} from './continuation.mjs';
+import {attestedCatalogRequest} from './attested-tools.mjs';
 import {catalogName} from './store.mjs';
 import {normalizeKey} from '../factual/keys.mjs';
 
@@ -52,7 +53,7 @@ function catalogPolicy(source) {
             !frame.demand_concept||!['quantity','property'].includes(frame.demand_role)||!frame.value))
         throw TypeError('Invalid declared catalog semantic frame');
 
-    const project=(sop,text,{reference}={})=>{
+    const project=(sop,text,{reference,openRole}={})=>{
         if(typeof sop!=='string'||sop.length>8192||typeof text!=='string'||text.length>600||
             !text.trim().endsWith('?')||rejectedSurface.test(text)||/[;!?]\s*\S/u.test(text.trim())||
             !/\b(?:what|which|where|when|whose|how many)\b/iu.test(text))return null;
@@ -63,8 +64,8 @@ function catalogPolicy(source) {
         const stated=words(text);
         const contains=value=>Boolean(words(value))&&(' '+stated+' ').includes(' '+words(value)+' ');
         const mentionedEntity=entity=>contains(entity)||reference&&normalizeKey(reference)===normalizeKey(entity);
-        const literal=readFactualQuery(sop);
-        if(literal&&mentionedEntity(literal.entity)) {
+        const literal=readFactualQuery(sop,{openRole});
+        if(literal&&(openRole||mentionedEntity(literal.entity))) {
             const seen=new Set();
             for(const key of [literal.attribute,literal.alternativeAttribute])for(const field of aliases.get(key)??[]) {
                 if(seen.has(field.id.$ref)||!contains(key))continue;
@@ -94,15 +95,25 @@ function catalogPolicy(source) {
                     demand.attrs.concept!==frame.demand_concept||demand.attrs[frame.demand_role]!==frame.value)continue;
                 used.add(demand.id);
             }
+            if(openRole&&frame.entity!==openRole)continue;
             const bound=event.attrs[frame.entity];
             const node=byId.get(bound?.$ref);
             let entity;
-            if(node?.type==='semantic-goal.query'&&only(node,['concept','name'])) {
+            if(node?.type==='semantic-goal.query'&&only(node,['concept','name','animacy','quantity'])) {
                 const names=list(node.attrs.name);
-                entity=names.length?names.join(' '):node.attrs.concept;
-                used.add(node.id);
+                const profile=profiles.get(attributes.get(frame.attribute.$ref).profile.$ref);
+                if((node.attrs.quantity!==undefined&&(!names.length||node.attrs.quantity!==1))||
+                    (node.attrs.animacy!==undefined&&(!names.length||node.attrs.animacy!==profile.subject_kind))) {
+                    if(!openRole)continue;
+                } else {
+                    entity=names.length?names.join(' '):node.attrs.concept;
+                    used.add(node.id);
+                }
             } else if(typeof bound==='string'&&bound!=='user'&&bound!=='assistant')entity=bound;
-            if(!entity||!marker(entity)||!mentionedEntity(entity)||used.size!==checked.wires.length)continue;
+            const openOwner=openRole&&node?.type==='semantic-goal.query'&&
+                only(node,['quantity','animacy'])&&node.attrs.quantity===1;
+            if(openOwner)used.add(node.id);
+            if((openRole?!openOwner:!entity||!marker(entity)||!mentionedEntity(entity))||used.size!==checked.wires.length)continue;
             candidate.push({entity,scope,field:attributes.get(frame.attribute.$ref)});
         }
         const options=new Map(candidate.map(row=>[JSON.stringify([normalizeKey(row.entity),row.scope,row.field.id.$ref]),row]));
@@ -119,11 +130,48 @@ export const compileCatalogRead=source=>catalogPolicy(source).project;
 export function createCatalogFactReader({source,open,referenceGrammar}) {
     const {project,profiles,attributes}=catalogPolicy(source);
     let currentTurn=0;
+    const attest=referenceGrammar&&createAttestedCatalogProjection({project,referenceGrammar});
     const context=referenceGrammar ? createCatalogContext({project,referenceGrammar}) : undefined;
     return {
         project,
         context,
         lowerFocused:referenceGrammar&&createFocusedCatalogProjection({project,referenceGrammar,request:focusedCatalogRequest,attributes}),
+        lowerAttested(sop,{text,syntax,turn}={}) {
+            if(!Number.isSafeInteger(turn)||turn<2)return null;
+            const input={sop,text,syntax:Array.isArray(syntax)?syntax.join('\n'):syntax??'',turn};
+            const demand=attest?.read(sop,input);
+            return demand?{requestText:attestedCatalogRequest(input,demand),evidence:{
+                originalSemanticGoal:sop,attestedDemand:{field:demand.field,role:demand.role,turn}
+            }}:null;
+        },
+        bindAttested(input,attestation,field) {
+            if(input.turn!==currentTurn)return null;
+            const demand=attest?.read(input.sop,input);
+            if(!demand||demand.field!==field)return null;
+            const proposal=attest.propose(input.sop,{...input,role:demand.role,kind:demand.kind,mentions:[attestation]});
+            if(proposal.status!=='proposed')return null;
+            const request=project(proposal.sop,input.text,{reference:attestation.name});
+            return request&&request.profile.name===demand.profile&&request.attribute===field&&
+                catalogName(request.entity)===attestation.lookup?{...request,recovery:{
+                    epistemic:'hypothesis',original:proposal.original,proposed:proposal.sop,evidence:proposal.evidence
+                }}:null;
+        },
+        async readAttested(request,{signal}={}) {
+            if(!request||request.scope)return null;
+            const {entity,attribute,profile}=request;
+            const database=await open(profile.name);
+            if(!database)return null;
+            const read=await database.lookup({entity,attribute},{signal});
+            if(read.status==='ambiguous') {
+                const question='Which record for “'+entity+'” should I use? Please name the subject with a distinguishing detail.';
+                return result({reason:'ambiguous-attested-source',question,
+                    citations:read.candidates.map(candidate=>candidate.citation)},question,
+                    {status:'invalid',epistemic:'summary'});
+            }
+            if(read.status!=='ok'||read.values.length!==1)return null;
+            const observed=citedCatalogResult(read,{...request,turn:currentTurn});
+            return {...observed,value:{...observed.value,recovery:request.recovery}};
+        },
         beginTurn(turn) {if(Number.isSafeInteger(turn)&&turn>currentTurn)currentTurn=turn;},
         lower(sop,{text,syntax,native=false}={}) {
             const projected=project(sop,text);

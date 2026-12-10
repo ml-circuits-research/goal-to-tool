@@ -4,6 +4,7 @@ import {cognitiveResult} from '../../tools/default/catalog.mjs';
 import {field,result} from '../../tools/default/reasoning-common.mjs';
 import {matchRecord,stableKey,unboxData} from '../../lib/terms.mjs';
 import {catalogName} from './store.mjs';
+import {attestedProperty} from './attested-tools.mjs';
 import {sourceRecordFacts} from './facts.mjs';
 import {propertyEffect,propertyObservation,verifiedProperty as accepted} from './property-evidence.mjs';
 
@@ -66,7 +67,8 @@ export function focusedCatalogRequest({name,attribute,profile,turn,previousField
 
 export function declareFocusedCatalog(compiled,source=compiled.catalogGoalText) {
     if(!source)return compiled;
-    const rows=[...parseSop(compiled.catalogText).wires,...parseSop(source).wires];
+    const rows=[...parseSop(compiled.catalogText).wires,...parseSop(source).wires,
+        ...parseSop(compiled.catalogAttestationText??'').wires];
     return {...compiled,catalogGoalText:source,catalogText:serializeCircuit(rows)};
 }
 
@@ -76,7 +78,7 @@ export function readCatalogGoalResult(response) {
     if(response?.status!=='solved'||!run?.history) return null;
     const root=run.assessments?.at(-1)?.objective?.trace?.find(row=>
         row.kind==='want'&&row.parent==='task'&&row.state==='supported'&&
-        [accepted,'source-field'].includes(row.concept)&&row.support?.length===1);
+        [accepted,'source-field',attestedProperty].includes(row.concept)&&row.support?.length===1);
     if(!root)return null;
     const item=run.history.find(row=>row.active&&row.id===root.support[0]);
     if(!item||!root.pattern||!matchRecord(root.pattern,item.fact,new Map()))return null;

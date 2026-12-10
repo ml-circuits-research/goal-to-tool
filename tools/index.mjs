@@ -29,5 +29,8 @@ export {selectedPassagePlan,selectedVerifier} from '../skills/agenda-routing/sup
 
 export {groundSchemaVocabulary,schemaVocabularyTool,schemaVocabularyIntent} from '../skills/schema-vocabulary/index.mjs';
 
+export {serializeNativeFacts as sourceMentionFacts} from '../lib/native-facts.mjs';
+export {sourceAttestationWindow} from '../skills/catalog-read/attested-tools.mjs';
+export {collectSourceMentions,mentionScope} from '../skills/catalog-read/source-attestation.mjs';
 export {createCatalogFactReader} from '../skills/catalog-read/index.mjs';
 export {retainedCatalogTools} from '../skills/catalog-read/continuation.mjs';

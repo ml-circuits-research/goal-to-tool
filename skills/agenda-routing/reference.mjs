@@ -1,4 +1,6 @@
 import {declareFocusedCatalog,focusedCatalogTool,namedCatalogTool,readCatalogGoalResult} from '../catalog-read/native-focus.mjs';
+import {attestedPassageTools} from '../catalog-read/attested-passage.mjs';
+import {attestedCatalogTool} from '../catalog-read/attested-tools.mjs';
 import {passagePropertyTools} from '../catalog-read/passage-property.mjs';
 import {sourceRecordFacts} from '../catalog-read/facts.mjs';
 import {semanticTool} from '../../tools/default/semantic-tool.mjs';
@@ -226,6 +228,7 @@ export function prepareReferenceIntents(definitions,source,base) {
     const hasSelectedSpan = declarations.some(row => row.type === 'routing.need' && row.tool === selectedVerifier);
     const all = [...definitions,factualAdapter,worldIntentTool,passageAdapter,...relationalIntentTools,...providers,
         ...(base?.catalogGoalText ? [focusedCatalogTool,namedCatalogTool,...passagePropertyTools] : []),
+        ...(base?.catalogAttestationText ? [attestedCatalogTool,...attestedPassageTools] : []),
         ...(hasSelectedSpan ? selectedPassageTools : [])].map(semanticTool);
     const generated = buildToolCatalog(all);
     const combined = {...generated,...base};

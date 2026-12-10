@@ -1,4 +1,5 @@
 import {parseSop} from '../../lib/sop.mjs';
+import {readYearSpan} from '../catalog-read/date-span.mjs';
 import {passageRelationText} from './relation-asset.generated.mjs';
 
 const array = value=>value===undefined?[]:Array.isArray(value)?value:[value];
@@ -31,7 +32,7 @@ const nativeFields=new Set(relationRows.map(row=>row.field).filter(Boolean));
 export const hasNativePassageFieldSupport=field=>nativeFields.has(field);
 const concepts = new Set(standardRelations.flatMap(row=>row.concept));
 const valueTypes={
-  year:/^(?:[1-9][0-9]{2,3})(?:\s+(?:BCE|BC|CE|AD))?$/u,
+  year:{test:value=>Boolean(readYearSpan(value))},
   number:/^(?:0|[1-9][0-9]*|[1-9][0-9]{0,2}(?:,[0-9]{3})+)$/u,
   place:{test(value) {
     const parts=value.split(/,\s+/u);
@@ -111,7 +112,8 @@ function witnesses(passage,{start,end},title,relations) {
       // A simple article lead can name its subject before a copular description.
       const declared = title && new RegExp('^'+quote(title)+'\\s+(?:is|was)\\s+[^.,;:()]{1,100}\\s$','iu').test(subject) &&
         !/\b(?:and|or|but|who|which|that|whose|if|when|while|after|before|not|never|said|claims?|about|by)\b/iu.test(subject.slice(title.length));
-      const direct = row.field && properSubject.test(subject.trim()) ? subject.trim():null;
+      const sentenceStart=subject.split(/(?<=[.!?])\s+/u).at(-1)?.trim()??'';
+      const direct=row.field&&properSubject.test(sentenceStart)?sentenceStart:null;
       matches.push({row,owner:ownerBefore(subject)||direct||(declared?title:null),negative:denied||tentative.test(subject)});
     }
     if (after) {

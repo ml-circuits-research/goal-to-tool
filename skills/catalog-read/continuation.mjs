@@ -4,6 +4,7 @@ import {parseSop,serializeCircuit} from '../../lib/sop.mjs';
 import {cognitiveRequest} from '../../tools/default/catalog.mjs';
 import {field,result} from '../../tools/default/reasoning-common.mjs';
 import {catalogName} from './store.mjs';
+import {compileReferenceForms,createSemanticReferenceRecovery,grammarRoles,sameName} from '../semantic-reference-recovery/index.mjs';
 import {readFactualQuery} from '../factual/index.mjs';
 import {normalizeKey} from '../factual/keys.mjs';
 import {emitSemantic} from '../../lib/values.mjs';
@@ -25,30 +26,6 @@ const eq=(a,b)=>typeof a==='string'&&typeof b==='string'&&catalogName(a)===catal
 const slots=(wire,names)=>Object.keys(wire).every(key=>key==='id'||key==='type'||names.includes(key));
 const query=wire=>wire?.type==='semantic-goal.query';
 const roles=['agent','theme','possessor','location'];
-function compileReferenceForms(source) {
-    const forms=new Map();
-    for(const row of parseSop(source).wires) {
-        if(row.type!=='w.lang.en.pron'||row.person!==3&&!list(row.case).includes('demonstrative'))continue;
-        if(typeof row.text!=='string'||!/^[a-z]+$/u.test(row.text)||forms.has(row.text))
-            throw TypeError('Invalid declared English reference form');
-        forms.set(row.text,{roles:list(row.case),gender:row.gender,number:row.number,refers:list(row.refers)});
-    }
-    return forms;
-}
-function grammarRoles(marker,entry,syntax) {
-    const options=entry.roles;
-    if(options.includes('demonstrative'))return roles;
-    const possessive=options.includes('possessive');
-    if(!possessive)return options.includes('subject')?['agent','theme']:['theme'];
-    if(options.length===1)return ['possessor'];
-    // A form such as 'her' is a determiner only when the upstream syntax says so.
-    const {wires}=parseSop(syntax);
-    const uses=wires.filter(row=>row.type==='syntax.nominal'&&
-       [...list(row.dependent),...list(row.determiner),row.head].some(term=>eq(term,marker)));
-    if(uses.length!==1)return [];
-    return eq(uses[0].head,marker)?['theme']:['possessor'];
-}
-
 function collect(wire,index,seen=new Set()) {
     if(!wire||seen.has(wire.id.$ref))return seen;
     seen.add(wire.id.$ref);
@@ -242,4 +219,21 @@ export function createFocusedCatalogProjection({project,referenceGrammar,request
             evidence:{originalSemanticGoal:sop,catalogFocus:{owner:picked.entity,field:picked.attribute,requiredTurn:turn-1,
                 ...(previousField&&{previousField})}}};
     };
+}
+
+export function createAttestedCatalogProjection({project,referenceGrammar}) {
+    const recovery=createSemanticReferenceRecovery(referenceGrammar);
+    function read(sop,{text,syntax,mode}={}) {
+        const inspected=recovery.inspect(sop,{text,syntax,mode});
+        if(inspected.status!=='reference')return null;
+        const candidates=inspected.references.flatMap(reference=>{
+            const {role,knownName}=reference;
+            const projected=project(sop,text,knownName?{reference:knownName}:{openRole:role});
+            if(!projected||projected.scope||knownName&&!sameName(projected.entity,knownName)||
+                !reference.kinds.includes(projected.profile.subject_kind))return [];
+            return [{role,field:projected.attribute,profile:projected.profile.name,kind:projected.profile.subject_kind}];
+        });
+        return candidates.length===1?candidates[0]:null;
+    }
+    return {read,propose:recovery.propose};
 }

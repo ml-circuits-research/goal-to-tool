@@ -1,0 +1,20 @@
+@attestation_eligible fact.spec concept="eligible-source-attestation" mode="derived"
+@attestation_eligible_scope fact.slot fact=$attestation_eligible role="scope" datatype="string" required=true
+@attestation_eligible_turn fact.slot fact=$attestation_eligible role="turn" datatype="integer" required=true
+@attestation_eligible_record fact.slot fact=$attestation_eligible role="attestation" datatype="Record" required=true
+@attestation_binding query.binding concept="eligible-source-attestation" role="attestation"
+@attestation_turn query.role concept="eligible-source-attestation" semantic="time" field="turn"
+@attestation_scope query.role concept="eligible-source-attestation" semantic="source" field="scope"
+@attestation_window_pattern kb.pattern concept="public-reference-window" scope=?scope turn=?turn first=?first last=?last
+@attestation_original_pattern kb.pattern concept="attested-source-mention" scope=?scope turn=?observed attestation=?attestation
+@attestation_eligible_pattern kb.pattern concept="eligible-source-attestation" scope=?scope turn=?turn attestation=?attestation
+@attestation_gate rule.spec name="recent_public_source_candidates"
+@attestation_gate_window rule.when rule=$attestation_gate order=1 pattern=$attestation_window_pattern
+@attestation_gate_mention rule.when rule=$attestation_gate order=2 pattern=$attestation_original_pattern
+@attestation_gate_old rule.guard rule=$attestation_gate order=1 operator="ge" left=?observed right=?first
+@attestation_gate_new rule.guard rule=$attestation_gate order=2 operator="le" left=?observed right=?last
+@attestation_gate_output rule.then rule=$attestation_gate pattern=$attestation_eligible_pattern
+@attestation_summary query.binding concept="attested-source-property" role="summary"
+@attestation_intent goal.intent concept="answer.attested-source-field" description="Seek an independently verified public source field for an earlier explicit user mention."
+@attestation_target kb.pattern concept="attested-source-property" input=?theme attestation=?source field=?property
+@attestation_want goal.want intent=$attestation_intent pattern=$attestation_target order=1

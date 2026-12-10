@@ -22,6 +22,7 @@ export const conversationSopFiles = Object.freeze([
         ['consumerText', 'consumer.sop'],
         ['workspaceReadText', 'workspace-read.sop'],
         ['catalogReadText', 'catalog-read.sop'],
+        ['catalogAttestationText', 'catalog-attested-goals.sop'],
         ['catalogGoalText', 'catalog-native-goals.sop'],
         ['catalogContinuationRoutingText', 'catalog-continuation-routing.sop'],
         ['catalogReferenceGrammarText', 'catalog-reference-grammar.sop'],

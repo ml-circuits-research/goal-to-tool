@@ -51,3 +51,46 @@ test('the same checked property goal chooses a verified stateless alternative af
         assert.equal(property.textValue,wanted);
     }
 });
+
+test('an explicit article alias and exact calendar date support a year with original day precision',async()=>{
+    const source=await readFile(new URL('pantheon.sop',import.meta.url),'utf8');
+    const goals=await readFile(new URL('native-goals.sop',import.meta.url),'utf8');
+    const definitions=[namedCatalogTool,...passagePropertyTools].map(semanticTool);
+    const compiled=declareFocusedCatalog(buildToolCatalog(definitions),goals);
+    const title='Mary Calder';
+    const dateQuestion='When was Mina Calder born?';
+    const yearQuestion='What year was Mina Calder born?';
+    const goal=sop.replace('location=asked','time=asked');
+    for (const [statement,date,verified,question=dateQuestion] of [
+        [title+', also known as Mina Calder, was a painter. ', '29 February 1904',true],
+        [title+', also known as Mina Calder, was a painter. ', '29 February 1904',true,yearQuestion],
+        [title+' mentioned Mina Calder. ', '29 February 1904',false],
+        [title+', also known as Mina Calder, was a painter. ', '29 February 1905',false],
+    ]) {
+        const passage={id:'article-118',title,url:'https://example.org/people/118',
+            source:'public reference',sourceRevision:'r1',text:statement+title+' was born on '+date+'.'};
+        const catalogFacts=createCatalogFactReader({source,open:()=>({lookup:()=>({status:'not-found'})})});
+        const pipeline=createThinkingSession({definitions,compiled,context:{catalogFacts,
+            passageSearch:async()=>({async search(){return {passages:[passage],complete:true};}}),
+            passageQA:async()=>({async answer(){
+                const start=passage.text.indexOf(date);
+                return {status:'answered',answer:date,confidence:1,
+                    evidence:{passageId:passage.id,start,end:start+date.length}};
+            }})}});
+        const reply=await pipeline.submitText(catalogFacts.lower(goal,{text:question,native:true}));
+        const property=reply.result.facts.find(fact=>fact.concept==='verified-source-property');
+        assert.equal(reply.status==='solved',verified,reply.cnlText);
+        assert.equal(Boolean(property),verified);
+        if(!verified)continue;
+        assert.equal(property.numericValue,1904);
+        assert.equal(property.entity,person);
+        assert.equal(property.selector.$data.precision,'day');
+        assert.equal(property.selector.$data.identity.kind,'explicit-alias');
+        assert.equal(property.selector.$data.identity.quote,title+', also known as Mina Calder');
+        const receipt=readCatalogGoalResult(reply);
+        assert.equal(receipt.value.answer,date);
+        assert.equal(receipt.summary,question===yearQuestion?'1904':date);
+        const cited=receipt.value.citations[0];
+        assert.equal(cited.text.slice(cited.start,cited.end),date);
+    }
+});
