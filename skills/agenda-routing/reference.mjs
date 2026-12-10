@@ -1,0 +1,133 @@
+import {buildToolCatalog,cognitiveRequest,cognitiveResult} from '../../tools/default/catalog.mjs';
+import {field,result} from '../../tools/default/reasoning-common.mjs';
+import {checkSemanticGoal} from '../../lib/semantic-goal.mjs';
+import {readFactualQuery,factualTools} from '../factual/index.mjs';
+import {publicQuestion,verifyTool} from '../evidence-qa/ground.mjs';
+import {evidenceTools} from '../evidence-qa/index.mjs';
+import {installIntentRoles} from './catalog.mjs';
+import {parseSop,serializeCircuit} from '../../lib/sop.mjs';
+import {stableKey,unboxData} from '../../lib/terms.mjs';
+import {groundRelationalProof} from '../relational-proof/index.mjs';
+import {groundWorldCatalogFact,worldCatalogTools} from '../world-catalog/index.mjs';
+
+const first = 'knowledge.relational.first';
+const last = 'knowledge.relational.finish';
+const standaloneFields = [field('sop','string'),field('text','string'),field('syntax','string')];
+const requestFields = [field('entity','string'),field('attributes','Strings')];
+const stop = (reason, status = 'not-found') => result({reason},'The source chain is unresolved.', {status, epistemic:'summary'});
+const lookup = worldCatalogTools[0].run;
+const sourced = row => row?.id && typeof row.url === 'string' && row.url.startsWith('https://');
+const values = found => [...new Set(found.value.values.map(row=>row.value))];
+
+const worldIntentTool = {
+    name:'knowledge.resolve-catalog-property',kind:'read',family:'knowledge',
+    description:'Resolve one standalone property in the typed world catalog.',
+    inputFields:standaloneFields,
+    async run(input,context) {
+        const {worldCatalog,signal}=context;
+        if (!worldCatalog?.lookup) return stop('catalog-unavailable','invalid');
+        let observed;
+        const plan = await groundWorldCatalogFact(input.sop,{
+            text:input.text,syntax:[input.syntax],signal,
+            store:{async lookup(selector, options) {
+                return observed = await worldCatalog.lookup(selector,{maxBytes:40_000,...options});
+            }},
+        });
+        if (plan.status === 'needs_input')
+            return result({reason:'ambiguous',question:plan.question,...(plan.choices && {choices:plan.choices})},
+                plan.question,{status:'invalid',epistemic:'summary'});
+        if (plan.status !== 'grounded')
+            return observed && !['not-found','ok'].includes(observed.status) ? stop(observed.status,'invalid') :
+                stop('catalog-property-not-found');
+        const shown = [...new Set(observed.values.map(row=>row.value))].join(', ');
+        return result(observed,'The catalog records ' + shown + ' for ' + observed.entity.name +
+            ' (' + observed.attribute.replaceAll('_', ' ') + ').',{epistemic:'observed',evidence:observed.citations});
+    },
+};
+
+export const relationalIntentTools = [
+    {name:first,kind:'read',family:'knowledge',description:'Observe the unique typed intermediate of the requested property path.',
+        inputFields:requestFields,
+        async run(input,context) {
+            if (input.attributes.length !== 2) return stop('invalid-length','invalid');
+            const found = await lookup({entity:input.entity,attribute:input.attributes[0],maxBytes:40_000},context);
+            if (found.status !== 'ok') return found;
+            const distinct = values(found);
+            const types = [...new Set(found.value.targetTypes ?? [])];
+            if (distinct.length !== 1 || typeof distinct[0] !== 'string' || !distinct[0].trim() ||
+                types.length !== 1 || !found.value.values.every(sourced)) return stop('ambiguous-intermediate');
+            return result({entity:distinct[0],type:types[0],citations:found.value.citations},
+                'Observed one catalog-linked entity with its declared type.',
+                {epistemic:'observed',evidence:found.value.citations});
+        }},
+    {name:last,kind:'read',family:'knowledge',description:'Observe the requested property for the verified linked entity.',
+        inputFields:requestFields,dependencies:[{tool:first,as:'link'}],
+        async run(input,context) {
+            const link = context.evidence?.link;
+            if (!link?.entity || !link.type || !link.citations?.every(sourced)) return stop('missing-observed-binding','invalid');
+            const next = await lookup({entity:link.entity,type:link.type,attribute:input.attributes[1],maxBytes:40_000},context);
+            if (next.status !== 'ok') return result({...next.value,citations:link.citations},next.summary,
+                {status:next.status,epistemic:next.epistemic,evidence:link.citations});
+            if (!next.value.values.every(sourced)) return stop('uncited-observation');
+            const citations = [...link.citations,...next.value.citations];
+            const terminal = values(next);
+            return result({values:terminal,citations},'The cited records give ' + terminal.join(', ') + '.',
+                {epistemic:'observed',evidence:citations});
+        }},
+];
+
+/** Lower only the fully qualified query into a symbolic intent. No provider is chosen here. */
+export function lowerReferenceIntent(sop,{text,syntax,wholeQuestion}={}) {
+    if (!wholeQuestion || typeof sop !== 'string' || sop.length > 8192 || !checkSemanticGoal(sop).ok ||
+        typeof text !== 'string' || typeof syntax !== 'string') return null;
+    const composition = groundRelationalProof(sop,{text});
+    if (composition.status === 'grounded' && composition.input.attributes.length === 2)
+        return cognitiveRequest('answer.composed-property', composition.input);
+    if (!readFactualQuery(sop) || !publicQuestion({sop,text,syntax})) return null;
+    return cognitiveRequest('answer.source-question',{sop,text,syntax});
+}
+
+const factualAdapter = {
+    ...factualTools[0], name:'knowledge.intent.lookup-fact',
+    async run(input,context) {
+        const observed = await factualTools[0].run(input,context);
+        return observed.status === 'not-found' && observed.value?.reason === 'ambiguous' ?
+            {...observed,status:'invalid'} : observed;
+    },
+};
+const passageAdapter = {...evidenceTools.find(tool => tool.name === verifyTool),
+    name:'knowledge.intent.verify-passage-answer'};
+
+export function prepareReferenceIntents(definitions,source,base) {
+    const all = [...definitions,factualAdapter,worldIntentTool,passageAdapter,...relationalIntentTools];
+    const generated = buildToolCatalog(all);
+    const combined = {...generated,...base};
+    if (base) for (const key of ['catalogText','bindingText','interpretationText','knowledgeText','manifestText']) {
+        const original = parseSop(base[key]).wires;
+        const ids = new Set(original.map(wire => wire.id.$ref));
+        const added = parseSop(generated[key]).wires.filter(wire => !ids.has(wire.id.$ref));
+        combined[key] = serializeCircuit([...original,...added]);
+    }
+    return {definitions:all, compiled:installIntentRoles(combined,source)};
+}
+
+export function readReferenceIntentResult(response) {
+    if (response?.status !== 'solved') return null;
+    const answer = response.result?.facts?.findLast(fact => fact.concept === 'intent-result');
+    if (!answer || !response.result.calls.some(call => call.tool === answer.tool &&
+        stableKey(call.args.input) === stableKey(unboxData(answer.input)))) return null;
+    const observation = cognitiveResult(response.result,answer.tool);
+    return observation?.status === 'ok' && observation.complete &&
+        stableKey(observation.value) === stableKey(unboxData(answer.value)) ? observation : null;
+}
+
+export function readReferenceIntentStop(response) {
+    const tool = response?.result?.calls?.at(-1)?.tool;
+    const receipt = tool && cognitiveResult(response.result,tool);
+    return receipt && receipt.status !== 'ok' ? receipt : null;
+}
+
+// Passage-reference retention uses the verifier's original semantic effect.
+export function referenceObservationForDialogue(observation) {
+    return observation?.tool === passageAdapter.name ? {...observation,tool:verifyTool} : observation;
+}

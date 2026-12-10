@@ -13,6 +13,7 @@ import { buildFactualKnowledge } from '../skills/factual/build.mjs';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const dist = new URL('../dist/', import.meta.url);
 await mkdir(dist, { recursive: true });
+await copyFile(new URL('../skills/agenda-routing/policy.sop', import.meta.url), new URL('routing.sop', dist));
 const bundle = await build({
     absWorkingDir: root,
     entryPoints: { runtime: 'lib/index.mjs', tools: 'tools/index.mjs', knowledge: 'knowledge/browser.mjs' },

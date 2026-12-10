@@ -21,3 +21,4 @@ export {groundWorldFact, loadWorldFactsZip} from '../skills/world-facts/index.mj
 export {clarifySemanticReading} from '../skills/clarification/index.mjs';
 export {groundProofQuery, loadProofExampleZip, loadProofWorkspace} from '../skills/proof-query/index.mjs';
 export {createRelationalCursor, groundRelationalProof} from '../skills/relational-proof/index.mjs';
+export {lowerReferenceIntent,prepareReferenceIntents,readReferenceIntentResult,readReferenceIntentStop,referenceObservationForDialogue} from '../skills/agenda-routing/reference.mjs';
