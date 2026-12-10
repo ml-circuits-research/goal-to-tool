@@ -1,3 +1,4 @@
+import {createHash} from 'node:crypto';
 import {random, solveCandidates} from '../../lib/intuition/dataset.mjs';
 
 const partitions = {
@@ -52,7 +53,10 @@ function shortestObserved(goal, pool) {
 function createProblem(kind, motif, seed, split) {
   const rng = random(seed);
   const integer = limit => Math.floor(rng() * limit);
-  const token = () => (integer(2 ** 32).toString(36) + '_' + integer(2 ** 32).toString(36));
+  let serial = 0;
+  const token = () => createHash('sha256')
+    .update(`intuition-graph/1/${seed}/${serial++}/${integer(2 ** 32)}/${integer(2 ** 32)}`)
+    .digest('hex').slice(0,20);
   const atom = () => 'a' + token();
   const candidates = [];
   const add = (concept, roles) => candidates.push({id: 'p' + token(), concept, roles});

@@ -17,7 +17,7 @@ const sha = content => createHash('sha256').update(content).digest('hex');
 const dataset = Object.fromEntries(['train', 'validation', 'test'].map(split => [split, generateCorpus(split)]));
 
 function auditSplits(splits) {
-  const groups = new Set(), labels = new Set(), owners = new Map();
+  const groups = new Set(), labels = new Set(), symbols = new Set(), owners = new Map();
   const summary = {};
   for (const [split, episodes] of Object.entries(splits)) {
     const families = new Set(episodes.map(episode => episode.family));
@@ -28,9 +28,16 @@ function auditSplits(splits) {
     for (const episode of episodes) {
       if (groups.has(episode.group)) throw Error('Duplicate problem group');
       groups.add(episode.group);
+      const identifiers = new Set();
       for (const candidate of episode.candidates) {
         if (labels.has(candidate.id)) throw Error('Repeated candidate ID across groups');
         labels.add(candidate.id);
+        for (const key of ['atom','head','from','to']) if (candidate.roles[key]) identifiers.add(candidate.roles[key]);
+        for (const name of candidate.roles.body ?? []) identifiers.add(name);
+      }
+      for (const name of identifiers) {
+        if (symbols.has(name)) throw Error('Repeated entity ID across groups');
+        symbols.add(name);
       }
     }
     summary[split] = {
@@ -135,12 +142,13 @@ const methods = [
   ['local','local',local.model], ['graph','graph',graph.model],
 ];
 const oldTest = generateIntuitionCorpusV3().filter(episode => episode.split === 'test');
-const negatives = dataset.test.map(counterfactual).filter(Boolean);
+const negatives = dataset.test.map(counterfactual).filter(Boolean).map(episode => ({...episode,labels:[]}));
 const results = {};
 for (const [name,method,model] of methods) {
   const fresh = evaluate(dataset.test,method,model);
   const prior = evaluate(oldTest,method,model);
   const negative = evaluate(negatives,method,model);
+  if (budgets.some(k => negative.all[k].solved !== 0)) throw Error('Unexpected verifier acceptance of an unsolved counterfactual');
   results[name] = {fresh,prior,negative};
   process.stderr.write(name + ': fresh @12=' + fresh.all[12].solved + ', v3 @12=' + prior.all[12].solved + '\n');
 }
