@@ -7,6 +7,7 @@ import {pathToFileURL} from 'node:url';
 
 const [goalPath,outPath,fixture] = process.argv.slice(2);
 const presentEvidence = process.env.PRESENT_EVIDENCE === '1';
+const printFailures = presentEvidence && process.env.PRESENT_FAILURES === '1';
 if (!goalPath || !outPath || !fixture) throw Error('Pass goal-to-tool checkout and a new output JSON path.');
 const goal = pathToFileURL(resolve(goalPath)+'/');
 const get = path => import(new URL(path,goal));
@@ -23,10 +24,13 @@ const [thinking,dialogue,contracts,simFile,simWorkspace,availability,defaults,ro
 ]);
 const catalogs = {fs:await read('catalog/tools.sop'),activation:await read('examples/workspace/catalog.sop'),
     availability:await read('examples/availability/catalog.sop')};
+const failureProfiles = printFailures ? {fs:await read('catalog/failure-presentation.sop'),
+    availability:await read('examples/availability/failure-presentation.sop')} : {};
 const availabilityAdapter=await availability.registerAvailabilityTools(contracts.loadCatalog(catalogs.availability));
-const definitions=defaults.defaultTools.filter(tool=>['math.rational.evaluate','math.statistics.describe','question.list',
+const selectedDefinitions=defaults.defaultTools.filter(tool=>['math.rational.evaluate','math.statistics.describe','question.list',
     'task.list','task.suspend','task.progress','task.inspect','history.summarize','history.list-turns','history.get-task-status',
     'history.get-request'].includes(tool.name));
+const definitions=printFailures?selectedDefinitions:selectedDefinitions.map(({failurePresentation,...tool})=>tool);
 const shippedPolicy=(await read('catalog/default/intent-providers.sop')).split('\n');
 const providers=shippedPolicy.filter(line=>line.includes('routing.effect')&&definitions.some(tool=>line.includes('tool="'+tool.name+'"')));
 const policy=shippedPolicy.filter(line=>line.includes('routing.intent')&&providers.some(provider=>provider.includes('intent=$'+line.split(' ')[0].slice(1)+' '))).concat(providers).join('\n');
@@ -54,7 +58,7 @@ async function runMvp(item) {
     const invoke=simulation?.invoke??availabilityAdapter.invoke;
     const before=simulation?.snapshot();
     const session=dialogue.createDialogue({catalogText:catalogs[item.mvp],invoke,contextText:item.context,
-        sessionId:item.id.replaceAll('-','_'),presentEvidence,runOptions:{limits:{maxSteps:25}}});
+        sessionId:item.id.replaceAll('-','_'),presentEvidence,failurePresentationText:failureProfiles[item.mvp]??'',runOptions:{limits:{maxSteps:25}}});
     const requestText=item.request??availability.availabilityRequest(item.windows,item.duration);
     const response=await session.submit({requestText});
     const after=simulation?.snapshot();
@@ -106,6 +110,6 @@ const groups=Object.groupBy(rows,row=>row.family);
 const scoreRows=items=>({n:items.length,visible:items.filter(row=>row.visible).length,full:items.filter(row=>row.pass).length,
     outcomeReceiptState:items.filter(row=>row.success&&row.valueOK&&row.stateOK).length});
 const summary={all:scoreRows(rows),families:Object.fromEntries(Object.entries(groups).map(([key,value])=>[key,scoreRows(value)]))};
-const runtime={node:process.version,goal:rev(goalPath),fixtureSha256:sha(source),seed,presentEvidence,ms:performance.now()-start};
+const runtime={node:process.version,goal:rev(goalPath),fixtureSha256:sha(source),seed,presentEvidence,printFailures,ms:performance.now()-start};
 await writeFile(outPath,JSON.stringify({runtime,summary,rows},null,2)+'\n',{flag:'wx'});
 console.log(JSON.stringify({runtime,summary},null,2));

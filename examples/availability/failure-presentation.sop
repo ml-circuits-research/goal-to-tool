@@ -1,0 +1,1 @@
+@no_slot presentation.failure tool="availability.choose" outcome="none" message="No continuous availability window is long enough for the requested duration."
