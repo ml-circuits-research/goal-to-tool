@@ -86,6 +86,11 @@ for (const [folder, filename, schemaFile = 'schema.sop'] of [
     if (folder === 'qa-retrieval') assert.deepEqual(checkCircuit(archiveMetadata(), schema), [], 'qa.archive');
 }
 
+const catalogGoals = await readFile(new URL('../skills/catalog-read/native-goals.sop', import.meta.url), 'utf8');
+const catalogGoalWire = encodeInterchangeSop(catalogGoals, 'catalog');
+assert.deepEqual(checkCircuit(catalogGoalWire, interchange.catalog), [], 'catalog-read/native-goals.sop');
+assert.deepEqual(parseSop(decodeInterchangeSop(catalogGoalWire, 'catalog')).wires, parseSop(catalogGoals).wires);
+
 const nativeTypes = { ...nativeSchemas, ...packageSchemas };
 const carrier = new Set(['semantic-goal.info', 'semantic-goal.attachment']);
 const counts = { semanticGoal: 0, catalog: 0, knowledge: 0 };
