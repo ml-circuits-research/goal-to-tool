@@ -80,7 +80,7 @@ def group_loss(result, batch, target, sizes, kinds, left, right):
     return torch.stack(losses).mean()
 
 
-def fit(source, input_file, output, epochs, batch_size, ranking=0, resume=None):
+def fit(source, input_file, output, epochs, batch_size, ranking=0, resume=None, matched=False):
     clock = time.monotonic()
     if not torch.cuda.is_available():
         raise RuntimeError('This fitting recipe requires CUDA')
@@ -89,7 +89,7 @@ def fit(source, input_file, output, epochs, batch_size, ranking=0, resume=None):
     verified(source)
     tokenizer, encoded, labels, original_count = examples(input_file, source / 'vocab.txt')
     counts = Counter(origin for _, _, origin, _ in labels)
-    if not counts['gold'] or not counts['retrieved-negative'] or not counts['annotated-null']:
+    if not counts['gold'] or not counts['retrieved-negative'] or not (matched or counts['annotated-null']):
         raise ValueError('QA fitting requires annotated gold, annotated null, and real retrieved negatives')
     report = dict(inputRows=original_count, trainingRows=dict(counts), clipped=original_count - len(labels),
                   epochs=epochs, batchSize=batch_size, width=WIDTH, seed=SEED, learningRate=2e-5,
@@ -152,5 +152,6 @@ if __name__ == '__main__':
     parser.add_argument('--batch', type=int, default=32)
     parser.add_argument('--ranking', type=float, default=0)
     parser.add_argument('--resume', type=Path)
+    parser.add_argument('--matched', action='store_true')
     args = parser.parse_args()
-    fit(args.base, args.fitting_rows, args.output, args.epochs, args.batch, args.ranking, args.resume)
+    fit(args.base, args.fitting_rows, args.output, args.epochs, args.batch, args.ranking, args.resume, args.matched)

@@ -3,18 +3,19 @@ import {readFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 
-const [input, mode, bundle, assets, strategy, frozenThreshold] = process.argv.slice(2);
+const [input, mode, bundle, assets, strategy, frozenThreshold, expectedCount] = process.argv.slice(2);
 const modes = new Set(['calibration', 'held-out']);
 const strategies = new Set(['retrieval', 'controlled']);
 if (!input || !modes.has(mode) || !bundle || !assets || !strategies.has(strategy)) {
-    throw Error('Usage: node evaluate.mjs <evaluation.jsonl> <calibration|held-out> <reader.mjs> <asset ZIP> <retrieval|controlled> [threshold]');
+    throw Error('Usage: node evaluate.mjs <evaluation.jsonl> <calibration|held-out> <reader.mjs> <asset ZIP> <retrieval|controlled> [threshold] [expected count]');
 }
 const calibrating = mode === 'calibration';
 const threshold = frozenThreshold === undefined ? 10 : Number(frozenThreshold);
 if (!Number.isFinite(threshold)) throw Error('Invalid reader threshold');
 const allRows = (await readFile(input, 'utf8')).trim().split('\n').map(line => JSON.parse(line));
 const rows = allRows.filter(row => row.split === mode);
-if (rows.length !== 96) throw Error('Expected 96 questions for the selected panel');
+const countExpected = expectedCount === undefined ? 96 : Number(expectedCount);
+if (rows.length !== countExpected) throw Error('Unexpected question count for the selected panel');
 
 const thresholds = calibrating ? [-4, -2, 0, 2, 4, 6, 8, 10, 12, 14, 16, 18] : [threshold];
 const statistics = thresholds.map(threshold => ({

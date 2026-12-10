@@ -41,3 +41,33 @@ Use `evaluate.mjs` for both `calibration` scenarios, `retrieval` and `controlled
 Use `evaluate.mjs` in `held-out` mode to compare the frozen baseline and selected runtime. In the retrieval condition both receive the same top three lexical passages. In the controlled condition the annotated source paragraph is added at a deterministic position, including the annotation-selected page for null examples. Stage one and stage two use the same held-out cases for any reported comparisons. The normalized short-answer string is the exact-match target. Missing strings and native null annotations are scored separately. Alternative valid answers and unsupported aliases can both occur in these automatic labels.
 
 The portable build writes an ordinary `open-qa-reader.mjs` and `open-qa-reader-assets.zip`. The module has the same `openPassageQA({assets})` interface as the original reader. The ZIP includes the int8 ONNX span graph, unchanged vocabulary, WASM CPU runtime and notices. The adapted checkpoint and input corpora stay local. See [attribution](ATTRIBUTION.txt) for upstream license and source details.
+
+## First pilot results
+
+Calibration selected the group-loss continuation at margin 14. In calibration it answered none of the retrieval-only cases. With an annotated paragraph inserted, it produced eight exact matches and three wrong spans, with no null accepts. Neither trained variant produced a correct calibration answer on the retrieval-only set at any margin at or above 4.
+
+| Held-out condition | Reader | Alias-supported | Exact | Wrong with alias present | Accepted without alias | Abstained |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Retrieval only | Original MiniLM at 10 | 14/96 | 2 | 4 | 4 | 86 |
+| Retrieval only | Adapted at 14 | 14/96 | 0 | 0 | 0 | 96 |
+| Controlled | Original MiniLM at 10 | 64/96 | 10 | 19 | 2 | 65 |
+| Controlled | Adapted at 14 | 64/96 | 6 | 1 | 1 | 88 |
+
+One of the original reader's four retrieval-only accepts without an alias came from a native NQ null question. The other three came from known-answer questions whose retrieved passages lacked the annotated alias. On the controlled panel, all missing-alias cases were native nulls. The adapted reader's controlled improvement was in precision among returned spans, accompanied by a drop in exact-match coverage. Its retrieval-only result was complete abstention.
+
+The selected continuation exported to a 30,758,846-byte ZIP, SHA-256 `27891ea2deb284a249665c0b4d8045cc90a55180392d80fc8726d558f2632f20`. The normal portable Node build reproduced these results. Neither variant met the criteria for promotion. The source prose and the lexical decoys came from different corpora, which allowed source style to correlate with the training label. A separate protocol tests matched-source supervision on fresh examples.
+
+## Matched-source follow-up
+
+The follow-up used fresh article buckets and reserved 3,336 prior source articles. It assembled 600 annotated positive questions and 96 native nulls in each fresh evaluation pool. In the held-out pool, 15 positives met all three preregistered support criteria: matching normalized article title, one literal alias occurrence, and a matching question term outside the title in the same sentence. The minimum was 24. The selector also found 24 known-answer questions with absent aliases and 24 annotated null questions. The shortfall stopped the follow-up before calibration, fitting or any performance comparison. These counts measure the strict support filter over retrieved passages.
+
+The source style concern from the first pilot was measurable. All 2,386 annotated gold paragraphs had whitespace before punctuation, as did 99.2% of annotated native null paragraphs and 4.8% of retrieved Simple English decoys. The matched-source selector is available locally with the frozen thresholds and exclusions:
+
+```sh
+python prepare.py /path/to/simplified-nq-train.jsonl.gz /tmp/open-reader/matched/examples.jsonl \
+  --matched --exclude-pilot /tmp/open-reader/examples.jsonl \
+  --reserve /tmp/nq-holdout.json.gz --reserve /tmp/nq-seen.json.gz
+node matched-candidates.mjs /tmp/open-reader/matched/examples.jsonl /tmp/open-reader/matched
+```
+
+The fresh selected-example SHA-256 is `2616c00618a7111ef1d554c4760bf06ea46b60a4ac8051e916d641f366608d39`. The first pilot passed a Chromium evidence-offset smoke with inference network access disabled. Production keeps the pre-existing MiniLM reader.

@@ -12,6 +12,7 @@ from urllib.parse import parse_qs, urlsplit
 SOURCE_SHA256 = '1c76a71a9d5d31f2d15881b202b03241fa56140ffe05d42de5f3124413f92243'
 BASE = 'open-qa-reader/v1/'
 SIZES = {'train': (2400, 600), 'calibration': (64, 32), 'held-out': (64, 32)}
+MATCHED_SIZES = {'train': (6000, 0), 'calibration': (600, 96), 'held-out': (600, 96)}
 TAG = re.compile(r'^</?[A-Za-z][A-Za-z0-9:-]*>$')
 WORD = re.compile(r'[^\W_]+', re.UNICODE)
 
@@ -106,7 +107,7 @@ def example(row, article, split):
                 question=question, text=text, answer=answer, start=start, end=end)
 
 
-def prepare(source, output, reserved):
+def prepare(source, output, reserved, matched=False, pilot=None):
     with source.open('rb') as file:
         if hashlib.file_digest(file, 'sha256').hexdigest() != SOURCE_SHA256:
             raise ValueError('Unexpected Natural Questions training release')
@@ -114,15 +115,25 @@ def prepare(source, output, reserved):
     for path in reserved:
         for row in json.loads(gzip.decompress(path.read_bytes())):
             reserves.add(title_key(row['sourceUrl']))
-    groups = {key: [[], []] for key in SIZES}
+    excluded_questions = set()
+    if pilot:
+        for line in pilot.read_text().splitlines():
+            prior = json.loads(line)
+            reserves.add(prior['article'])
+            excluded_questions.add(normalized(prior['question']))
+    sizes = MATCHED_SIZES if matched else SIZES
+    groups = {key: [[], []] for key in sizes}
     with gzip.open(source, 'rb') as file:
         for i, line in enumerate(file, 1):
             row = json.loads(line)
             article = title_key(row['document_url'])
-            if not article or article in reserves:
+            if not article or article in reserves or normalized(row['question_text']) in excluded_questions:
                 continue
             bucket = int(hash_key('article/' + article)[:4], 16) % 20
-            split = 'calibration' if bucket == 0 else 'held-out' if bucket == 1 else 'train'
+            if matched and bucket in (0, 1):
+                continue
+            calib_bucket, held_bucket = (2, 3) if matched else (0, 1)
+            split = 'calibration' if bucket == calib_bucket else 'held-out' if bucket == held_bucket else 'train'
             selected = example(row, article, split)
             if selected:
                 groups[split][int(selected['answer'] is None)].append(selected)
@@ -134,7 +145,9 @@ def prepare(source, output, reserved):
     output.parent.mkdir(parents=True, exist_ok=True)
     with output.open('x') as file:
         for split in ['held-out', 'calibration', 'train']:
-            for group, quota in zip(groups[split], SIZES[split]):
+            for group, quota in zip(groups[split], sizes[split]):
+                if not quota:
+                    continue
                 count = 0
                 for row in sorted(group, key=lambda row: hash_key('select/' + row['id'])):
                     question, text = normalized(row['question']), normalized(row['text'])
@@ -149,7 +162,7 @@ def prepare(source, output, reserved):
                         break
                 if count != quota:
                     raise ValueError(f'Only selected {count} of {quota} for {split}')
-    print(f'Wrote {sum(sum(quota) for quota in SIZES.values())} train-only examples; reserved {len(reserves)} English panel articles')
+    print(f'Wrote {sum(sum(quota) for quota in sizes.values())} train-only examples; reserved {len(reserves)} source articles from prior panels')
 
 
 if __name__ == '__main__':
@@ -157,5 +170,9 @@ if __name__ == '__main__':
     parser.add_argument('source', type=Path)
     parser.add_argument('output', type=Path)
     parser.add_argument('--reserve', type=Path, action='append', default=[])
+    parser.add_argument('--matched', action='store_true')
+    parser.add_argument('--exclude-pilot', type=Path)
     args = parser.parse_args()
-    prepare(args.source, args.output, args.reserve)
+    if args.matched and args.exclude_pilot is None:
+        parser.error('--matched requires --exclude-pilot and a prior selected-example file')
+    prepare(args.source, args.output, args.reserve, args.matched, args.exclude_pilot)
