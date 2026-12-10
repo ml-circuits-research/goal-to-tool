@@ -1,0 +1,114 @@
+{
+  "packSha256": "31bded16768a47c286becd292079122f5d7d4397a17b87d4250a00ccd581e6f0",
+  "packManifestSha256": "2cb94b6c4f171b661df6d616cfee91e82b40694edad3cccf11a78786a0d3a820",
+  "articles": 241787,
+  "indexComponents": {
+    "articles.npy": "8cded0af888fd3106dfdda2de8bacb38eb0c6064c5e01d61af260c00584da457",
+    "ids.txt": "3fdbcc625f5f4006d1727eae2f9f9a89be7fe6da66c4d36661a256c37016080b",
+    "projection.joblib": "9c37b8f410ab10e8db7fbcbe59cea6c6b6735d093f5289de86ea22bb98516c4c"
+  },
+  "nqSha256": "f15567f38099f3615f5b8a685c0aef449c11ad90d3da3735e8d1b98115b40616",
+  "nqSelectionSha256": "00a5973812053876e9817ca2d5b26b05a67610c29501f7ca70a2cfd004d4a5ee",
+  "nqCases": 128,
+  "squadSha256": "80a5225e94905956a6446d296ca1093975c4d3b3260f1d6c8f68bc2ab77182d8",
+  "squadSampleSha256": "585cea4b0784c71b52da199b18b72e550931bee3d9306646f9a0b48f5f504aa2",
+  "squadCases": 116,
+  "squadTitlesTotal": 35,
+  "squadTitlesMatched": 29,
+  "squadQuestionsContainingTitle": 16,
+  "cutoffs": [
+    1,
+    5,
+    10
+  ],
+  "nq": {
+    "alias": {
+      "lexical10": [
+        30,
+        49,
+        53
+      ],
+      "lexical20": [
+        30,
+        49,
+        53
+      ],
+      "latent20": [
+        3,
+        6,
+        8
+      ],
+      "fusion20": [
+        15,
+        42,
+        49
+      ]
+    },
+    "empty": {
+      "lexical10": 0,
+      "lexical20": 0,
+      "latent20": 0,
+      "fusion20": 0
+    }
+  },
+  "squad": {
+    "empty": {
+      "lexical10": 0,
+      "lexical20": 0,
+      "latent20": 0,
+      "fusion20": 0
+    },
+    "article": {
+      "lexical10": [
+        10,
+        23,
+        28
+      ],
+      "lexical20": [
+        10,
+        23,
+        28
+      ],
+      "latent20": [
+        0,
+        1,
+        1
+      ],
+      "fusion20": [
+        5,
+        21,
+        23
+      ]
+    },
+    "alias": {
+      "lexical10": [
+        7,
+        20,
+        29
+      ],
+      "lexical20": [
+        7,
+        20,
+        29
+      ],
+      "latent20": [
+        0,
+        3,
+        3
+      ],
+      "fusion20": [
+        3,
+        14,
+        23
+      ]
+    }
+  },
+  "passesDeploymentEvidenceGate": {
+    "latent20": false,
+    "fusion20": false
+  },
+  "timing": {
+    "latentBatchSeconds": 0.94,
+    "lexicalBothLimitsSeconds": 10.67
+  }
+}
