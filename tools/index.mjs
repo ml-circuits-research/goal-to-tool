@@ -12,7 +12,7 @@ export { renderInputClarification, interpretInputAnswer } from '../skills/clarif
 export { createSkillSuggester, loadSkillSelectionZip } from '../skills/skill-selection/index.mjs';
 export { createContinuationGrounder } from '../skills/continuation/index.mjs';
 export {loadQuestionIndex,createQuestionGrounder,isQuestionCandidate} from '../skills/qa-retrieval/index.mjs';
-export {createReadingSource,groundPassageQuestion} from '../skills/evidence-qa/index.mjs';
+export {createReadingSource,groundPassageQuestion,recoverSuppliedPassageQuestion} from '../skills/evidence-qa/index.mjs';
 export {createPassageSearch} from '../skills/passage-search/index.mjs';
 export {createPassageDialogue} from '../skills/passage-dialogue/index.mjs';
 export {createHistorySelection} from '../skills/history-selection/index.mjs';
