@@ -50,3 +50,27 @@ The output is local review material and includes literal evidence excerpts only 
 ## Frozen confirmation on round 4
 
 Use the same host revision, model digest, threshold, polar question gate, evidence checks, context and reference masking. The preexisting disjoint round contains 17 whole conversations and 274 turns with ordered ID SHA-256 `28e90cbad818e3898029802eb5892b9a99691b60d79f7c4422034fff7579a79d`. Append the positional argument `4` after the output path to run it. The visible whole-panel score is paired. Independently review every changed answer against its source and citation. Preserve all misses, audit contradictory or unsupported emissions and distinguish contextual from self-contained receipts. A repeated positive gain can justify an opt-in prototype with no asset load on unsupported turns. Sparse coverage, uncorrected false answers, cold cost and lack of negative transfer constrain what the prototype can support.
+
+Node v22.23.2 replayed all 274 turns in 175.5 seconds after model initialization. The baseline had 78 verified spans, 107 tool stops and 89 clarifications without tool calls. All four changed replies occurred on later turns that had produced clarifications. The other 270 final replies were identical.
+
+| Subset | Turns | Baseline EM / F1 | Shadow EM / F1 | New polar answers |
+| --- | ---: | ---: | ---: | ---: |
+| All | 274 | 18.34 / 22.60 | 19.43 / 23.69 | 4 |
+| Later turns | 257 | 16.15 / 20.29 | 17.32 / 21.45 | 4 |
+| Explicit polar form and admitted | 56 | 0.00 / 0.00 | 5.36 / 5.36 | 4 |
+| Majority reference yes/no | 55 | 0.00 / 0.00 | 5.45 / 5.45 | 4 |
+
+| Result among admissions | Majority yes | Majority no | No majority yes/no | Total |
+| --- | ---: | ---: | ---: | ---: |
+| Unsupported conversion | 17 | 20 | 2 | 39 |
+| No anchored window | 0 | 2 | 0 | 2 |
+| Uncertain entailment | 4 | 4 | 3 | 11 |
+| Asserted yes | 3 | 1 | 0 | 4 |
+| Asserted no | 0 | 0 | 0 | 0 |
+| Total | 24 | 27 | 5 | 56 |
+
+All four new citations passed literal same-source offset checks. Two matched a faithfully converted question and supported the answer on their own. A third answer agreed with the references, and the wider story supported it, but its malformed proposition incorrectly separated the possessive modifier from its noun. The evaluator credits the visible answer under CoQA scoring while the request integrity audit fails it. The fourth answer was plainly wrong. Its cited evidence denied a general preference and then gave one exception, while the model affirmed the general preference. No new answer was marked plausible but wrong. The four changed turns are 4/7, 7/2, 14/5 and 17/6 using one-based conversation and turn indices. The malformed proposition is 7/2, and the contradicted reply is 14/5. No admitted result used a previous shadow receipt.
+
+The 15 decisions that reached NLI took 359 ms p50 and 542 ms p95 with nearest-rank quantiles. Across all 56 admitted attempts these were 0.036 ms and 423 ms. The 66 MiB archive remained unchanged. The standalone browser compatibility test reported 4.28 s locally for cold loading and initialization. This run did not install the model into the browser chat.
+
+Round 4 confirmed a small gain in visible exact matches and exposed a false positive even with a literal citation. Across both panels, the shadow emitted eight answers, seven matched the majority answer, and it supplied zero correct negative answers. The confirmation panel returned a clearly contradicted response on one of four emissions and an incorrectly signed question on another. A separate check of exact source identity and offsets did not prevent either problem. Keep the model as optional research. No host change, lazy-loading prototype or deployment followed this result.
