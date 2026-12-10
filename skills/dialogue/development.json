@@ -1,0 +1,39 @@
+[
+  {
+    "id": "local-records",
+    "turns": [
+      {"text": "Display all tasks in this session.", "tool": "task.list"},
+      {"text": "Display all facts in this session.", "tool": "memory.list-facts"},
+      {"text": "Now show them again.", "tool": "memory.list-facts"},
+      {"text": "Show me the facts in Felix's workspace.", "tool": null}
+    ]
+  },
+  {
+    "id": "question-status",
+    "turns": [
+      {"text": "Display the questions.", "tool": "question.list"},
+      {"text": "Only the unresolved ones.", "tool": "question.list", "input": {"status": "open"}},
+      {"text": "Which questions remain unanswered?", "tool": "question.list", "input": {"status": "open"}},
+      {"text": "Show the questions about insurance.", "tool": null}
+    ]
+  },
+  {
+    "id": "context-boundaries",
+    "turns": [
+      {"text": "Show them again.", "tool": null},
+      {"text": "Enumerate the turns in this chat.", "tool": "history.list-turns"},
+      {"text": "Display the turns since yesterday.", "tool": null},
+      {"text": "Show them again.", "tool": null},
+      {"text": "Erase the tasks in this session.", "tool": null}
+    ]
+  },
+  {
+    "id": "logical-scope",
+    "turns": [
+      {"text": "Are there any archived questions?", "tool": null},
+      {"text": "Find contradictions in the current conversation.", "tool": "memory.find-conflicts"},
+      {"text": "Show no tasks.", "tool": null},
+      {"text": "Show the last three tasks.", "tool": null}
+    ]
+  }
+]
