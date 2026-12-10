@@ -33,7 +33,10 @@ const concepts = new Set(standardRelations.flatMap(row=>row.concept));
 const valueTypes={
   year:/^(?:[1-9][0-9]{2,3})(?:\s+(?:BCE|BC|CE|AD))?$/u,
   number:/^(?:0|[1-9][0-9]*|[1-9][0-9]{0,2}(?:,[0-9]{3})+)$/u,
-  place:properSubject,
+  place:{test(value) {
+    const parts=value.split(/,\s+/u);
+    return parts.length<=3&&parts.every(part=>properSubject.test(part));
+  }},
   'time-zone':/^(?:UTC(?:[+-][0-9]{1,2}(?::[0-9]{2})?)?|[A-Za-z_]+\/[A-Za-z_]+(?:\/[A-Za-z_]+)?)$/u
 };
 

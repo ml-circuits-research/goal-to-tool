@@ -12,7 +12,7 @@ const person='Mina Calder';
 const text='Where was Mina Calder born?';
 const sop='@g semantic-goal.query concept="bear" tense=past theme=$name location=asked\n'+
     '@name semantic-goal.query name="Mina" name="Calder"';
-const wanted='Marlowe';
+const wanted='Marlowe, Northern Vale';
 const story=(name,relation)=>({id:'article-118',title:name,url:'https://example.org/people/118',
     source:'public reference',sourceRevision:'r1',text:name+' '+relation+' '+wanted+'.'});
 
