@@ -1,13 +1,16 @@
 import {field, result} from '../../tools/default/reasoning-common.mjs';
 import {publicQuestion, verifyTool} from './ground.mjs';
+import {selectedReadingSource} from './reading-source.mjs';
 
 export {groundPassageQuestion} from './ground.mjs';
+export {createReadingSource, maxReadingSourceLength} from './reading-source.mjs';
 export const searchTool = 'knowledge.search-passages';
 export const extractTool = 'knowledge.extract-passage-answer';
 const fields = [
   field('text', 'string'),
   field('sop', 'string'),
-  field('syntax', 'string')
+  field('syntax', 'string'),
+  field('sourceId', 'string', false, 'The exact ID of the currently selected user passage, when supplied.')
 ];
 const sample = {
   input: {
@@ -29,10 +32,23 @@ function sourceRecord(row) {
   return (
     row &&
     ['id', 'title', 'url', 'text', 'source'].every((key) => string(row[key])) &&
+    row.sourceType !== 'user' &&
     row.url.startsWith('https://') &&
     row.text.length <= 12000 &&
     row.id.length <= 256
   );
+}
+
+function retainedPassages(passages, frame, readingSource) {
+  if (!Array.isArray(passages) || !passages.length || passages.length > 5) return null;
+  if (frame.sourceId) {
+    const active = selectedReadingSource(readingSource, frame.sourceId);
+    const [record] = passages;
+    if (!active || passages.length !== 1 ||
+        !Object.keys(active).every(key => active[key] === record?.[key])) return null;
+    return [active];
+  }
+  return passages.every(sourceRecord) ? passages : null;
 }
 
 function normalizedWords(text) {
@@ -60,14 +76,24 @@ export const evidenceTools = [
     inputFields: fields,
     sample,
     description:
-      'Find encyclopedia passages relevant to a standalone factual question.',
+      'Retrieve the selected user passage or search encyclopedia passages for a factual question.',
     semantics:
       'A search observation contains candidate sources; retrieval alone does not establish an answer.',
-    async run(input, {passageSearch, signal} = {}) {
-      const frame = publicQuestion(input),
-        error = status(frame, passageSearch);
-      if (error) return stop(error, 'invalid');
+    async run(input, {passageSearch, readingSource, signal} = {}) {
+      const frame = publicQuestion(input);
       signal?.throwIfAborted();
+      if (frame?.sourceId) {
+        const passage = selectedReadingSource(readingSource, frame.sourceId);
+        if (!passage) return stop('The selected reading passage is no longer available.');
+        if (!preservesNamedEntities(passage, frame))
+          return stop('The selected passage did not identify the named subject of your question.');
+        const {id, title, url, sourceType} = passage;
+        return result({passages: [passage], completeSearch: true}, 'Retrieved the selected reading passage.', {
+          epistemic: 'candidate', evidence: [{id, title, url, sourceType}]
+        });
+      }
+      const error = status(frame, passageSearch);
+      if (error) return stop(error, 'invalid');
       const search = await passageSearch();
       const page = await search.search(frame.question, {limit: 5, signal});
       signal?.throwIfAborted();
@@ -112,16 +138,12 @@ export const evidenceTools = [
       'Propose an answer span from the retrieved passages using the local reader.',
     semantics:
       'A proposed span retains its passage ID and UTF-16 offsets for independent verification.',
-    async run(input, {evidence, passageQA, signal} = {}) {
+    async run(input, {evidence, passageQA, readingSource, signal} = {}) {
       const frame = publicQuestion(input),
         error = status(frame, passageQA);
       if (error) return stop(error, 'invalid');
-      const passages = evidence?.retrieval?.passages;
-      if (
-        !Array.isArray(passages) ||
-        !passages.length ||
-        !passages.every(sourceRecord)
-      )
+      const passages = retainedPassages(evidence?.retrieval?.passages, frame, readingSource);
+      if (!passages)
         return stop('There is no usable search observation.', 'invalid');
       signal?.throwIfAborted();
       const reader = await passageQA();
@@ -130,6 +152,8 @@ export const evidenceTools = [
         {signal}
       );
       signal?.throwIfAborted();
+      if (frame.sourceId && selectedReadingSource(readingSource, frame.sourceId) !== passages[0])
+        return stop('The selected reading passage changed during extraction.');
       if (proposal?.status !== 'answered')
         return stop(
           'The available passages did not support a sufficiently confident answer.'
@@ -170,21 +194,21 @@ export const evidenceTools = [
       {tool: extractTool, as: 'proposal'}
     ],
     description:
-      'Verify a proposed encyclopedia answer against its retrieved source.',
+      'Verify a proposed answer against its retrieved encyclopedia or user source.',
     semantics:
       'Verifies source identity and literal span support. Model confidence estimates relevance to the question.',
-    run(input, {evidence} = {}) {
-      if (!publicQuestion(input))
+    run(input, {evidence, readingSource} = {}) {
+      const frame = publicQuestion(input);
+      if (!frame)
         return stop(
           'This verification needs a valid factual question.',
           'invalid'
         );
       const proposal = evidence?.proposal;
-      const passage = evidence?.retrieval?.passages?.find(
-        (p) => p.id === proposal?.passageId
-      );
+      const passages = retainedPassages(evidence?.retrieval?.passages, frame, readingSource);
+      const passage = passages?.find(p => p.id === proposal?.passageId);
       if (
-        !sourceRecord(passage) ||
+        !passage ||
         !Number.isSafeInteger(proposal.start) ||
         !Number.isSafeInteger(proposal.end) ||
         proposal.start < 0 ||
@@ -205,6 +229,7 @@ export const evidenceTools = [
         licenseUrl,
         contributorsUrl,
         sourceRevision,
+        sourceType,
         snapshot
       } = passage;
       const citation = {
@@ -215,6 +240,7 @@ export const evidenceTools = [
         text,
         start: proposal.start,
         end: proposal.end,
+        ...(sourceType && {sourceType}),
         ...(license && {license}),
         ...(licenseUrl && {licenseUrl}),
         ...(contributorsUrl && {contributorsUrl}),
