@@ -30,3 +30,17 @@ supported filters.
 The [development examples](development.sop) are independent of the frozen
 workbench benchmark. Run the typed boundary checks with
 `node --test skills/dialogue/grounding.test.mjs`.
+
+The syntax witness also covers local scope used as a noun modifier, including
+workspace records and conversation history. A status preceded by “only” requires
+one status in the syntax and the same status in the typed tool input. A
+correction with an explicit current-session scope can supersede a simple source
+that persisted in the semantic circuit. A second source, named owner, foreign
+scope, or incompatible qualifier blocks the projection.
+
+An unqualified history summary describes the current archive, including earlier
+abstentions. A referential request to summarize a previously returned set
+requires an exact subset the history tools cannot currently address. A default
+history read at that point would include the turn that performed the earlier
+read, and a bounded read produces a partial observation that the summary tool
+cannot consume.

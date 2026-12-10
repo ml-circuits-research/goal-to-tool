@@ -94,3 +94,76 @@ test('history scope distinguishes a multiword temporal modifier from distance',(
   assert.equal(start().ground(request,{syntax}).tool,'history.list-turns');
   assert.equal(start().ground(request,{syntax:syntax.replace('modifier="so" ','')}).status,'unmatched');
 });
+
+test('workspace compounds and exclusive status require matching syntax and tool input', () => {
+    const goal = `@g semantic-goal.task concept="enumerate" agent=assistant theme=$records
+@records semantic-goal.query concept="task" property="completed" property="workspace" quantity=several`;
+    const syntax = `@g syntax.clause form=imperative verb="Enumerate" complement=$records
+@records syntax.nominal dependent="only" dependent="completed" dependent="workspace" head="tasks"`;
+    const session = start();
+    const plan = session.ground(goal, {syntax});
+    assert.equal(plan.tool, 'task.list');
+    assert.match(plan.requestText, /property="status" theme="completed"/u);
+    for (const unsupported of [
+        syntax.replace('"workspace"', '"external"'),
+        syntax.replace('"completed"', '"active"'),
+        syntax.replace('dependent="completed"', 'dependent="completed" dependent="cancelled"'),
+        syntax + '\n@rel syntax.relation marker="for" from=$records to=$team\n@team syntax.nominal head="marketing"',
+    ]) {
+        assert.equal(session.ground(goal, {syntax: unsupported}).status, 'unmatched');
+    }
+    assert.equal(session.ground(goal).status, 'unmatched');
+});
+
+test('only combined with a count does not widen the request to all records', () => {
+    const goal = `@g semantic-goal.query concept="display" agent=assistant theme=$r
+@r semantic-goal.query concept="question" property="open" quantity=several`;
+    const syntax = `@g syntax.clause form=imperative verb="Display" complement=$r
+@r syntax.nominal dependent="only" dependent="three" dependent="open" head="questions"`;
+    assert.equal(start().ground(goal, {syntax}).status, 'unmatched');
+});
+
+test('split history compounds require a local conversation noun and a turn collection', () => {
+    const goal = `@g semantic-goal.task concept="enumerate" agent=assistant theme=$t recipient=$s
+@t semantic-goal.query concept="turn" quantity=several
+@s semantic-goal.query concept="session"`;
+    const syntax = `@g syntax.clause form=imperative verb="Enumerate" complement=$s complement=$t
+@s syntax.nominal dependent="this" head="session"
+@t syntax.nominal head="turns"`;
+    const session = start();
+    assert.equal(session.ground(goal, {syntax}).tool, 'history.list-turns');
+    assert.equal(session.ground(goal, {syntax: syntax.replace('"this"', '"other"')}).status, 'unmatched');
+    assert.equal(session.ground(goal, {syntax: syntax.replace('"turns"', '"messages"')}).status, 'unmatched');
+});
+
+test('history summaries distinguish shared local scope from another owner', () => {
+    const goal = `@g semantic-goal.task concept="recap" agent=assistant theme=$h
+@h semantic-goal.query concept="history" property="session" possessor=user`;
+    const syntax = `@g syntax.clause form=imperative verb="Recap" complement=$h
+@h syntax.nominal dependent="our" dependent="session" head="history"`;
+    const session = start();
+    assert.equal(session.ground(goal, {syntax}).tool, 'history.summarize');
+    assert.equal(session.ground(goal.replace(' possessor=user', ''), {
+        syntax: syntax.replace('"our"', '"their"'),
+    }).status, 'unmatched');
+    assert.equal(session.ground(goal.replace('user', '"Lewis"'), {syntax}).status, 'unmatched');
+});
+
+test('an explicit local replacement supersedes a simple stale source', () => {
+    const goal = `@g semantic-goal.query concept="retrieve" agent=assistant theme=$r manner="instead"
+@r semantic-goal.query concept="fact" quantity=several source=$s
+@s semantic-goal.query concept="drive"`;
+    const syntax = `@g syntax.clause form=imperative verb="Retrieve" modifier="instead" complement=$r
+@r syntax.nominal head="facts"
+@scope syntax.relation marker="within" from=$r to=$s
+@s syntax.nominal dependent="current" head="session"`;
+    const session = start();
+    assert.equal(session.ground(goal, {syntax}).tool, 'memory.list-facts');
+    for (const contrast of [
+        syntax.replace('modifier="instead"', ''),
+        syntax.replace('"current"', '"another"'),
+        syntax.replace('"session"', '"drive"'),
+        syntax + '\n@r2 syntax.relation marker="from" from=$r to=$d\n@d syntax.nominal head="drive"',
+    ]) assert.equal(session.ground(goal, {syntax: contrast}).status, 'unmatched');
+    assert.equal(session.ground(goal + ' possessor="Lewis"', {syntax}).status, 'unmatched');
+});

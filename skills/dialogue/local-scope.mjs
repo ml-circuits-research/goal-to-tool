@@ -10,6 +10,21 @@ const only = (node, names) =>
 const storage = new Set(['saved', 'stored', 'recorded']);
 const history = new Set(['turn', 'turns']);
 const local = new Set(['chat', 'conversation', 'workspace', 'session']);
+const records = new Set(['fact', 'facts', 'question', 'questions', 'task', 'tasks', 'turn', 'turns', 'conflict', 'conflicts', 'contradiction', 'contradictions']);
+const historyScopes = new Set(['chat', 'conversation', 'session']);
+const isBareNominal = node => node?.type === 'syntax.nominal' && only(node, ['head', 'dependent']);
+
+function isLocalRecordProperty(value, noun) {
+  return value === 'workspace' && records.has(noun) && !history.has(noun) ||
+    historyScopes.has(value) && (history.has(noun) || noun === 'history');
+}
+
+export function isLocalScope(relation, target) {
+  return ['in', 'within'].includes(lower(relation.marker)) && only(relation, ['marker', 'from', 'to']) &&
+    target?.type === 'syntax.nominal' && only(target, ['head', 'dependent']) &&
+    local.has(lower(target.head)) &&
+    list(target.dependent).every(d => ['the', 'this', 'current', 'present', 'our'].includes(lower(d)));
+}
 
 export function localScopeWitnesses(sources) {
   const flags = new Set();
@@ -23,6 +38,35 @@ export function localScopeWitnesses(sources) {
   const nodes = new Map(wires.map((w) => [w.id.$ref, w]));
   const get = (ref) => nodes.get(ref?.$ref);
   const relations = wires.filter((w) => w.type === 'syntax.relation');
+  const root = wires[0];
+  const complements = list(root?.complement).map(get);
+  if (root?.type === 'syntax.clause' && !root.negation) {
+    const record = complements.length === 1 ? complements[0] : undefined;
+    const relation = relations.length === 1 ? relations[0] : undefined;
+    if (isBareNominal(record)) {
+      const noun = lower(record.head);
+      const modifiers = list(record.dependent).map(lower);
+      for (const term of modifiers)
+        if (isLocalRecordProperty(term, noun)) flags.add(`compound:${noun}:${term}`);
+      if (modifiers.includes('our') && noun === 'history' && modifiers.some(term => historyScopes.has(term)))
+        flags.add('shared-history-compound');
+    }
+    if (
+      root.form === 'imperative' && only(root, ['form', 'verb', 'complement']) &&
+      complements.length === 2 && wires.length === 3 && complements.every(isBareNominal) &&
+      historyScopes.has(lower(complements[0].head)) &&
+      list(complements[0].dependent).every(d => ['the', 'this', 'our', 'current'].includes(lower(d))) &&
+      history.has(lower(complements[1].head))
+    ) flags.add(`split-history-compound:${lower(complements[0].head)}`);
+    if (
+      root.form === 'imperative' && list(root.modifier).map(lower).join(' ') === 'instead' &&
+      only(root, ['form', 'verb', 'modifier', 'complement']) &&
+      record?.type === 'syntax.nominal' && only(record, ['head', 'dependent']) &&
+      records.has(lower(record.head)) && relation?.from?.$ref === record.id.$ref &&
+      isLocalScope(relation, get(relation.to)) &&
+      list(get(relation.to).dependent).some(d => ['this', 'current', 'present', 'our'].includes(lower(d)))
+    ) flags.add('local-scope-correction');
+  }
   for (const w of wires) {
     if (
       w.type === 'syntax.clause' &&

@@ -1,4 +1,4 @@
-import {localScopeWitnesses} from './local-scope.mjs';
+import {isLocalScope, localScopeWitnesses} from './local-scope.mjs';
 import {checkSemanticGoal} from '../../lib/semantic-goal.mjs';
 import {parseSop} from '../../lib/sop.mjs';
 import {cognitiveRequest} from '../../tools/default/index.mjs';
@@ -38,7 +38,7 @@ const syntaxTypes = new Map([
     ['conflicts', types.get('conflict')], ['contradictions', types.get('contradiction')], ['turns', types.get('turn')],
 ]);
 
-function syntaxEvidence(source, tool, scopeEvidence) {
+function syntaxEvidence(source, tool, scopeEvidence, projected) {
     const documents = items(source).filter(Boolean);
     if (!documents.length)
         return {safe: true, referential: false};
@@ -59,8 +59,7 @@ function syntaxEvidence(source, tool, scopeEvidence) {
                 const target = byId.get(wire.to?.$ref);
                 const parent = byId.get(wire.from?.$ref);
                 const marker = lower(wire.marker);
-                const inCurrentScope = ['in', 'within'].includes(marker) && target?.type === 'syntax.nominal' &&
-                    localScopes.has(lower(target.head)) && items(target.dependent).every(value => localDeterminers.has(lower(value)));
+                const inCurrentScope = isLocalScope(wire, target);
                 const nominalList = marker === 'of' && lower(parent?.head) === 'list' && syntaxTypes.get(lower(target?.head)) === tool;
                 if (!inCurrentScope && !nominalList && !(marker === 'for' && lower(target?.head) === 'me'))
                     return {safe: false, referential: false};
@@ -69,15 +68,26 @@ function syntaxEvidence(source, tool, scopeEvidence) {
             if (wire.type !== 'syntax.nominal')
                 continue;
             const noun = lower(wire.head);
+            if (tool === 'history.summarize' && summaries.has(noun) &&
+                !items(wire.dependent).every(value => {
+                    const word = lower(value);
+                    return detWords.has(word) || localDeterminers.has(word) ||
+                        scopeEvidence.has(`compound:${noun}:${word}`);
+                }))
+                return {safe: false, referential: false};
             const nominalTool = syntaxTypes.get(noun);
             if (nominalTool) {
                 if (nominalTool !== tool)
                     return {safe: false, referential: false};
                 hasCategory = true;
                 const acceptedStatus = statusByTool.get(nominalTool);
-                if (!items(wire.dependent).every(value => {
-                    const word = lower(value);
+                const modifiers = items(wire.dependent).map(lower);
+                const syntaxStatuses = new Set(modifiers.filter(word => acceptedStatus?.has(word))
+                    .map(word => acceptedStatus.get(word)));
+                if (!modifiers.every(word => {
                     return detWords.has(word) || recordProperties.has(word) || acceptedStatus?.has(word) ||
+                        scopeEvidence.has(`compound:${noun}:${word}`) ||
+                        word === 'only' && syntaxStatuses.size === 1 && syntaxStatuses.has(projected?.input.status) ||
                         tool === 'history.list-turns' && word === 'previous' && scopeEvidence.has('history-previous');
                 })) return {safe: false, referential: false};
             }
@@ -184,22 +194,47 @@ function assessGoal(wires, prior, scopeEvidence) {
         return true;
     }
 
+    function supersededSource(slot) {
+        const node = dereference(slot);
+        if (!node || typeof node.attrs.concept !== 'string' ||
+            !node.slots.every(value => ['concept', 'inferred'].includes(value.key)))
+            return false;
+        marked.add(node.id);
+        return true;
+    }
+
+    function compoundScopeProperty(wire, value) {
+        const noun = wire.attrs.concept;
+        return wire === subject && (scopeEvidence.has(`compound:${noun}:${value}`) ||
+            scopeEvidence.has(`compound:${noun}s:${value}`));
+    }
+
+    function splitHistoryScope(slot) {
+        const node = dereference(slot);
+        return tool === 'history.list-turns' &&
+            scopeEvidence.has(`split-history-compound:${node?.attrs.concept}`) && scope(slot);
+    }
+
     function allowed(slot, wire) {
         const {key, value, kind: lexicalKind} = slot;
         if (['concept', 'inferred'].includes(key)) return true;
         if (key === 'agent' && wire === root) return participant(slot, 'assistant');
-        if (key === 'recipient' && wire === root) return participant(slot, 'user');
+        if (key === 'recipient' && wire === root) return participant(slot, 'user') || splitHistoryScope(slot);
         if (key === 'theme' && wire === root && (fetch || summarize)) return slot === theme;
         if (key==='theme' && wire===subject && wire!==root && tool==='history.list-turns' && scopeEvidence.has('shared-local-scope'))return scope(slot);
         if (key==='manner' && wire===root && tool==='history.list-turns' && value==='far' && scopeEvidence.has('history-to-date'))return true;
         if (key === 'quantity') return lexicalKind === 'atom' && ['all', 'several'].includes(value);
         if (key === 'polarity') return wire === root && root.type === QUERY && value === 'asked';
         if (key === 'tense') return value === 'present';
-        if (key === 'property') return property(slot);
+        if (key === 'property') return property(slot) || compoundScopeProperty(wire, value);
+        if (key === 'possessor' && wire === subject && tool === 'history.summarize')
+            return participant(slot, 'user') && scopeEvidence.has('shared-history-compound');
         if (key === 'location' || key === 'whole') return scope(slot);
+        if (key === 'source' && scopeEvidence.has('local-scope-correction')) return supersededSource(slot);
         if (key === 'time') return neutralTime.has(lower(value));
         if (key === 'frequency') return neutralFrequency.has(lower(value));
-        if (key === 'manner') return lower(value) === 'please' || neutralTime.has(lower(value)) || recordStatus(value);
+        if (key === 'manner') return lower(value) === 'please' || neutralTime.has(lower(value)) || recordStatus(value) ||
+            wire === root && value === 'instead' && scopeEvidence.has('local-scope-correction');
         if (key === 'focus' && followup) return value === 'only';
         if (key === 'topic' && followup) return followupTopic(slot);
         return false;
@@ -240,7 +275,7 @@ export function createDialogueGrounder({ground}) {
                 ? {status: 'ambiguous', reason: 'missing-dialogue-antecedent', message: 'Which records should I show?'}
                 : initial;
         }
-        const evidence = syntaxEvidence(syntax, tool, scopeEvidence);
+        const evidence = syntaxEvidence(syntax, tool, scopeEvidence, projected);
         if (!evidence.safe)
             return {status: 'unmatched', reason: 'unsupported-dialogue-scope'};
         if (evidence.referential && prior?.tool !== tool)
