@@ -191,3 +191,37 @@ test('shard and read allowances are shared across the chain', async () => {
         if (calls === 2) equal(outcome.steps[1].input.maxBytes, options.maxBytes - outcome.steps[0].bytes);
     }
 });
+
+test('the registered cursor evaluates fresh three- and four-hop requests',async()=>{
+    const {readRelationalTrace} = await import('./trace.mjs');
+    const type='k.example.entity';
+    for (const attributes of [
+        ['member','parent','color'],
+        ['member','parent','collection','color'],
+    ]) {
+        const dispatched=[];
+        const worldCatalog={async lookup({entity,attribute,type:observedType}) {
+            const index=dispatched.length;
+            dispatched.push({entity,attribute,observedType});
+            const value=index===attributes.length-1?'ochre':'entity '+(index+1);
+            return {status:'ok',entity:{id:entity,type,name:entity},attribute,
+                schemaSlot:type+'.'+attribute,targetTypes:[type],bytes:12,
+                citations:[],values:[{id:attribute,value,url:'https://example.org/'+attribute}]};
+        }};
+        const text='What is the '+[...attributes].reverse().join(' of the ')+' of Arbor?';
+        const sop=attributes.map((attribute,i)=>
+            '@h'+i+' semantic-goal.query concept="'+attribute+'" possessor='+(i?'$h'+(i-1):'"Arbor"'))
+            .reverse().join('\n');
+        const plan=groundRelationalProof(sop,{text});
+        equal(plan.status,'grounded');
+        const cursor=createRelationalCursor(plan);
+        const session=createThinkingSession({definitions:worldCatalogTools,context:{worldCatalog}});
+        let request;
+        while ((request=cursor.next())) await cursor.observe(await session.submitText(request.requestText));
+        const outcome=readRelationalTrace(cursor.outcome());
+        equal(outcome.complete,true);
+        deepEqual(outcome.values,['ochre']);
+        deepEqual(dispatched.map(row=>row.attribute),attributes);
+        deepEqual(dispatched.slice(1).map(row=>row.observedType),attributes.slice(1).map(()=>type));
+    }
+});

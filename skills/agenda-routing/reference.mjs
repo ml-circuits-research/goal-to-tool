@@ -8,7 +8,7 @@ import {installIntentRoles} from './catalog.mjs';
 import {parseSop,serializeCircuit} from '../../lib/sop.mjs';
 import {selectedPassageTools,selectedVerifier} from './supplied.mjs';
 import {stableKey,unboxData} from '../../lib/terms.mjs';
-import {groundRelationalProof} from '../relational-proof/index.mjs';
+import {groundRelationalProof,inspectRelationalFact,relationalTarget,resolvedRelationalType} from '../relational-proof/index.mjs';
 import {groundWorldCatalogFact,worldCatalogTools} from '../world-catalog/index.mjs';
 
 const first = 'knowledge.relational.first';
@@ -17,8 +17,22 @@ const standaloneFields = [field('sop','string'),field('text','string'),field('sy
 const requestFields = [field('entity','string'),field('attributes','Strings')];
 const stop = (reason, status = 'not-found') => result({reason},'The source chain is unresolved.', {status, epistemic:'summary'});
 const lookup = worldCatalogTools[0].run;
-const sourced = row => row?.id && typeof row.url === 'string' && row.url.startsWith('https://');
-const values = found => [...new Set(found.value.values.map(row=>row.value))];
+const chainBytes = 96_000;
+const chainMs = 1500;
+async function chainRead(context, deadline, read) {
+    const remaining = Math.ceil(deadline-performance.now());
+    if (remaining <= 0) return undefined;
+    const timeout = AbortSignal.timeout(remaining);
+    const signal = context.signal ? AbortSignal.any([context.signal,timeout]) : timeout;
+    try {
+        const observed = await read({...context,signal});
+        return timeout.aborted || performance.now() >= deadline ? undefined : observed;
+    } catch (error) {
+        if (timeout.aborted && !context.signal?.aborted) return undefined;
+        throw error;
+    }
+}
+const validBytes = (value, limit) => Number.isSafeInteger(value) && value >= 0 && value <= limit;
 
 const worldIntentTool = {
     name:'knowledge.resolve-catalog-property',kind:'read',family:'knowledge',
@@ -51,28 +65,54 @@ export const relationalIntentTools = [
         inputFields:requestFields,
         async run(input,context) {
             if (input.attributes.length !== 2) return stop('invalid-length','invalid');
-            const found = await lookup({entity:input.entity,attribute:input.attributes[0],maxBytes:40_000},context);
+            const deadline = performance.now()+chainMs;
+            const found = await chainRead(context,deadline,within =>
+                lookup({entity:input.entity,attribute:input.attributes[0],maxBytes:chainBytes},within));
+            if (!found) return stop('budget');
             if (found.status !== 'ok') return found;
-            const distinct = values(found);
-            const types = [...new Set(found.value.targetTypes ?? [])];
-            if (distinct.length !== 1 || typeof distinct[0] !== 'string' || !distinct[0].trim() ||
-                types.length !== 1 || !found.value.values.every(sourced)) return stop('ambiguous-intermediate');
-            return result({entity:distinct[0],type:types[0],citations:found.value.citations},
+            const fact = inspectRelationalFact(found.value);
+            if (!fact) return stop('uncited-or-mismatched-observation');
+            let bytes = found.value.bytes;
+            if (!validBytes(bytes,chainBytes)) return stop('budget');
+            const {entity,targets,reason} = relationalTarget(found.value,fact.values);
+            const fail = why => result({reason:why,citations:fact.citations},'The source chain is unresolved.',
+                {status:'not-found',epistemic:'summary',evidence:fact.citations});
+            if (reason) return fail(reason);
+            let type = targets[0];
+            if (targets.length > 1) {
+                if (bytes === chainBytes) return fail('budget');
+                if (!context.worldCatalog?.find) return fail('unresolved-target-type');
+                const discovered = await chainRead(context,deadline,within => within.worldCatalog.find(entity,
+                    {limit:64,signal:within.signal,maxBytes:chainBytes-bytes}));
+                if (!validBytes(discovered?.bytes,chainBytes-bytes)) return fail('budget');
+                bytes += discovered.bytes;
+                type = resolvedRelationalType({...discovered,candidates:discovered.candidates?.filter(row=>targets.includes(row.type))},targets);
+                if (!type) return fail(discovered?.status === 'budget' ? 'budget' : 'unresolved-target-type');
+            }
+            return result({entity,type,key:fact.key,bytes,deadline,citations:fact.citations},
                 'Observed one catalog-linked entity with its declared type.',
-                {epistemic:'observed',evidence:found.value.citations});
+                {epistemic:'observed',evidence:fact.citations});
         }},
     {name:last,kind:'read',family:'knowledge',description:'Observe the requested property for the verified linked entity.',
         inputFields:requestFields,dependencies:[{tool:first,as:'link'}],
         async run(input,context) {
             const link = context.evidence?.link;
-            if (!link?.entity || !link.type || !link.citations?.every(sourced)) return stop('missing-observed-binding','invalid');
-            const next = await lookup({entity:link.entity,type:link.type,attribute:input.attributes[1],maxBytes:40_000},context);
-            if (next.status !== 'ok') return result({...next.value,citations:link.citations},next.summary,
-                {status:next.status,epistemic:next.epistemic,evidence:link.citations});
-            if (!next.value.values.every(sourced)) return stop('uncited-observation');
-            const citations = [...link.citations,...next.value.citations];
-            const terminal = values(next);
-            return result({values:terminal,citations},'The cited records give ' + terminal.join(', ') + '.',
+            if (!link?.entity || !link.type || !link.key || !link.citations?.length ||
+                !validBytes(link.bytes,chainBytes) || !Number.isFinite(link.deadline)) return stop('missing-observed-binding','invalid');
+            const fail = (reason,status='not-found',summary='The source chain is unresolved.',data={}) =>
+                result({...data,reason,citations:link.citations},summary,{status,epistemic:'summary',evidence:link.citations});
+            if (link.bytes === chainBytes) return fail('budget');
+            const next = await chainRead(context,link.deadline,within =>
+                lookup({entity:link.entity,type:link.type,attribute:input.attributes[1],maxBytes:chainBytes-link.bytes},within));
+            if (!next) return fail('budget');
+            if (next.status !== 'ok') return fail(next.value?.reason,next.status,next.summary,next.value);
+            const fact = inspectRelationalFact(next.value,link.type);
+            if (!fact) return fail('uncited-or-mismatched-observation');
+            if (!validBytes(next.value.bytes,chainBytes-link.bytes)) return fail('budget');
+            if (fact.key === link.key) return fail('cyclic');
+            const citations = [...link.citations,...fact.citations];
+            return result({values:fact.values,citations,hopCitations:[link.citations,fact.citations]},
+                'The cited records give ' + fact.values.join(', ') + '.',
                 {epistemic:'observed',evidence:citations});
         }},
 ];

@@ -10,6 +10,30 @@ export const validPart = value => typeof value === 'string' && part.test(value) 
 const canonical = value => normalizeName(value);
 const unique = values => [...new Set(values)];
 
+export function inspectRelationalFact(data, expectedType) {
+    if (!data?.entity?.id || !data.schemaSlot || typeof data.attribute !== 'string' ||
+        !Array.isArray(data.values) || !data.values.length ||
+        !data.values.every(row => row?.id && typeof row.url === 'string' && /^https:\/\//u.test(row.url)) ||
+        expectedType && data.entity.type !== expectedType) return null;
+    return {key: JSON.stringify([data.entity.id, data.attribute]),
+        values: unique(data.values.map(row => row.value)),
+        citations: [...data.entity.lexicalEvidence ?? [], ...data.values]};
+}
+
+export function relationalTarget(data, values) {
+    const targets = unique(data.targetTypes ?? []);
+    if (values.length !== 1) return {reason:'multiple-intermediate-values'};
+    if (!validPart(values[0]) || !targets.length ||
+        !targets.every(type => /^k\.[\w.-]+\.[\w.-]+$/u.test(type)))
+        return {reason:'untyped-intermediate-value'};
+    return {entity:values[0], targets};
+}
+
+export function resolvedRelationalType(found, targets) {
+    return found?.complete && found.candidates?.length === 1 && targets.includes(found.candidates[0].type) ?
+        found.candidates[0].type : undefined;
+}
+
 function textPath(text) {
     if (typeof text !== 'string' || text.length > 400) return null;
     const match = /^what is (?:the )?(.+)\?$/iu.exec(text.trim().replace(/\s+/gu, ' '));
@@ -118,25 +142,18 @@ export function createRelationalCursor(plan, {
                 return stop(payload?.status === 'budget' ? 'budget' : 'unresolved-observation', request.input);
             }
             const data = observation.value;
-            if (!data?.entity?.id || !data.schemaSlot || !Array.isArray(data.values) || !data.values.length ||
-                !data.values.every(row => row.id && /^https:\/\//u.test(row.url)) ||
-                request.input.type && data.entity.type !== request.input.type)
-                return stop('uncited-or-mismatched-observation', request.input);
+            const fact = inspectRelationalFact(data, request.input.type);
+            if (!fact) return stop('uncited-or-mismatched-observation', request.input);
             if (!charge(data.bytes)) return stop('budget', request.input);
-            const key = JSON.stringify([data.entity.id, data.attribute]);
+            const {key, values, citations: support} = fact;
             if (seen.has(key)) return stop('cyclic', request.input);
             seen.add(key);
-            const values = unique(data.values.map(row => row.value));
-            const support = [...data.entity.lexicalEvidence ?? [], ...data.values];
             citations.push(...support);
             Object.assign(step, {schemaSlot: data.schemaSlot, values, citations: support, bytes: data.bytes});
             if (steps.length === path.length)
                 return finish({status: 'proved', values});
-            const targets = unique(data.targetTypes ?? []);
-            if (values.length !== 1) return stop('multiple-intermediate-values', request.input);
-            if (!validPart(values[0]) || !targets.length ||
-                !targets.every(type => /^k\.[\w.-]+\.[\w.-]+$/u.test(type)))
-                return stop('untyped-intermediate-value', request.input);
+            const {targets, reason} = relationalTarget(data, values);
+            if (reason) return stop(reason, request.input);
             let type = targets[0];
             if (targets.length > 1) {
                 if (!resolveTargets) return stop('unresolved-target-type', request.input);
@@ -150,9 +167,8 @@ export function createRelationalCursor(plan, {
                     throw error;
                 }
                 if (expired() || !charge(found?.bytes)) return stop('budget', request.input);
-                if (!found.complete || found.candidates.length !== 1 || !targets.includes(found.candidates[0].type))
-                    return stop(found.status === 'budget' ? 'budget' : 'unresolved-target-type', request.input);
-                type = found.candidates[0].type;
+                type = resolvedRelationalType(found, targets);
+                if (!type) return stop(found.status === 'budget' ? 'budget' : 'unresolved-target-type', request.input);
                 step.resolution = {type, bytes: found.bytes};
             }
             next = {entity: values[0], type, attribute: path[steps.length]};
