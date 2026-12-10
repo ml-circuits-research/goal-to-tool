@@ -1,0 +1,18 @@
+export default [
+    {text:'Compute the mean of 8, 10 and 12, then square the result.', method:'square-mean', arguments:{values:[8,10,12]}, expected:100},
+    {text:'Find the mean of 11, 14 and 17, then square the result.', method:'square-mean', arguments:{values:[11,14,17]}, expected:196},
+    {text:'Calculate the mean of 1, 6 and 8, then square the result.', method:'square-mean', arguments:{values:[1,6,8]}, expected:25},
+    {text:'Compute the mean of 4 and 12, then square the result.', method:'square-mean', arguments:{values:[4,12]}, expected:64},
+    {text:'Compute the mean of 6, 20 and 28, then square the result.', method:'square-mean', arguments:{values:[6,20,28]}, expected:324},
+    {text:'Find the capital of Sweden, then find its population.', method:'capital-population', arguments:{country:'Sweden'}},
+    {text:'Find the capital of Norway, then find its population.', method:'capital-population', arguments:{country:'Norway'}},
+    {text:'Find the capital of Austria, then find its population.', method:'capital-population', arguments:{country:'Austria'}},
+    {text:'Find the capital of Japan, then find its population.', method:'capital-population', arguments:{country:'Japan'}},
+    {text:'Find the capital of Finland, then find its population.', method:'capital-population', arguments:{country:'Finland'}},
+    {text:'Compute the mean of 10, 17 and 21, then square the result unless it exceeds 12.', refusal:true},
+    {text:'Compute the mean of 2, 6 and 8, then delete the result.', refusal:true},
+    {text:'Find the capital of Finland or Norway, then find its population.', refusal:true},
+    {text:'Find the capital of Nepal, then find its population. Print the address too.', refusal:true},
+    {text:'Find the capital of Chile, then find its population.', refusal:true, method:'capital-population', arguments:{country:'Chile'}, expectedReason:'not-found'},
+    {text:'Find the capital of the Hollow Moon, then find its population.', refusal:true, method:'capital-population', arguments:{country:'the Hollow Moon'}},
+];
