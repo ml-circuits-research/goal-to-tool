@@ -9,6 +9,7 @@ import {buildToolCatalog,cognitiveResult} from '../../tools/default/catalog.mjs'
 import {result} from '../../tools/default/reasoning-common.mjs';
 import {semanticTool} from '../../tools/default/semantic-tool.mjs';
 import {graphRelationalRequest,graphRelationalTools} from './relational.mjs';
+import {createGraphRelationalStrategy} from './relational-strategy.mjs';
 import {openGraphStore} from './store.mjs';
 import frozen from './relational-panel.mjs';
 
@@ -96,6 +97,18 @@ test('miss removes only the exact attempted action, and a supplied intermediate 
     assert.equal(withEvidence.status,'solved',withEvidence.detail);
     assert.deepEqual(withEvidence.calls.map(row=>row.args),[{subject:intermediate,field:'P27'}]);
     assert.deepEqual(sources({result:withEvidence}).at(-1),sources(response).at(-1));
+    const strategy=createGraphRelationalStrategy(declarations);
+    const presentation=strategy.readResult({status:withEvidence.status,effectiveRequestText:request,result:withEvidence},
+        {catalog:create(graphStore).registered.catalog});
+    assert.deepEqual(presentation.supplied.map(row=>row.concept).sort(),['observed-property-target','public-source-entity']);
+    assert.deepEqual(presentation.observation.value.citations.map(row=>row.predicate),['P27']);
+    const tampered=structuredClone(response);
+    const terminal=tampered.result.history.find(item=>item.fact.concept==='observed-property-result'&&item.fact.field==='P27');
+    terminal.fact.answer=terminal.fact.subject;
+    const rejected=strategy.readResult(tampered,{catalog:create(graphStore,[resolve,read,empty]).registered.catalog});
+    assert.equal(rejected.observation,undefined);
+    assert.match(rejected.presentation,/verified final result/);
+    assert.ok(rejected.citations.every(row=>row.predicate!=='P27'));
     const pointed=await create(graphStore).submitText(graphRelationalRequest({entity:intermediate,fields:['P27']}));
     assert.deepEqual(pointed.result.calls.map(row=>row.args),[{subject:intermediate,field:'P27'}]);
 });

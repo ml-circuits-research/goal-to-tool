@@ -218,7 +218,7 @@ function declareRelationalObservation(compiled) {
     return {...compiled,catalogText:serializeCircuit(catalog)};
 }
 
-export function prepareReferenceIntents(definitions,source,base) {
+export function prepareReferenceIntents(definitions,source,base,{catalogExtensions=[]}={}) {
     const declarations=parseSop(source).wires;
     const effects=declarations.filter(row=>row.type==='routing.effect');
     const providers=referenceRequestTools.filter(tool=>effects.some(row=>row.tool===tool.name));
@@ -238,7 +238,10 @@ export function prepareReferenceIntents(definitions,source,base) {
         const added = parseSop(generated[key]).wires.filter(wire => !ids.has(wire.id.$ref));
         combined[key] = serializeCircuit([...original,...added]);
     }
-    return {definitions:all, compiled:declareFocusedCatalog(declareRelationalObservation(installIntentRoles(combined,source))),
+    const compiled=declareFocusedCatalog(declareRelationalObservation(installIntentRoles(combined,source)));
+    if(catalogExtensions.length)compiled.catalogText=serializeCircuit([compiled.catalogText,...catalogExtensions]
+        .flatMap(text=>parseSop(text).wires));
+    return {definitions:all, compiled,
         lowerReferenceRequest:(sop,evidence)=>lowerReferenceRequest(sop,{...evidence,availableIntents})};
 }
 

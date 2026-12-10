@@ -119,3 +119,13 @@ node skills/knowledge-graph/freeze-relational.mjs /path/to/graph.sqlite /tmp/rel
 cmp skills/knowledge-graph/relational-panel.mjs /tmp/relational-panel.mjs
 SOP_WIKIDATA5M_SQLITE=/path/to/graph.sqlite node --test skills/knowledge-graph/relational.test.mjs tests/parameter-only-tools.test.mjs
 ```
+
+In the Node workbench, set `graphRelationalQueries: true` alongside
+`graphDatabasePath` to try nested graph questions. The strategy uses the
+ordinary reader's exact semantic ownership circuit and retains it in the
+trace. It can render a cited answer when each intermediate relation resolves
+to one source identity. A blocked request can show matching IDs and verified
+earlier evidence without asserting a terminal answer. Ask a new complete
+question to narrow the selection. A standalone ID only continues a pending
+single-property clarification. The nested strategy is opt-in and does not
+alter the normal graph setting when disabled.

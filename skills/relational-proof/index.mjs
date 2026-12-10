@@ -82,7 +82,7 @@ function propertyLabel(wire,relation) {
     return nominalLabel({...wire,slots:wire.slots.filter(slot=>slot!==relation)});
 }
 
-function projectRelationalMeaning(sop,{allowWhole=false}={}) {
+function projectRelationalMeaning(sop,{allowWhole=false,maxDepth=maxHops}={}) {
     const checked=checkedQuery(sop);
     if (!checked) return null;
     const {wires}=checked;
@@ -97,7 +97,7 @@ function projectRelationalMeaning(sop,{allowWhole=false}={}) {
         if (!possessor || !validPart(property)) return null;
         wires.delete(cursor.id);
         wires.delete(have.id);
-        return walkOwnership(wires,wires.get(possessor),[property],'possession',allowWhole);
+        return walkOwnership(wires,wires.get(possessor),[property],'possession',allowWhole,maxDepth);
     }
     if (cursor.attrs.concept==='tell') {
         if (cursor.attrs.agent!=='assistant' || cursor.attrs.recipient!=='user' ||
@@ -114,11 +114,11 @@ function projectRelationalMeaning(sop,{allowWhole=false}={}) {
         wires.delete(cursor.id);
         cursor=wires.get(owner.value.$ref);
     }
-    return walkOwnership(wires,cursor,[],envelope,allowWhole);
+    return walkOwnership(wires,cursor,[],envelope,allowWhole,maxDepth);
 }
 
-function walkOwnership(wires,cursor,attributes,envelope,allowWhole) {
-    while (cursor && attributes.length<maxHops) {
+function walkOwnership(wires,cursor,attributes,envelope,allowWhole,maxDepth=maxHops) {
+    while (cursor && attributes.length<maxDepth) {
         const owners=cursor.slots.filter(slot=>slot.key==='possessor'||allowWhole&&slot.key==='whole');
         if (owners.length!==1) return null;
         const owner=owners[0], label=nominalLabel(cursor,owner.key);
@@ -155,8 +155,8 @@ const plan = (sop,entity,attributes,projection) => ({status:'grounded',tool:cata
     input:{entity,attributes},evidence:{...(Array.isArray(sop) ? {originalSemanticGoals:sop} : {originalSemanticGoal:sop}),projection}});
 
 /** A trusted complete semantic circuit is sufficient without the reader's syntax or original text. */
-export function groundRelationalSemantic(sop) {
-    const projected=projectRelationalMeaning(sop);
+export function groundRelationalSemantic(sop,{maxDepth=maxHops}={}) {
+    const projected=projectRelationalMeaning(sop,{maxDepth});
     return projected ? plan(sop,projected.entity,projected.attributes,projected.envelope==='possession'?'semantic-possession':'semantic') : unmatched();
 }
 
