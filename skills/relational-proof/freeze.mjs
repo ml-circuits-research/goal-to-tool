@@ -2,6 +2,7 @@ import {createHash} from 'node:crypto';
 import {readdirSync, readFileSync} from 'node:fs';
 import {gunzipSync} from 'node:zlib';
 import frozen from './frozen.mjs';
+import {selectTransferPanels} from './transfer/panels.mjs';
 import {normalizeName} from '../world-catalog/format.mjs';
 
 const assets = new URL('../world-catalog/assets/', import.meta.url);
@@ -61,5 +62,11 @@ for (const [id, type, entity, , properties] of records.values()) {
         }
     }
 }
-const rows = [...worlds.values()].flatMap(entries => entries.sort((a,b) => a.id.localeCompare(b.id)).slice(0, 2));
-console.log('export default ' + JSON.stringify({revision: manifest.revision, rows: rows.sort((a,b) => a.id.localeCompare(b.id))}, null, 2));
+if (process.argv.includes('--transfer-panels')) {
+    const follow = (await import('./followup.mjs')).default;
+    const excluded = new Set([...frozen.rows,...follow.rows].map(row => row.identity ?? row.id));
+    console.log(JSON.stringify(selectTransferPanels(worlds, excluded, rank)));
+} else {
+    const rows = [...worlds.values()].flatMap(entries => entries.sort((a,b) => a.id.localeCompare(b.id)).slice(0, 2));
+    console.log('export default ' + JSON.stringify({revision: manifest.revision, rows: rows.sort((a,b) => a.id.localeCompare(b.id))}, null, 2));
+}
