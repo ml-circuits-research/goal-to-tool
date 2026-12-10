@@ -1,0 +1,17 @@
+Natural Questions Open (train). Copyright and attribution belong to the Natural
+Questions authors, Google and the original contributors, including Wikipedia
+contributors. The source dataset documents its Creative Commons Attribution-
+ShareAlike 3.0 license:
+https://github.com/google-research-datasets/natural-questions/blob/fb26a3073b1fe636c97302890a27b491d6530130/nq_open/README.md
+https://creativecommons.org/licenses/by-sa/3.0/
+
+The archived work contains the unchanged NQ-open.train.jsonl from commit
+fb26a3073b1fe636c97302890a27b491d6530130. The original questions and answer
+annotations are kept verbatim and compressed for local retrieval.
+https://github.com/google-research-datasets/natural-questions/blob/fb26a3073b1fe636c97302890a27b491d6530130/nq_open/NQ-open.train.jsonl
+
+Credit: Tom Kwiatkowski et al., Natural Questions: A Benchmark for Question
+Answering Research, TACL 2019. Kenton Lee, Ming-Wei Chang and Kristina Toutanova,
+Latent Retrieval for Weakly Supervised Open Domain Question Answering, ACL 2019.
+https://aclanthology.org/Q19-1026/
+https://aclanthology.org/P19-1612/
