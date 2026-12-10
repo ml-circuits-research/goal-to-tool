@@ -40,7 +40,7 @@ Use `evaluate.mjs` for both `calibration` scenarios, `retrieval` and `controlled
 
 Use `evaluate.mjs` in `held-out` mode to compare the frozen baseline and selected runtime. In the retrieval condition both receive the same top three lexical passages. In the controlled condition the annotated source paragraph is added at a deterministic position, including the annotation-selected page for null examples. Stage one and stage two use the same held-out cases for any reported comparisons. The normalized short-answer string is the exact-match target. Missing strings and native null annotations are scored separately. Alternative valid answers and unsupported aliases can both occur in these automatic labels.
 
-The portable build writes an ordinary `open-qa-reader.mjs` and `open-qa-reader-assets.zip`. The module has the same `openPassageQA({assets})` interface as the original reader. The ZIP includes the int8 ONNX span graph, unchanged vocabulary, WASM CPU runtime and notices. The adapted checkpoint and input corpora stay local. See [attribution](ATTRIBUTION.txt) for upstream license and source details.
+The portable build writes an ordinary `open-qa-reader.mjs` and `open-qa-reader-assets.zip`. The module has the same `openPassageQA({assets})` interface as the original reader. The ZIP includes the int8 ONNX span graph, unchanged vocabulary, WASM CPU runtime and notices. The [frozen browser module](release/open-qa-reader.mjs) and [compressed int8 weights and runtime](release/open-qa-reader-assets.zip) preserve the calibrated research build. Training corpora and optimizer checkpoints stay local. The demo does not load this optional release. See [attribution](ATTRIBUTION.txt) for upstream license and source details.
 
 ## First pilot results
 
