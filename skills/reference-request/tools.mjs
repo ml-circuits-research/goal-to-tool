@@ -1,0 +1,130 @@
+import {field,result} from '../../tools/default/reasoning-common.mjs';
+import {cognitiveRequest} from '../../tools/default/catalog.mjs';
+import {lexicalTools} from '../lexicon/index.mjs';
+import {comparable,overviewIntent} from './index.mjs';
+
+const overviewTool='knowledge.lookup-topic-overview';
+const dictionaryProvider='knowledge.lookup-reference-senses';
+const articleProvider='knowledge.lookup-term-explanation';
+const dictionary=lexicalTools.find(tool=>tool.name==='dictionary.define');
+const plain=value=>typeof value==='string'&&value.trim().length>0;
+const validTerm=value=>plain(value)&&value.length<=100&&/^[\p{L}\p{N}\p{M}][\p{L}\p{N}\p{M} ’'(),-]*$/u.test(value);
+const stems=title=>/^(.*?)\s+\(([^()]+)\)$/u.exec(title);
+const parser=new Intl.Segmenter('en',{granularity:'sentence'});
+const unavailable=(summary,status='not-found',value={})=>result(value,summary,{status,epistemic:'summary'});
+
+function excerpt(passage) {
+    const sentences=[...parser.segment(passage.text)].filter(row=>row.segment.trim());
+    const first=sentences[0];
+    if(!first || first.segment.trim().length>330)return null;
+    const end=sentences[1]&&sentences[1].index+sentences[1].segment.length-first.index<=250?
+        sentences[1].index+sentences[1].segment.length:first.index+first.segment.length;
+    return {id:passage.id,title:passage.title,url:passage.url,source:passage.source,text:passage.text,
+        start:first.index,end,...(passage.license&&{license:passage.license}),
+        ...(passage.licenseUrl&&{licenseUrl:passage.licenseUrl}),
+        ...(passage.sourceRevision&&{sourceRevision:passage.sourceRevision})};
+}
+
+function usable(passage) {
+    return plain(passage?.id)&&plain(passage.title)&&plain(passage.text)&&passage.text.length<=12000&&
+        plain(passage.source)&&plain(passage.url)&&passage.url.startsWith('https://')&&excerpt(passage);
+}
+
+async function search(topic,{passageSearch,signal}) {
+    if(typeof passageSearch!=='function')return [];
+    const index=await passageSearch();
+    signal?.throwIfAborted();
+    const page=await index.search(topic,{limit:16,maxShards:32,maxBytes:12_000_000,signal});
+    signal?.throwIfAborted();
+    return [...new Map((page?.passages??[]).filter(usable).map(row=>[row.id,row])).values()];
+}
+
+function exact(term,passages) {
+    const key=comparable(term);
+    return passages.filter(passage=>comparable(passage.title)===key);
+}
+
+function observed(title,citations,summary) {
+    return result({title,citations},summary,{epistemic:'observed',evidence:citations});
+}
+
+function quoted(citation) { return citation.text.slice(citation.start,citation.end).trim(); }
+
+function lead(citation) {
+    return parser.segment(quoted(citation))[Symbol.iterator]().next().value.segment.trim();
+}
+
+function brief(citation) {
+    const content=lead(citation);
+    return content.length<=100?content:content.slice(0,100).replace(/\s+\S*$/u,'')+'…';
+}
+
+function bindingChoices(topic,passages) {
+    return passages.slice(0,6).map(row=>{
+        const qualifiers=stems(row.title);
+        const terms=[row.title,...(qualifiers?[qualifiers[2]]:[])];
+        return {label:row.title+' — '+brief(excerpt(row)),terms,plan:{status:'grounded',reference:true,intent:overviewIntent,
+            requestText:cognitiveRequest(overviewIntent,{topic,selectedTitle:row.title,selectedId:row.id}),
+            evidence:{selectedSource:row.id}}};
+    });
+}
+
+function aliasExpansion(alias,passages) {
+    return passages.filter(passage=>{
+        const prefix=/^([^()]{2,100})\(([^()]{1,100})\)/u.exec(passage.text.trim());
+        if(!prefix||comparable(prefix[1])!==comparable(passage.title))return false;
+        const text=prefix[2], options=text.match(/[\p{L}\p{N}]+/gu)??[];
+        return (options.length===1 || /\b(?:shortened|abbreviated|known|called)\b/iu.test(text))&&
+            options.includes(alias)&&comparable(passage.title).split(' ').map(word=>word[0]).join('').toUpperCase()===alias;
+    });
+}
+
+export const referenceRequestTools=[
+    {name:overviewTool,kind:'read',family:'knowledge',
+        description:'Find directly named public articles or disambiguate a topic using sourced candidates.',
+        inputFields:[field('topic','string'),field('selectedTitle','string',false),field('selectedId','string',false)],
+        async run(input,context) {
+            if(!validTerm(input?.topic)||Boolean(input.selectedTitle)!==Boolean(input.selectedId) ||
+                input.selectedTitle&&!validTerm(input.selectedTitle))return unavailable('A complete public topic is required.','invalid');
+            const key=comparable(input.topic);
+            if(input.selectedTitle&&![comparable(input.selectedTitle),comparable(stems(input.selectedTitle)?.[1])].includes(key))
+                return unavailable('That article is outside the requested topic.','invalid');
+            const candidates=await search(input.selectedTitle??input.topic,context);
+            const matched=input.selectedTitle ? exact(input.selectedTitle,candidates).filter(row=>row.id===input.selectedId) :
+                candidates.filter(row=>comparable(row.title)===key||comparable(stems(row.title)?.[1])===key)
+                    .filter(row=>comparable(stems(row.title)?.[2])!=='disambiguation');
+            if(!matched.length)return unavailable('I found no directly named public article for “'+input.topic+'”.');
+            if(matched.length>1) {
+                const choices=bindingChoices(input.topic,matched);
+                return unavailable('Which “'+input.topic+'” did you mean?','invalid',
+                    {question:'Which “'+input.topic+'” did you mean?',choices});
+            }
+            const citation=excerpt(matched[0]);
+            return observed(citation.title,[citation],citation.title+' — '+quoted(citation));
+        }},
+    {...dictionary,name:dictionaryProvider},
+    {name:articleProvider,kind:'read',family:'knowledge',
+        description:'Find an exact public term article or an independently documented expansion of an abbreviated modifier.',
+        inputFields:[field('word','string'),field('partOfSpeech','string',false)],
+        async run(input,context) {
+            const word=input?.word;
+            if(!validTerm(word)||input.partOfSpeech && input.partOfSpeech!=='noun')
+                return unavailable('An identified noun or noun phrase is required.','invalid');
+            const articles=exact(word,await search(word,context));
+            if(articles.length===1) {
+                const citation=excerpt(articles[0]);
+                return observed(word,[citation],citation.title+' — '+quoted(citation));
+            }
+            const compound=/^([A-Z]{2,6}) ([\p{L}][\p{L}\p{M}'’-]*)$/u.exec(word);
+            if(!compound)return unavailable('I found neither a dictionary sense nor a directly named public article for “'+word+'”.');
+            const [,alias,head]=compound;
+            const [alternatives,heads]=await Promise.all([search(alias,context),search(head,context)]);
+            const expansions=aliasExpansion(alias,alternatives), exactHeads=exact(head,heads);
+            if(expansions.length!==1||exactHeads.length!==1)
+                return unavailable('I could not verify a unique source-backed expansion of “'+word+'”.');
+            const genre=excerpt(expansions[0]), noun=excerpt(exactHeads[0]);
+            const composition=genre.title.toLowerCase()+' '+head;
+            return observed(word,[genre,noun],word+' means '+composition+
+                '.\n'+lead(genre)+'\n'+lead(noun));
+        }},
+];

@@ -1,0 +1,84 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {test} from 'node:test';
+import {createThinkingSession} from '../../lib/thinking-session.mjs';
+import {prepareReferenceIntents,readReferenceIntentResult,readReferenceIntentStop} from '../agenda-routing/reference.mjs';
+import {evidenceTools} from '../evidence-qa/index.mjs';
+
+const policy=await readFile(new URL('../agenda-routing/policy.sop',import.meta.url),'utf8');
+const routing=await readFile(new URL('routing.sop',import.meta.url),'utf8');
+const registered=prepareReferenceIntents(evidenceTools,policy+'\n'+routing);
+const topic={
+    text:'What do you know about Cedar',
+    sop:'@q semantic-goal.query concept="know" tense=present agent=assistant theme=asked topic="Cedar"',
+    syntax:['@w syntax.nominal head="What"\n@c syntax.clause form=interrogative auxiliary="do" verb="know" complement=$w subject=$u\n'+
+        '@u syntax.nominal head="you"\n@a syntax.relation marker="about" from=$c to=$n\n@n syntax.nominal head="Cedar"'],
+};
+const term={
+    text:'Do you know what is a GL notebook?',
+    sop:'@g semantic-goal.query concept="know" tense=present polarity=asked agent=assistant theme=$q\n'+
+        '@q semantic-goal.query concept="notebook" property="GL"',
+    syntax:['@a syntax.clause form=interrogative auxiliary="Do" verb="know" subject=$y\n@y syntax.nominal head="you"\n'+
+        '@w syntax.nominal head="what"\n@b syntax.clause form=declarative verb="is" complement=$w subject=$n\n'+
+        '@n syntax.nominal dependent="a" dependent="GL" head="notebook"\n@r syntax.relation from=$a to=$b'],
+};
+const passage=(title,text)=>({id:title,title,text,source:'Independent fixture',url:'https://example.org/'+encodeURIComponent(title)});
+const tree=passage('Cedar','A cedar is a tree with fragrant wood.');
+const community=passage('Cedar (community)','Cedar is a community beside the river.');
+const unrelated=passage('Red cedar trees','This title is a distinct article.');
+const gloss=passage('Graph Lab','Graph Lab (abbreviated GL) was a method for drawing diagrams.');
+const book=passage('Notebook','A notebook has pages for writing notes.');
+const ground=(input,extra)=>registered.lowerReferenceRequest(input.sop,{...input,wholeQuestion:true,...extra});
+
+test('grounding distinguishes explicit meaning, syntax-assisted ambiguity and genuinely unrelated speech acts',()=>{
+    assert.equal(ground(topic,{allowSyntax:false}).evidence.projection,'semantic');
+    const old=prepareReferenceIntents(evidenceTools,policy);
+    assert.equal(old.lowerReferenceRequest(topic.sop,{...topic,wholeQuestion:true}),null);
+    const swapped={...topic,sop:topic.sop.replace('theme=asked topic="Cedar"','theme="Cedar" topic=asked')};
+    assert.equal(ground(swapped,{allowSyntax:false}),null);
+    assert.equal(ground(swapped).evidence.projection,'syntax-assisted');
+    const alternateSyntax=topic.syntax[0].replace('complement=$w','complement=$n').replace('to=$n','to=$w');
+    assert.equal(ground({...swapped,syntax:[alternateSyntax]}).evidence.topic,'Cedar');
+    assert.equal(ground({...swapped,text:'About what do you know Cedar?',syntax:[alternateSyntax]}),null);
+    assert.equal(ground(term,{allowSyntax:false}),null);
+    assert.equal(ground(term).evidence.topic,'GL notebook');
+    assert.equal(ground({...term,syntax:[term.syntax[0].replace('head="what"','head="which"')]}),null);
+    assert.equal(ground({...term,text:'Do you know a GL notebook?',syntax:[]}),null);
+    assert.equal(ground({...topic,text:'What do you know about Cedar or Birch?'}),null);
+    assert.equal(ground(topic,{sourceId:'selected-reading'}),null);
+});
+
+test('ambiguity exposes source-grounded descriptions and an executable exact-title choice',async()=>{
+    const context={passageSearch:async()=>({async search(text){
+        assert.ok(['Cedar','Cedar (community)'].includes(text));
+        return {passages:[unrelated,tree,community]};
+    }})};
+    const session=createThinkingSession({...registered,context});
+    const stopped=readReferenceIntentStop(await session.submitText(ground(topic).requestText));
+    assert.equal(stopped.value.choices.length,2);
+    assert.match(stopped.value.choices[0].label,/fragrant wood/u);
+    const choice=stopped.value.choices.find(choice=>choice.terms.includes('community'));
+    const result=readReferenceIntentResult(await session.submitText(choice.plan.requestText));
+    assert.equal(result.value.citations[0].id,'Cedar (community)');
+    assert.match(result.summary,/beside the river/u);
+});
+
+test('a definitive dictionary miss enables only independently sourced component explanations',async()=>{
+    const calls=[];
+    const session=createThinkingSession({...registered,context:{
+        lexicon:async()=>({lookup:()=>[],metadata:{source:'Fixture'}}),
+        passageSearch:async()=>({async search(topic){
+            calls.push(topic);
+            return {passages:topic==='GL'?[gloss]:topic==='notebook'?[book]:[]};
+        }})
+    }});
+    const result=await session.submitText(ground(term).requestText);
+    assert.deepEqual(result.result.calls.map(call=>call.handler),[
+        'knowledge.lookup-reference-senses','knowledge.lookup-term-explanation']);
+    assert.deepEqual(calls,['GL notebook','GL','notebook']);
+    const answer=readReferenceIntentResult(result);
+    assert.match(answer.summary,/Graph Lab notebook/iu);
+    assert.match(answer.summary,/drawing diagrams/u);
+    assert.match(answer.summary,/writing notes/u);
+    assert.deepEqual(answer.value.citations.map(c=>c.id),['Graph Lab','Notebook']);
+});

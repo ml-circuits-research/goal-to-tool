@@ -10,6 +10,8 @@ import {selectedPassageTools,selectedVerifier} from './supplied.mjs';
 import {createValueWriter,emitSemantic} from '../../lib/values.mjs';
 import {stableKey,unboxData} from '../../lib/terms.mjs';
 import {groundRelationalProof,groundRelationalSemantic,inspectRelationalFact,relationalTarget,resolvedRelationalType,validPart,maxHops} from '../relational-proof/index.mjs';
+import {definitionIntent,lowerReferenceRequest,overviewIntent} from '../reference-request/index.mjs';
+import {referenceRequestTools} from '../reference-request/tools.mjs';
 import {groundWorldCatalogFact,worldCatalogTools} from '../world-catalog/index.mjs';
 
 import {readRelationalTrace,relationalRead as stepTool,relationalFinish as last} from '../relational-proof/trace.mjs';
@@ -214,8 +216,14 @@ function declareRelationalObservation(compiled) {
 }
 
 export function prepareReferenceIntents(definitions,source,base) {
-    const hasSelectedSpan = parseSop(source).wires.some(row => row.type === 'routing.need' && row.tool === selectedVerifier);
-    const all = [...definitions,factualAdapter,worldIntentTool,passageAdapter,...relationalIntentTools,
+    const declarations=parseSop(source).wires;
+    const effects=declarations.filter(row=>row.type==='routing.effect');
+    const providers=referenceRequestTools.filter(tool=>effects.some(row=>row.tool===tool.name));
+    const availableIntents=new Set(declarations.filter(row=>row.type==='routing.intent' &&
+        [overviewIntent,definitionIntent].includes(row.name) &&
+        effects.some(effect=>effect.intent.$ref===row.id.$ref)).map(row=>row.name));
+    const hasSelectedSpan = declarations.some(row => row.type === 'routing.need' && row.tool === selectedVerifier);
+    const all = [...definitions,factualAdapter,worldIntentTool,passageAdapter,...relationalIntentTools,...providers,
         ...(hasSelectedSpan ? selectedPassageTools : [])];
     const generated = buildToolCatalog(all);
     const combined = {...generated,...base};
@@ -225,7 +233,8 @@ export function prepareReferenceIntents(definitions,source,base) {
         const added = parseSop(generated[key]).wires.filter(wire => !ids.has(wire.id.$ref));
         combined[key] = serializeCircuit([...original,...added]);
     }
-    return {definitions:all, compiled:declareRelationalObservation(installIntentRoles(combined,source))};
+    return {definitions:all, compiled:declareRelationalObservation(installIntentRoles(combined,source)),
+        lowerReferenceRequest:(sop,evidence)=>lowerReferenceRequest(sop,{...evidence,availableIntents})};
 }
 
 export function readReferenceIntentResult(response) {
