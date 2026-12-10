@@ -1,0 +1,7 @@
+# Selected-source semantic binding transfer
+
+Freeze runtime, schema permissions, prompts and scoring before capturing any panel readings. The authored questions use distinct source names and objects from the language development probes. They exercise direct properties, indirect requests, groups, typed constraints, missing identity, competing rows and columns, an explicitly foreign source, time and mutation controls, and private fields. Four selected sources share a single visible identity with different values, so assigning each question to its selected table matters.
+
+Both existing local readers receive the same original input in fresh sessions. No semantic goal is edited. Replay the same checked reading through explicit-only, existing unique-identity selected-source, and new schema-value binding arms. Use registered native tools and an immutable selected fixture in every arm. The type of answer and exact expected values or row IDs determine success. A clarification must use the correct competing-role or competing-row reason. A rejection control passes only when grounding declines. Inspect the precision of resulting answers and clarification options separately.
+
+This is a local reader-to-tool transfer experiment. It does not run through the demo's dialog renderer or external fallbacks. A host remains responsible for confirming selected source and rejecting restrictions present in the original language if either reader omits them. No public task-dialogue data participates in development or this panel.

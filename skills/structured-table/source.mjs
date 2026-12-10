@@ -24,9 +24,11 @@ export async function createTableSource({id,title,record,identity,columns,rows}=
         columns.length>24||!Array.isArray(rows)||rows.length>256)
         throw new TypeError('Invalid or unbounded table source');
     const columnIds=new Set(), owners=new Map();
-    const schema=columns.map(({id,label:heading,type,terms=[]})=>{
+    const schema=columns.map(({id,label:heading,type,terms=[],access='public',bind=false,clarify=false})=>{
         if (!token(id)||!label(heading)||!['text','integer','date','boolean'].includes(type)||
-            !Array.isArray(terms)||terms.length>8||!terms.every(label)||columnIds.has(id))
+            !Array.isArray(terms)||terms.length>8||!terms.every(label)||columnIds.has(id)||
+            !['public','private'].includes(access)||typeof bind!=='boolean'||typeof clarify!=='boolean'||
+            access==='private'&&(bind||clarify))
             throw new TypeError('Invalid table column');
         columnIds.add(id);
         const aliases=[...new Set([heading,...terms].map(name))];
@@ -34,9 +36,9 @@ export async function createTableSource({id,title,record,identity,columns,rows}=
             if(owners.has(alias)) throw new TypeError('Ambiguous column name '+alias);
             owners.set(alias,id);
         }
-        return Object.freeze({id,label:heading,type,aliases:Object.freeze(aliases)});
+        return Object.freeze({id,label:heading,type,aliases:Object.freeze(aliases),access,bind,clarify});
     });
-    if (schema.find(column=>column.id===identity)?.type!=='text')
+    if (!schema.some(column=>column.id===identity&&column.type==='text'&&column.access==='public'))
         throw new TypeError('An explicit text identity column is required');
     const rowIds=new Set();
     const records=rows.map(({id,cells})=>{

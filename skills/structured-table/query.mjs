@@ -56,7 +56,7 @@ export function tableQuery(sop,table,{allowSelectedSource=false}={}) {
     if(!only(subject,['concept','property','possessor','quantity',...(subject===root?roles:[])])||
         subject.type!=='semantic-goal.query'||subject!==root&&used.has(subject.id)) return null;
     used.add(subject.id);
-    const column=concept=>table.schema.find(item=>item.aliases.includes(noun(concept)));
+    const column=concept=>table.schema.find(item=>item.access!=='private'&&item.aliases.includes(noun(concept)));
     const concept=noun(subject.attrs.concept);
     if(subject!==root&&concept!==table.record) return null;
     const properties=slots(subject,'property');
@@ -126,6 +126,11 @@ export function tableQuery(sop,table,{allowSelectedSource=false}={}) {
 }
 
 export function matchingRows(table, query) {
+    if(query.alternatives){
+        const ids=new Set(query.alternatives.flatMap(option=>
+            matchingRows(table,{filters:[...query.filters,option]}).map(row=>row.id)));
+        return table.rows.filter(row=>ids.has(row.id));
+    }
     return table.rows.filter(row=>query.filters.every(filter=>{
         const value=row.cells[filter.column];
         if(Object.hasOwn(filter,'equals')) {
