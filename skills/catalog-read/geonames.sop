@@ -1,5 +1,5 @@
-@geonames catalog-read.profile name="geonames-cities" world="k.city-records" record="k.city-records.city" title="GeoNames cities15000, snapshot 2026-12-10" note="Values are recorded in this source snapshot."
-@city_population catalog-read.attribute profile=$geonames label="population" field="population" alias="population"
+@geonames catalog-read.profile name="geonames-cities" world="k.city-records" record="k.city-records.city" title="GeoNames cities15000, snapshot 2026-12-10" note="Values are recorded in this source snapshot." subject_kind="nonhuman" reference_noun="city" narrow="Which country or more specific name should I look up?"
+@city_population catalog-read.attribute profile=$geonames label="population" field="population" alias="population" exclude="current" exclude="latest" exclude="today" exclude="now"
 @city_country catalog-read.attribute profile=$geonames label="country" field="country" alias="country"
 @city_elevation catalog-read.attribute profile=$geonames label="elevation" unit="m" field="elevation" alias="elevation"
 @city_timezone catalog-read.attribute profile=$geonames label="time zone" field="timezone" alias="time zone"

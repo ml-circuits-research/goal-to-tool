@@ -3,6 +3,7 @@ import {parseSop,validateWires} from '../../lib/sop.mjs';
 import {cognitiveRequest} from '../../tools/default/catalog.mjs';
 import {result} from '../../tools/default/reasoning-common.mjs';
 import {readFactualQuery} from '../factual/index.mjs';
+import {createCatalogContext} from './continuation.mjs';
 import {normalizeKey} from '../factual/keys.mjs';
 
 const list=value=>value===undefined?[]:[value].flat();
@@ -11,14 +12,14 @@ const binding=(required,optional={})=>({fields:Object.fromEntries([
     ...Object.entries(optional).map(([key,type])=>[key,{type}])
 ])});
 const schemas={
-    'catalog-read.profile':binding({name:'string',world:'string',record:'string',title:'string'},{note:'string'}),
-    'catalog-read.attribute':binding({profile:'ref',label:'string',field:'string',alias:'term'},{unit:'string'}),
+    'catalog-read.profile':binding({name:'string',world:'string',record:'string',title:'string'},{note:'string',subject_kind:'string',reference_noun:'string',narrow:'string'}),
+    'catalog-read.attribute':binding({profile:'ref',label:'string',field:'string',alias:'term'},{unit:'string',exclude:'term'}),
     'catalog-read.frame':binding({attribute:'ref',predicate:'string',entity:'string'},
         {tense:'string',asked:'string',container:'string',qualifier:'string',value:'string',
          scope:'string',demand:'string',demand_concept:'string',demand_role:'string'})
 };
-const rejectedSurface=/\b(?:not|never|and|or|unless|except|without|my|mine|our|used to|after|before|during|citizenship|nationality|current|latest|today|now|exact date)\b|n['’]t\b/iu;
-const words=value=>normalizeKey(value).match(/[\p{L}\p{M}\p{N}]+/gu)?.join(' ')??'';
+const rejectedSurface=/\b(?:not|never|and|or|unless|except|without|my|mine|our|used to|after|before|during)\b|n['’]t\b/iu;
+const words=value=>normalizeKey(value)?.match(/[\p{L}\p{M}\p{N}]+/gu)?.join(' ')??'';
 const only=(wire,fields)=>wire&&wire.slots.every(slot=>fields.includes(slot.key));
 const marker=token=>/^[\p{L}\p{M}\p{N}][\p{L}\p{M}\p{N}'’. \-]{0,219}$/u.test(token);
 
@@ -49,7 +50,7 @@ export function compileCatalogRead(source) {
             !frame.demand_concept||!['quantity','property'].includes(frame.demand_role)||!frame.value))
         throw TypeError('Invalid declared catalog semantic frame');
 
-    return (sop,text)=>{
+    return (sop,text,{reference}={})=>{
         if(typeof sop!=='string'||sop.length>8192||typeof text!=='string'||text.length>600||
             !text.trim().endsWith('?')||rejectedSurface.test(text)||/[;!?]\s*\S/u.test(text.trim())||
             !/\b(?:what|which|where|when|whose|how many)\b/iu.test(text))return null;
@@ -58,9 +59,10 @@ export function compileCatalogRead(source) {
         const byId=new Map(checked.wires.map(wire=>[wire.id,wire]));
         const candidate=[];
         const stated=words(text);
-        const contains=value=>(' '+stated+' ').includes(' '+words(value)+' ');
+        const contains=value=>Boolean(words(value))&&(' '+stated+' ').includes(' '+words(value)+' ');
+        const mentionedEntity=entity=>contains(entity)||reference&&normalizeKey(reference)===normalizeKey(entity);
         const literal=readFactualQuery(sop);
-        if(literal&&contains(literal.entity)) {
+        if(literal&&mentionedEntity(literal.entity)) {
             const seen=new Set();
             for(const key of [literal.attribute,literal.alternativeAttribute])for(const field of aliases.get(key)??[]) {
                 if(seen.has(field.id.$ref)||!contains(key))continue;
@@ -98,32 +100,42 @@ export function compileCatalogRead(source) {
                 entity=names.length?names.join(' '):node.attrs.concept;
                 used.add(node.id);
             } else if(typeof bound==='string'&&bound!=='user'&&bound!=='assistant')entity=bound;
-            if(!entity||!marker(entity)||!contains(entity)||used.size!==checked.wires.length)continue;
+            if(!entity||!marker(entity)||!mentionedEntity(entity)||used.size!==checked.wires.length)continue;
             candidate.push({entity,scope,field:attributes.get(frame.attribute.$ref)});
         }
         const options=new Map(candidate.map(row=>[JSON.stringify([normalizeKey(row.entity),row.scope,row.field.id.$ref]),row]));
         if(options.size!==1)return null;
         const [{entity,field,scope}]=options.values();
+        if(list(field.exclude).some(contains))return null;
         return {entity,scope,attribute:field.field,label:field.label,unit:field.unit,profile:profiles.get(field.profile.$ref)};
     };
 }
 
-export function createCatalogFactReader({source,open}) {
+export function createCatalogFactReader({source,open,referenceGrammar}) {
     const project=compileCatalogRead(source);
+    const context=referenceGrammar ? createCatalogContext({project,referenceGrammar}) : undefined;
     return {
         project,
+        context,
         lower(sop,{text,syntax}={}) {
             if(!project(sop,text))return null;
             const original=Array.isArray(syntax)?syntax.join('\n'):syntax;
             return cognitiveRequest('answer.source-question',{sop,text,syntax:original??''});
         },
         async read(input,{signal}={}) {
-            const requested=project(input?.sop,input?.text);
+            const bound=input?.catalogBinding && context?.resolve(input);
+            if(input?.catalogBinding && !bound)return result({reason:'stale-catalog-reference'},
+                    'The previous catalog reference is no longer available.',{status:'invalid',epistemic:'summary'});
+            if(bound?.status==='clarify') {
+                const question='Does this refer to '+bound.prior.name+'? Please include the name in your question.';
+                return result({question,citations:[bound.prior.citation]},question,{status:'invalid',epistemic:'summary'});
+            }
+            const requested=bound?.projection??project(input?.sop,input?.text);
             if(!requested)return null;
             const {attribute,entity,scope,label,unit,profile}=requested;
             const database=await open(profile.name);
             if(!database)return null;
-            const read=await database.lookup({entity,attribute,scope,record:input.catalogChoice},{signal});
+            const read=await database.lookup({entity,attribute,scope,record:bound?.prior.id??input.catalogChoice},{signal});
             if(!read||read.status==='unmatched')return null;
             if(read.status==='not-found') {
                 if(!scope)return null;
@@ -141,14 +153,16 @@ export function createCatalogFactReader({source,open}) {
                         evidence:{originalSemanticGoal:input.sop,record:candidate.id}}
                 }));
                 const output={question:choices.length?'Which record for “'+entity+'” should I use?':
-                    'More than sixteen records share “'+entity+'”. Which country or more specific name should I look up?',choices,
+                    'More than sixteen records share “'+entity+'”. '+(profile.narrow??'Which more specific name should I look up?'),choices,
                     citations:choices.length?read.candidates.map(candidate=>candidate.citation):[database.catalogCitation].filter(Boolean)};
                 return result(output,output.question,{status:'invalid',epistemic:'summary'});
             }
             if(read.status==='unreported')return result(read,profile.title+' lists '+read.entity.name+
                 ', but its record has no reported '+label+'.',{status:'partial',epistemic:'observed',evidence:read.citations});
             if(read.status!=='ok'||read.values.length!==1)return null;
-            return result(read,'Recorded '+label+' of '+read.entity.name+': '+String(read.values[0].value)+(unit?' '+unit:'')+
+            return result({...read,catalogProfile:profile.name,
+                ...(bound&&{retained:{id:bound.prior.id,source:bound.prior.citation.source,turn:bound.prior.turn,
+                    projection:bound.evidence,original:input.sop,bound:bound.sop}})},'Recorded '+label+' of '+read.entity.name+': '+String(read.values[0].value)+(unit?' '+unit:'')+
                 '. Source: '+profile.title+'.'+(profile.note?' '+profile.note:''),{epistemic:'observed',evidence:read.citations});
         }
     };

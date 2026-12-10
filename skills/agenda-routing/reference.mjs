@@ -47,7 +47,7 @@ const worldIntentTool = {
         const {worldCatalog,signal,catalogFacts}=context;
         const fromIndexedSource=await catalogFacts?.read(input,{signal});
         if(fromIndexedSource)return fromIndexedSource;
-        if(input.catalogChoice!==undefined)return stop('unresolved-catalog-choice','invalid');
+        if(input.catalogChoice!==undefined||input.catalogBinding!==undefined)return stop('unresolved-catalog-choice','invalid');
         if (!worldCatalog?.lookup) return stop('catalog-unavailable','invalid');
         let observed;
         const plan = await groundWorldCatalogFact(input.sop,{

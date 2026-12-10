@@ -1,0 +1,4 @@
+# Additional possessive forms from the ordinary English third-person paradigms.
+@w.lang.en.pron.its w.lang.en.pron text=its case=possessive person=3 number=sg gender=n refers=thing in=dialogue core.source="hand-core 1"
+@w.lang.en.pron.hers w.lang.en.pron text=hers case=possessive person=3 number=sg gender=f refers=f in=dialogue core.source="hand-core 1"
+@w.lang.en.pron.theirs w.lang.en.pron text=theirs case=possessive person=3 number=pl refers=any in=dialogue core.source="hand-core 1"

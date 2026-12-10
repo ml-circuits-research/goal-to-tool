@@ -1,0 +1,2 @@
+@catalog_context routing.intent name="answer.catalog-evidence" description="Read one newly requested field for a subject confirmed by the preceding source receipt, or clarify the subject."
+@catalog_context_provider routing.effect intent=$catalog_context tool="knowledge.read-retained-catalog-field" cost=1

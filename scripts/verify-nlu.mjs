@@ -72,6 +72,7 @@ for (const [folder, filename, schemaFile = 'schema.sop'] of [
     ['agenda-routing', 'policy.sop'], ['agenda-routing', '../../catalog/default/intent-providers.sop'],
     ['reference-request', 'routing.sop', '../agenda-routing/schema.sop'],
     ['catalog-read', 'pantheon.sop'], ['catalog-read', 'geonames.sop'],
+    ['catalog-read', 'continuation-routing.sop', '../agenda-routing/schema.sop'],
     ['schema-vocabulary', 'routing.sop', '../agenda-routing/schema.sop'],
     ['remembered-article', 'routing.sop', '../agenda-routing/schema.sop'],
     ['semantic-evidence-search', 'supporting-excerpt-intent.sop', '../agenda-routing/schema.sop'],

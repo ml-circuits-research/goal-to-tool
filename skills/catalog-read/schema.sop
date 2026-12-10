@@ -24,3 +24,7 @@
 @catalog-read.frame.demand_concept core.slot of=catalog-read.frame key=demand_concept kind=string
 @catalog-read.frame.demand_role core.slot of=catalog-read.frame key=demand_role kind=string
 @catalog-read.attribute.unit core.slot of=catalog-read.attribute key=unit kind=string
+@catalog-read.profile.subject_kind core.slot of=catalog-read.profile key=subject_kind kind=string
+@catalog-read.profile.reference_noun core.slot of=catalog-read.profile key=reference_noun kind=string
+@catalog-read.profile.narrow core.slot of=catalog-read.profile key=narrow kind=string
+@catalog-read.attribute.exclude core.slot of=catalog-read.attribute key=exclude kind=string many=true
