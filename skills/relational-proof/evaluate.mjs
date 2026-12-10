@@ -55,7 +55,7 @@ try {
 const positives = output.filter(row => row.id);
 console.log(JSON.stringify({reader, positives: positives.length, controls: controls.length,
     oracleCorrect: positives.filter(row => row.oracleCorrect).length,
-    releasedHostCompleteProofs: positives.filter(row => row.baselineCorrect).length,
+    answerContainsAndBothCited: positives.filter(row => row.baselineCorrect).length,
     prototypeCompleteProofs: positives.filter(row => row.groundedCorrect).length,
     grounded: positives.filter(row => row.grounded).length,
     hostCompleteProofs: positives.filter(row => row.actualCorrect).length,
