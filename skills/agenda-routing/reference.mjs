@@ -151,11 +151,13 @@ export const relationalIntentTools = [
 /** Lower only the fully qualified query into a symbolic intent. No provider is chosen here. */
 export function lowerReferenceIntent(sop,{text,syntax,wholeQuestion,allowPassage=false}={}) {
     if (!wholeQuestion || typeof sop !== 'string' || sop.length > 8192 || !checkSemanticGoal(sop).ok ||
-        typeof text !== 'string' || typeof syntax !== 'string') return null;
-    const composition = groundRelationalProof(sop,{text});
+        typeof text !== 'string') return null;
+    const single=Array.isArray(syntax) && syntax.length===1 ? syntax[0] : syntax;
+    if (typeof single!=='string') return null;
+    const composition = groundRelationalProof(sop,{text,syntax:single});
     if (composition.status === 'grounded') return relationalRequest(composition.input);
-    if ((!allowPassage && !readFactualQuery(sop)) || !publicQuestion({sop,text,syntax})) return null;
-    return cognitiveRequest('answer.source-question',{sop,text,syntax});
+    if ((!allowPassage && !readFactualQuery(sop)) || !publicQuestion({sop,text,syntax:single})) return null;
+    return cognitiveRequest('answer.source-question',{sop,text,syntax:single});
 }
 
 const factualAdapter = {

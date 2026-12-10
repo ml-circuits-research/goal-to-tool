@@ -245,3 +245,71 @@ test('a property chain retains ordered modifiers and the complete named entity',
     const compound = sop.replace('name="Silver" name="Valley"', 'concept="valley" property="silver"');
     equal(groundRelationalProof(compound,{text}).status,'grounded');
 });
+
+test('matches fully consumed possessive and postposed property readings',()=>{
+    const sop='@g1 semantic-goal.query concept="population" possessor=$q1\n'+
+        '@q1 semantic-goal.query concept="capital" possessor="Sweden"';
+    // Both readers emit this analysis for the original mixed question.
+    const mixed=[
+        '@x0 syntax.nominal head="What"',
+        '@x1 syntax.clause form=interrogative verb="is" complement=$x0 subject=$x2',
+        '@x2 syntax.nominal dependent="the" head="population"',
+        '@x3 syntax.relation marker="of" from=$x2 to=$x6',
+        '@x4 syntax.nominal head="Sweden"',
+        '@x5 syntax.relation marker="\'s" from=$x6 to=$x4',
+        '@x6 syntax.nominal head="capital"',
+    ].join('\n');
+    const text="What is the population of Sweden's capital?";
+    const expected={entity:'Sweden',attributes:['capital','population']};
+    deepEqual(groundRelationalProof(sop,{text,syntax:mixed}).input,expected);
+    deepEqual(groundRelationalProof(sop,{text:text.replaceAll("'",'’'),syntax:[mixed]}).input,expected);
+    equal(groundRelationalProof(sop,{text}).status,'unmatched');
+    const altered=[
+        mixed.replace('from=$x6 to=$x4','from=$x2 to=$x4'),
+        mixed.replace('marker="of"','marker="of" attachment=ambiguous'),
+        mixed.replace('verb="is"','verb="is" negation="not"'),
+        mixed+'\n@q syntax.nominal head="elsewhere"',
+    ];
+    for (const syntax of altered) equal(groundRelationalProof(sop,{text,syntax}).status,'unmatched');
+    equal(groundRelationalProof(sop,{text:text.replace('?',' now?'),syntax:mixed}).status,'unmatched');
+    equal(groundRelationalProof(sop+'\n@extra semantic-goal.query concept="latest"',{text,syntax:mixed}).status,'unmatched');
+
+    const reversed=[
+        '@x0 syntax.nominal dependent="The" head="population"',
+        '@x1 syntax.relation marker="of" from=$x0 to=$x2',
+        '@x2 syntax.nominal dependent="the" head="capital"',
+        '@x3 syntax.relation marker="of" from=$x2 to=$x4',
+        '@x4 syntax.nominal head="Sweden"',
+        '@x5 syntax.clause form=interrogative verb="is" complement=$x0 complement=$x6',
+        '@x6 syntax.nominal head="what"',
+    ].join('\n');
+    const wrapper='@ask semantic-goal.query concept="be" tense=present theme=$g1 theme=asked\n';
+    const postposed='The population of the capital of Sweden is what?';
+    deepEqual(groundRelationalProof(wrapper+sop,{text:postposed,syntax:reversed}).input,expected);
+    const canonical='What is the population of the capital of Sweden?';
+    deepEqual(groundRelationalProof(sop,{text:canonical}).input,expected);
+    equal(groundRelationalProof(sop,{text:canonical,syntax:mixed}).status,'unmatched');
+    equal(groundRelationalProof(sop,{text:postposed,syntax:[reversed,reversed]}).status,'unmatched');
+    equal(groundRelationalProof(wrapper.replace('present','past')+sop,{text:postposed,syntax:reversed}).status,'unmatched');
+});
+
+test('imports a full read-only request only with agreed sender and recipient',()=>{
+    const text="Could you tell me the population of Norway's capital?";
+    const syntax=[
+        '@x0 syntax.clause form=interrogative auxiliary="Could" verb="tell" subject=$x1 complement=$x2 complement=$x3',
+        '@x1 syntax.nominal head="you"',
+        '@x2 syntax.nominal head="me"',
+        '@x3 syntax.nominal dependent="the" head="population"',
+        '@x4 syntax.relation marker="of" from=$x3 to=$x7',
+        '@x5 syntax.nominal head="Norway"',
+        '@x6 syntax.relation marker="\'s" from=$x7 to=$x5',
+        '@x7 syntax.nominal head="capital"',
+    ].join('\n');
+    const sop='@g1 semantic-goal.query concept="tell" agent=assistant theme=$q1 recipient=user\n'+
+        '@q1 semantic-goal.query concept="population" possessor=$q2\n'+
+        '@q2 semantic-goal.query concept="capital" possessor="Norway"';
+    deepEqual(groundRelationalProof(sop,{text,syntax}).input,{entity:'Norway',attributes:['capital','population']});
+    equal(groundRelationalProof(sop.replace('recipient=user','recipient="Alice"'),{text,syntax}).status,'unmatched');
+    equal(groundRelationalProof(sop,{text:text.replace("Could","Should"),syntax}).status,'unmatched');
+    equal(groundRelationalProof(sop,{text:text.replace('tell me','tell Bob'),syntax}).status,'unmatched');
+});

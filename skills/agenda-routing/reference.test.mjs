@@ -68,8 +68,14 @@ test('invalid scope cannot lower and a second-hop ambiguity preserves only the v
     assert.equal(lower({...locality,text:locality.text + ' Then delete it.'}),null);
     assert.equal(lower({...locality,sop:'@g semantic-goal.task concept="remove" agent=assistant theme="France"'}),null);
     const session=create();
-    const request=lower({...locality, text:'What is the population of the capital of Chile?',
-        sop:'@g semantic-goal.query concept="population" possessor=$l\n@l semantic-goal.query concept="capital" possessor="Chile"'});
+    const chain={text:'What is the population of the capital of Chile?',
+        sop:'@g semantic-goal.query concept="population" possessor=$l\n@l semantic-goal.query concept="capital" possessor="Chile"'};
+    assert.equal(lower({...chain,syntax:locality.syntax}),null);
+    const request=lower({...chain,syntax:
+        '@x0 syntax.nominal head="What"\n@x1 syntax.clause form=interrogative verb="is" complement=$x0 subject=$x2\n'+
+        '@x2 syntax.nominal dependent="the" head="population"\n@x3 syntax.relation marker="of" from=$x2 to=$x4\n'+
+        '@x4 syntax.nominal dependent="the" head="capital"\n@x5 syntax.relation marker="of" from=$x4 to=$x6\n'+
+        '@x6 syntax.nominal head="Chile"'});
     const response=await session.submitText(request);
     assert.equal(readReferenceIntentResult(response),null);
     const stopped=readReferenceIntentStop(response);

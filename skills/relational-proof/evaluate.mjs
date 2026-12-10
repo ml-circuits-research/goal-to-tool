@@ -36,7 +36,7 @@ try {
                 if ('answer' in event) reply = event;
             });
         } finally { await pipeline.close(); }
-        const plan = groundRelationalProof(sop, {text});
+        const plan = groundRelationalProof(sop, {text,syntax});
         const oracle = row.question && await proveRelation(row, {worldCatalog});
         const proof = plan.status === 'grounded' && await proveRelation(plan.input, {worldCatalog});
         const citations = row.question ? [row.intermediate.citation, row.terminal.citation] : [];

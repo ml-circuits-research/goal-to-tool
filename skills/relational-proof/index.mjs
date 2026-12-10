@@ -1,6 +1,7 @@
 import {checkSemanticGoal} from '../../lib/semantic-goal.mjs';
 import {cognitiveRequest} from '../../tools/default/catalog.mjs';
 import {normalizeName} from '../world-catalog/format.mjs';
+import {readRelationalSyntax} from './syntax-path.mjs';
 
 const catalogTool = 'knowledge.lookup-world-catalog';
 export const maxHops = 4;
@@ -59,13 +60,32 @@ function nominalLabel(wire, ownerRequired) {
 }
 
 /** Ground only when the complete validated semantic circuit and full question agree. */
-export function groundRelationalProof(sop, {text} = {}) {
-    const witness = textPath(text);
+export function groundRelationalProof(sop, {text,syntax} = {}) {
+    const syntaxPath=readRelationalSyntax(text,syntax,validPart,maxHops);
+    // Legacy meaning-only callers can still submit the fully checked canonical
+    // wording. A supplied analysis must independently account for the question.
+    const witness=syntaxPath?.witness ?? (!syntax ? textPath(text) : null);
     if (!witness || typeof sop !== 'string' || sop.length > 8192) return {status: 'unmatched'};
     const check = checkSemanticGoal(sop);
     if (!check.ok) return {status: 'unmatched'};
     const wires = new Map(check.wires.map(wire => [wire.id, wire]));
     let cursor = wires.get(check.root);
+    if (syntaxPath?.envelope==='copula' && cursor?.attrs.concept==='be') {
+        // The reader can encode a postposed WH as a copular question with a single asked theme.
+        const themes=cursor.slots.filter(slot=>slot.key==='theme');
+        const owner=themes.find(slot=>slot.kind==='ref');
+        if (cursor.type!=='semantic-goal.query' || cursor.attrs.tense!=='present' || cursor.slots.length!==4 ||
+            themes.length!==2 || !owner || !themes.some(slot=>slot.kind==='atom'&&slot.value==='asked'))
+            return {status:'unmatched'};
+        wires.delete(cursor.id);
+        cursor=wires.get(owner.value.$ref);
+    } else if (syntaxPath && syntaxPath.envelope!=='copula') {
+        if (cursor?.type!=='semantic-goal.query' || cursor.attrs.concept!=='tell' ||
+            cursor.attrs.agent!=='assistant' || cursor.attrs.recipient!=='user' ||
+            cursor.slots.length!==4 || !cursor.attrs.theme?.$ref) return {status:'unmatched'};
+        wires.delete(cursor.id);
+        cursor=wires.get(cursor.attrs.theme.$ref);
+    }
     for (let position = witness.length - 1; position > 0; position--) {
         if (canonical(nominalLabel(cursor,true)) !== canonical(witness[position])) return {status:'unmatched'};
         wires.delete(cursor.id);
