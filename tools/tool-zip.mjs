@@ -30,6 +30,7 @@ export async function loadToolZip(input) {
         ['consumerText', 'consumer.sop'],
         ['workspaceReadText', 'workspace-read.sop'],
         ['catalogReadText', 'catalog-read.sop'],
+        ['catalogGoalText', 'catalog-native-goals.sop'],
         ['catalogContinuationRoutingText', 'catalog-continuation-routing.sop'],
         ['catalogReferenceGrammarText', 'catalog-reference-grammar.sop'],
     ]) {

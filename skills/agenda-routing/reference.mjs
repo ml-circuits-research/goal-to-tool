@@ -1,4 +1,4 @@
-import {declareFocusedCatalog,focusedCatalogTool} from '../catalog-read/native-focus.mjs';
+import {declareFocusedCatalog,focusedCatalogTool,namedCatalogTool,readCatalogGoalResult} from '../catalog-read/native-focus.mjs';
 import {sourceRecordFacts} from '../catalog-read/facts.mjs';
 import {semanticTool} from '../../tools/default/semantic-tool.mjs';
 import {buildToolCatalog,cognitiveRequest,cognitiveResult} from '../../tools/default/catalog.mjs';
@@ -223,7 +223,8 @@ export function prepareReferenceIntents(definitions,source,base) {
         [overviewIntent,definitionIntent].includes(row.name) &&
         effects.some(effect=>effect.intent.$ref===row.id.$ref)).map(row=>row.name));
     const hasSelectedSpan = declarations.some(row => row.type === 'routing.need' && row.tool === selectedVerifier);
-    const all = [...definitions,factualAdapter,worldIntentTool,passageAdapter,...relationalIntentTools,focusedCatalogTool,...providers,
+    const all = [...definitions,factualAdapter,worldIntentTool,passageAdapter,...relationalIntentTools,...providers,
+        ...(base?.catalogGoalText ? [focusedCatalogTool,namedCatalogTool] : []),
         ...(hasSelectedSpan ? selectedPassageTools : [])].map(semanticTool);
     const generated = buildToolCatalog(all);
     const combined = {...generated,...base};
@@ -239,6 +240,8 @@ export function prepareReferenceIntents(definitions,source,base) {
 
 export function readReferenceIntentResult(response) {
     if (response?.status !== 'solved') return null;
+    const focused=readCatalogGoalResult(response);
+    if(focused)return focused;
     const answer = response.result?.facts?.findLast(fact => fact.concept === 'intent-result');
     if (!answer || !response.result.calls.some(call => call.tool === answer.tool &&
         stableKey(call.args.input) === stableKey(unboxData(answer.input)))) return null;

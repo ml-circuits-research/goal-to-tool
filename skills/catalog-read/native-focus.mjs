@@ -1,52 +1,85 @@
 import {createValueWriter,emitSemantic} from '../../lib/values.mjs';
 import {parseSop,serializeCircuit} from '../../lib/sop.mjs';
+import {cognitiveRequest,cognitiveResult} from '../../tools/default/catalog.mjs';
 import {field,result} from '../../tools/default/reasoning-common.mjs';
+import {matchRecord,stableKey,unboxData} from '../../lib/terms.mjs';
+import {catalogName} from './store.mjs';
 import {sourceRecordFacts} from './facts.mjs';
 
 const concept='answer.focused-source-field';
+export const namedCatalogIntent='answer.named-source-field';
+const accepted='verified-catalog-read';
+export const focusedCatalogIntent=concept;
 const tool='knowledge.read-focused-source-field';
 const reference=id=>({$ref:id});
-const variable=name=>({$var:name});
+
+const decisionEffect={concept:accepted,inputRole:'input',required:true,fields:{input:'Record',selector:'Record',field:'string',summary:'string',citation:'Record'}};
+export const namedCatalogTool={
+    name:'knowledge.read-named-source-field',kind:'read',family:'knowledge',
+    description:'Read the named record and field from an explicitly grounded typed public catalog request.',
+    inputFields:[...['sop','text','syntax'].map(name=>field(name,'string')),field('catalogChoice','string',false)],
+    observedFacts:[...sourceRecordFacts,decisionEffect],
+    async run(input,{catalogFacts,signal}={}) {
+        const output=await catalogFacts?.read(input,{signal,native:true});
+        if(output?.status==='ok') {
+            const effect=output.facts.find(row=>row.concept==='source-field');
+            const {selector,field,summary,citation}=effect;
+            return {...output,facts:[...output.facts,{concept:accepted,input,selector,field,summary,citation}]};
+        }
+        return output??result({reason:'catalog-field-unavailable'},'The typed catalog did not establish this record field.',
+            {status:'not-found',epistemic:'summary'});
+    }
+};
+export const namedCatalogRequest=input=>cognitiveRequest(namedCatalogIntent,input);
 
 export const focusedCatalogTool={
     name:tool,kind:'read',family:'knowledge',nativeParameters:true,
     description:'Read a declared field from the exact verified source record held in the current public catalog focus.',
-    observedFacts:sourceRecordFacts,
+    parameters:[field('field','string'),field('turn','integer')],
+    observedFacts:sourceRecordFacts.map(effect=>effect.concept==='source-field'
+        ? {...effect,inputRole:'selector',parameters:{field:'field',turn:'turn'},required:true,provide:true}
+        : {...effect,provide:false}),
     inputFields:['source','revision','record','name','profile'].map(name=>field(name,'string')),
     async run(input,{catalogFacts,parameters,signal}={}) {
-        return await catalogFacts?.readFocused(input,parameters?.field,{signal})??
+        return await catalogFacts?.readFocused(input,parameters?.field,{signal,turn:parameters?.turn})??
             result({reason:'unavailable-focused-field'},'That source record does not establish the requested field.',
                 {status:'not-found',epistemic:'summary'});
     }
 };
 
-export function focusedCatalogRequest({name,attribute,profile}) {
+export function focusedCatalogRequest({name,attribute,profile,turn}) {
     const writer=createValueWriter('focused');
     return emitSemantic([
         {id:reference('task'),type:'semantic-goal.task',concept,agent:'assistant',theme:reference('focus'),
-            property:writer.lower('property',attribute)},
-        {id:reference('focus'),type:'semantic-goal.query',concept:'source-focus',topic:writer.lower('topic',name),
+            property:writer.lower('property',attribute),quantity:turn},
+        {id:reference('focus'),type:'semantic-goal.query',concept:'source-focus',topic:writer.lower('topic',catalogName(name)),quantity:turn-1,
             ...(profile&&{property:writer.lower('property',profile)})},
         ...writer.wires
     ]);
 }
 
-export function declareFocusedCatalog(compiled) {
-    const rows=parseSop(compiled.catalogText).wires;
-    const info=rows.find(row=>row.type==='tool.spec'&&row.name===tool);
-    const outcome=rows.find(row=>row.type==='tool.outcome'&&row.tool.$ref===info?.id.$ref&&row.name==='ok');
-    if(!outcome)throw Error('Missing source focus tool contract');
-    const add=(id,type,values)=>rows.push({id:reference('source_focus_'+id),type,...values});
-    const ref=id=>reference('source_focus_'+id);
-    add('binding','query.binding',{concept:'source-focus',role:'selector'});
-    add('name','query.role',{concept:'source-focus',semantic:'topic',field:'name'});
-    add('profile','query.role',{concept:'source-focus',semantic:'property',field:'profile'});
-    add('field','tool.param',{tool:info.id,name:'field',variable:variable('field'),datatype:'string',required:true});
-    add('read','kb.pattern',{concept:'source-field',selector:variable('input'),field:variable('field')});
-    add('provide','tool.provide',{tool:info.id,pattern:ref('read')});
-    add('observe','tool.observe',{outcome:outcome.id,pattern:ref('read'),required:true});
-    add('intent','goal.intent',{concept,description:'Read a field of the confirmed public source record.'});
-    add('target','kb.pattern',{concept:'source-field',selector:variable('theme'),field:variable('property')});
-    add('want','goal.want',{intent:ref('intent'),pattern:ref('target'),order:1});
-    return {...compiled,catalogText:serializeCircuit(rows)};
+export function declareFocusedCatalog(compiled,source=compiled.catalogGoalText) {
+    if(!source)return compiled;
+    const rows=[...parseSop(compiled.catalogText).wires,...parseSop(source).wires];
+    return {...compiled,catalogGoalText:source,catalogText:serializeCircuit(rows)};
+}
+
+// The visible answer is drawn from the single active fact proved by the root goal.
+export function readCatalogGoalResult(response) {
+    const run=response?.result;
+    if(response?.status!=='solved'||!run?.history) return null;
+    const root=run.assessments?.at(-1)?.objective?.trace?.find(row=>
+        row.kind==='want'&&row.parent==='task'&&row.state==='supported'&&
+        [accepted,'source-field'].includes(row.concept)&&row.support?.length===1);
+    if(!root)return null;
+    const item=run.history.find(row=>row.active&&row.id===root.support[0]);
+    if(!item||!root.pattern||!matchRecord(root.pattern,item.fact,new Map()))return null;
+    const {summary,citation}=item.fact, source=unboxData(citation);
+    if(typeof summary!=='string'||source?.id!==unboxData(item.fact.selector)?.record||
+        typeof source.url!=='string'||!source.url.startsWith('https://'))return null;
+    const receipt=cognitiveResult(run,item.source);
+    if(receipt?.status==='ok'&&receipt.complete&&receipt.epistemic==='observed'&&
+        receipt.summary===summary&&receipt.value?.citations?.length===1&&
+        stableKey(receipt.value.citations[0])===stableKey(source))return receipt;
+    return {summary,value:{citations:[source]},epistemic:'observed'};
 }

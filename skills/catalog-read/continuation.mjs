@@ -179,3 +179,41 @@ export function createCatalogContext({project,referenceGrammar}) {
         }
     });
 }
+
+/** Use the upstream reading only for role ownership. The referenced record, its
+ * freshness and the next provider are resolved by the native goal. */
+export function createFocusedCatalogProjection({project,referenceGrammar,request}) {
+    const forms=compileReferenceForms(referenceGrammar);
+    return (sop,{text,syntax,turn}={})=>{
+        if(!Number.isSafeInteger(turn)||turn<2||typeof text!=='string'||text.length>600||
+            !text.trim().endsWith('?'))return null;
+        const markers=(text.toLowerCase().match(/\b[a-z]+\b/gu)??[]).filter(word=>forms.has(word));
+        if(markers.length!==1)return null;
+        const marker=markers[0], grammar=forms.get(marker);
+        if(grammar.roles.includes('demonstrative'))return null;
+        const checked=checkSemanticGoal(sop);
+        if(!checked.ok||checked.wires.length>4)return null;
+        const {wires}=parseSop(sop), [root]=wires;
+        if(!query(root))return null;
+        const indexed=new Map(wires.map(wire=>[wire.id.$ref,wire]));
+        if(collect(root,indexed).size!==wires.length)return null;
+        const candidates=new Map();
+        const syntaxText=Array.isArray(syntax)?syntax.join('\n'):syntax??'';
+        for(const role of grammarRoles(marker,grammar,syntaxText)) {
+            const attached=indexed.get(root[role]?.$ref);
+            const name=typeof root[role]==='string'&&root[role]!=='asked'?root[role]:
+                query(attached)&&slots(attached,['name'])?list(attached.name).join(' '):null;
+            if(!name||name.split(/\s+/u).some(word=>forms.has(catalogName(word))))continue;
+            const projected=project(sop,text,{reference:name});
+            const kind=projected?.profile?.subject_kind;
+            if(!projected||!eq(projected.entity,name)||
+                (kind==='human'?!grammar.refers.some(kind=>['f','m','any'].includes(kind)):
+                    kind!=='nonhuman'||!grammar.refers.includes('thing')))continue;
+            candidates.set(JSON.stringify([name,projected.profile.name,projected.attribute]),projected);
+        }
+        if(candidates.size!==1)return null;
+        const [picked]=candidates.values();
+        return {requestText:request({name:picked.entity,attribute:picked.attribute,profile:picked.profile.name,turn}),
+            evidence:{originalSemanticGoal:sop,catalogFocus:{owner:picked.entity,field:picked.attribute,requiredTurn:turn-1}}};
+    };
+}

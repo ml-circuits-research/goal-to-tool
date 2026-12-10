@@ -61,6 +61,11 @@ export function buildToolCatalog(definitions){
   for(const field of def.inputFields)row(id+'_field_'+safe(field.name),'type.field',{of:ref(id+'_input_type'),name:field.name,datatype:field.datatype,required:field.required!==false,...(field.description?{description:field.description}:{})});
   row(id,'tool.spec',{name:def.name,handler:def.name,kind,cost:def.cost??1,retries:0,idempotent:kind!=='write'||def.idempotent!==false,description:def.description});
   row(id+'_input','tool.param',{tool:ref(id),name:'input',variable:variable('input'),datatype:inputType,required:true});
+  for(const parameter of def.parameters??[]){
+   if(!/^[A-Za-z][A-Za-z0-9_]*$/u.test(parameter.name)||parameter.name==='input')throw Error('Invalid contract parameter '+def.name);
+   row(id+'_parameter_'+parameter.name,'tool.param',{tool:ref(id),name:parameter.name,variable:variable(parameter.name),
+    datatype:parameter.datatype,required:true});
+  }
   for(const [index,dep]of deps.entries()){
    if(!names.has(dep.tool)||typeof dep.as!=='string'||!/^[A-Za-z_][A-Za-z0-9_]*$/.test(dep.as))throw Error('Undeclared dependency '+def.name+' -> '+dep.tool);
    const port='evidence_'+dep.as,pattern=id+'_need_pattern_'+index;
@@ -90,9 +95,11 @@ export function buildToolCatalog(definitions){
    for(const [index,effect]of (def.observedFacts??[]).entries()){
     if(!direct||!(effect.outcomes??['ok']).includes(status))continue;
     const observed=id+'_effect_'+tag+'_'+index;
-    row(observed,'kb.pattern',{concept:effect.concept,...(effect.inputRole&&{[effect.inputRole]:variable('input')})});
+    row(observed,'kb.pattern',{concept:effect.concept,...Object.fromEntries(
+     Object.entries(effect.parameters??{}).map(([role,name])=>[role,variable(name)])),
+     ...(effect.inputRole&&{[effect.inputRole]:variable('input')})});
     row(observed+'_observe','tool.observe',{outcome:ref(outcome),pattern:ref(observed),required:effect.required===true});
-    if(status==='ok')row(observed+'_provide','tool.provide',{tool:ref(id),pattern:ref(observed)});
+    if(status==='ok'&&effect.provide!==false)row(observed+'_provide','tool.provide',{tool:ref(id),pattern:ref(observed)});
    }
    if(workspaceTool&&kind==='write'&&status==='ok'){
     row(id+'_revision_result','kb.pattern',{concept:'conversation-revision',scope:'main',revision:variable('workspace_revision')});

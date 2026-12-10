@@ -3,7 +3,9 @@ import {parseSop,validateWires} from '../../lib/sop.mjs';
 import {cognitiveRequest} from '../../tools/default/catalog.mjs';
 import {result} from '../../tools/default/reasoning-common.mjs';
 import {readFactualQuery} from '../factual/index.mjs';
-import {createCatalogContext} from './continuation.mjs';
+import {focusedCatalogRequest,namedCatalogIntent,namedCatalogRequest} from './native-focus.mjs';
+import {createCatalogContext,createFocusedCatalogProjection} from './continuation.mjs';
+import {catalogName} from './store.mjs';
 import {normalizeKey} from '../factual/keys.mjs';
 
 const list=value=>value===undefined?[]:[value].flat();
@@ -116,16 +118,20 @@ export const compileCatalogRead=source=>catalogPolicy(source).project;
 
 export function createCatalogFactReader({source,open,referenceGrammar}) {
     const {project,profiles,attributes}=catalogPolicy(source);
+    let currentTurn=0;
     const context=referenceGrammar ? createCatalogContext({project,referenceGrammar}) : undefined;
     return {
         project,
         context,
-        lower(sop,{text,syntax}={}) {
+        lowerFocused:referenceGrammar&&createFocusedCatalogProjection({project,referenceGrammar,request:focusedCatalogRequest}),
+        beginTurn(turn) {if(Number.isSafeInteger(turn)&&turn>currentTurn)currentTurn=turn;},
+        lower(sop,{text,syntax,native=false}={}) {
             if(!project(sop,text))return null;
             const original=Array.isArray(syntax)?syntax.join('\n'):syntax;
-            return cognitiveRequest('answer.source-question',{sop,text,syntax:original??''});
+            const input={sop,text,syntax:original??''};
+            return native?namedCatalogRequest(input):cognitiveRequest('answer.source-question',input);
         },
-        async read(input,{signal}={}) {
+        async read(input,{signal,native=false}={}) {
             const bound=input?.catalogBinding && context?.resolve(input);
             if(input?.catalogBinding && !bound)return result({reason:'stale-catalog-reference'},
                     'The previous catalog reference is no longer available.',{status:'invalid',epistemic:'summary'});
@@ -151,8 +157,9 @@ export function createCatalogFactReader({source,open,referenceGrammar}) {
                 const choices=read.candidates.map(candidate=>({
                     label:candidate.name+' — '+(candidate.disambiguator||'record')+' ['+candidate.id+']',
                     terms:[candidate.id,candidate.scope,candidate.disambiguator].filter(Boolean),
-                    plan:{status:'grounded',reference:true,intent:'answer.source-question',
-                        requestText:cognitiveRequest('answer.source-question',{...input,catalogChoice:candidate.id}),
+                    plan:{status:'grounded',reference:true,intent:native?namedCatalogIntent:'answer.source-question',
+                        requestText:native?namedCatalogRequest({...input,catalogChoice:candidate.id}):
+                            cognitiveRequest('answer.source-question',{...input,catalogChoice:candidate.id}),
                         evidence:{originalSemanticGoal:input.sop,record:candidate.id}}
                 }));
                 const output={question:choices.length?'Which record for “'+entity+'” should I use?':
@@ -163,10 +170,11 @@ export function createCatalogFactReader({source,open,referenceGrammar}) {
             if(read.status==='unreported')return result(read,profile.title+' lists '+read.entity.name+
                 ', but its record has no reported '+label+'.',{status:'partial',epistemic:'observed',evidence:read.citations});
             if(read.status!=='ok'||read.values.length!==1)return null;
-            return citedCatalogResult(read,{attribute,label,unit,profile},bound&&{id:bound.prior.id,
+            return citedCatalogResult(read,{attribute,label,unit,profile,turn:currentTurn},bound&&{id:bound.prior.id,
                 source:bound.prior.citation.source,turn:bound.prior.turn,projection:bound.evidence,original:input.sop,bound:bound.sop});
         },
-        async readFocused(selector,attribute,{signal}={}) {
+        async readFocused(selector,attribute,{signal,turn}={}) {
+            if(!Number.isSafeInteger(turn)||turn!==currentTurn)return null;
             const profile=profiles.get(selector.profile);
             const field=attributes.find(row=>row.profile.$ref===profile?.id.$ref&&row.field===attribute);
             if(!field)return null;
@@ -175,20 +183,21 @@ export function createCatalogFactReader({source,open,referenceGrammar}) {
             if(citation?.source!==selector.source||citation?.sourceRevision!==selector.revision)return null;
             const read=await database.lookup({entity:selector.name,record:selector.record,attribute},{signal});
             if(read.status!=='ok'||read.values.length!==1||read.entity.id!==selector.record||read.entity.name!==selector.name)return null;
-            return citedCatalogResult(read,{attribute,label:field.label,unit:field.unit,profile});
+            return citedCatalogResult(read,{attribute,label:field.label,unit:field.unit,profile,turn});
         }
     };
 }
 
-function citedCatalogResult(read,{attribute,label,unit,profile},retained) {
+function citedCatalogResult(read,{attribute,label,unit,profile,turn},retained) {
     const source=read.citations[0], value=read.values[0].value;
     const identity={source:source.source,revision:source.sourceRevision,record:read.entity.id};
     const selector={...identity,name:read.entity.name,profile:profile.name};
+    const summary='Recorded '+label+' of '+read.entity.name+': '+String(value)+(unit?' '+unit:'')+
+        '. Source: '+profile.title+'.'+(profile.note?' '+profile.note:'');
     const facts=[{concept:'source-record',...identity,name:read.entity.name,url:source.url},
-        {concept:'source-focus',scope:'public-catalog',profile:profile.name,name:read.entity.name,selector},
-        {concept:'source-field',...identity,field:attribute,selector,
+        {concept:'source-focus',scope:'public-catalog',turn,profile:profile.name,name:catalogName(read.entity.name),selector},
+        {concept:'source-field',...identity,field:attribute,selector,turn,summary,citation:source,
             ...(typeof value==='number'?{numericValue:value}:{textValue:String(value)})}];
     return result({...read,catalogProfile:profile.name,...(retained&&{retained})},
-        'Recorded '+label+' of '+read.entity.name+': '+String(value)+(unit?' '+unit:'')+
-        '. Source: '+profile.title+'.'+(profile.note?' '+profile.note:''),{epistemic:'observed',evidence:read.citations,facts});
+        summary,{epistemic:'observed',evidence:read.citations,facts});
 }
