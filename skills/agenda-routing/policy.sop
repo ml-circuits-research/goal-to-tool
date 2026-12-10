@@ -1,0 +1,7 @@
+# A provider earns this role only with a complete accepted observation.
+@answer routing.intent name="answer.source-question" description="Resolve a standalone property question with source support."
+@literal routing.effect intent=$answer tool="knowledge.intent.lookup-fact" cost=1 continue-miss=true
+@world routing.effect intent=$answer tool="knowledge.resolve-catalog-property" cost=2 after=$literal continue-miss=true
+@passage routing.effect intent=$answer tool="knowledge.intent.verify-passage-answer" cost=4 after=$world
+@compound routing.intent name="answer.composed-property" description="Resolve a typed property chain through its observed intermediate."
+@join routing.effect intent=$compound tool="knowledge.relational.finish" cost=2

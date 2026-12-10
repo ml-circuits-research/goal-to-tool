@@ -67,6 +67,7 @@ await writeFile(new URL('default-knowledge.zip', dist), zip({
 
 const conversation = buildToolCatalog(conversationToolDefinitions);
 const conversationFiles = {
+    'routing.sop': await readFile(new URL('../skills/agenda-routing/policy.sop', import.meta.url)),
     'passage-dialogue.sop': await readFile(new URL('../skills/passage-dialogue/knowledge.sop', import.meta.url)),
     'arithmetic.sop': files['arithmetic.sop'],
     'tools.sop': strToU8(encodeInterchangeSop(conversation.catalogText, 'catalog')),
