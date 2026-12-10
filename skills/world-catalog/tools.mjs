@@ -47,12 +47,15 @@ export const worldCatalogTools = Object.freeze([{
     description: 'Read a declared scalar or set property from a source-attributed world catalog.',
     semantics: 'Returns reported world facts and their provenance. Missing or ambiguous facts remain unresolved.',
     inputFields: [field('entity', 'string'), field('attribute', 'string'),
-        field('world', 'string', false), field('type', 'string', false)],
+        field('world', 'string', false), field('type', 'string', false), field('maxBytes', 'integer', false)],
     sample: {input: {entity: 'Bison', attribute: 'habitat', type: 'k.animals.animal'}},
     async run(input, {worldCatalog, signal} = {}) {
         if (typeof worldCatalog?.lookup !== 'function')
             return result({}, 'The host has no world catalog.', {status: 'invalid'});
-        const read = await worldCatalog.lookup(input, {signal});
+        const {maxBytes, ...selector} = input;
+        if (maxBytes !== undefined && (!Number.isSafeInteger(maxBytes) || maxBytes < 1 || maxBytes > 400_000))
+            return result({}, 'The catalog byte budget must be between 1 and 400,000.', {status: 'invalid'});
+        const read = await worldCatalog.lookup(selector, {signal, maxBytes});
         if (read?.status !== 'ok') return result({reason: read?.status ?? 'unavailable', ...read},
             'The world catalog could not resolve a complete and unique fact for this question.',
             {status: 'not-found', epistemic: 'summary'});

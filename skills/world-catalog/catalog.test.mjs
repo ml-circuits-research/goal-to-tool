@@ -137,3 +137,27 @@ test('a complete nominal relation can align a compound identity and an inflected
     ]) assert.equal((await groundWorldCatalogFact(goal, {text:question,syntax:tree,store})).status,'unmatched');
     assert.equal(reads.length, 1);
 });
+
+test('an aborted reader releases its shard without cancelling another consumer', async () => {
+    const release = Promise.withResolvers();
+    const started = Promise.withResolvers();
+    let physicalLoads = 0;
+    const catalog = await openWorldCatalog({loadShard: async (path, {signal}) => {
+        if (path.startsWith('names-')) {
+            physicalLoads++;
+            started.resolve(signal);
+            await release.promise;
+        }
+        return data(path);
+    }});
+    const controller = new AbortController();
+    const first = catalog.find('wolf', {signal: controller.signal});
+    const physicalSignal = await started.promise;
+    const second = catalog.find('wolf');
+    controller.abort();
+    await assert.rejects(first, {name: 'AbortError'});
+    assert.equal(physicalSignal.aborted, false);
+    release.resolve();
+    assert.equal((await second).status, 'ok');
+    assert.equal(physicalLoads, 1);
+});

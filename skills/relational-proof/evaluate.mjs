@@ -8,8 +8,10 @@ import {proveRelation} from './prototype.mjs';
 const nluHost = await realpath(resolve(process.argv[2] ?? fileURLToPath(new URL('../../../nlu-demo/', import.meta.url))));
 const {createNodePipeline} = await import(pathToFileURL(resolve(nluHost, 'scripts/node-pipeline.mjs')));
 const reader = process.argv[3] ?? 'rvss';
-const inputs = (await import('./frozen.mjs')).default;
-const controls = [...(await import('./controls.mjs')).default, ...(await import('./hop-controls.mjs')).default];
+const isFollowup = process.argv.includes('--followup');
+const inputs = (await import(isFollowup ? './followup.mjs' : './frozen.mjs')).default;
+const controls = isFollowup ? (await import('./ambiguity-controls.mjs')).default :
+    [...(await import('./controls.mjs')).default, ...(await import('./hop-controls.mjs')).default];
 const worldCatalog = await openWorldCatalog({loadShard: path =>
     readFile(new URL('../world-catalog/assets/' + path, import.meta.url))});
 if (worldCatalog.summary.sourceRevision !== inputs.revision) throw Error('Panel source revision mismatch');
@@ -41,6 +43,8 @@ try {
             oracleCorrect: matchingProof(oracle), groundedCorrect: matchingProof(proof),
             proof: proof || undefined, oracle: oracle || undefined, actual,
             machineCalls: actual?.steps.flatMap(step => step.calls).length ?? 0,
+            ...(row.attempted !== undefined && {expectedCalls: row.attempted}),
+            ...(row.catalogStatus && {expectedCatalogStatus: row.catalogStatus}),
             actualCorrect: actual?.status === 'proved' && actual.values.includes(row.terminal?.value) &&
                 citations.every((citation, i) => actual.steps[i].citations.some(row => row.url.endsWith(citation))),
             baselineCorrect: Boolean(citations.length) &&

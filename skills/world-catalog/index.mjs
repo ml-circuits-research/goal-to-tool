@@ -15,13 +15,17 @@ const verifiedLimit = (value, min, max) => {
 };
 class ReadBudget extends Error {}
 
-async function consume(stream, max) {
+async function consume(stream, max, signal) {
     const reader = stream.getReader();
+    const stop = () => { reader.cancel(signal.reason).catch(() => {}); };
+    signal?.addEventListener('abort', stop, {once: true});
     const chunks = [];
     let size = 0;
     try {
         while (true) {
+            signal?.throwIfAborted();
             const {value, done} = await reader.read();
+            signal?.throwIfAborted();
             if (done) break;
             size += value.length;
             if (size > max) {
@@ -31,6 +35,7 @@ async function consume(stream, max) {
             chunks.push(value);
         }
     } finally {
+        signal?.removeEventListener('abort', stop);
         reader.releaseLock();
     }
     const joined = new Uint8Array(size);
@@ -42,19 +47,21 @@ async function consume(stream, max) {
     return joined;
 }
 
-async function fetchAsset(loadShard, path, spec) {
-    const raw = await loadShard(path);
+async function fetchAsset(loadShard, path, spec, signal) {
+    signal?.throwIfAborted();
+    const raw = await loadShard(path, {signal});
+    signal?.throwIfAborted();
     let bytes = raw;
     if (raw instanceof Response) {
         if (!raw.ok || !raw.body) throw Error('Could not read world catalog asset ' + path);
-        bytes = await consume(raw.body, spec?.bytes ?? maxCompressed);
+        bytes = await consume(raw.body, spec?.bytes ?? maxCompressed, signal);
     } else if (raw instanceof ArrayBuffer) bytes = new Uint8Array(raw);
     if (!(bytes instanceof Uint8Array) || !bound(bytes.length, 2, maxCompressed) || bytes[0] !== 31 || bytes[1] !== 139)
         throw Error('Invalid world catalog gzip ' + path);
     if (spec && (bytes.length !== spec.bytes || await sha256(bytes) !== spec.sha256))
         throw Error('World catalog asset digest mismatch ' + path);
     const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
-    const expanded = await consume(stream, spec?.expanded ?? maxExpanded);
+    const expanded = await consume(stream, spec?.expanded ?? maxExpanded, signal);
     if (spec && expanded.length !== spec.expanded) throw Error('World catalog asset length mismatch ' + path);
     return JSON.parse(decoder.decode(expanded));
 }
@@ -92,7 +99,7 @@ export async function openWorldCatalog({loadShard, cacheShards = 24, signal} = {
     if (typeof loadShard !== 'function') throw new TypeError('A world catalog shard loader is required');
     verifiedLimit(cacheShards, 0, 128);
     signal?.throwIfAborted();
-    const manifest = manifestOf(await fetchAsset(loadShard, manifestPath));
+    const manifest = manifestOf(await fetchAsset(loadShard, manifestPath, undefined, signal));
     signal?.throwIfAborted();
     const cache = new Map();
     const attributes = new Map();
@@ -108,25 +115,48 @@ export async function openWorldCatalog({loadShard, cacheShards = 24, signal} = {
         attributes.set(type, mapping);
     }
 
-    function load(path) {
-        if (cache.has(path)) {
-            const pending = cache.get(path);
-            cache.delete(path);
-            cache.set(path, pending);
-            return pending;
+    async function load(path, signal) {
+        signal?.throwIfAborted();
+        let entry = cache.get(path);
+        if (entry) cache.delete(path);
+        else {
+            const controller = new AbortController();
+            entry = {controller, readers: 0, settled: false};
+            const fetched = fetchAsset(loadShard, path, manifest.shards[path], controller.signal)
+                .then(rows => {
+                    if (!Array.isArray(rows)) throw Error('Invalid world catalog shard rows');
+                    return new Map(rows.map(row => [row[0], row]));
+                });
+            entry.promise = fetched.then(rows => {
+                entry.settled = true;
+                return rows;
+            }, error => {
+                entry.settled = true;
+                if (cache.get(path) === entry) cache.delete(path);
+                throw error;
+            });
         }
-        const pending = fetchAsset(loadShard, path, manifest.shards[path]).then(rows => {
-            if (!Array.isArray(rows)) throw Error('Invalid world catalog shard rows');
-            return new Map(rows.map(row => [row[0], row]));
-        }).catch(error => {
-            if (cache.get(path) === pending) cache.delete(path);
-            throw error;
-        });
         if (cacheShards) {
-            cache.set(path, pending);
+            cache.set(path, entry);
             if (cache.size > cacheShards) cache.delete(cache.keys().next().value);
         }
-        return pending;
+        entry.readers++;
+        let abort;
+        try {
+            if (!signal) return await entry.promise;
+            const cancelled = new Promise((_, reject) => {
+                abort = () => reject(signal.reason);
+                signal.addEventListener('abort', abort, {once: true});
+                if (signal.aborted) abort();
+            });
+            return await Promise.race([entry.promise, cancelled]);
+        } finally {
+            if (abort) signal.removeEventListener('abort', abort);
+            if (--entry.readers === 0 && signal?.aborted && !entry.settled) {
+                if (cache.get(path) === entry) cache.delete(path);
+                entry.controller.abort(signal.reason);
+            }
+        }
     }
 
     function request({limit = 16, maxBytes = 400_000, signal} = {}) {
@@ -146,7 +176,7 @@ export async function openWorldCatalog({loadShard, cacheShards = 24, signal} = {
                     bytes += item.bytes;
                     used.add(path);
                 }
-                const result = (await load(path)).get(key);
+                const result = (await load(path, signal)).get(key);
                 signal?.throwIfAborted();
                 return result;
             },

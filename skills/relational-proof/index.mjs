@@ -44,32 +44,56 @@ const sameInput = (given, expected) => given && Object.keys(given).length === Ob
     Object.entries(expected).every(([key, value]) => given[key] === value);
 
 /** Session-owned state. The caller executes each request via its registered read tool. */
-export function createRelationalCursor(plan, {resolveTargets, clock = () => performance.now(), maxMs = 1500} = {}) {
+export function createRelationalCursor(plan, {
+    resolveTargets, clock = () => performance.now(), maxMs = 1500, maxBytes = 96_000,
+    maxReads = 7, setTimer = setTimeout, clearTimer = clearTimeout,
+} = {}) {
     const {entity, attributes} = plan?.input ?? {};
+    const bounded = (value, max) => Number.isSafeInteger(value) && value > 0 && value <= max;
     if (plan?.skill !== 'relational-proof' || !validPart(entity) || !Array.isArray(attributes) ||
         attributes.length < 2 || attributes.length > maxHops || !attributes.every(validPart) ||
-        !Number.isFinite(maxMs) || maxMs < 1 || maxMs > 10_000)
+        !bounded(maxMs, 10_000) || !bounded(maxBytes, 400_000) || !bounded(maxReads, 7))
         throw new TypeError('Invalid relational proof plan or budget');
     const path = [...attributes];
     const end = clock() + maxMs;
+    const controller = new AbortController();
+    const deadlineError = () => new DOMException('Relational proof deadline expired', 'TimeoutError');
+    const timer = setTimer(() => controller.abort(deadlineError()), maxMs);
     const seen = new Set();
     const steps = [], citations = [];
     let next = {entity, attribute: path[0]};
-    let pending, terminal;
-    function stop(reason, input) {
+    let pending, terminal, reads = 0, bytes = 0;
+    const budget = () => ({reads, bytes, maxReads, maxBytes, maxMs});
+    function expired() {
+        if (clock() >= end && !controller.signal.aborted) controller.abort(deadlineError());
+        return controller.signal.aborted;
+    }
+    function finish(fields) {
+        clearTimer(timer);
         next = undefined;
         pending = undefined;
-        return terminal = {status: 'unresolved', reason, input, steps: [...steps], citations: [...citations]};
+        return terminal = {...fields, steps: [...steps], citations: [...citations], budget: budget()};
+    }
+    const stop = (reason, input) => finish({status: 'unresolved', reason, input});
+    function charge(used) {
+        if (!Number.isSafeInteger(used) || used < 0 || used > maxBytes - bytes) return false;
+        bytes += used;
+        return true;
     }
     return Object.freeze({
+        signal: controller.signal,
         next() {
             if (pending || terminal || !next) return undefined;
-            if (clock() >= end) { stop('budget', next); return undefined; }
-            const input = Object.freeze(next);
+            if (expired() || bytes >= maxBytes || reads >= maxReads) {
+                stop('budget', next);
+                return undefined;
+            }
+            reads++;
+            const input = Object.freeze({...next, maxBytes: maxBytes - bytes});
             const requestText = cognitiveRequest(catalogTool, input);
-            pending = {skill: plan.skill, tool: catalogTool, input, requestText,
+            pending = Object.freeze({skill: plan.skill, tool: catalogTool, input, requestText,
                 evidence: {hop: steps.length + 1, ...(!steps.length ? plan.evidence :
-                    {boundFrom: steps.at(-1).request, targetType: input.type})}};
+                    {boundFrom: steps.at(-1).request, targetType: input.type})}});
             return pending;
         },
         async observe(response) {
@@ -78,28 +102,36 @@ export function createRelationalCursor(plan, {resolveTargets, clock = () => perf
             pending = undefined;
             next = undefined;
             const calls = response?.result?.calls ?? [];
-            steps.push({request: request.requestText, input: request.input, calls, status: response?.status});
-            if (clock() >= end) return stop('budget', request.input);
+            const step = {request: request.requestText, input: request.input, calls, status: response?.status};
+            steps.push(step);
+            if (expired()) return stop('budget', request.input);
             const observation = response?.observation;
             if (calls.length !== 1 || calls[0].handler !== catalogTool ||
                 !sameInput(calls[0].args?.input, request.input)) return stop('unverified-tool-call', request.input);
             if (response.status !== 'solved' || observation?.tool !== catalogTool ||
-                observation.status !== 'ok' || !observation.complete || !sameInput(observation.input, request.input))
-                return stop('unresolved-observation', request.input);
+                observation.status !== 'ok' || !observation.complete || !sameInput(observation.input, request.input)) {
+                const rejected = response.result?.facts?.find(fact => fact.concept === 'cognition-result' &&
+                    fact.tool === catalogTool && sameInput(fact.input?.$data, request.input));
+                const payload = rejected?.value?.$data;
+                if (payload?.bytes !== undefined && !charge(payload.bytes)) return stop('budget', request.input);
+                if (payload?.status) step.catalogStatus = payload.status;
+                return stop(payload?.status === 'budget' ? 'budget' : 'unresolved-observation', request.input);
+            }
             const data = observation.value;
             if (!data?.entity?.id || !data.schemaSlot || !Array.isArray(data.values) || !data.values.length ||
                 !data.values.every(row => row.id && /^https:\/\//u.test(row.url)) ||
                 request.input.type && data.entity.type !== request.input.type)
                 return stop('uncited-or-mismatched-observation', request.input);
+            if (!charge(data.bytes)) return stop('budget', request.input);
             const key = JSON.stringify([data.entity.id, data.attribute]);
             if (seen.has(key)) return stop('cyclic', request.input);
             seen.add(key);
             const values = unique(data.values.map(row => row.value));
             const support = [...data.entity.lexicalEvidence ?? [], ...data.values];
             citations.push(...support);
-            Object.assign(steps.at(-1), {schemaSlot: data.schemaSlot, values, citations: support});
+            Object.assign(step, {schemaSlot: data.schemaSlot, values, citations: support, bytes: data.bytes});
             if (steps.length === path.length)
-                return terminal = {status: 'proved', values, steps: [...steps], citations: [...citations]};
+                return finish({status: 'proved', values});
             const targets = unique(data.targetTypes ?? []);
             if (values.length !== 1) return stop('multiple-intermediate-values', request.input);
             if (!validPart(values[0]) || !targets.length ||
@@ -107,15 +139,29 @@ export function createRelationalCursor(plan, {resolveTargets, clock = () => perf
                 return stop('untyped-intermediate-value', request.input);
             let type = targets[0];
             if (targets.length > 1) {
-                const found = await resolveTargets?.(values[0], targets);
-                if (clock() >= end) return stop('budget', request.input);
-                if (!found?.complete || found.candidates.length !== 1 || !targets.includes(found.candidates[0].type))
-                    return stop('unresolved-target-type', request.input);
+                if (!resolveTargets) return stop('unresolved-target-type', request.input);
+                if (bytes >= maxBytes || reads >= maxReads) return stop('budget', request.input);
+                reads++;
+                let found;
+                try {
+                    found = await resolveTargets(values[0], targets, {signal: controller.signal, maxBytes: maxBytes - bytes});
+                } catch (error) {
+                    if (expired()) return stop('budget', request.input);
+                    throw error;
+                }
+                if (expired() || !charge(found?.bytes)) return stop('budget', request.input);
+                if (!found.complete || found.candidates.length !== 1 || !targets.includes(found.candidates[0].type))
+                    return stop(found.status === 'budget' ? 'budget' : 'unresolved-target-type', request.input);
                 type = found.candidates[0].type;
+                step.resolution = {type, bytes: found.bytes};
             }
             next = {entity: values[0], type, attribute: path[steps.length]};
             return undefined;
         },
         outcome() { return terminal; },
+        dispose() {
+            clearTimer(timer);
+            if (!terminal) controller.abort();
+        },
     });
 }

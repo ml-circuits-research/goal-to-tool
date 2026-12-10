@@ -125,3 +125,69 @@ test('cursor rejects unverified receipts and enforces its whole-chain deadline',
     equal(invalid.outcome().reason, 'unverified-tool-call');
     equal(invalid.next(), undefined);
 });
+
+test('a deterministic deadline cancels the outstanding shard via the registered second-hop tool and leaves session usable', async () => {
+    const {bucketPath} = await import('../world-catalog/format.mjs');
+    const target = bucketPath('names', 'second');
+    const started = Promise.withResolvers();
+    const cancelled = Promise.withResolvers();
+    let delay = true;
+    const worldCatalog = await openWorldCatalog({loadShard(path, {signal}) {
+        if (!delay || path !== target) return readFile(new URL('../world-catalog/assets/' + path, import.meta.url), {signal});
+        started.resolve();
+        return new Promise((_, reject) => signal.addEventListener('abort', () => {
+            cancelled.resolve(signal.reason);
+            reject(signal.reason);
+        }, {once: true}));
+    }});
+    const row = {entity: 'time', attributes: ['base', 'symbol'],
+        question: 'What is the symbol of the base of time?'};
+    const plan = groundRelationalProof(sopFor(row), {text: row.question});
+    let expire, cleared;
+    const cursor = createRelationalCursor(plan, {
+        clock: () => 0, maxMs: 99,
+        setTimer: handler => { expire = handler; return 7; },
+        clearTimer: id => { cleared = id; },
+    });
+    const session = createThinkingSession({definitions: worldCatalogTools, context: {worldCatalog}});
+    const submit = request => session.submit({requestText: request.requestText, signal: cursor.signal});
+    await cursor.observe(await submit(cursor.next()));
+    const final = submit(cursor.next());
+    await started.promise;
+    expire();
+    const response = await final;
+    await cursor.observe(response);
+    equal(response.status, 'cancelled');
+    equal((await cancelled.promise).code, 'execution_cancelled');
+    equal(cleared, 7);
+    const outcome = cursor.outcome();
+    equal(outcome.reason, 'budget');
+    equal(outcome.steps.length, 2);
+    equal(outcome.steps[1].calls.length, 1);
+    equal(outcome.citations.length, 1);
+    equal(outcome.values, undefined);
+    equal(cursor.next(), undefined);
+    delay = false;
+    const next = createRelationalCursor(plan);
+    let request;
+    while ((request = next.next())) await next.observe(await session.submit({requestText: request.requestText, signal: next.signal}));
+    equal(next.outcome().status, 'proved');
+});
+
+test('shard and read allowances are shared across the chain', async () => {
+    const row = {entity: 'time', attributes: ['base', 'symbol'],
+        question: 'What is the symbol of the base of time?'};
+    const plan = groundRelationalProof(sopFor(row), {text: row.question});
+    const worldCatalog = await catalog;
+    for (const [options, calls] of [[{maxBytes: 13000}, 2], [{maxReads: 1}, 1]]) {
+        const cursor = createRelationalCursor(plan, options);
+        const session = createThinkingSession({definitions: worldCatalogTools, context: {worldCatalog}});
+        let request;
+        while ((request = cursor.next())) await cursor.observe(await session.submit({requestText: request.requestText, signal: cursor.signal}));
+        const outcome = cursor.outcome();
+        equal(outcome.reason, 'budget');
+        equal(outcome.steps.length, calls);
+        equal(outcome.budget.bytes, outcome.steps[0].bytes);
+        if (calls === 2) equal(outcome.steps[1].input.maxBytes, options.maxBytes - outcome.steps[0].bytes);
+    }
+});
