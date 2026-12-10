@@ -2,6 +2,11 @@ import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { catalogSchemas } from '../lib/contracts.mjs';
+import { nativeSchemas } from '../lib/native-facts.mjs';
+import { packageSchemas } from '../knowledge/knowledge-package.mjs';
+import { parseSop } from '../lib/sop.mjs';
+import { decodeInterchangeSop, encodeInterchangeSop, interchangeSchemaText } from '../lib/sop-interchange.mjs';
 import { semanticGoalSchema } from '../lib/semantic-goal.mjs';
 
 const upstream = process.argv[2] ? pathToFileURL(resolve(process.argv[2]) + '/') : new URL('../../soplang-nlu/', import.meta.url);
@@ -17,16 +22,39 @@ for (const key of base.order) {
     assert.deepEqual(semanticGoalSchema.slots[key], { kinds, options, targets, many }, key);
 }
 
-let checked = 0;
+const interchange = {};
+for (const profile of ['catalog', 'knowledge']) {
+    const text = await readFile(new URL('../schemas/interchange-' + profile + '.sop', import.meta.url), 'utf8');
+    assert.equal(text, interchangeSchemaText(profile));
+    assert.deepEqual(checkSchema(text), []);
+    interchange[profile] = loadSchema(text);
+}
+const nativeTypes = { ...nativeSchemas, ...packageSchemas };
+const carrier = new Set(['semantic-goal.info', 'semantic-goal.attachment']);
+const counts = { semanticGoal: 0, catalog: 0, knowledge: 0 };
 for (const directory of ['catalog', 'data', 'examples', 'models', 'runs']) {
     const folder = new URL('../' + directory + '/', import.meta.url);
     for (const file of await readdir(folder, { recursive: true })) {
         if (!file.endsWith('.sop')) continue;
         const source = await readFile(new URL(file, folder), 'utf8');
         const lines = source.split('\n').filter(line => line.trim() && !line.trimStart().startsWith('#'));
-        if (!lines.length || !lines.every(line => /^@\S+\s+semantic-goal\./u.test(line))) continue;
-        assert.deepEqual(checkCircuit(source, schema), [], directory + '/' + file);
-        checked++;
+        if (!lines.length) continue;
+        if (lines.every(line => /^@\S+\s+semantic-goal\./u.test(line))) {
+            assert.deepEqual(checkCircuit(source, schema), [], directory + '/' + file);
+            counts.semanticGoal++;
+            continue;
+        }
+        const wires = parseSop(source).wires;
+        const types = wires.map(wire => wire.type);
+        let profile;
+        if (types.every(type => Object.hasOwn(catalogSchemas, type))) profile = 'catalog';
+        else if (types.some(type => Object.hasOwn(nativeTypes, type)) &&
+            types.every(type => Object.hasOwn(nativeTypes, type) || carrier.has(type))) profile = 'knowledge';
+        if (!profile) continue;
+        const converted = encodeInterchangeSop(source, profile);
+        assert.deepEqual(checkCircuit(converted, interchange[profile]), [], directory + '/' + file);
+        assert.deepEqual(parseSop(decodeInterchangeSop(converted, profile)).wires, wires, directory + '/' + file);
+        counts[profile]++;
     }
 }
-console.log('Validated the semantic-goal schema and ' + checked + ' circuits with the soplang-nlu schema checker.');
+console.log('Validated with soplang-nlu: ' + counts.semanticGoal + ' semantic-goal circuits, ' + counts.catalog + ' catalog circuits and ' + counts.knowledge + ' knowledge circuits.');

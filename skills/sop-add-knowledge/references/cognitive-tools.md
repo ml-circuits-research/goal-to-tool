@@ -19,7 +19,7 @@ Do not add an LLM call to the executive to conceal missing semantics. A coding a
 
 ## Use the existing contract compiler
 
-The v7 descriptor API is authoritative in `src/default-tools/catalog.mjs`. A definition has a unique `name`, `family`, `description`, `inputFields`, optional `dependencies`, `run`, `sample`, `semantics`, `limits`, and `kind`. The returned envelope has `status`, `complete`, `epistemic`, `value`, `evidence`, and `summary`.
+The v7 descriptor API is authoritative in `tools/default/catalog.mjs`. A definition has a unique `name`, `family`, `description`, `inputFields`, optional `dependencies`, `run`, `sample`, `semantics`, `limits`, and `kind`. The returned envelope has `status`, `complete`, `epistemic`, `value`, `evidence`, and `summary`.
 
 Use the real `buildToolCatalog` and `registerToolDefinitions` exports. The result is ordinary `tool.*`, `binding.*`, `fact.*`, `goal.*` and interpretation SOP; do not introduce another public serialization. `cognitiveRequest` emits a valid semantic-goal circuit with literal value carriers. Decode internal plain JavaScript objects only at the implementation boundary.
 

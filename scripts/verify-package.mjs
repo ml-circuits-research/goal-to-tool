@@ -4,6 +4,7 @@ import {readFile,readdir,access} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import {resolve,relative,dirname,basename} from 'node:path';
 import {createHash} from 'node:crypto';
+import {skillSchemas} from '../tools/skill-grounder.mjs';
 import {nativeSchemas} from '../lib/native-facts.mjs';
 import {catalogSchemas,schemasText} from '../lib/contracts.mjs';
 import {runtimeSchemas} from '../lib/calls.mjs';
@@ -37,7 +38,7 @@ import {chatFluencySchemas} from './chat-fluency-demo.mjs';
 import {loadModel,datasetFromSop,loadCollection} from '../lib/intuition/index.mjs';
 const root=fileURLToPath(new URL('../',import.meta.url));
 async function filesIn(directory){const files=[];for(const item of await readdir(directory,{withFileTypes:true})){const path=resolve(directory,item.name);if(item.isDirectory())files.push(...await filesIn(path));else if(item.isFile())files.push(path);}return files;}
-const files=(await Promise.all(['browser','catalog','data','docs','examples','knowledge','lib','models','runs','schemas','scripts','tests','tools'].map(directory=>filesIn(resolve(root,directory))))).flat(),profiles=[
+const files=(await Promise.all(['browser','catalog','data','docs','examples','knowledge','lib','models','runs','schemas','scripts','skills','tests','tools'].map(directory=>filesIn(resolve(root,directory))))).flat(),profiles=[
  ['native',nativeSchemas],['tools',catalogSchemas],['runtime',runtimeSchemas],['simulation',{...fixtureSchemas,...caseSchemas}],
  ['workspace-simulation',{...workspaceFixtureSchemas,...workspaceCaseSchemas}],['runs',runSchemas],['progress',progressSchemas],
  ['checkpoint',checkpointSchemas],['store',storeSchemas],['deployment-simulation',{...deploymentFixtureSchemas,...deploymentCaseSchemas}],
@@ -61,18 +62,18 @@ let links=0,progress=0,sop=0,documents=0;
 for(const path of files){
  const name=relative(root,path);assert.ok(!/\.(?:json|jsonl|json5)$/i.test(name),'Unexpected public JSON file: '+name);
  if(name.endsWith('.md')){
-  documents++;assert.ok(name.startsWith('docs/'),'Documentation outside docs: '+name);
+  documents++;assert.ok((name.startsWith('docs/') || name.startsWith('skills/')),'Documentation outside docs and skills: '+name);
   const text=await readFile(path,'utf8');
   for(const match of text.matchAll(/\[[^\]]*\]\(([^)]+)\)/g)){
    const target=match[1].split(/\s+"/)[0].split('#')[0];if(!target||/^[a-z]+:/i.test(target))continue;
    await access(resolve(dirname(path),decodeURIComponent(target)));links++;
   }
  }
- if(name.endsWith('.sop')&&name!=='schemas/semantic-goal.sop'){
+ if(name.endsWith('.sop')&&!['schemas/semantic-goal.sop','schemas/interchange-catalog.sop','schemas/interchange-knowledge.sop'].includes(name)){
   const text=await readFile(path,'utf8');const rows=parseSop(text).wires;sop++;
   if(rows.length&&rows.every(row=>Object.hasOwn(knowledgeReportSchemas,row.type)))assert.deepEqual(validateWires(rows,knowledgeReportSchemas),[],name);
   if(rows.length&&rows.every(row=>Object.hasOwn(knowledgeDemoSchemas,row.type)))assert.deepEqual(validateWires(rows,knowledgeDemoSchemas),[],name);
-  for(const schema of [bindingSchemas,interpretationSchemas,interpretationReportSchemas,dialogueSchemas,latencySchemas,availabilityReportSchemas,defaultToolSchemas,conversationWorkspaceSchemas,thinkingSessionSchemas,feedbackSchemas,modelSchemas,datasetSchemas,collectionSchemas,evaluationSchemas,defaultDemoSchemas,v7BenchmarkSchemas,chatFluencySchemas])
+  for(const schema of [skillSchemas,bindingSchemas,interpretationSchemas,interpretationReportSchemas,dialogueSchemas,latencySchemas,availabilityReportSchemas,defaultToolSchemas,conversationWorkspaceSchemas,thinkingSessionSchemas,feedbackSchemas,modelSchemas,datasetSchemas,collectionSchemas,evaluationSchemas,defaultDemoSchemas,v7BenchmarkSchemas,chatFluencySchemas])
    if(rows.length&&rows.every(row=>Object.hasOwn(schema,row.type)))assert.deepEqual(validateWires(rows,schema),[],name);
   if(rows.some(row=>row.type==='intuition.model'))loadModel(text);
   if(rows.some(row=>row.type==='intuition.problem'))datasetFromSop(text);
@@ -82,4 +83,4 @@ for(const path of files){
  }
 }
 console.log('Verified '+profiles.length+' generated schema profiles, '+controlDefinitions.length+' controls, '+sop+' SOP files, '+progress+' progress circuits, '+documents+' documents and '+links+' local links.');
-console.log('Upstream semantic-goal schema hash unchanged; no public JSON files or documentation outside docs.');
+console.log('Upstream semantic-goal schema hash unchanged; no public JSON files or documentation outside docs and skills.');

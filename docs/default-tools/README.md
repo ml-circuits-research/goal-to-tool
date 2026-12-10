@@ -70,4 +70,4 @@ Vezi [ghidarea buclei](guidance.md) și [sesiunea de gândire](../architecture/t
 
 [Intuition-relevance](../intuition/README.md) este antrenat efectiv și folosit în demonstrații. Scorul său ordonează candidați deja recuperați. [Retrieverul extern](../architecture/relevance-at-scale.md) gestionează indexurile, paginile, identitățile, snapshoturile și bugetele. Un verificator independent stabilește concluzia.
 
-Pentru o aplicație, păstrează biblioteca implicită neschimbată și înregistrează propriile definiții sau contracte alături de ea. [Ghidul de extindere](extending.md) și skillurile din [docs/skills](../skills/sop-add-knowledge/SKILL.md) precizează cum alegi toolul, cunoașterea și datele de antrenare necesare.
+Pentru o aplicație, păstrează biblioteca implicită neschimbată și înregistrează propriile definiții sau contracte alături de ea. [Ghidul de extindere](extending.md) și skillurile din [skills](../../skills/sop-add-knowledge/SKILL.md) precizează cum alegi toolul, cunoașterea și datele de antrenare necesare.

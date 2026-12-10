@@ -7,7 +7,7 @@
 3. Write the observable completion condition for the user's semantic-goal task. Reuse canonical fact concepts with matching identities and units.
 4. Decide which requirements are facts, derivation rules, tool preconditions, operational preferences, and host restrictions. Keep those meanings distinct.
 
-Use project code as the API authority: `src/contracts.mjs`, `src/tool-bindings.mjs`, `src/tool-bindings-node.mjs`, `src/goals.mjs`, and `src/controls.mjs`. Read the current generated schemas before writing fields. Do not assume that every ordinary parameter has a semantic meaning the planner can infer.
+Use project code as the API authority: `lib/contracts.mjs`, `lib/tool-bindings.mjs`, `lib/tool-bindings-node.mjs`, `lib/goals.mjs`, and `lib/controls.mjs`. Read the current generated schemas before writing fields. Do not assume that every ordinary parameter has a semantic meaning the planner can infer.
 
 ## Author the contract and binding
 

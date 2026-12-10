@@ -7,6 +7,7 @@ import { parseKnowledgePackage, prepareKnowledgePackage, knowledgeLimits, packag
 import { openSqliteFactStore } from './fact-store-sqlite.mjs';
 import { normalizeFact, validateFact } from '../lib/contracts.mjs';
 import { matchRecord, stableKey } from '../lib/terms.mjs';
+import { readInterchangeSop } from '../lib/sop-interchange.mjs';
 
 // A caller cannot create an importable package by attaching a self-chosen digest.
 // Private compiled snapshots also prevent mutations during asynchronous store opening
@@ -68,10 +69,16 @@ export async function loadKnowledgePackage(manifestPath, { limits: overrides } =
         if (!delta || delta === '..' || delta.startsWith('..' + sep) || isAbsolute(delta)) throw new TypeError('Package path escapes root: ' + path);
         return absolute;
     }
-    const manifestText = await readBounded(manifestFile), manifest = parseKnowledgePackage(manifestText, { limits });
+    const manifestText = await readBounded(manifestFile);
+    const manifestSop = readInterchangeSop(manifestText, 'knowledge');
+    const manifest = parseKnowledgePackage(manifestSop, { limits });
     const catalogText = await readBounded(await child(manifest.catalog)), datasets = new Map();
     for (const dataset of manifest.datasets) datasets.set(dataset.path, await readBounded(await child(dataset.path)));
-    const prepared = prepareKnowledgePackage({ manifestText, catalogText, datasets, limits });
+    const prepared = prepareKnowledgePackage({
+        manifestText: manifestSop, catalogText: readInterchangeSop(catalogText, 'catalog'),
+        datasets: new Map(manifest.datasets.map(dataset => [dataset.path, dataset.format === 'sop'
+            ? readInterchangeSop(datasets.get(dataset.path), 'knowledge') : datasets.get(dataset.path)])), limits,
+    });
     const hash = createHash('sha256');
     for (const [name, content] of [['manifest', manifestText], [manifest.catalog, catalogText], ...datasets]) {
         const bytes = Buffer.from(content, 'utf8');

@@ -1,0 +1,62 @@
+# Read-only semantic grounding. Paths are roles in a validated semantic-goal circuit.
+@list_facts skill.spec name="list-facts" action="list" action="show" action="enumerate" tool="memory.list-facts" kind="task" kind="query"
+@list_facts_plural skill.allow skill=$list_facts path="theme.quantity" value="several"
+@list_facts_theme skill.match skill=$list_facts path="theme.concept" value="fact"
+
+@query_facts skill.spec name="query-facts" kind="query" action="fact" tool="memory.list-facts"
+
+@list_open_questions skill.spec name="list-open-questions" action="list" action="show" action="enumerate" tool="question.list" kind="task" kind="query"
+@list_open_questions_plural skill.allow skill=$list_open_questions path="theme.quantity" value="several"
+@list_open_theme skill.match skill=$list_open_questions path="theme.concept" value="question"
+@list_open_property skill.match skill=$list_open_questions path="theme.property" value="open"
+@list_open_status skill.argument skill=$list_open_questions parameter="status" value="open"
+
+@query_open_questions skill.spec name="query-open-questions" kind="query" action="question" tool="question.list"
+@query_open_property skill.match skill=$query_open_questions path="property" value="open"
+@query_open_status skill.argument skill=$query_open_questions parameter="status" value="open"
+
+@list_questions skill.spec name="list-questions" action="list" action="show" action="enumerate" tool="question.list" kind="task" kind="query"
+@list_questions_plural skill.allow skill=$list_questions path="theme.quantity" value="several"
+@list_questions_theme skill.match skill=$list_questions path="theme.concept" value="question"
+
+@list_tasks skill.spec name="list-tasks" action="list" action="show" action="enumerate" tool="task.list" kind="task" kind="query"
+@list_tasks_plural skill.allow skill=$list_tasks path="theme.quantity" value="several"
+@list_tasks_theme skill.match skill=$list_tasks path="theme.concept" value="task"
+
+@list_conflicts skill.spec name="list-conflicts" action="list" action="find" action="show" tool="memory.find-conflicts" kind="task" kind="query"
+@list_conflicts_plural skill.allow skill=$list_conflicts path="theme.quantity" value="several"
+@list_conflicts_theme skill.match skill=$list_conflicts path="theme.concept" value="conflict"
+
+@list_turns skill.spec name="list-turns" action="list" action="show" action="enumerate" tool="history.list-turns" kind="task" kind="query"
+@list_turns_plural skill.allow skill=$list_turns path="theme.quantity" value="several"
+@list_turns_theme skill.match skill=$list_turns path="theme.concept" value="turn"
+
+@summarize_history skill.spec name="summarize-history" action="summarize" action="recap" tool="history.summarize"
+@summarize_history_theme skill.match skill=$summarize_history path="theme.concept" value="history"
+
+@summarize_conversation skill.spec name="summarize-conversation" action="summarize" action="recap" tool="history.summarize"
+@summarize_conversation_theme skill.match skill=$summarize_conversation path="theme.concept" value="conversation"
+
+@occurrence skill.spec name="find-facts-about" action="find" action="search" tool="memory.find-facts"
+@occurrence_theme skill.match skill=$occurrence path="theme.concept" value="fact"
+@occurrence_concept skill.argument skill=$occurrence parameter="concept" path="topic"
+
+@stats skill.spec name="describe-statistics" action="calculate" action="compute" action="describe" tool="math.statistics.describe"
+@stats_theme skill.match skill=$stats path="theme.concept" value="statistic"
+@stats_values skill.argument skill=$stats parameter="values" path="topic" collect=true
+
+@mean skill.spec name="calculate-average" action="calculate" action="compute" action="find" tool="math.statistics.describe"
+@mean_theme skill.match skill=$mean path="theme.concept" value="average"
+@mean_values skill.argument skill=$mean parameter="values" path="topic" collect=true
+
+@routes skill.spec name="find-shortest-path" action="find" action="calculate" action="compute" tool="graph.shortest-path"
+@routes_theme skill.match skill=$routes path="theme.concept" value="path"
+@routes_qualifier skill.match skill=$routes path="theme.property" value="shortest"
+@routes_source skill.argument skill=$routes parameter="source" path="source"
+@routes_target skill.argument skill=$routes parameter="target" path="destination"
+@routes_graph skill.argument skill=$routes parameter="graph" path="instrument"
+
+@deduce skill.spec name="prove-horn-conclusion" action="prove" action="deduce" tool="logic.horn.backchain"
+@deduce_query skill.argument skill=$deduce parameter="query" path="theme"
+@deduce_facts skill.argument skill=$deduce parameter="facts" path="source" collect=true
+@deduce_rules skill.argument skill=$deduce parameter="rules" path="instrument"

@@ -4,7 +4,7 @@
 
 Un coding agent primește codul toolului, documentația sa, o cerere semantic-goal și observația care ar dovedi îndeplinirea cererii. El verifică dacă lipsește o sursă de date, o mapare, o regulă, un algoritm sau doar legătura declarativă dintre două capabilități existente. Nu este necesar să creeze încă un tool dacă rezultatul se poate obține prin compunerea celor existente.
 
-Procedura completă pentru funcții și comenzi este în [authoring](../tools/authoring.md). [Skillul SOP Knowledge Authoring](../skills/sop-add-knowledge/SKILL.md) adaugă procedura v7. Un test independent pornește de la [funcția de medie ponderată](../../examples/learning-extension/weighted-mean.mjs) și documentația ei, fără modificarea plannerului sau a celor 100 de definiții implicite.
+Procedura completă pentru funcții și comenzi este în [authoring](../tools/authoring.md). [Skillul SOP Knowledge Authoring](../../skills/sop-add-knowledge/SKILL.md) adaugă procedura v7. Un test independent pornește de la [funcția de medie ponderată](../../examples/learning-extension/weighted-mean.mjs) și documentația ei, fără modificarea plannerului sau a celor 100 de definiții implicite.
 
 ## Contract, implementare, cunoaștere
 
@@ -34,7 +34,7 @@ Descrie exact semantica sursei. Păstrează negația și necunoscutul, cheile, u
 
 Mai întâi măsoară dacă premisa utilă intră în pool. Dacă nu, repară selectorii/indexurile. Dacă intră dar este eliminată de top-k, pregătește date de ranking. Păstrează scopul, candidații și versiunile lor, selecția, bugetul, dovada, verificatorul și costul real. Un rezultat dorit de utilizator nu este o etichetă de adevăr; un rezultat verificat poate oferi suport pozitiv.
 
-[Skillul de antrenare](../skills/sop-train-intuition.md), [colecția](../intuition/collection.md) și [sursele externe](../intuition/sources.md) descriu separarea pe grupuri, negativele, datele necunoscute, fitul offline și promovarea. Coding agentul poate scrie un parser de sursă ori un verificator pentru un formalism nou. Fiecare asemenea schimbare cere exemple independente și o versiune semantică nouă, înainte de a produce etichete pentru învățare.
+[Skillul de antrenare](../../skills/sop-train-intuition/SKILL.md), [colecția](../intuition/collection.md) și [sursele externe](../intuition/sources.md) descriu separarea pe grupuri, negativele, datele necunoscute, fitul offline și promovarea. Coding agentul poate scrie un parser de sursă ori un verificator pentru un formalism nou. Fiecare asemenea schimbare cere exemple independente și o versiune semantică nouă, înainte de a produce etichete pentru învățare.
 
 ## Cum dovedești că extensia este utilă
 

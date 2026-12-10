@@ -9,7 +9,7 @@ Keep relevance selection separate from truth verification. Improve a measured re
 
 ## Locate the project and inspect the evidence
 
-Find the project by `src/intuition/index.mjs`, `scripts/intuition-train.mjs` and `docs/intuition/README.md`; do not assume a fixed checkout path. Read the current project's `AGENTS.md`, intuition README, architecture, training and collection documents before changing the feature or data contracts. Use `rg` to find the real exported APIs and existing adapters.
+Find the project by `lib/intuition/index.mjs`, `scripts/intuition-train.mjs` and `docs/intuition/README.md`; do not assume a fixed checkout path. Read the current project's `AGENTS.md`, intuition README, architecture, training and collection documents before changing the feature or data contracts. Use `rg` to find the real exported APIs and existing adapters.
 
 Read the reusable workflow included below for commands, API contracts, source mapping and promotion checks. Use the project's `docs/intuition/sources.md` for primary research and external corpus plans. Confirm exact source releases and licenses before new ingestion.
 
@@ -70,7 +70,7 @@ Finish with concrete artifacts and measured findings: source manifests, dataset/
 
 ## Reproduce the delivered v1
 
-Run from the located SOP library root:
+Run from the library root:
 
 ```sh
 node scripts/intuition-train.mjs
@@ -91,7 +91,7 @@ node scripts/intuition-evaluate.mjs data/intuition/retraining/episodes.sop model
 
 The trainer requires positive and negative labels in train and validation and rechecks positive support before writing artifacts. A custom run writes its generated data schema to `MODEL_DIRECTORY/data-schema.sop`; the model schema, groups, weights and reports also stay under `MODEL_DIRECTORY`. It does not rewrite the input dataset or the shipped `data/intuition/schema.sop`. Only the no-argument default run regenerates the distributed v1 locations. The evaluator requires nonempty validation and test. A custom logic needs its own checker integrated before using these finite-domain scripts. The stock evaluation gate compares the new MLP with the new linear baseline, not automatically with a separately deployed incumbent.
 
-## Native APIs at `src/intuition/index.mjs`
+## Native APIs at `lib/intuition/index.mjs`
 
 | API | Required meaning |
 |---|---|

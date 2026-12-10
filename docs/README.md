@@ -57,7 +57,7 @@ Demonstrația anterioară rămâne la `http://127.0.0.1:8080/browser/index.html`
 | Ce euristici și bugete sunt implementate? | [Ghidarea rezolvării](default-tools/guidance.md) |
 | Ce cercetări au ghidat proiectarea? | [Problem solving și metacogniție](research/human-problem-solving.md) |
 | Cum este antrenat și verificat modelul neuronal? | [Intuition-relevance](intuition/README.md) |
-| Cum colectez date și reantrenez offline? | [Procedura de colectare](intuition/collection.md) și [skillul](skills/sop-train-intuition.md) |
+| Cum colectez date și reantrenez offline? | [Procedura de colectare](intuition/collection.md) și [skillul](../skills/sop-train-intuition/SKILL.md) |
 | Cum recuperez un lot relevant dintr-un store mare? | [Retrieverul extern](architecture/relevance-at-scale.md) |
 | Ce latențe au fost măsurate pe CPU? | [Performanță v7](review/performance-v7.md) |
 | Cum gestionează discuția și cererile imperfecte? | [Sesiune și reinterpretări](dialogue/README.md) |
@@ -67,7 +67,7 @@ Demonstrația anterioară rămâne la `http://127.0.0.1:8080/browser/index.html`
 | Există un exemplu nou descris independent? | [Problema de precedență](tools/precedence.md) |
 | Cum integrează un coding agent cod și date într-un domeniu nou? | [Disponibilitate pe intervale, import și compunere](knowledge/availability/README.md) |
 | Cum adaug cunoaștere utilizabilă? | [Procedura, schemele și exemplul](knowledge/README.md) |
-| Cum instruiesc un coding agent? | [Skill SOP Knowledge Authoring](skills/sop-add-knowledge/SKILL.md) |
+| Cum instruiesc un coding agent? | [Skill SOP Knowledge Authoring](../skills/sop-add-knowledge/SKILL.md) |
 | Cum tratez importuri, timeout și reluări? | [Operare](operations/README.md) |
 | Cum proiectez fapte de domeniu și contracte concise? | [Ghidul v4](guides/native-domain.md) |
 | Cum se leagă scopul, cunoașterea și toolurile? | [Modelul](architecture/model.md) |

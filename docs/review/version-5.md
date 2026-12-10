@@ -2,7 +2,7 @@
 
 ## Rezultatul acestei iterații
 
-V5 transformă adăugarea cunoașterii într-un flux implementat: manifest SOP, surse și mapări explicite, validare, simularea modificărilor, import atomic condiționat de snapshot și conținut, verificări de query și testarea utilizării prin motor. Skillul [SOP Knowledge Authoring](../skills/sop-add-knowledge/SKILL.md) instruiește un coding agent să parcurgă acest flux și să extindă și regulile/contractele când datele singure nu sunt suficiente.
+V5 transformă adăugarea cunoașterii într-un flux implementat: manifest SOP, surse și mapări explicite, validare, simularea modificărilor, import atomic condiționat de snapshot și conținut, verificări de query și testarea utilizării prin motor. Skillul [SOP Knowledge Authoring](../../skills/sop-add-knowledge/SKILL.md) instruiește un coding agent să parcurgă acest flux și să extindă și regulile/contractele când datele singure nu sunt suficiente.
 
 | Problemă verificată în v4 | Schimbarea din v5 | Granița rămasă |
 |---|---|---|

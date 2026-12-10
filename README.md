@@ -24,3 +24,5 @@ const session = createThinkingSession({ compiled, runOptions: { knowledgeStore }
 - Zip packages contain a SOP manifest, a catalog, and declared SOP or CSV datasets. Use `previewKnowledgeZip` and pass its `digest` and `snapshot` as `expectedDigest` and `expectedSnapshot` when review and import are separate.
 - Run `node scripts/serve.mjs` to open the local browser demos. See the [documentation](docs/README.md) for authoring and execution.
 
+- The tool bundle includes a declarative catalog for grounding validated NLU circuits. Use `createSkillGrounder({ catalogText: compiled.skillsText })` from the tools bundle before submitting a supported request to the session.
+- The package loaders accept the upstream-compatible catalog and knowledge profiles. See [SOP interchange](docs/reference/interchange.md) for validation and conversion.

@@ -1,6 +1,7 @@
 import { readZipFiles } from '../knowledge/zip-files.mjs';
 import { loadCatalog } from '../lib/contracts.mjs';
 import { parseSop } from '../lib/sop.mjs';
+import { readInterchangeSop } from '../lib/sop-interchange.mjs';
 
 const profiles = {
     catalogText: 'tools.sop',
@@ -19,6 +20,12 @@ export async function loadToolZip(input) {
         compiled[field] = files.get(name);
         parseSop(compiled[field]);
     }
+    if (files.has('skills.sop')) {
+        compiled.skillsText = files.get('skills.sop');
+        parseSop(compiled.skillsText);
+    }
+    compiled.catalogText = readInterchangeSop(compiled.catalogText, 'catalog');
+    compiled.knowledgeText = readInterchangeSop(compiled.knowledgeText, 'knowledge');
     loadCatalog(compiled.catalogText);
     return compiled;
 }

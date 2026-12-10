@@ -1,12 +1,12 @@
 # Skill pentru coding agent: SOP Knowledge Authoring
 
-Skillul livrat este în [docs/skills/sop-add-knowledge/SKILL.md](../skills/sop-add-knowledge/SKILL.md). El este o procedură pentru agentul care pregătește și verifică proiectul; nu intră în bucla simbolică de execuție. Instrucțiunile sale sunt în engleză pentru reutilizare de către coding agents, iar ghidurile proiectului sunt în română.
+Skillul livrat este în [skills/sop-add-knowledge/SKILL.md](../../skills/sop-add-knowledge/SKILL.md). El este o procedură pentru agentul care pregătește și verifică proiectul; nu intră în bucla simbolică de execuție. Instrucțiunile sale sunt în engleză pentru reutilizare de către coding agents, iar ghidurile proiectului sunt în română.
 
 ## Ce sarcină îi dai
 
 Un exemplu de cerere completă:
 
-> Folosește skillul SOP Knowledge Authoring din `docs/skills/sop-add-knowledge/SKILL.md`. Adaugă exportul CSV al inventarului din directorul indicat, păstrând sursa și momentul observației. Refolosește conceptele existente și explică maparea fiecărei coloane. Pregătește un pachet, importă într-o bază temporară și demonstrează cererea semantic-goal cerută, inclusiv un caz fără premise suficiente. Nu modifica baza de producție în această sarcină.
+> Folosește skillul SOP Knowledge Authoring din `skills/sop-add-knowledge/SKILL.md`. Adaugă exportul CSV al inventarului din directorul indicat, păstrând sursa și momentul observației. Refolosește conceptele existente și explică maparea fiecărei coloane. Pregătește un pachet, importă într-o bază temporară și demonstrează cererea semantic-goal cerută, inclusiv un caz fără premise suficiente. Nu modifica baza de producție în această sarcină.
 
 Dacă importul în baza țintă este deja autorizat, spune calea bazei și domeniul schimbării. Skillul cere preview și verificarea conținutului/snapshotului, fără să transforme aceste verificări într-o aprobare repetată a aceleiași acțiuni.
 
@@ -31,7 +31,7 @@ Skillul verifică mai întâi că lucrează cu o versiune care include `scripts/
 
 ## Funcții și comenzi existente în v6
 
-Skillul include acum procedura [din sursă în contract și binding](../skills/sop-add-knowledge/references/tool-bindings.md). Pentru o astfel de sarcină, poți cere:
+Skillul include acum procedura [din sursă în contract și binding](../../skills/sop-add-knowledge/references/tool-bindings.md). Pentru o astfel de sarcină, poți cere:
 
 > Folosește sop-add-knowledge pe acest proiect. Citește modulul și documentația API indicate. Integrează funcțiile prin contracte și bindinguri SOP, fără ramuri în motor după numele toolului. Declarează premisele, unitățile, identitățile rezultatelor și toate outcome-urile relevante. Demonstrează o cerere semantic-goal care compune cel puțin două funcții, o intrare nouă și cazuri negative. Pentru dialog, adaugă etichete CNL, surse de argumente și echivalențe justificate. Păstrează toate ghidurile în docs/ și urmele în SOP.
 

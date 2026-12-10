@@ -1,6 +1,7 @@
 import { knowledgeLimits, packageRelativePath, parseKnowledgePackage, prepareKnowledgePackage } from './knowledge-package.mjs';
 import { readZipFiles } from './zip-files.mjs';
 import { sha256 } from './sha256.mjs';
+import { readInterchangeSop } from '../lib/sop-interchange.mjs';
 
 const packages = new WeakMap();
 
@@ -15,10 +16,15 @@ export async function loadKnowledgeZip(input, { manifestPath = 'manifest.sop', l
         return content;
     };
     const manifestText = read(manifestPath);
-    const manifest = parseKnowledgePackage(manifestText, { limits });
+    const manifestSop = readInterchangeSop(manifestText, 'knowledge');
+    const manifest = parseKnowledgePackage(manifestSop, { limits });
     const catalogText = read(root + manifest.catalog);
     const datasets = new Map(manifest.datasets.map(dataset => [dataset.path, read(root + dataset.path)]));
-    const prepared = prepareKnowledgePackage({ manifestText, catalogText, datasets, limits });
+    const prepared = prepareKnowledgePackage({
+        manifestText: manifestSop, catalogText: readInterchangeSop(catalogText, 'catalog'),
+        datasets: new Map(manifest.datasets.map(dataset => [dataset.path, dataset.format === 'sop'
+            ? readInterchangeSop(datasets.get(dataset.path), 'knowledge') : datasets.get(dataset.path)])), limits,
+    });
     const encode = new TextEncoder();
     const framed = [['manifest', manifestText], [manifest.catalog, catalogText], ...datasets]
         .map(([name, value]) => encode.encode(encode.encode(name).length + ':' + name + ':' + encode.encode(value).length + ':' + value));
