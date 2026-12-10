@@ -7,7 +7,7 @@ import {promisify} from 'node:util';
 import {createHash} from 'node:crypto';
 import {schemasText} from '../lib/contracts.mjs';
 import {serializeCircuit} from '../lib/sop.mjs';
-import {generateDataset,datasetToSop,datasetFromSop,datasetSchemas,encodePool,modelSchemas,collectionSchemas,verifySupport} from '../lib/intuition/index.mjs';
+import {FEATURE_VERSION,featureCount,generateDataset,datasetToSop,datasetFromSop,datasetSchemas,encodePool,modelSchemas,collectionSchemas,verifySupport} from '../lib/intuition/index.mjs';
 const exec=promisify(execFile),root=fileURLToPath(new URL('../',import.meta.url));
 export async function prepareIntuitionTraining({datasetPath,modelDirectory,modelVersion='v1'}={}){
  if(!/^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/.test(modelVersion))throw TypeError('Invalid model version');
@@ -25,12 +25,14 @@ export async function prepareIntuitionTraining({datasetPath,modelDirectory,model
  return {episodes,models,training,validation,test,trainDigest,testDigest,modelVersion,trainGroups:groupCount(training),validationGroups:groupCount(validation),testGroups:groupCount(test)};
 }
 export async function trainIntuition(options={}){
+ const featureVersion=options.featureVersion??FEATURE_VERSION;
+ if(!featureCount(featureVersion)) throw TypeError('Unknown intuition feature version');
  const prepared=await prepareIntuitionTraining(options),{episodes,models,training,validation,trainDigest,testDigest,modelVersion,trainGroups,validationGroups,testGroups}=prepared;
  const temp=await mkdtemp(join(tmpdir(),'sop-intuition-'));try{
-  for(const [name,set]of [['train',training],['validation',validation]]){const rows=[];for(const e of set){const vectors=encodePool(e.goal,e.candidates),labels=new Map(e.labels.map(l=>[l.candidate,l.relevance]));for(let i=0;i<e.candidates.length;i++)if(labels.has(e.candidates[i].id))rows.push([labels.get(e.candidates[i].id),...vectors[i]].join('\t'));}await writeFile(join(temp,name+'.tsv'),rows.join('\n')+'\n');}
-  const started=performance.now(),run=await exec(process.env.INTUITION_PYTHON ?? 'python3',[join(root,'scripts/intuition-fit.py'),'--train',join(temp,'train.tsv'),'--validation',join(temp,'validation.tsv'),'--output',models,'--version',modelVersion,'--digest',trainDigest,'--train-groups',String(trainGroups),'--validation-groups',String(validationGroups)],{env:{...process.env,OPENBLAS_NUM_THREADS:'1',OMP_NUM_THREADS:'1',MKL_NUM_THREADS:'1'},maxBuffer:1024*1024});
+  for(const [name,set]of [['train',training],['validation',validation]]){const rows=[];for(const e of set){const vectors=encodePool(e.goal,e.candidates,featureVersion),labels=new Map(e.labels.map(l=>[l.candidate,l.relevance]));for(let i=0;i<e.candidates.length;i++)if(labels.has(e.candidates[i].id))rows.push([labels.get(e.candidates[i].id),...vectors[i]].join('\t'));}await writeFile(join(temp,name+'.tsv'),rows.join('\n')+'\n');}
+  const started=performance.now(),run=await exec(process.env.INTUITION_PYTHON ?? 'python3',[join(root,'scripts/intuition-fit.py'),'--train',join(temp,'train.tsv'),'--validation',join(temp,'validation.tsv'),'--output',models,'--version',modelVersion,'--feature-version',featureVersion,'--digest',trainDigest,'--train-groups',String(trainGroups),'--validation-groups',String(validationGroups)],{env:{...process.env,OPENBLAS_NUM_THREADS:'1',OMP_NUM_THREADS:'1',MKL_NUM_THREADS:'1'},maxBuffer:1024*1024});
   await writeFile(join(models,'training-output.txt'),run.stdout+run.stderr);const report=serializeCircuit([{id:{$ref:'training'},type:'intuition.training',seed:7319,trainGroups,validationGroups,testGroups,trainDigest,testDigest,seconds:Math.round((performance.now()-started)*1000)/1e6,pythonOnlyTraining:true,runtimeDependencies:0,selection:'lowest-validation-balanced-log-loss',testUsedForTraining:false}]);await writeFile(join(models,'training.sop'),report);process.stdout.write(run.stdout+report);
  }finally{await rm(temp,{recursive:true,force:true});}
  return {episodes,models};
 }
-if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url))await trainIntuition({datasetPath:process.argv[2],modelDirectory:process.argv[3],modelVersion:process.argv[4]});
+if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url))await trainIntuition({datasetPath:process.argv[2],modelDirectory:process.argv[3],modelVersion:process.argv[4],featureVersion:process.argv[5]});

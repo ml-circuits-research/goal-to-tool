@@ -45,9 +45,9 @@ def fit(X,y,V,v,hidden,seed,epochs=80):
             best=loss;best_epoch=epoch+1;best_state=[p.copy() for p in params]
     return best_state,best,best_epoch
 
-def emit(path,name,state,hidden,seed,epoch,train_groups,val_groups,digest,loss):
+def emit(path,name,state,hidden,seed,epoch,train_groups,val_groups,digest,loss,feature_version):
     width=state[0].shape[0]
-    header=f'@model intuition.model name={quote(name)} format=1 featureVersion="sop-relevance-features-v1" inputs={width} hidden={hidden} activation={quote("tanh" if hidden else "linear")} seed={seed} epoch={epoch} trainingGroups={train_groups} validationGroups={val_groups} trainingDigest={quote(digest)} validationLoss={loss:.17g}\n'
+    header=f'@model intuition.model name={quote(name)} format=1 featureVersion={quote(feature_version)} inputs={width} hidden={hidden} activation={quote("tanh" if hidden else "linear")} seed={seed} epoch={epoch} trainingGroups={train_groups} validationGroups={val_groups} trainingDigest={quote(digest)} validationLoss={loss:.17g}\n'
     rows=[header]
     def row(name,layer,index,weights,bias):
         return f'@{name} intuition.weight model=$model layer={quote(layer)} row={index}'+''.join(f' values={float(w):.17g}' for w in weights)+f' bias={float(bias):.17g}\n'
@@ -60,10 +60,10 @@ def emit(path,name,state,hidden,seed,epoch,train_groups,val_groups,digest,loss):
     pathlib.Path(path).write_text(''.join(rows),encoding='utf-8')
 
 if __name__=='__main__':
-    parser=argparse.ArgumentParser();parser.add_argument('--train',required=True);parser.add_argument('--validation',required=True);parser.add_argument('--output',required=True);parser.add_argument('--version',default='v1');parser.add_argument('--digest',required=True);parser.add_argument('--train-groups',type=int,required=True);parser.add_argument('--validation-groups',type=int,required=True);args=parser.parse_args()
+    parser=argparse.ArgumentParser();parser.add_argument('--train',required=True);parser.add_argument('--validation',required=True);parser.add_argument('--output',required=True);parser.add_argument('--version',default='v1');parser.add_argument('--feature-version',default='sop-relevance-features-v1');parser.add_argument('--digest',required=True);parser.add_argument('--train-groups',type=int,required=True);parser.add_argument('--validation-groups',type=int,required=True);args=parser.parse_args()
     X,y=matrix(args.train);V,v=matrix(args.validation);start=time.perf_counter();folder=pathlib.Path(args.output);folder.mkdir(parents=True,exist_ok=True)
     for name,hidden in [('intuition-relevance-'+args.version,24),('intuition-linear-'+args.version,0)]:
         state,loss,epoch=fit(X,y,V,v,hidden,seed=7319)
-        emit(folder/(name+'.sop'),name,state,hidden,7319,epoch,args.train_groups,args.validation_groups,args.digest,loss)
+        emit(folder/(name+'.sop'),name,state,hidden,7319,epoch,args.train_groups,args.validation_groups,args.digest,loss,args.feature_version)
         print(f'{name}: epoch={epoch}; validationLoss={loss:.6f}; trainingRows={len(X)}; validationRows={len(V)}')
     print(f'CPU training seconds={time.perf_counter()-start:.6f}')

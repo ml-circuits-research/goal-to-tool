@@ -24,6 +24,7 @@ await build({
 });
 await copyFile(new URL('../node_modules/sql.js/dist/sql-wasm-browser.wasm', import.meta.url), new URL('sql-wasm-browser.wasm', dist));
 await copyFile(new URL("../models/intuition-relevance/v2/intuition-relevance-v2.sop", import.meta.url), new URL("intuition-relevance-v2.sop", dist));
+await copyFile(new URL("../models/intuition-relevance/v3/intuition-relevance-v3.sop", import.meta.url), new URL("intuition-relevance-v3.sop", dist));
 const compiled = ['tools', 'bindings', 'interpretation', 'knowledge', 'manifest', 'schema', 'conversation-schema', 'skills'];
 const files = Object.fromEntries(await Promise.all(compiled.map(async profile => {
     const name = profile + '.sop';

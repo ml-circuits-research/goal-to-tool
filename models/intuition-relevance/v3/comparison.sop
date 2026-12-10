@@ -1,0 +1,221 @@
+@source intuition.source name="weighted-proof-corridors" version="v3" origin="local-generator" license="project-generated" artifact="generated-corpus-v3.sop" checksum="c3e3024c27e3b9ab2e1d16fb5364846ecf8770c36b9d55513c757bb3b15ef16d" transform="scripts/intuition-corpus-v2.mjs" verification="finite-positive-horn-v1; nonnegative-path-v1" status="generated-and-used"
+@metric_0 intuition.comparison split="validation" family="all" method="symbolic-corridor" limit=12 groups=132 recall=0.28904428904428897 solved=0 operations=8289 negative=132 falseAccepted=0
+@metric_1 intuition.comparison split="validation" family="all" method="symbolic-corridor" limit=24 groups=132 recall=0.7610930735930744 solved=71 operations=29493 negative=132 falseAccepted=0
+@metric_2 intuition.comparison split="validation" family="all" method="symbolic-corridor" limit=36 groups=132 recall=0.8268398268398275 solved=92 operations=51081 negative=132 falseAccepted=0
+@metric_3 intuition.comparison split="validation" family="all" method="released-v1" limit=12 groups=132 recall=0.49979187479187537 solved=0 operations=2848 negative=132 falseAccepted=0
+@metric_4 intuition.comparison split="validation" family="all" method="released-v1" limit=24 groups=132 recall=0.8300865800865806 solved=92 operations=34540 negative=132 falseAccepted=0
+@metric_5 intuition.comparison split="validation" family="all" method="released-v1" limit=36 groups=132 recall=0.9264069264069252 solved=94 operations=49636 negative=132 falseAccepted=0
+@metric_6 intuition.comparison split="validation" family="all" method="symbolic-weighted" limit=12 groups=132 recall=0.9557109557109553 solved=88 operations=9160 negative=132 falseAccepted=0
+@metric_7 intuition.comparison split="validation" family="all" method="symbolic-weighted" limit=24 groups=132 recall=1 solved=132 operations=32156 negative=132 falseAccepted=0
+@metric_8 intuition.comparison split="validation" family="all" method="symbolic-weighted" limit=36 groups=132 recall=1 solved=132 operations=57188 negative=132 falseAccepted=0
+@metric_9 intuition.comparison split="validation" family="all" method="archived-v2" limit=12 groups=132 recall=0.9124209124209133 solved=48 operations=6588 negative=132 falseAccepted=0
+@metric_10 intuition.comparison split="validation" family="all" method="archived-v2" limit=24 groups=132 recall=0.978354978354979 solved=112 operations=16492 negative=132 falseAccepted=0
+@metric_11 intuition.comparison split="validation" family="all" method="archived-v2" limit=36 groups=132 recall=1 solved=132 operations=49452 negative=132 falseAccepted=0
+@metric_12 intuition.comparison split="validation" family="all" method="candidate-v3" limit=12 groups=132 recall=0.9557109557109553 solved=88 operations=7432 negative=132 falseAccepted=0
+@metric_13 intuition.comparison split="validation" family="all" method="candidate-v3" limit=24 groups=132 recall=1 solved=132 operations=31172 negative=132 falseAccepted=0
+@metric_14 intuition.comparison split="validation" family="all" method="candidate-v3" limit=36 groups=132 recall=1 solved=132 operations=70276 negative=132 falseAccepted=0
+@metric_15 intuition.comparison split="validation" family="horn-merge" method="symbolic-corridor" limit=12 groups=24 recall=0.9230769230769232 solved=0 operations=456 negative=24 falseAccepted=0
+@metric_16 intuition.comparison split="validation" family="horn-merge" method="symbolic-corridor" limit=24 groups=24 recall=1 solved=24 operations=2109 negative=24 falseAccepted=0
+@metric_17 intuition.comparison split="validation" family="horn-merge" method="symbolic-corridor" limit=36 groups=24 recall=1 solved=24 operations=3441 negative=24 falseAccepted=0
+@metric_18 intuition.comparison split="validation" family="horn-merge" method="released-v1" limit=12 groups=24 recall=0.6923076923076921 solved=0 operations=336 negative=24 falseAccepted=0
+@metric_19 intuition.comparison split="validation" family="horn-merge" method="released-v1" limit=24 groups=24 recall=1 solved=24 operations=1824 negative=24 falseAccepted=0
+@metric_20 intuition.comparison split="validation" family="horn-merge" method="released-v1" limit=36 groups=24 recall=1 solved=24 operations=2976 negative=24 falseAccepted=0
+@metric_21 intuition.comparison split="validation" family="horn-merge" method="symbolic-weighted" limit=12 groups=24 recall=0.9230769230769232 solved=0 operations=336 negative=24 falseAccepted=0
+@metric_22 intuition.comparison split="validation" family="horn-merge" method="symbolic-weighted" limit=24 groups=24 recall=1 solved=24 operations=2736 negative=24 falseAccepted=0
+@metric_23 intuition.comparison split="validation" family="horn-merge" method="symbolic-weighted" limit=36 groups=24 recall=1 solved=24 operations=4464 negative=24 falseAccepted=0
+@metric_24 intuition.comparison split="validation" family="horn-merge" method="archived-v2" limit=12 groups=24 recall=0.9230769230769232 solved=0 operations=504 negative=24 falseAccepted=0
+@metric_25 intuition.comparison split="validation" family="horn-merge" method="archived-v2" limit=24 groups=24 recall=1 solved=24 operations=1632 negative=24 falseAccepted=0
+@metric_26 intuition.comparison split="validation" family="horn-merge" method="archived-v2" limit=36 groups=24 recall=1 solved=24 operations=2400 negative=24 falseAccepted=0
+@metric_27 intuition.comparison split="validation" family="horn-merge" method="candidate-v3" limit=12 groups=24 recall=0.9230769230769232 solved=0 operations=336 negative=24 falseAccepted=0
+@metric_28 intuition.comparison split="validation" family="horn-merge" method="candidate-v3" limit=24 groups=24 recall=1 solved=24 operations=1632 negative=24 falseAccepted=0
+@metric_29 intuition.comparison split="validation" family="horn-merge" method="candidate-v3" limit=36 groups=24 recall=1 solved=24 operations=2400 negative=24 falseAccepted=0
+@metric_30 intuition.comparison split="validation" family="route-merge" method="symbolic-corridor" limit=12 groups=24 recall=0 solved=0 operations=2076 negative=24 falseAccepted=0
+@metric_31 intuition.comparison split="validation" family="route-merge" method="symbolic-corridor" limit=24 groups=24 recall=1 solved=24 operations=8064 negative=24 falseAccepted=0
+@metric_32 intuition.comparison split="validation" family="route-merge" method="symbolic-corridor" limit=36 groups=24 recall=1 solved=24 operations=13248 negative=24 falseAccepted=0
+@metric_33 intuition.comparison split="validation" family="route-merge" method="released-v1" limit=12 groups=24 recall=0.6666666666666664 solved=0 operations=864 negative=24 falseAccepted=0
+@metric_34 intuition.comparison split="validation" family="route-merge" method="released-v1" limit=24 groups=24 recall=1 solved=24 operations=7488 negative=24 falseAccepted=0
+@metric_35 intuition.comparison split="validation" family="route-merge" method="released-v1" limit=36 groups=24 recall=1 solved=24 operations=12960 negative=24 falseAccepted=0
+@metric_36 intuition.comparison split="validation" family="route-merge" method="symbolic-weighted" limit=12 groups=24 recall=1 solved=24 operations=1728 negative=24 falseAccepted=0
+@metric_37 intuition.comparison split="validation" family="route-merge" method="symbolic-weighted" limit=24 groups=24 recall=1 solved=24 operations=4608 negative=24 falseAccepted=0
+@metric_38 intuition.comparison split="validation" family="route-merge" method="symbolic-weighted" limit=36 groups=24 recall=1 solved=24 operations=8640 negative=24 falseAccepted=0
+@metric_39 intuition.comparison split="validation" family="route-merge" method="archived-v2" limit=12 groups=24 recall=1 solved=24 operations=1152 negative=24 falseAccepted=0
+@metric_40 intuition.comparison split="validation" family="route-merge" method="archived-v2" limit=24 groups=24 recall=1 solved=24 operations=2880 negative=24 falseAccepted=0
+@metric_41 intuition.comparison split="validation" family="route-merge" method="archived-v2" limit=36 groups=24 recall=1 solved=24 operations=14688 negative=24 falseAccepted=0
+@metric_42 intuition.comparison split="validation" family="route-merge" method="candidate-v3" limit=12 groups=24 recall=1 solved=24 operations=864 negative=24 falseAccepted=0
+@metric_43 intuition.comparison split="validation" family="route-merge" method="candidate-v3" limit=24 groups=24 recall=1 solved=24 operations=7488 negative=24 falseAccepted=0
+@metric_44 intuition.comparison split="validation" family="route-merge" method="candidate-v3" limit=36 groups=24 recall=1 solved=24 operations=19008 negative=24 falseAccepted=0
+@metric_45 intuition.comparison split="validation" family="bound-merge" method="symbolic-corridor" limit=12 groups=24 recall=0 solved=0 operations=1944 negative=24 falseAccepted=0
+@metric_46 intuition.comparison split="validation" family="bound-merge" method="symbolic-corridor" limit=24 groups=24 recall=0.78125 solved=3 operations=7680 negative=24 falseAccepted=0
+@metric_47 intuition.comparison split="validation" family="bound-merge" method="symbolic-corridor" limit=36 groups=24 recall=1 solved=24 operations=13824 negative=24 falseAccepted=0
+@metric_48 intuition.comparison split="validation" family="bound-merge" method="released-v1" limit=12 groups=24 recall=0.5208333333333334 solved=0 operations=528 negative=24 falseAccepted=0
+@metric_49 intuition.comparison split="validation" family="bound-merge" method="released-v1" limit=24 groups=24 recall=1 solved=24 operations=6912 negative=24 falseAccepted=0
+@metric_50 intuition.comparison split="validation" family="bound-merge" method="released-v1" limit=36 groups=24 recall=1 solved=24 operations=13824 negative=24 falseAccepted=0
+@metric_51 intuition.comparison split="validation" family="bound-merge" method="symbolic-weighted" limit=12 groups=24 recall=1 solved=24 operations=2016 negative=24 falseAccepted=0
+@metric_52 intuition.comparison split="validation" family="bound-merge" method="symbolic-weighted" limit=24 groups=24 recall=1 solved=24 operations=5760 negative=24 falseAccepted=0
+@metric_53 intuition.comparison split="validation" family="bound-merge" method="symbolic-weighted" limit=36 groups=24 recall=1 solved=24 operations=9504 negative=24 falseAccepted=0
+@metric_54 intuition.comparison split="validation" family="bound-merge" method="archived-v2" limit=12 groups=24 recall=1 solved=24 operations=1152 negative=24 falseAccepted=0
+@metric_55 intuition.comparison split="validation" family="bound-merge" method="archived-v2" limit=24 groups=24 recall=1 solved=24 operations=2880 negative=24 falseAccepted=0
+@metric_56 intuition.comparison split="validation" family="bound-merge" method="archived-v2" limit=36 groups=24 recall=1 solved=24 operations=13824 negative=24 falseAccepted=0
+@metric_57 intuition.comparison split="validation" family="bound-merge" method="candidate-v3" limit=12 groups=24 recall=1 solved=24 operations=1152 negative=24 falseAccepted=0
+@metric_58 intuition.comparison split="validation" family="bound-merge" method="candidate-v3" limit=24 groups=24 recall=1 solved=24 operations=6912 negative=24 falseAccepted=0
+@metric_59 intuition.comparison split="validation" family="bound-merge" method="candidate-v3" limit=36 groups=24 recall=1 solved=24 operations=19872 negative=24 falseAccepted=0
+@metric_60 intuition.comparison split="validation" family="horn-cycle-val" method="symbolic-corridor" limit=12 groups=20 recall=0.8000000000000002 solved=0 operations=333 negative=20 falseAccepted=0
+@metric_61 intuition.comparison split="validation" family="horn-cycle-val" method="symbolic-corridor" limit=24 groups=20 recall=1 solved=20 operations=2280 negative=20 falseAccepted=0
+@metric_62 intuition.comparison split="validation" family="horn-cycle-val" method="symbolic-corridor" limit=36 groups=20 recall=1 solved=20 operations=3720 negative=20 falseAccepted=0
+@metric_63 intuition.comparison split="validation" family="horn-cycle-val" method="released-v1" limit=12 groups=20 recall=0.5999999999999999 solved=0 operations=280 negative=20 falseAccepted=0
+@metric_64 intuition.comparison split="validation" family="horn-cycle-val" method="released-v1" limit=24 groups=20 recall=1 solved=20 operations=1900 negative=20 falseAccepted=0
+@metric_65 intuition.comparison split="validation" family="horn-cycle-val" method="released-v1" limit=36 groups=20 recall=1 solved=20 operations=3100 negative=20 falseAccepted=0
+@metric_66 intuition.comparison split="validation" family="horn-cycle-val" method="symbolic-weighted" limit=12 groups=20 recall=0.8000000000000002 solved=0 operations=280 negative=20 falseAccepted=0
+@metric_67 intuition.comparison split="validation" family="horn-cycle-val" method="symbolic-weighted" limit=24 groups=20 recall=1 solved=20 operations=2660 negative=20 falseAccepted=0
+@metric_68 intuition.comparison split="validation" family="horn-cycle-val" method="symbolic-weighted" limit=36 groups=20 recall=1 solved=20 operations=4340 negative=20 falseAccepted=0
+@metric_69 intuition.comparison split="validation" family="horn-cycle-val" method="archived-v2" limit=12 groups=20 recall=0.8000000000000002 solved=0 operations=420 negative=20 falseAccepted=0
+@metric_70 intuition.comparison split="validation" family="horn-cycle-val" method="archived-v2" limit=24 groups=20 recall=1 solved=20 operations=1900 negative=20 falseAccepted=0
+@metric_71 intuition.comparison split="validation" family="horn-cycle-val" method="archived-v2" limit=36 groups=20 recall=1 solved=20 operations=2700 negative=20 falseAccepted=0
+@metric_72 intuition.comparison split="validation" family="horn-cycle-val" method="candidate-v3" limit=12 groups=20 recall=0.8000000000000002 solved=0 operations=280 negative=20 falseAccepted=0
+@metric_73 intuition.comparison split="validation" family="horn-cycle-val" method="candidate-v3" limit=24 groups=20 recall=1 solved=20 operations=1700 negative=20 falseAccepted=0
+@metric_74 intuition.comparison split="validation" family="horn-cycle-val" method="candidate-v3" limit=36 groups=20 recall=1 solved=20 operations=2500 negative=20 falseAccepted=0
+@metric_75 intuition.comparison split="validation" family="route-cycle-val" method="symbolic-corridor" limit=12 groups=20 recall=0 solved=0 operations=1764 negative=20 falseAccepted=0
+@metric_76 intuition.comparison split="validation" family="route-cycle-val" method="symbolic-corridor" limit=24 groups=20 recall=0.35000000000000003 solved=0 operations=4656 negative=20 falseAccepted=0
+@metric_77 intuition.comparison split="validation" family="route-cycle-val" method="symbolic-corridor" limit=36 groups=20 recall=0.42857142857142866 solved=0 operations=8496 negative=20 falseAccepted=0
+@metric_78 intuition.comparison split="validation" family="route-cycle-val" method="released-v1" limit=12 groups=20 recall=0.22142857142857136 solved=0 operations=408 negative=20 falseAccepted=0
+@metric_79 intuition.comparison split="validation" family="route-cycle-val" method="released-v1" limit=24 groups=20 recall=0.45000000000000007 solved=0 operations=8256 negative=20 falseAccepted=0
+@metric_80 intuition.comparison split="validation" family="route-cycle-val" method="released-v1" limit=36 groups=20 recall=0.7785714285714284 solved=2 operations=9288 negative=20 falseAccepted=0
+@metric_81 intuition.comparison split="validation" family="route-cycle-val" method="symbolic-weighted" limit=12 groups=20 recall=1 solved=20 operations=2400 negative=20 falseAccepted=0
+@metric_82 intuition.comparison split="validation" family="route-cycle-val" method="symbolic-weighted" limit=24 groups=20 recall=1 solved=20 operations=8232 negative=20 falseAccepted=0
+@metric_83 intuition.comparison split="validation" family="route-cycle-val" method="symbolic-weighted" limit=36 groups=20 recall=1 solved=20 operations=15120 negative=20 falseAccepted=0
+@metric_84 intuition.comparison split="validation" family="route-cycle-val" method="archived-v2" limit=12 groups=20 recall=0.8571428571428573 solved=0 operations=1680 negative=20 falseAccepted=0
+@metric_85 intuition.comparison split="validation" family="route-cycle-val" method="archived-v2" limit=24 groups=20 recall=1 solved=20 operations=3840 negative=20 falseAccepted=0
+@metric_86 intuition.comparison split="validation" family="route-cycle-val" method="archived-v2" limit=36 groups=20 recall=1 solved=20 operations=7920 negative=20 falseAccepted=0
+@metric_87 intuition.comparison split="validation" family="route-cycle-val" method="candidate-v3" limit=12 groups=20 recall=1 solved=20 operations=2400 negative=20 falseAccepted=0
+@metric_88 intuition.comparison split="validation" family="route-cycle-val" method="candidate-v3" limit=24 groups=20 recall=1 solved=20 operations=6720 negative=20 falseAccepted=0
+@metric_89 intuition.comparison split="validation" family="route-cycle-val" method="candidate-v3" limit=36 groups=20 recall=1 solved=20 operations=13212 negative=20 falseAccepted=0
+@metric_90 intuition.comparison split="validation" family="bound-cycle-val" method="symbolic-corridor" limit=12 groups=20 recall=0 solved=0 operations=1716 negative=20 falseAccepted=0
+@metric_91 intuition.comparison split="validation" family="bound-cycle-val" method="symbolic-corridor" limit=24 groups=20 recall=0.33571428571428574 solved=0 operations=4704 negative=20 falseAccepted=0
+@metric_92 intuition.comparison split="validation" family="bound-cycle-val" method="symbolic-corridor" limit=36 groups=20 recall=0.42857142857142866 solved=0 operations=8352 negative=20 falseAccepted=0
+@metric_93 intuition.comparison split="validation" family="bound-cycle-val" method="released-v1" limit=12 groups=20 recall=0.2214285714285714 solved=0 operations=432 negative=20 falseAccepted=0
+@metric_94 intuition.comparison split="validation" family="bound-cycle-val" method="released-v1" limit=24 groups=20 recall=0.42857142857142866 solved=0 operations=8160 negative=20 falseAccepted=0
+@metric_95 intuition.comparison split="validation" family="bound-cycle-val" method="released-v1" limit=36 groups=20 recall=0.7357142857142854 solved=0 operations=7488 negative=20 falseAccepted=0
+@metric_96 intuition.comparison split="validation" family="bound-cycle-val" method="symbolic-weighted" limit=12 groups=20 recall=1 solved=20 operations=2400 negative=20 falseAccepted=0
+@metric_97 intuition.comparison split="validation" family="bound-cycle-val" method="symbolic-weighted" limit=24 groups=20 recall=1 solved=20 operations=8160 negative=20 falseAccepted=0
+@metric_98 intuition.comparison split="validation" family="bound-cycle-val" method="symbolic-weighted" limit=36 groups=20 recall=1 solved=20 operations=15120 negative=20 falseAccepted=0
+@metric_99 intuition.comparison split="validation" family="bound-cycle-val" method="archived-v2" limit=12 groups=20 recall=0.8571428571428573 solved=0 operations=1680 negative=20 falseAccepted=0
+@metric_100 intuition.comparison split="validation" family="bound-cycle-val" method="archived-v2" limit=24 groups=20 recall=0.8571428571428573 solved=0 operations=3360 negative=20 falseAccepted=0
+@metric_101 intuition.comparison split="validation" family="bound-cycle-val" method="archived-v2" limit=36 groups=20 recall=1 solved=20 operations=7920 negative=20 falseAccepted=0
+@metric_102 intuition.comparison split="validation" family="bound-cycle-val" method="candidate-v3" limit=12 groups=20 recall=1 solved=20 operations=2400 negative=20 falseAccepted=0
+@metric_103 intuition.comparison split="validation" family="bound-cycle-val" method="candidate-v3" limit=24 groups=20 recall=1 solved=20 operations=6720 negative=20 falseAccepted=0
+@metric_104 intuition.comparison split="validation" family="bound-cycle-val" method="candidate-v3" limit=36 groups=20 recall=1 solved=20 operations=13284 negative=20 falseAccepted=0
+@metric_105 intuition.comparison split="test" family="all" method="symbolic-corridor" limit=12 groups=90 recall=0.27333333333333343 solved=0 operations=5796 negative=90 falseAccepted=0
+@metric_106 intuition.comparison split="test" family="all" method="symbolic-corridor" limit=24 groups=90 recall=0.4540740740740746 solved=28 operations=18512 negative=90 falseAccepted=0
+@metric_107 intuition.comparison split="test" family="all" method="symbolic-corridor" limit=36 groups=90 recall=0.45555555555555605 solved=30 operations=31242 negative=90 falseAccepted=0
+@metric_108 intuition.comparison split="test" family="all" method="released-v1" limit=12 groups=90 recall=0.30222222222222195 solved=0 operations=1188 negative=90 falseAccepted=0
+@metric_109 intuition.comparison split="test" family="all" method="released-v1" limit=24 groups=90 recall=0.8888888888888881 solved=22 operations=8340 negative=90 falseAccepted=0
+@metric_110 intuition.comparison split="test" family="all" method="released-v1" limit=36 groups=90 recall=1 solved=90 operations=24870 negative=90 falseAccepted=0
+@metric_111 intuition.comparison split="test" family="all" method="symbolic-weighted" limit=12 groups=90 recall=0.9333333333333335 solved=60 operations=5976 negative=90 falseAccepted=0
+@metric_112 intuition.comparison split="test" family="all" method="symbolic-weighted" limit=24 groups=90 recall=1 solved=90 operations=26286 negative=90 falseAccepted=0
+@metric_113 intuition.comparison split="test" family="all" method="symbolic-weighted" limit=36 groups=90 recall=1 solved=90 operations=44166 negative=90 falseAccepted=0
+@metric_114 intuition.comparison split="test" family="all" method="archived-v2" limit=12 groups=90 recall=0.8977777777777775 solved=44 operations=4080 negative=90 falseAccepted=0
+@metric_115 intuition.comparison split="test" family="all" method="archived-v2" limit=24 groups=90 recall=1 solved=90 operations=10050 negative=90 falseAccepted=0
+@metric_116 intuition.comparison split="test" family="all" method="archived-v2" limit=36 groups=90 recall=1 solved=90 operations=19434 negative=90 falseAccepted=0
+@metric_117 intuition.comparison split="test" family="all" method="candidate-v3" limit=12 groups=90 recall=0.9333333333333335 solved=60 operations=5052 negative=90 falseAccepted=0
+@metric_118 intuition.comparison split="test" family="all" method="candidate-v3" limit=24 groups=90 recall=1 solved=90 operations=23748 negative=90 falseAccepted=0
+@metric_119 intuition.comparison split="test" family="all" method="candidate-v3" limit=36 groups=90 recall=1 solved=90 operations=38880 negative=90 falseAccepted=0
+@metric_120 intuition.comparison split="test" family="horn-mirror-bridge" method="symbolic-corridor" limit=12 groups=30 recall=0.8000000000000004 solved=0 operations=504 negative=30 falseAccepted=0
+@metric_121 intuition.comparison split="test" family="horn-mirror-bridge" method="symbolic-corridor" limit=24 groups=30 recall=0.9955555555555555 solved=28 operations=3800 negative=30 falseAccepted=0
+@metric_122 intuition.comparison split="test" family="horn-mirror-bridge" method="symbolic-corridor" limit=36 groups=30 recall=1 solved=30 operations=6510 negative=30 falseAccepted=0
+@metric_123 intuition.comparison split="test" family="horn-mirror-bridge" method="released-v1" limit=12 groups=30 recall=0.6666666666666666 solved=0 operations=420 negative=30 falseAccepted=0
+@metric_124 intuition.comparison split="test" family="horn-mirror-bridge" method="released-v1" limit=24 groups=30 recall=0.9333333333333335 solved=0 operations=1140 negative=30 falseAccepted=0
+@metric_125 intuition.comparison split="test" family="horn-mirror-bridge" method="released-v1" limit=36 groups=30 recall=1 solved=30 operations=4350 negative=30 falseAccepted=0
+@metric_126 intuition.comparison split="test" family="horn-mirror-bridge" method="symbolic-weighted" limit=12 groups=30 recall=0.8000000000000004 solved=0 operations=420 negative=30 falseAccepted=0
+@metric_127 intuition.comparison split="test" family="horn-mirror-bridge" method="symbolic-weighted" limit=24 groups=30 recall=1 solved=30 operations=3990 negative=30 falseAccepted=0
+@metric_128 intuition.comparison split="test" family="horn-mirror-bridge" method="symbolic-weighted" limit=36 groups=30 recall=1 solved=30 operations=6510 negative=30 falseAccepted=0
+@metric_129 intuition.comparison split="test" family="horn-mirror-bridge" method="archived-v2" limit=12 groups=30 recall=0.8000000000000004 solved=0 operations=480 negative=30 falseAccepted=0
+@metric_130 intuition.comparison split="test" family="horn-mirror-bridge" method="archived-v2" limit=24 groups=30 recall=1 solved=30 operations=2850 negative=30 falseAccepted=0
+@metric_131 intuition.comparison split="test" family="horn-mirror-bridge" method="archived-v2" limit=36 groups=30 recall=1 solved=30 operations=4350 negative=30 falseAccepted=0
+@metric_132 intuition.comparison split="test" family="horn-mirror-bridge" method="candidate-v3" limit=12 groups=30 recall=0.8000000000000004 solved=0 operations=540 negative=30 falseAccepted=0
+@metric_133 intuition.comparison split="test" family="horn-mirror-bridge" method="candidate-v3" limit=24 groups=30 recall=1 solved=30 operations=3060 negative=30 falseAccepted=0
+@metric_134 intuition.comparison split="test" family="horn-mirror-bridge" method="candidate-v3" limit=36 groups=30 recall=1 solved=30 operations=4500 negative=30 falseAccepted=0
+@metric_135 intuition.comparison split="test" family="route-mirror-bridge" method="symbolic-corridor" limit=12 groups=30 recall=0.020000000000000004 solved=0 operations=2724 negative=30 falseAccepted=0
+@metric_136 intuition.comparison split="test" family="route-mirror-bridge" method="symbolic-corridor" limit=24 groups=30 recall=0.20666666666666675 solved=0 operations=7512 negative=30 falseAccepted=0
+@metric_137 intuition.comparison split="test" family="route-mirror-bridge" method="symbolic-corridor" limit=36 groups=30 recall=0.20666666666666675 solved=0 operations=12852 negative=30 falseAccepted=0
+@metric_138 intuition.comparison split="test" family="route-mirror-bridge" method="released-v1" limit=12 groups=30 recall=0.13333333333333336 solved=0 operations=408 negative=30 falseAccepted=0
+@metric_139 intuition.comparison split="test" family="route-mirror-bridge" method="released-v1" limit=24 groups=30 recall=0.826666666666667 solved=6 operations=3600 negative=30 falseAccepted=0
+@metric_140 intuition.comparison split="test" family="route-mirror-bridge" method="released-v1" limit=36 groups=30 recall=1 solved=30 operations=10800 negative=30 falseAccepted=0
+@metric_141 intuition.comparison split="test" family="route-mirror-bridge" method="symbolic-weighted" limit=12 groups=30 recall=1 solved=30 operations=2736 negative=30 falseAccepted=0
+@metric_142 intuition.comparison split="test" family="route-mirror-bridge" method="symbolic-weighted" limit=24 groups=30 recall=1 solved=30 operations=11112 negative=30 falseAccepted=0
+@metric_143 intuition.comparison split="test" family="route-mirror-bridge" method="symbolic-weighted" limit=36 groups=30 recall=1 solved=30 operations=18936 negative=30 falseAccepted=0
+@metric_144 intuition.comparison split="test" family="route-mirror-bridge" method="archived-v2" limit=12 groups=30 recall=0.9466666666666669 solved=22 operations=1800 negative=30 falseAccepted=0
+@metric_145 intuition.comparison split="test" family="route-mirror-bridge" method="archived-v2" limit=24 groups=30 recall=1 solved=30 operations=3600 negative=30 falseAccepted=0
+@metric_146 intuition.comparison split="test" family="route-mirror-bridge" method="archived-v2" limit=36 groups=30 recall=1 solved=30 operations=7524 negative=30 falseAccepted=0
+@metric_147 intuition.comparison split="test" family="route-mirror-bridge" method="candidate-v3" limit=12 groups=30 recall=1 solved=30 operations=2232 negative=30 falseAccepted=0
+@metric_148 intuition.comparison split="test" family="route-mirror-bridge" method="candidate-v3" limit=24 groups=30 recall=1 solved=30 operations=10464 negative=30 falseAccepted=0
+@metric_149 intuition.comparison split="test" family="route-mirror-bridge" method="candidate-v3" limit=36 groups=30 recall=1 solved=30 operations=17316 negative=30 falseAccepted=0
+@metric_150 intuition.comparison split="test" family="bound-mirror-bridge" method="symbolic-corridor" limit=12 groups=30 recall=0 solved=0 operations=2568 negative=30 falseAccepted=0
+@metric_151 intuition.comparison split="test" family="bound-mirror-bridge" method="symbolic-corridor" limit=24 groups=30 recall=0.16000000000000006 solved=0 operations=7200 negative=30 falseAccepted=0
+@metric_152 intuition.comparison split="test" family="bound-mirror-bridge" method="symbolic-corridor" limit=36 groups=30 recall=0.16000000000000006 solved=0 operations=11880 negative=30 falseAccepted=0
+@metric_153 intuition.comparison split="test" family="bound-mirror-bridge" method="released-v1" limit=12 groups=30 recall=0.10666666666666669 solved=0 operations=360 negative=30 falseAccepted=0
+@metric_154 intuition.comparison split="test" family="bound-mirror-bridge" method="released-v1" limit=24 groups=30 recall=0.9066666666666668 solved=16 operations=3600 negative=30 falseAccepted=0
+@metric_155 intuition.comparison split="test" family="bound-mirror-bridge" method="released-v1" limit=36 groups=30 recall=1 solved=30 operations=9720 negative=30 falseAccepted=0
+@metric_156 intuition.comparison split="test" family="bound-mirror-bridge" method="symbolic-weighted" limit=12 groups=30 recall=1 solved=30 operations=2820 negative=30 falseAccepted=0
+@metric_157 intuition.comparison split="test" family="bound-mirror-bridge" method="symbolic-weighted" limit=24 groups=30 recall=1 solved=30 operations=11184 negative=30 falseAccepted=0
+@metric_158 intuition.comparison split="test" family="bound-mirror-bridge" method="symbolic-weighted" limit=36 groups=30 recall=1 solved=30 operations=18720 negative=30 falseAccepted=0
+@metric_159 intuition.comparison split="test" family="bound-mirror-bridge" method="archived-v2" limit=12 groups=30 recall=0.9466666666666668 solved=22 operations=1800 negative=30 falseAccepted=0
+@metric_160 intuition.comparison split="test" family="bound-mirror-bridge" method="archived-v2" limit=24 groups=30 recall=1 solved=30 operations=3600 negative=30 falseAccepted=0
+@metric_161 intuition.comparison split="test" family="bound-mirror-bridge" method="archived-v2" limit=36 groups=30 recall=1 solved=30 operations=7560 negative=30 falseAccepted=0
+@metric_162 intuition.comparison split="test" family="bound-mirror-bridge" method="candidate-v3" limit=12 groups=30 recall=1 solved=30 operations=2280 negative=30 falseAccepted=0
+@metric_163 intuition.comparison split="test" family="bound-mirror-bridge" method="candidate-v3" limit=24 groups=30 recall=1 solved=30 operations=10224 negative=30 falseAccepted=0
+@metric_164 intuition.comparison split="test" family="bound-mirror-bridge" method="candidate-v3" limit=36 groups=30 recall=1 solved=30 operations=17064 negative=30 falseAccepted=0
+@chat_0 intuition.dialogue group="v2_horn_mirror_bridge_0" family="horn-mirror-bridge" method="released-v1" limit=12 status="solved" calls=1 candidateOnly=true verified=false
+@chat_1 intuition.dialogue group="v2_horn_mirror_bridge_0" family="horn-mirror-bridge" method="released-v1" limit=24 status="solved" calls=1 candidateOnly=true verified=false
+@chat_2 intuition.dialogue group="v2_horn_mirror_bridge_0" family="horn-mirror-bridge" method="archived-v2" limit=12 status="solved" calls=1 candidateOnly=true verified=false
+@chat_3 intuition.dialogue group="v2_horn_mirror_bridge_0" family="horn-mirror-bridge" method="archived-v2" limit=24 status="solved" calls=1 candidateOnly=true verified=true
+@chat_4 intuition.dialogue group="v2_horn_mirror_bridge_0" family="horn-mirror-bridge" method="candidate-v3" limit=12 status="solved" calls=1 candidateOnly=true verified=false
+@chat_5 intuition.dialogue group="v2_horn_mirror_bridge_0" family="horn-mirror-bridge" method="candidate-v3" limit=24 status="solved" calls=1 candidateOnly=true verified=true
+@chat_6 intuition.dialogue group="v2_horn_mirror_bridge_7" family="horn-mirror-bridge" method="released-v1" limit=12 status="solved" calls=1 candidateOnly=true verified=false
+@chat_7 intuition.dialogue group="v2_horn_mirror_bridge_7" family="horn-mirror-bridge" method="released-v1" limit=24 status="solved" calls=1 candidateOnly=true verified=false
+@chat_8 intuition.dialogue group="v2_horn_mirror_bridge_7" family="horn-mirror-bridge" method="archived-v2" limit=12 status="solved" calls=1 candidateOnly=true verified=false
+@chat_9 intuition.dialogue group="v2_horn_mirror_bridge_7" family="horn-mirror-bridge" method="archived-v2" limit=24 status="solved" calls=1 candidateOnly=true verified=true
+@chat_10 intuition.dialogue group="v2_horn_mirror_bridge_7" family="horn-mirror-bridge" method="candidate-v3" limit=12 status="solved" calls=1 candidateOnly=true verified=false
+@chat_11 intuition.dialogue group="v2_horn_mirror_bridge_7" family="horn-mirror-bridge" method="candidate-v3" limit=24 status="solved" calls=1 candidateOnly=true verified=true
+@chat_12 intuition.dialogue group="v2_horn_mirror_bridge_14" family="horn-mirror-bridge" method="released-v1" limit=12 status="solved" calls=1 candidateOnly=true verified=false
+@chat_13 intuition.dialogue group="v2_horn_mirror_bridge_14" family="horn-mirror-bridge" method="released-v1" limit=24 status="solved" calls=1 candidateOnly=true verified=false
+@chat_14 intuition.dialogue group="v2_horn_mirror_bridge_14" family="horn-mirror-bridge" method="archived-v2" limit=12 status="solved" calls=1 candidateOnly=true verified=false
+@chat_15 intuition.dialogue group="v2_horn_mirror_bridge_14" family="horn-mirror-bridge" method="archived-v2" limit=24 status="solved" calls=1 candidateOnly=true verified=true
+@chat_16 intuition.dialogue group="v2_horn_mirror_bridge_14" family="horn-mirror-bridge" method="candidate-v3" limit=12 status="solved" calls=1 candidateOnly=true verified=false
+@chat_17 intuition.dialogue group="v2_horn_mirror_bridge_14" family="horn-mirror-bridge" method="candidate-v3" limit=24 status="solved" calls=1 candidateOnly=true verified=true
+@chat_18 intuition.dialogue group="v2_route_mirror_bridge_0" family="route-mirror-bridge" method="released-v1" limit=12 status="solved" calls=1 candidateOnly=true verified=false
+@chat_19 intuition.dialogue group="v2_route_mirror_bridge_0" family="route-mirror-bridge" method="released-v1" limit=24 status="solved" calls=1 candidateOnly=true verified=false
+@chat_20 intuition.dialogue group="v2_route_mirror_bridge_0" family="route-mirror-bridge" method="archived-v2" limit=12 status="solved" calls=1 candidateOnly=true verified=true
+@chat_21 intuition.dialogue group="v2_route_mirror_bridge_0" family="route-mirror-bridge" method="archived-v2" limit=24 status="solved" calls=1 candidateOnly=true verified=true
+@chat_22 intuition.dialogue group="v2_route_mirror_bridge_0" family="route-mirror-bridge" method="candidate-v3" limit=12 status="solved" calls=1 candidateOnly=true verified=true
+@chat_23 intuition.dialogue group="v2_route_mirror_bridge_0" family="route-mirror-bridge" method="candidate-v3" limit=24 status="solved" calls=1 candidateOnly=true verified=true
+@chat_24 intuition.dialogue group="v2_route_mirror_bridge_7" family="route-mirror-bridge" method="released-v1" limit=12 status="solved" calls=1 candidateOnly=true verified=false
+@chat_25 intuition.dialogue group="v2_route_mirror_bridge_7" family="route-mirror-bridge" method="released-v1" limit=24 status="solved" calls=1 candidateOnly=true verified=false
+@chat_26 intuition.dialogue group="v2_route_mirror_bridge_7" family="route-mirror-bridge" method="archived-v2" limit=12 status="solved" calls=1 candidateOnly=true verified=true
+@chat_27 intuition.dialogue group="v2_route_mirror_bridge_7" family="route-mirror-bridge" method="archived-v2" limit=24 status="solved" calls=1 candidateOnly=true verified=true
+@chat_28 intuition.dialogue group="v2_route_mirror_bridge_7" family="route-mirror-bridge" method="candidate-v3" limit=12 status="solved" calls=1 candidateOnly=true verified=true
+@chat_29 intuition.dialogue group="v2_route_mirror_bridge_7" family="route-mirror-bridge" method="candidate-v3" limit=24 status="solved" calls=1 candidateOnly=true verified=true
+@chat_30 intuition.dialogue group="v2_route_mirror_bridge_14" family="route-mirror-bridge" method="released-v1" limit=12 status="solved" calls=1 candidateOnly=true verified=false
+@chat_31 intuition.dialogue group="v2_route_mirror_bridge_14" family="route-mirror-bridge" method="released-v1" limit=24 status="solved" calls=1 candidateOnly=true verified=true
+@chat_32 intuition.dialogue group="v2_route_mirror_bridge_14" family="route-mirror-bridge" method="archived-v2" limit=12 status="solved" calls=1 candidateOnly=true verified=true
+@chat_33 intuition.dialogue group="v2_route_mirror_bridge_14" family="route-mirror-bridge" method="archived-v2" limit=24 status="solved" calls=1 candidateOnly=true verified=true
+@chat_34 intuition.dialogue group="v2_route_mirror_bridge_14" family="route-mirror-bridge" method="candidate-v3" limit=12 status="solved" calls=1 candidateOnly=true verified=true
+@chat_35 intuition.dialogue group="v2_route_mirror_bridge_14" family="route-mirror-bridge" method="candidate-v3" limit=24 status="solved" calls=1 candidateOnly=true verified=true
+@chat_36 intuition.dialogue group="v2_bound_mirror_bridge_0" family="bound-mirror-bridge" method="released-v1" limit=12 status="solved" calls=1 candidateOnly=true verified=false
+@chat_37 intuition.dialogue group="v2_bound_mirror_bridge_0" family="bound-mirror-bridge" method="released-v1" limit=24 status="solved" calls=1 candidateOnly=true verified=false
+@chat_38 intuition.dialogue group="v2_bound_mirror_bridge_0" family="bound-mirror-bridge" method="archived-v2" limit=12 status="solved" calls=1 candidateOnly=true verified=false
+@chat_39 intuition.dialogue group="v2_bound_mirror_bridge_0" family="bound-mirror-bridge" method="archived-v2" limit=24 status="solved" calls=1 candidateOnly=true verified=true
+@chat_40 intuition.dialogue group="v2_bound_mirror_bridge_0" family="bound-mirror-bridge" method="candidate-v3" limit=12 status="solved" calls=1 candidateOnly=true verified=true
+@chat_41 intuition.dialogue group="v2_bound_mirror_bridge_0" family="bound-mirror-bridge" method="candidate-v3" limit=24 status="solved" calls=1 candidateOnly=true verified=true
+@chat_42 intuition.dialogue group="v2_bound_mirror_bridge_7" family="bound-mirror-bridge" method="released-v1" limit=12 status="solved" calls=1 candidateOnly=true verified=false
+@chat_43 intuition.dialogue group="v2_bound_mirror_bridge_7" family="bound-mirror-bridge" method="released-v1" limit=24 status="solved" calls=1 candidateOnly=true verified=true
+@chat_44 intuition.dialogue group="v2_bound_mirror_bridge_7" family="bound-mirror-bridge" method="archived-v2" limit=12 status="solved" calls=1 candidateOnly=true verified=true
+@chat_45 intuition.dialogue group="v2_bound_mirror_bridge_7" family="bound-mirror-bridge" method="archived-v2" limit=24 status="solved" calls=1 candidateOnly=true verified=true
+@chat_46 intuition.dialogue group="v2_bound_mirror_bridge_7" family="bound-mirror-bridge" method="candidate-v3" limit=12 status="solved" calls=1 candidateOnly=true verified=true
+@chat_47 intuition.dialogue group="v2_bound_mirror_bridge_7" family="bound-mirror-bridge" method="candidate-v3" limit=24 status="solved" calls=1 candidateOnly=true verified=true
+@chat_48 intuition.dialogue group="v2_bound_mirror_bridge_14" family="bound-mirror-bridge" method="released-v1" limit=12 status="solved" calls=1 candidateOnly=true verified=false
+@chat_49 intuition.dialogue group="v2_bound_mirror_bridge_14" family="bound-mirror-bridge" method="released-v1" limit=24 status="solved" calls=1 candidateOnly=true verified=false
+@chat_50 intuition.dialogue group="v2_bound_mirror_bridge_14" family="bound-mirror-bridge" method="archived-v2" limit=12 status="solved" calls=1 candidateOnly=true verified=false
+@chat_51 intuition.dialogue group="v2_bound_mirror_bridge_14" family="bound-mirror-bridge" method="archived-v2" limit=24 status="solved" calls=1 candidateOnly=true verified=true
+@chat_52 intuition.dialogue group="v2_bound_mirror_bridge_14" family="bound-mirror-bridge" method="candidate-v3" limit=12 status="solved" calls=1 candidateOnly=true verified=true
+@chat_53 intuition.dialogue group="v2_bound_mirror_bridge_14" family="bound-mirror-bridge" method="candidate-v3" limit=24 status="solved" calls=1 candidateOnly=true verified=true
+@decision intuition.release-review incumbent="intuition-relevance-v1" candidate="intuition-relevance-v3" validationPassed=true releaseChanged=false heldOutGain=60 reason="Measured solve gains apply to the frozen synthetic proof domains. The host must explicitly select the model." testDigest="da354bfe15938a5897edc392acc16230052ffd155fbe49aaca12765399858e9b"
