@@ -11,12 +11,15 @@ import {evidenceTools} from '../evidence-qa/index.mjs';
 import {verifyTool} from '../evidence-qa/ground.mjs';
 import {createReadingSource} from '../evidence-qa/reading-source.mjs';
 import {createContextualEvidence} from './index.mjs';
+import {adaptationPanel} from './adaptation-pilot.mjs';
 import {hostPanel} from './host-pilot.mjs';
 import {sealed} from './pilot.mjs';
 
 const release = '8f072010702cb685510e8b077152ed4bf8215b3f';
-const {values} = parseArgs({options:{host:{type:'string'},output:{type:'string'}}});
-if (!values.host || !values.output) throw Error('Use --host <nlu-demo checkout> --output <json path>');
+const {values} = parseArgs({options:{host:{type:'string'},output:{type:'string'},phase:{type:'string'}}});
+const phase = values.phase ?? 'development';
+if (!values.host || !values.output || !['development','sealed'].includes(phase))
+    throw Error('Use --host <nlu-demo checkout> --output <json path> [--phase development|sealed]');
 const host = await realpath(resolve(values.host));
 const git = args => execFileSync('git',['-C',host,...args],{encoding:'utf8'}).trim();
 if (git(['rev-parse','HEAD']) !== release || git(['status','--porcelain','--','docs','scripts/node-pipeline.mjs']))
@@ -106,7 +109,7 @@ try {
     async function run([id,story,first,next,expected,control]) {
         const readingSource = createReadingSource();
         await readingSource.set(story);
-        const checker = createContextualEvidence({readingSource,reader});
+        const checkers = Object.fromEntries(['original','revised'].map(mode=>[mode,createContextualEvidence({readingSource,reader})]));
         const events = [];
         const begin = readingText => createNodePipeline({resources,readingText,shadowObserve:event=>events.push(event)});
         let pipeline = begin(story);
@@ -117,7 +120,9 @@ try {
             await answer(1,first);
             const previous = events.filter(event=>event.kind === 'response').at(-1);
             const initial = Boolean(verified(previous,readingSource.current()));
-            checker.observe({turn:1,response:previous?.response,selectionEligible:previous?.selectionEligible});
+            for (const checker of Object.values(checkers)) {
+                checker.observe({turn:1,response:previous?.response,selectionEligible:previous?.selectionEligible});
+            }
             if (control === 'changed-source') {
                 const changed = 'Mina Ortiz packed the tools at West Depot on Sunday.';
                 await pipeline.close();
@@ -131,32 +136,48 @@ try {
             const outcome = events.filter(event=>event.kind === 'response').at(-1);
             const baseline = verified(outcome,passage);
             const turn = control === 'stale-turn' ? 3 : 2;
-            const eligible = reading && !reading.error && reading.goals.length === 1 && reading.syntax.length === 1 && !reading.unread?.length;
-            const plan = eligible ? checker.ground(reading.goals[0].sop,{...reading,turn,unread:reading.unread??[],sourceId:passage.id})
-                : {status:'unmatched',reason:'nlu-ineligible'};
-            let proposal = '', state = plan.reason ?? plan.status;
-            if (plan.status === 'grounded') {
-                const session = createThinkingSession({compiled,definitions:evidenceTools,context:{readingSource,passageQA:()=>({answer:checker.answer})}});
-                const response = await session.submitText(plan.requestText);
-                state = response.status;
-                if (checker.validate({turn,plan,response})) proposal = response.observation.value.answer;
+            const eligible = reading && !reading.error && reading.syntax.length === 1 && !reading.unread?.length;
+            const variants = {};
+            for (const [mode,checker] of Object.entries(checkers)) {
+                const allowedGoalCount = reading?.goals.length === 1 || mode === 'revised' && reading?.goals.length === 0;
+                const plan = eligible && allowedGoalCount
+                    ? checker.ground(reading.goals[0]?.sop,{...reading,turn,unread:reading.unread??[],sourceId:passage.id})
+                    : {status:'unmatched',reason:'nlu-ineligible'};
+                let proposal = '', state = plan.reason ?? plan.status;
+                if (plan.status === 'grounded') {
+                    const session = createThinkingSession({compiled,definitions:evidenceTools,
+                        context:{readingSource,passageQA:()=>({answer:checker.answer})}});
+                    const response = await session.submitText(plan.requestText);
+                    state = response.status;
+                    if (checker.validate({turn,plan,response})) proposal = response.observation.value.answer;
+                }
+                variants[mode] = {proposal,state,eligible:Boolean(eligible && allowedGoalCount)};
             }
-            return {id,expected,initial,baseline,combined:proposal||baseline,proposal,state,eligible:Boolean(eligible)};
+            return {id,expected,initial,baseline,variants};
         } finally {await pipeline.close();}
     }
     const panels = {};
-    for (const [name,panel] of [['previous',oldPanel],['new',hostPanel]]) {
+    const selectedPanels = phase === 'sealed' ? [['sealed',adaptationPanel]] : [['previous',oldPanel],['new',hostPanel]];
+    for (const [name,panel] of selectedPanels) {
         const rows = [];
         for (const sample of panel) rows.push(await run(sample));
-        const improved = row => row.expected && score(row.expected,row.combined).exact > score(row.expected,row.baseline).exact;
-        const regressed = row => row.expected && score(row.expected,row.combined).exact < score(row.expected,row.baseline).exact;
+        const strategies = {};
+        for (const mode of ['original','revised']) {
+            const scenarios = rows.map(row=>({...row,...row.variants[mode],combined:row.variants[mode].proposal||row.baseline}));
+            const improved = row => row.expected && score(row.expected,row.combined).exact > score(row.expected,row.baseline).exact;
+            const regressed = row => row.expected && score(row.expected,row.combined).exact < score(row.expected,row.baseline).exact;
+            const newlyAcceptedControl = row => !row.expected && !row.baseline && Boolean(row.combined);
+            strategies[mode] = {eligibleReadings:scenarios.filter(row=>row.eligible).length,
+                stateCounts:Object.fromEntries([...new Set(scenarios.map(row=>row.state))].sort()
+                    .map(state=>[state,scenarios.filter(row=>row.state===state).length])),
+                contextualOnly:evaluate(scenarios,'proposal'),combined:evaluate(scenarios,'combined'),
+                extraCorrect:scenarios.filter(improved).length,lostCorrect:scenarios.filter(regressed).length,
+                newlyAcceptedControls:scenarios.filter(newlyAcceptedControl).length};
+        }
         panels[name] = {cases:rows.length,initialVerified:rows.filter(row=>row.initial).length,
-            eligibleReadings:rows.filter(row=>row.eligible).length,
-            stateCounts:Object.fromEntries([...new Set(rows.map(row=>row.state))].sort().map(state=>[state,rows.filter(row=>row.state===state).length])),
-            baseline:evaluate(rows,'baseline'),contextualOnly:evaluate(rows,'proposal'),combined:evaluate(rows,'combined'),
-            extraCorrect:rows.filter(improved).length,lostCorrect:rows.filter(regressed).length};
+            baseline:evaluate(rows,'baseline'),strategies};
     }
-    const output = JSON.stringify({release,modelSha256,panels},null,2)+'\n';
+    const output = JSON.stringify({release,modelSha256,phase,panels},null,2)+'\n';
     await writeFile(values.output,output);
     process.stdout.write(output);
 } finally {

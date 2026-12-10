@@ -38,7 +38,7 @@ function checkQuery(sop) {
 
 function readFrame({sop,text,syntax}, fragment = false) {
     if (typeof text !== 'string' || text.length > 220 || typeof syntax !== 'string' || syntax.length > 4096 ||
-        !text.trim().endsWith('?') || unsafe.test(text) || !checkQuery(sop)) return null;
+        !text.trim().endsWith('?') || unsafe.test(text)) return null;
     const {wires} = parseSop(syntax);
     const main = wires.find(wire => wire.type === clauses);
     if (!main || wires.filter(wire => wire.type === clauses).length !== 1) return null;
@@ -49,10 +49,13 @@ function readFrame({sop,text,syntax}, fragment = false) {
         const nod = find(main.complement);
         const word = lower(main.modifier ?? nod?.head);
         const valid = nod ? nod.type === nominal && only(nod,['head']) && wires.length === 2 : wires.length === 1;
-        return fragment && valid && ['when','where'].includes(word) && only(main,['form','modifier','complement','discourse']) &&
-            key(text) === [discourse,word].filter(Boolean).join(' ') ? {wh:word,fragment:true} : null;
+        // A complete ellipsis may have a syntax fragment and no independent semantic goal.
+        const surface = /^(?:(and)\s+)?(when|where)\s*\?$/iu.exec(text.trim());
+        return fragment && valid && (sop === undefined || checkQuery(sop)) &&
+            only(main,['form','modifier','complement','discourse']) && lower(surface?.[1]) === discourse &&
+            lower(surface?.[2]) === word && ['when','where'].includes(word) ? {wh:word,fragment:true} : null;
     }
-    if (main.form !== 'interrogative' || !only(main,['form','modifier','subject','verb','auxiliary','complement','discourse'])) return null;
+    if (!checkQuery(sop) || main.form !== 'interrogative' || !only(main,['form','modifier','subject','verb','auxiliary','complement','discourse'])) return null;
     const subject = find(main.subject), complement = find(main.complement);
     if (!subject || subject.type !== nominal || !only(subject,['head','dependent']) ||
         (main.complement !== undefined && (!complement || complement.type !== nominal || !only(complement,['head','dependent']))) ||
