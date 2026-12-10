@@ -3,7 +3,7 @@ import {readFile} from 'node:fs/promises';
 import {test} from 'node:test';
 import {createThinkingSession} from '../../lib/thinking-session.mjs';
 import {openWorldCatalog, worldCatalogTools} from '../world-catalog/index.mjs';
-import {groundRelationalProof, createRelationalCursor} from './index.mjs';
+import {groundRelationalProof, groundRelationalSemantic, createRelationalCursor} from './index.mjs';
 import {proveRelation} from './prototype.mjs';
 
 const panel = (await import('./frozen.mjs')).default;
@@ -315,4 +315,27 @@ test('imports a full read-only request only with agreed sender and recipient',()
     equal(groundRelationalProof(sop.replace('recipient=user','recipient="Alice"'),{text,syntax}).status,'unmatched');
     equal(groundRelationalProof(sop,{text:text.replace("Could","Should"),syntax}).status,'unmatched');
     equal(groundRelationalProof(sop,{text:text.replace('tell me','tell Bob'),syntax}).status,'unmatched');
+});
+
+test('complete typed property chains need no original surface or syntax to project',()=>{
+    const sop=[
+        '@root semantic-goal.query concept="temperature" possessor=$l1',
+        '@l1 semantic-goal.query concept="shade" property="drawn" possessor=$l2',
+        '@l2 semantic-goal.query concept="cover" possessor=$named',
+        '@named semantic-goal.query name="Alder" name="House"',
+    ].join('\n');
+    const semantic=groundRelationalSemantic(sop);
+    deepEqual(semantic.input,{entity:'Alder House',attributes:['cover','drawn shade','temperature']});
+    equal(semantic.evidence.projection,'semantic');
+    deepEqual(groundRelationalProof(sop,{syntaxAssist:false}),semantic);
+    for(const invalid of [
+        sop.replace('possessor=$l1','possessor=$l1 time="today"'),
+        sop.replace('possessor=$l1','possessor=$l1 possessor=$l2'),
+        sop.replace('possessor=$l1','possessor=$root'),
+        sop.replace('possessor=$l1','possessor=$l1 condition="weather"'),
+        sop.replace('possessor=$named','possessor=user'),
+        sop.replace('possessor=$named','possessor=$l1'),
+        sop.replace('possessor=$named',''),
+        sop+'\n@extra semantic-goal.query concept="footprint"',
+    ]) equal(groundRelationalSemantic(invalid).status,'unmatched');
 });

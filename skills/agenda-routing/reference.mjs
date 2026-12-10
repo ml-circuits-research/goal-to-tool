@@ -9,12 +9,13 @@ import {parseSop,serializeCircuit} from '../../lib/sop.mjs';
 import {selectedPassageTools,selectedVerifier} from './supplied.mjs';
 import {createValueWriter,emitSemantic} from '../../lib/values.mjs';
 import {stableKey,unboxData} from '../../lib/terms.mjs';
-import {groundRelationalProof,inspectRelationalFact,relationalTarget,resolvedRelationalType,validPart,maxHops} from '../relational-proof/index.mjs';
+import {groundRelationalProof,groundRelationalSemantic,inspectRelationalFact,relationalTarget,resolvedRelationalType,validPart,maxHops} from '../relational-proof/index.mjs';
 import {groundWorldCatalogFact,worldCatalogTools} from '../world-catalog/index.mjs';
 
 import {readRelationalTrace,relationalRead as stepTool,relationalFinish as last} from '../relational-proof/trace.mjs';
 
 const stepFact = 'relational-observation';
+const unrepresentedPolarity = /(?:\b(?:not|never)\b|n['’]t\b)/iu;
 const standaloneFields = [field('sop','string'),field('text','string'),field('syntax','string')];
 
 const stop = (reason, status = 'not-found') => result({reason},'The source chain is unresolved.', {status, epistemic:'summary'});
@@ -148,14 +149,23 @@ export const relationalIntentTools = [
         }},
 ];
 
+/** Native nested queries derived from the complete semantic path. */
+export function lowerRelationalIntent(sop,{text,syntax,wholeQuestion,syntaxAssist=true}={}) {
+    if (!wholeQuestion || typeof text==='string' && unrepresentedPolarity.test(text)) return null;
+    const semantic=groundRelationalSemantic(sop);
+    const projected=semantic.status==='grounded' ? semantic :
+        syntaxAssist && syntax ? groundRelationalProof(sop,{text,syntax}) : null;
+    return projected?.status==='grounded' ? {requestText:relationalRequest(projected.input),evidence:projected.evidence} : null;
+}
+
 /** Lower only the fully qualified query into a symbolic intent. No provider is chosen here. */
-export function lowerReferenceIntent(sop,{text,syntax,wholeQuestion,allowPassage=false}={}) {
+export function lowerReferenceIntent(sop,{text,syntax,wholeQuestion,allowPassage=false,syntaxAssist=true}={}) {
+    const relational=lowerRelationalIntent(sop,{text,syntax,wholeQuestion,syntaxAssist});
+    if (relational) return relational.requestText;
     if (!wholeQuestion || typeof sop !== 'string' || sop.length > 8192 || !checkSemanticGoal(sop).ok ||
         typeof text !== 'string') return null;
     const single=Array.isArray(syntax) && syntax.length===1 ? syntax[0] : syntax;
     if (typeof single!=='string') return null;
-    const composition = groundRelationalProof(sop,{text,syntax:single});
-    if (composition.status === 'grounded') return relationalRequest(composition.input);
     if ((!allowPassage && !readFactualQuery(sop)) || !publicQuestion({sop,text,syntax:single})) return null;
     return cognitiveRequest('answer.source-question',{sop,text,syntax:single});
 }

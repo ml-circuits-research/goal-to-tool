@@ -20,8 +20,8 @@ export {openWorldCatalog, groundWorldCatalogFact} from '../skills/world-catalog/
 export {groundWorldFact, loadWorldFactsZip} from '../skills/world-facts/index.mjs';
 export {clarifySemanticReading} from '../skills/clarification/index.mjs';
 export {groundProofQuery, loadProofExampleZip, loadProofWorkspace} from '../skills/proof-query/index.mjs';
-export {createRelationalCursor, groundRelationalProof} from '../skills/relational-proof/index.mjs';
-export {lowerReferenceIntent,prepareReferenceIntents,readReferenceIntentResult,readReferenceIntentStop,referenceObservationForDialogue} from '../skills/agenda-routing/reference.mjs';
+export {createRelationalCursor, groundRelationalProof, groundRelationalSemantic} from '../skills/relational-proof/index.mjs';
+export {lowerReferenceIntent,lowerRelationalIntent,prepareReferenceIntents,readReferenceIntentResult,readReferenceIntentStop,referenceObservationForDialogue} from '../skills/agenda-routing/reference.mjs';
 
 export {createGoalConsumer} from '../skills/agenda-routing/consumer.mjs';
 export {selectedPassagePlan,selectedVerifier} from '../skills/agenda-routing/supplied.mjs';

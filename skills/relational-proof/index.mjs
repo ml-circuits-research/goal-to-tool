@@ -45,74 +45,101 @@ function textPath(text) {
 
 // A query nominal can carry its modifiers as separate property slots. Preserve
 // their surface order and consume every slot before using a catalog key.
-function nominalLabel(wire, ownerRequired) {
+function nominalLabel(wire, ownerRole) {
     if (wire?.type !== 'semantic-goal.query') return undefined;
     const slots = wire.slots;
-    if (!ownerRequired && slots.length && slots.every(slot => slot.key === 'name' && slot.kind === 'string')) {
+    if (!ownerRole && slots.length && slots.every(slot => slot.key === 'name' && slot.kind === 'string')) {
         return slots.map(slot => slot.value).join(' ');
     }
     if (slots.some(slot => !(slot.key === 'concept' || slot.key === 'property' ||
-        (ownerRequired && slot.key === 'possessor')))) return undefined;
-    if (ownerRequired !== Object.hasOwn(wire.attrs,'possessor') || !validPart(wire.attrs.concept)) return undefined;
+        slot.key === ownerRole))) return undefined;
+    if (!validPart(wire.attrs.concept)) return undefined;
     const modifiers = slots.filter(slot => slot.key === 'property');
     if (!modifiers.every(slot => slot.kind === 'string' && validPart(slot.value))) return undefined;
     return [...modifiers.map(slot => slot.value),wire.attrs.concept].join(' ');
 }
 
-/** Ground only when the complete validated semantic circuit and full question agree. */
-export function groundRelationalProof(sop, {text,syntax} = {}) {
+const unmatched = () => ({status:'unmatched'});
+
+function projectRelationalMeaning(sop,{allowWhole=false}={}) {
+    if (typeof sop!=='string' || sop.length>8192) return null;
+    const check=checkSemanticGoal(sop);
+    if (!check.ok) return null;
+    const wires=new Map(check.wires.map(wire=>[wire.id,wire]));
+    let cursor=wires.get(check.root), envelope;
+    if (cursor?.type!=='semantic-goal.query') return null;
+    if (cursor.attrs.concept==='tell') {
+        if (cursor.attrs.agent!=='assistant' || cursor.attrs.recipient!=='user' ||
+            cursor.slots.length!==4 || !cursor.attrs.theme?.$ref) return null;
+        envelope='tell';
+        wires.delete(cursor.id);
+        cursor=wires.get(cursor.attrs.theme.$ref);
+    } else if (cursor.attrs.concept==='be') {
+        const themes=cursor.slots.filter(slot=>slot.key==='theme');
+        const owner=themes.find(slot=>slot.kind==='ref');
+        if (cursor.attrs.tense!=='present' || cursor.slots.length!==4 ||
+            themes.length!==2 || !owner || !themes.some(slot=>slot.kind==='atom'&&slot.value==='asked')) return null;
+        envelope='copula';
+        wires.delete(cursor.id);
+        cursor=wires.get(owner.value.$ref);
+    }
+    const attributes=[];
+    while (cursor && attributes.length<maxHops) {
+        const owners=cursor.slots.filter(slot=>slot.key==='possessor'||allowWhole&&slot.key==='whole');
+        if (owners.length!==1) return null;
+        const owner=owners[0], label=nominalLabel(cursor,owner.key);
+        if (!validPart(label)) return null;
+        attributes.push(label);
+        wires.delete(cursor.id);
+        if (owner.kind==='string' && validPart(owner.value)) {
+            return wires.size===0 && attributes.length>=2 ? {entity:owner.value,attributes:attributes.reverse(),envelope} : null;
+        }
+        if (owner.kind!=='ref') return null;
+        cursor=wires.get(owner.value.$ref);
+        const entity=nominalLabel(cursor);
+        if (validPart(entity)) {
+            wires.delete(cursor.id);
+            return wires.size===0 && attributes.length>=2 ? {entity,attributes:attributes.reverse(),envelope} : null;
+        }
+    }
+    return null;
+}
+
+const plan = (sop,entity,attributes,projection) => ({status:'grounded',tool:catalogTool,skill:'relational-proof',
+    input:{entity,attributes},evidence:{originalSemanticGoal:sop,projection}});
+
+/** A trusted complete semantic circuit is sufficient without the reader's syntax or original text. */
+export function groundRelationalSemantic(sop) {
+    const projected=projectRelationalMeaning(sop);
+    return projected ? plan(sop,projected.entity,projected.attributes,'semantic') : unmatched();
+}
+
+/** Independently corroborate an upstream meaning with the surface and supplied syntax. */
+export function groundRelationalProof(sop,{text,syntax,syntaxAssist=true}={}) {
+    if (!syntaxAssist) return groundRelationalSemantic(sop);
     const syntaxPath=readRelationalSyntax(text,syntax,validPart,maxHops);
-    // Legacy meaning-only callers can still submit the fully checked canonical
-    // wording. A supplied analysis must independently account for the question.
     const witness=syntaxPath?.witness ?? (!syntax ? textPath(text) : null);
-    if (!witness || typeof sop !== 'string' || sop.length > 8192) return {status: 'unmatched'};
-    const check = checkSemanticGoal(sop);
-    if (!check.ok) return {status: 'unmatched'};
-    const wires = new Map(check.wires.map(wire => [wire.id, wire]));
-    let cursor = wires.get(check.root);
+    const projected=witness && projectRelationalMeaning(sop,{allowWhole:Boolean(syntaxPath)});
+    if (!projected) return unmatched();
     if (syntaxPath) {
         const {arguments:participants,verb,auxiliary,form,punctuation}=syntaxPath;
-        if (cursor?.attrs.concept==='tell') {
+        if (projected.envelope==='tell') {
             const subject=participants.find(role=>role.role==='subject');
             const recipient=participants.find(role=>role.role==='complement');
             const interrogative=form==='interrogative' && punctuation==='?' && subject?.word==='you' &&
                 ['can','could','would','will'].includes(auxiliary) && participants.length===2;
             const imperative=form==='imperative' && punctuation!=='?' && !auxiliary && !subject && participants.length===1;
-            if (cursor.type!=='semantic-goal.query' || cursor.attrs.agent!=='assistant' || cursor.attrs.recipient!=='user' ||
-                cursor.slots.length!==4 || !cursor.attrs.theme?.$ref || verb!==cursor.attrs.concept || recipient?.word!=='me' ||
-                !(interrogative||imperative)) return {status:'unmatched'};
-            wires.delete(cursor.id);
-            cursor=wires.get(cursor.attrs.theme.$ref);
+            if (verb!=='tell' || recipient?.word!=='me' || !(interrogative||imperative)) return unmatched();
         } else {
             const question=participants[0];
             if (form!=='interrogative' || punctuation!=='?' || auxiliary || !['is','are'].includes(verb) ||
-                participants.length!==1 || question.word!=='what') return {status:'unmatched'};
-            if (cursor?.attrs.concept==='be') {
-                const themes=cursor.slots.filter(slot=>slot.key==='theme');
-                const owner=themes.find(slot=>slot.kind==='ref');
-                if (cursor.type!=='semantic-goal.query' || cursor.attrs.tense!=='present' || cursor.slots.length!==4 ||
-                    themes.length!==2 || !owner || !themes.some(slot=>slot.kind==='atom'&&slot.value==='asked'))
-                    return {status:'unmatched'};
-                wires.delete(cursor.id);
-                cursor=wires.get(owner.value.$ref);
-            }
+                participants.length!==1 || question.word!=='what') return unmatched();
         }
-    }
-    for (let position = witness.length - 1; position > 0; position--) {
-        if (canonical(nominalLabel(cursor,true)) !== canonical(witness[position])) return {status:'unmatched'};
-        wires.delete(cursor.id);
-        const owner = cursor.attrs.possessor;
-        cursor = wires.get(owner?.$ref);
-        if (position === 1) {
-            const entity = cursor ? nominalLabel(cursor,false) : owner;
-            if (canonical(entity) !== canonical(witness[0])) return {status:'unmatched'};
-            if (cursor) wires.delete(cursor.id);
-        }
-    }
-    if (wires.size) return {status:'unmatched'};
-    const [entity, ...attributes] = witness;
-    return {status: 'grounded', tool: catalogTool, skill: 'relational-proof', input: {entity, attributes},
-        evidence: {originalSemanticGoal: sop}};
+    } else if (projected.envelope) return unmatched();
+    const projectedPath=[projected.entity,...projected.attributes];
+    if (projectedPath.length!==witness.length ||
+        projectedPath.some((label,i)=>canonical(label)!==canonical(witness[i]))) return unmatched();
+    return plan(sop,witness[0],witness.slice(1),syntaxPath?'syntax-assisted':'surface-corroborated');
 }
 
 const sameInput = (given, expected) => given && Object.keys(given).length === Object.keys(expected).length &&

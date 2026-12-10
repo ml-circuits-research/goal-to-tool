@@ -7,7 +7,7 @@ import {factualTools} from '../factual/index.mjs';
 import {evidenceTools} from '../evidence-qa/index.mjs';
 import {readRelationalTrace} from '../relational-proof/trace.mjs';
 import {openWorldCatalog} from '../world-catalog/index.mjs';
-import {lowerReferenceIntent,prepareReferenceIntents,readReferenceIntentResult,readReferenceIntentStop} from './reference.mjs';
+import {lowerReferenceIntent,lowerRelationalIntent,prepareReferenceIntents,readReferenceIntentResult,readReferenceIntentStop} from './reference.mjs';
 
 const source = await readFile(new URL('policy.sop',import.meta.url),'utf8');
 const worldCatalog = await openWorldCatalog({loadShard:path=>readFile(new URL('../world-catalog/assets/'+path,import.meta.url))});
@@ -70,7 +70,7 @@ test('invalid scope cannot lower and a second-hop ambiguity preserves only the v
     const session=create();
     const chain={text:'What is the population of the capital of Chile?',
         sop:'@g semantic-goal.query concept="population" possessor=$l\n@l semantic-goal.query concept="capital" possessor="Chile"'};
-    assert.equal(lower({...chain,syntax:locality.syntax}),null);
+    assert.equal(lowerRelationalIntent(chain.sop,{wholeQuestion:false,syntax:locality.syntax}),null);
     const request=lower({...chain,syntax:
         '@x0 syntax.nominal head="What"\n@x1 syntax.clause form=interrogative verb="is" complement=$x0 subject=$x2\n'+
         '@x2 syntax.nominal dependent="the" head="population"\n@x3 syntax.relation marker="of" from=$x2 to=$x4\n'+
@@ -187,4 +187,31 @@ test('nested semantic demands bind three and four independent runtime catalog ob
         assert.equal(stopped.verifiedStep.input.attribute,path.at(-2));
         assert.equal(failed.result.calls.length,length);
     }
+});
+
+test('the native lowerer uses meaning first and offers explicit syntax assistance only for aligned owner roles',async()=>{
+    const text='What is the symbol of the base of time?';
+    const syntax=[
+        '@x0 syntax.nominal head="What"',
+        '@x1 syntax.clause form=interrogative verb="is" complement=$x0 subject=$x2',
+        '@x2 syntax.nominal dependent="the" head="symbol"',
+        '@x3 syntax.relation marker="of" from=$x2 to=$x4',
+        '@x4 syntax.nominal dependent="the" head="base"',
+        '@x5 syntax.relation marker="of" from=$x4 to=$x6',
+        '@x6 syntax.nominal head="time"',
+    ].join('\n');
+    const explicit=lowerRelationalIntent(compose,{wholeQuestion:true,syntaxAssist:false});
+    assert.equal(explicit.evidence.projection,'semantic');
+    assert.equal(lowerRelationalIntent(compose,{wholeQuestion:true,text:text.replace('is',"isn't"),syntaxAssist:false}),null);
+    assert.equal(lowerRelationalIntent(compose,{wholeQuestion:true,text:text.replace('is',"isn’t"),syntaxAssist:true}),null);
+    assert.equal(lowerRelationalIntent(compose,{wholeQuestion:true,syntax:locality.syntax}).requestText,explicit.requestText);
+    const alternate=compose.replace('possessor=$l','whole=$l');
+    assert.equal(lowerRelationalIntent(alternate,{wholeQuestion:true,text,syntax,syntaxAssist:false}),null);
+    assert.equal(lowerRelationalIntent(alternate,{wholeQuestion:true,text,syntax:locality.syntax}),null);
+    assert.equal(lowerRelationalIntent(alternate,{wholeQuestion:true,text,syntax:syntax.replace('of','unless')}),null);
+    const assisted=lowerRelationalIntent(alternate,{wholeQuestion:true,text,syntax});
+    assert.equal(assisted.evidence.projection,'syntax-assisted');
+    assert.equal(assisted.requestText,explicit.requestText);
+    const solved=await create().submitText(assisted.requestText);
+    assert.deepEqual(readReferenceIntentResult(solved).value.values,['s']);
 });
