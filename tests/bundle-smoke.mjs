@@ -5,12 +5,14 @@ function requireValue(value, message) {
 export async function runBundleSmoke({ runtime, tools, knowledge, read, openStore }) {
     const { createThinkingSession, loadIntuitionZip } = runtime;
     const { loadToolZip, createSkillGrounder, createDialogueGrounder, createArithmeticGrounder,
-        conversationToolDefinitions: definitions, createClaimMemory, createClaimGrounder, cognitiveRequest } = tools;
-    const [compiled, pack, model, factualPack] = await Promise.all([
+        conversationToolDefinitions: definitions, createClaimMemory, createClaimGrounder, cognitiveRequest,
+        loadSkillSelectionZip, createSkillSuggester, interpretInputAnswer, renderInputClarification } = tools;
+    const [compiled, pack, model, factualPack, selection] = await Promise.all([
         read('conversation-tools.zip').then(loadToolZip),
         read('conversation-knowledge.zip').then(knowledge.loadKnowledgeZip),
         read('intuition-relevance-v3.zip').then(loadIntuitionZip),
         read('factual-knowledge.zip').then(knowledge.loadKnowledgeZip),
+        read('skill-selection.zip').then(loadSkillSelectionZip),
     ]);
     requireValue(createArithmeticGrounder({ grammarText: compiled.arithmeticText }), 'Missing arithmetic constructor');
     const store = await openStore(pack.catalog, 'capabilities');
@@ -23,6 +25,9 @@ export async function runBundleSmoke({ runtime, tools, knowledge, read, openStor
         requireValue(imported.imported === definitions.length, 'Capability package and executable definitions differ');
         const ground = createSkillGrounder({ definitions, catalogText: compiled.skillsText });
         const dialogue = createDialogueGrounder({ ground });
+        requireValue(!selection.enabled && createSkillSuggester({ model: selection, ground }).suggest(
+            '@g semantic-goal.task concept="remove" agent=assistant theme="task"').status === 'unmatched',
+        'The failed skill-ranker candidate must remain off');
         const claimMemory = createClaimMemory();
         const groundClaim = createClaimGrounder({ memory: claimMemory });
         const session = createThinkingSession({
@@ -39,6 +44,14 @@ export async function runBundleSmoke({ runtime, tools, knowledge, read, openStor
         const summaryPlan = ground('@g semantic-goal.task concept="summarize" agent=assistant theme="history"');
         const summary = await session.submitText(summaryPlan.requestText);
         requireValue(summary.observation?.value?.statusCounts?.unmatched === 1, 'Host-visible history lost an abstention');
+
+        const average = await session.submitText(ground('@g semantic-goal.task concept="compute" agent=assistant theme="average"').requestText);
+        const clarification = { catalog: session.registered.catalog };
+        requireValue(average.status === 'needs_input' && renderInputClarification(average.question, clarification).includes('numbers'),
+            'The statistics request did not ask for typed values');
+        const answer = interpretInputAnswer('3, 8 and 10', average.question, clarification);
+        const resolved = answer.ok ? await session.submitText(answer.sop) : null;
+        requireValue(resolved?.observation?.value?.mean === 7, 'The typed numeric answer was not executed');
 
         const factQuery = '@g semantic-goal.query concept="number" property="atomic" possessor="Tungsten"';
         const fact = await session.submitText(cognitiveRequest('knowledge.lookup-fact', { sop: factQuery }));

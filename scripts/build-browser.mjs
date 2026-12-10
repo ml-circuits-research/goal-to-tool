@@ -77,6 +77,11 @@ await writeFile(new URL('conversation-knowledge.zip', dist), zip({
 }));
 
 await buildFactualKnowledge(fileURLToPath(new URL('factual-knowledge.zip', dist)));
+const selectionDirectory = new URL('../skills/skill-selection/', import.meta.url);
+await writeFile(new URL('skill-selection.zip', dist), zip({
+    'model.sop': await readFile(new URL('model.sop', selectionDirectory)),
+    'evaluation.sop': await readFile(new URL('evaluation.sop', selectionDirectory)),
+}));
 
 const chunks = new URL('chunks/', dist);
 const currentChunks = new Set(Object.keys(bundle.metafile.outputs)
