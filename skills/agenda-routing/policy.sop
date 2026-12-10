@@ -5,3 +5,8 @@
 @passage routing.effect intent=$answer tool="knowledge.intent.verify-passage-answer" cost=4 after=$world
 @compound routing.intent name="answer.composed-property" description="Resolve a typed property chain through its observed intermediate."
 @join routing.effect intent=$compound tool="knowledge.relational.finish" cost=2
+
+@selected routing.intent name="evidence.selected-span" description="Establish one complete span observation in the selected passage."
+@first_span routing.effect intent=$selected tool="knowledge.extract-selected-passage" cost=1 fallback=true
+@focus_span routing.effect intent=$selected tool="knowledge.focus-selected-passage" cost=3 after=$first_span
+@verify_span routing.need tool="knowledge.verify-selected-passage" role="proposal" intent=$selected

@@ -6,6 +6,7 @@ import {publicQuestion,verifyTool} from '../evidence-qa/ground.mjs';
 import {evidenceTools} from '../evidence-qa/index.mjs';
 import {installIntentRoles} from './catalog.mjs';
 import {parseSop,serializeCircuit} from '../../lib/sop.mjs';
+import {selectedPassageTools,selectedVerifier} from './supplied.mjs';
 import {stableKey,unboxData} from '../../lib/terms.mjs';
 import {groundRelationalProof} from '../relational-proof/index.mjs';
 import {groundWorldCatalogFact,worldCatalogTools} from '../world-catalog/index.mjs';
@@ -100,7 +101,9 @@ const passageAdapter = {...evidenceTools.find(tool => tool.name === verifyTool),
     name:'knowledge.intent.verify-passage-answer'};
 
 export function prepareReferenceIntents(definitions,source,base) {
-    const all = [...definitions,factualAdapter,worldIntentTool,passageAdapter,...relationalIntentTools];
+    const hasSelectedSpan = parseSop(source).wires.some(row => row.type === 'routing.need' && row.tool === selectedVerifier);
+    const all = [...definitions,factualAdapter,worldIntentTool,passageAdapter,...relationalIntentTools,
+        ...(hasSelectedSpan ? selectedPassageTools : [])];
     const generated = buildToolCatalog(all);
     const combined = {...generated,...base};
     if (base) for (const key of ['catalogText','bindingText','interpretationText','knowledgeText','manifestText']) {
@@ -130,5 +133,5 @@ export function readReferenceIntentStop(response) {
 
 // Passage-reference retention uses the verifier's original semantic effect.
 export function referenceObservationForDialogue(observation) {
-    return observation?.tool === passageAdapter.name ? {...observation,tool:verifyTool} : observation;
+    return [passageAdapter.name,selectedVerifier].includes(observation?.tool) ? {...observation,tool:verifyTool} : observation;
 }

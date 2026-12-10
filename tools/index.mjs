@@ -24,3 +24,4 @@ export {createRelationalCursor, groundRelationalProof} from '../skills/relationa
 export {lowerReferenceIntent,prepareReferenceIntents,readReferenceIntentResult,readReferenceIntentStop,referenceObservationForDialogue} from '../skills/agenda-routing/reference.mjs';
 
 export {createGoalConsumer} from '../skills/agenda-routing/consumer.mjs';
+export {selectedPassagePlan,selectedVerifier} from '../skills/agenda-routing/supplied.mjs';
