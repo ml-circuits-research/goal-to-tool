@@ -1,0 +1,13 @@
+@sum arithmetic.operator op="add" surface="plus" surface="+" precedence=1
+@diff arithmetic.operator op="subtract" surface="minus" surface="-" precedence=1
+@prod arithmetic.operator op="multiply" surface="times" surface="multiplied by" surface="*" surface="×" precedence=2
+@quot arithmetic.operator op="divide" surface="divided by" surface="over" surface="/" surface="÷" precedence=2
+@query arithmetic.frame kind=query pattern="what is EXPR"
+@question arithmetic.frame kind=query pattern="how much is EXPR"
+@calculate arithmetic.frame kind=task pattern="calculate EXPR"
+@evaluate arithmetic.frame kind=task pattern="evaluate EXPR"
+@add arithmetic.frame kind=task pattern="add A and B" op="add"
+@addto arithmetic.frame kind=task pattern="add A to B" op="add"
+@subtract arithmetic.frame kind=task pattern="subtract B from A" op="subtract"
+@multiply arithmetic.frame kind=task pattern="multiply A by B" op="multiply"
+@divide arithmetic.frame kind=task pattern="divide A by B" op="divide"
