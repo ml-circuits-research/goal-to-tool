@@ -7,6 +7,7 @@ export { createArithmeticGrounder } from '../skills/arithmetic/index.mjs';
 export { createDialogueGrounder } from '../skills/dialogue/index.mjs';
 export { readFactualQuery, answerFactualQuery, factualTools } from '../skills/factual/index.mjs';
 export { createClaimMemory, createClaimGrounder, claimTools } from '../skills/claims/index.mjs';
-export { conversationToolDefinitions } from './conversation-tools.mjs';
+export { conversationToolDefinitions, groundDefinition, loadLexiconZip } from './conversation-tools.mjs';
 export { renderInputClarification, interpretInputAnswer } from '../skills/clarification/index.mjs';
 export { createSkillSuggester, loadSkillSelectionZip } from '../skills/skill-selection/index.mjs';
+export { createContinuationGrounder } from '../skills/continuation/index.mjs';
