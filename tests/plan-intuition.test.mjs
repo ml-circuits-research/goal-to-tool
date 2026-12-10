@@ -71,3 +71,12 @@ test('ranking cannot beat cost precedence, and absent ranking retains compatibil
     assert.equal(legacy.reply.result.calls[0].tool,'aa.lean');
     assert.equal(legacy.reply.result.plans[0].intuition,undefined);
 });
+
+test('ranking policy rejects entity, utterance and tool selectors and undeclared features',()=>{
+    for(const source of [
+        '@w intuition.plan-weight feature="observedRoles" weight=1 entity="Ada Lovelace"',
+        '@w intuition.plan-weight feature="observedRoles" weight=1 text="What did she discover?"',
+        '@w intuition.plan-weight feature="observedRoles" weight=1 tool="math.rational.evaluate"',
+        '@w intuition.plan-weight feature="preferredProvider" weight=1',
+    ])assert.throws(()=>compilePlanIntuition(source),/Invalid plan ranking policy/);
+});
