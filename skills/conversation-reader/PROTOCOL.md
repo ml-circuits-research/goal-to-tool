@@ -49,3 +49,19 @@ facts or solve open-ended span and synthesis questions.
 The initial relation families are location, composition, containment,
 membership and classification. Prototype success on short controlled English
 does not establish broad reading comprehension.
+
+## Independent conflict-guard follow-up
+
+The initial threshold sweep missed the neural precision target. On development
+examples, disagreement about relation wording let one side of an explicit
+same-anchor conflict through, with some follow-up errors inherited from that
+decision. The second policy therefore abstains when both explicit polarities
+appear with the same anchored pair, even if one clause is uncertain or speaks
+about a different relation. This rule deliberately trades coverage for safety.
+The fitted weights and threshold-selection rule stay fixed.
+
+Evaluate this policy on 240 new synthetic source groups using the
+`conflict-audit` seed and an additional disjoint predicate inventory.
+Previously evaluated synthetic and licensed-prose groups are replay
+regressions. Use a separate six-source government-prose audit for new natural
+evidence. Neither new audit chooses thresholds or model weights.

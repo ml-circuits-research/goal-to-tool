@@ -1,0 +1,19 @@
+# Additional public-domain excerpts and original questions for the conflict guard.
+@sturgeon reader.source topic="Atlantic migratory fish" credit="NOAA Fisheries" url="https://www.fisheries.noaa.gov/new-england-mid-atlantic/endangered-species-conservation/scutes-student-resources" text="In Maine, Atlantic sturgeon are found in the Kennebec Complex, the Penobscot, and Saco Rivers."
+@sa reader.turn source=$sturgeon question="Are Atlantic sturgeon found in the Kennebec Complex?" answer=yes evidence="In Maine, Atlantic sturgeon are found in the Kennebec Complex, the Penobscot, and Saco Rivers."
+@sb reader.turn source=$sturgeon question="Are they inside the Missouri River?" answer=unknown
+@map reader.source topic="national geographic data" credit="U.S. Geological Survey" url="https://www.usgs.gov/tools/national-map-viewer" text="The National Map is a collection of free, nationally-consistent geographic datasets that describe the landscape of the United States and its territories."
+@ma reader.turn source=$map question="Is the National Map a collection of free datasets?" answer=yes evidence="The National Map is a collection of free, nationally-consistent geographic datasets that describe the landscape of the United States and its territories."
+@mb reader.turn source=$map question="Does it store election results?" answer=unknown
+@inj reader.source topic="New Jersey tide telemetry" credit="U.S. Geological Survey" url="https://www.usgs.gov/centers/new-jersey-water-science-center/science/estimating-daily-upstream-location-freshwater" text="The sonde is hard-wired into the tide gage shelter and provides near real-time timeseries data."
+@ja reader.turn source=$inj question="Is the sonde located inside the tide gage shelter?" answer=unknown
+@jb reader.turn source=$inj question="Is the sonde made of copper?" answer=unknown
+@para reader.source topic="Arizona monument" credit="U.S. National Park Service" url="https://www.nps.gov/para/planyourvisit/basicinfo.htm" text="The monument is located in the northwest corner of Arizona, bordering Nevada to the west and near the southern border of Utah."
+@pa reader.turn source=$para question="Is the monument in the northwest corner of Arizona?" answer=yes evidence="The monument is located in the northwest corner of Arizona, bordering Nevada to the west and near the southern border of Utah."
+@pb reader.turn source=$para question="Is it based in Colorado?" answer=unknown
+@gallery reader.source topic="photographic archive" credit="U.S. National Park Service" url="https://home.nps.gov/things-to-do/viewing-the-william-henry-jackson-collection.htm" text="The William Henry Jackson Collection is located in the Scotts Bluff National Monument Visitor Center."
+@ga reader.turn source=$gallery question="Is the William Henry Jackson Collection in the Scotts Bluff National Monument Visitor Center?" answer=yes evidence="The William Henry Jackson Collection is located in the Scotts Bluff National Monument Visitor Center."
+@gb reader.turn source=$gallery question="Does it contain an antique sextant?" answer=unknown
+@cavern reader.source topic="Marble caves" credit="U.S. National Park Service" url="https://www.nps.gov/seki/learn/nature/cave_descriptions.htm" text="This cave has few formations, but features beautiful marble banding and a large room with an ice floor."
+@ca reader.turn source=$cavern question="Does this cave contain a large room with an ice floor?" answer=yes evidence="This cave has few formations, but features beautiful marble banding and a large room with an ice floor."
+@cb reader.turn source=$cavern question="Does it contain a concert hall?" answer=unknown
