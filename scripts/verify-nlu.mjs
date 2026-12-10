@@ -29,6 +29,10 @@ for (const profile of ['catalog', 'knowledge']) {
     assert.deepEqual(checkSchema(text), []);
     interchange[profile] = loadSchema(text);
 }
+const arithmeticSchema = await readFile(new URL('../skills/arithmetic/schema.sop', import.meta.url), 'utf8');
+assert.deepEqual(checkSchema(arithmeticSchema), []);
+assert.deepEqual(checkCircuit(await readFile(new URL('../skills/arithmetic/grammar.sop', import.meta.url), 'utf8'), loadSchema(arithmeticSchema)), []);
+
 const nativeTypes = { ...nativeSchemas, ...packageSchemas };
 const carrier = new Set(['semantic-goal.info', 'semantic-goal.attachment']);
 const counts = { semanticGoal: 0, catalog: 0, knowledge: 0 };

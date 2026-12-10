@@ -29,6 +29,7 @@ const files = Object.fromEntries(await Promise.all(compiled.map(async profile =>
     const name = profile + '.sop';
     return [name, strToU8(await readFile(new URL('../catalog/default/' + name, import.meta.url), 'utf8'))];
 })));
+files['arithmetic.sop'] = await readFile(new URL('../skills/arithmetic/grammar.sop', import.meta.url));
 files['tools.sop'] = strToU8(encodeInterchangeSop(strFromU8(files['tools.sop']), 'catalog'));
 files['knowledge.sop'] = strToU8(encodeInterchangeSop(strFromU8(files['knowledge.sop']), 'knowledge'));
 await writeFile(new URL('default-tools.zip', dist), zipSync(files));
@@ -40,6 +41,7 @@ await writeFile(new URL('default-knowledge.zip', dist), zipSync({
 
 const conversation = buildToolCatalog([...defaultTools, ...knowledgeTools]);
 const conversationFiles = {
+    'arithmetic.sop': files['arithmetic.sop'],
     'tools.sop': strToU8(encodeInterchangeSop(conversation.catalogText, 'catalog')),
     'knowledge.sop': strToU8(encodeInterchangeSop(conversation.knowledgeText, 'knowledge')),
     'bindings.sop': strToU8(conversation.bindingText),

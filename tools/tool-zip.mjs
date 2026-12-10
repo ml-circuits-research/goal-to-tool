@@ -20,9 +20,10 @@ export async function loadToolZip(input) {
         compiled[field] = files.get(name);
         parseSop(compiled[field]);
     }
-    if (files.has('skills.sop')) {
-        compiled.skillsText = files.get('skills.sop');
-        parseSop(compiled.skillsText);
+    for (const [field, name] of [['skillsText', 'skills.sop'], ['arithmeticText', 'arithmetic.sop']]) {
+        if (!files.has(name)) continue;
+        compiled[field] = files.get(name);
+        parseSop(compiled[field]);
     }
     compiled.catalogText = readInterchangeSop(compiled.catalogText, 'catalog');
     compiled.knowledgeText = readInterchangeSop(compiled.knowledgeText, 'knowledge');
