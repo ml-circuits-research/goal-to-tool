@@ -28,6 +28,17 @@ const bundle = await build({
     metafile: true,
 });
 await copyFile(new URL('../node_modules/sql.js/dist/sql-wasm-browser.wasm', import.meta.url), new URL('sql-wasm-browser.wasm', dist));
+await build({
+    absWorkingDir: root,
+    entryPoints: ['skills/intuition-graph/model.mjs'],
+    outfile: fileURLToPath(new URL('intuition-graph.mjs', dist)),
+    platform: 'browser',
+    target: 'es2022',
+    format: 'esm',
+    bundle: true,
+});
+await copyFile(new URL('../skills/intuition-graph/intuition-graph.zip', import.meta.url), new URL('intuition-graph.zip', dist));
+
 const zip = files => zipSync(files, { mtime: new Date('2000-01-01T00:00:00Z') });
 for (const version of ['v2', 'v3']) {
     const filename = 'intuition-relevance-' + version;
