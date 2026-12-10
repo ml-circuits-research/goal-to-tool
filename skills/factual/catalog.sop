@@ -1,0 +1,22 @@
+@entities fact.spec concept="world-entity-alias" mode="state" description="A normalized alias for one entity in a bounded fact corpus."
+@entity_alias fact.slot fact=$entities role="alias" datatype="string" required=true
+@entity_id fact.slot fact=$entities role="entity" datatype="string" required=true
+@entity_label fact.slot fact=$entities role="label" datatype="string" required=true
+@entity_alias_key fact.key fact=$entities role="alias" order=1
+@entity_id_key fact.key fact=$entities role="entity" order=2
+
+@attributes fact.spec concept="world-attribute-alias" mode="state" description="An exact normalized alias for one attribute in a fact corpus."
+@attribute_alias fact.slot fact=$attributes role="alias" datatype="string" required=true
+@attribute_id fact.slot fact=$attributes role="attribute" datatype="string" required=true
+@attribute_label fact.slot fact=$attributes role="label" datatype="string" required=true
+@attribute_alias_key fact.key fact=$attributes role="alias" order=1
+@attribute_id_key fact.key fact=$attributes role="attribute" order=2
+
+@facts fact.spec concept="world-attribute" mode="state" description="A source-asserted attribute value, optionally carrying a unit."
+@fact_entity fact.slot fact=$facts role="entity" datatype="string" required=true
+@fact_attribute fact.slot fact=$facts role="attribute" datatype="string" required=true
+@fact_value fact.slot fact=$facts role="value" datatype="string" required=true
+@fact_unit fact.slot fact=$facts role="unit" datatype="string" required=false
+@fact_entity_key fact.key fact=$facts role="entity" order=1
+@fact_attribute_key fact.key fact=$facts role="attribute" order=2
+@fact_value_key fact.key fact=$facts role="value" order=3

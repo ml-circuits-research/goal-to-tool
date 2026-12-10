@@ -1,0 +1,9 @@
+@package knowledge.package name="world-facts" version="1" catalog="catalog.sop" policy="reject-conflict" description="Country, territory and chemical element attributes normalized from versioned snapshots."
+@geonames knowledge.source name="GeoNames" uri="https://download.geonames.org/export/dump/countryInfo.txt" license="CC-BY-4.0"
+@pubchem knowledge.source name="PubChem Elements" uri="https://pubchem.ncbi.nlm.nih.gov/rest/pug/periodictable/CSV" license="Public domain numeric and nominal facts; attribution NLM/NCBI PubChem"
+@vocabulary knowledge.source name="goal-to-tool factual vocabulary" uri="https://github.com/ml-circuits-research/goal-to-tool/tree/main/skills/factual" license="MIT"
+@country_rows knowledge.dataset source=$geonames path="countries.sop" format="sop"
+@element_rows knowledge.dataset source=$pubchem path="elements.sop" format="sop"
+@aliases knowledge.dataset source=$vocabulary path="aliases.sop" format="sop"
+@facts kb.pattern concept="world-attribute"
+@check knowledge.check name="country-attribute-rows" pattern=$facts min=2000
