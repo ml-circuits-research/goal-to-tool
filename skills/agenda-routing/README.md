@@ -52,3 +52,13 @@ cursor. The explicit legacy comparison mode can still exercise the
 earlier source lookup without native intent planning.
 
 [Consumer policy](consumer.sop) · [World and lexical intent contracts](consumer-intents.sop) · [Consumer tests](consumer.test.mjs)
+
+When multiple closed read interpretations disagree, the consumer can
+offer up to six choices. Labels use the registered provider or intent
+description and exact, bounded differences in the typed inputs. The
+labels are ordered independently of the tool IDs and registration order.
+A choice requires all requested operations to be reads with distinct
+displayable labels. When a projection is incomplete, a conflicting
+write is present, or the relevant input cannot be described faithfully,
+the consumer asks for a clearer request. Independent missing details
+are reported without actionable choices.
