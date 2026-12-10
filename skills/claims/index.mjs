@@ -50,7 +50,7 @@ function completeStatement(sop, text, syntax) {
   const clauses=wires.filter(w=>w.type==='syntax.clause');
   // Unpunctuated noun phrases can contain a relative clause. Store self reports
   // or a complete independent declaration before treating one as a statement.
-  if (checkSemanticGoal(sop).root?.type === 'semantic-goal.profile') return true;
+  if (checkSemanticGoal(sop).wires[0]?.type === 'semantic-goal.profile') return true;
   return clauses.length === 1 && clauses[0].form === 'declarative' && clauses[0].subject &&
     !/\b(?:as|by|for|from|of|to|with)\s*$/iu.test(text);
 }
