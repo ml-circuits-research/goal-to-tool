@@ -4,6 +4,7 @@ import {normalizeKey} from '../factual/keys.mjs';
 import {cognitiveRequest} from '../../tools/default/catalog.mjs';
 import {field, result} from '../../tools/default/reasoning-common.mjs';
 
+import {catalogClarification} from './clarification.mjs';
 import {alignPropertyReading} from './nominal-grounding.mjs';
 
 const tool = 'knowledge.lookup-world-catalog';
@@ -35,11 +36,20 @@ export async function groundWorldCatalogFact(sop, {text, syntax, store, signal} 
         [goal.attribute, goal.alternativeAttribute].includes(normalizeKey(witness.attribute));
     if (!direct && !alignPropertyReading(sop, syntax, witness)) return noMatch;
     const input = {entity: witness.entity, attribute: witness.attribute};
+    const evidence = {originalSemanticGoal: sop, ...(!direct && {alignedSyntax: syntax})};
     const fact = await store.lookup(input, {signal});
+    if (fact?.status === 'ambiguous') {
+        const complete = fact.found > fact.candidates.length && fact.found <= 64
+            ? await store.lookup(input, {limit: fact.found, signal}) : fact;
+        if (complete.status === 'ambiguous' && complete.found === complete.candidates.length)
+            return catalogClarification(complete.candidates, input, evidence) ?? noMatch;
+        return {status: 'needs_input', question: 'Several records have the name “' + input.entity +
+            '”. Could you include a more specific name in the question?', evidence};
+    }
     if (fact?.status !== 'ok' || !fact.values?.length || !fact.schemaSlot || !fact.entity?.type) return noMatch;
     const requestText = cognitiveRequest(tool, {...input, world: fact.entity.world, type: fact.entity.type});
     return {status: 'grounded', tool, skill: 'world-catalog-attribute', requestText,
-        evidence: {originalSemanticGoal: sop, ...(!direct && {alignedSyntax: syntax}), entity: fact.entity.name, attribute: fact.attribute, schemaSlot: fact.schemaSlot}};
+        evidence: {...evidence, entity: fact.entity.name, attribute: fact.attribute, schemaSlot: fact.schemaSlot}};
 }
 
 export const worldCatalogTools = Object.freeze([{
@@ -47,7 +57,8 @@ export const worldCatalogTools = Object.freeze([{
     description: 'Read a declared scalar or set property from a source-attributed world catalog.',
     semantics: 'Returns reported world facts and their provenance. Missing or ambiguous facts remain unresolved.',
     inputFields: [field('entity', 'string'), field('attribute', 'string'),
-        field('world', 'string', false), field('type', 'string', false)],
+        field('world', 'string', false), field('type', 'string', false),
+        field('record', 'string', false), field('slot', 'string', false)],
     sample: {input: {entity: 'Bison', attribute: 'habitat', type: 'k.animals.animal'}},
     async run(input, {worldCatalog, signal} = {}) {
         if (typeof worldCatalog?.lookup !== 'function')

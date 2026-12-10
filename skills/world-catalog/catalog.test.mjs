@@ -137,3 +137,21 @@ test('a complete nominal relation can align a compound identity and an inflected
     ]) assert.equal((await groundWorldCatalogFact(goal, {text:question,syntax:tree,store})).status,'unmatched');
     assert.equal(reads.length, 1);
 });
+
+test('a clarification narrows the original name and property and verifies the selected record', async () => {
+    const store = await openWorldCatalog({loadShard: data});
+    const goal = '@q semantic-goal.query concept="kind" possessor="silver"';
+    const prompt = await groundWorldCatalogFact(goal,{text:'What is the kind of silver?',store});
+    assert.equal(prompt.status,'needs_input');
+    const colour = prompt.choices.find(c => c.label === 'colour');
+    assert.ok(colour);
+    const session = createThinkingSession({definitions:worldCatalogTools, context:{worldCatalog:store}});
+    const answer = await session.submitText(colour.plan.requestText);
+    assert.equal(answer.status,'solved');
+    assert.equal(answer.observation.value.values[0].value,'metallic');
+    const unrelated = await store.lookup({entity:'gold',attribute:'kind',record:colour.plan.evidence.selectedRecord});
+    assert.equal(unrelated.status,'not-found');
+    const exact = await store.lookup({entity:'ear',attribute:'count'});
+    assert.equal(exact.status,'ok');
+    assert.equal(exact.attribute,'count');
+});

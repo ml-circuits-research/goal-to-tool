@@ -212,13 +212,18 @@ export async function openWorldCatalog({loadShard, cacheShards = 24, signal} = {
                 throw error;
             }
         },
-        async lookup({entity, attribute, world, type} = {}, options = {}) {
+        async lookup({entity, attribute, world, type, record: recordId, slot: selectedSlot} = {}, options = {}) {
             const scope = scopeOf({world, type});
             const attributeName = selector(attribute);
             const read = request(options);
             try {
-                const candidates = (await named(entity, scope, read)).flatMap(candidate =>
-                    [...attributes.get(candidate.type)?.get(attributeName) ?? []].map(slot => ({...candidate, attribute: slot})));
+                const candidates = (await named(entity, scope, read)).flatMap(candidate => {
+                    if (recordId !== undefined && candidate.id !== recordId) return [];
+                    let slots = [...attributes.get(candidate.type)?.get(attributeName) ?? []];
+                    if (selectedSlot !== undefined) slots = slots.filter(key => key === selectedSlot);
+                    else if (slots.includes(attributeName)) slots = [attributeName];
+                    return slots.map(slot => ({...candidate, attribute: slot}));
+                });
                 if (candidates.length > 1)
                     return status(read, 'ambiguous', {candidates: candidates.slice(0, read.limit), found: candidates.length});
                 if (!candidates.length) return status(read, 'not-found', {reason: 'unresolved-name-or-attribute'});
