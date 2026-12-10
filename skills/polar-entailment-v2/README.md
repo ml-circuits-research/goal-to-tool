@@ -60,7 +60,7 @@ three diagnostic modes and thresholds used development outcomes exclusively.
 The selected row reached 95% cited precision, 38 supported answers and
 no false unknowns. It missed the 65% negative-recall requirement
 (35.5%) and 250 ms warm p95 constraint. Its 66 MiB archive met the weight
-ceiling in isolation. No shadow or host integration was performed.
+ceiling in isolation. A subsequent [diagnostic CoQA shadow replay](COQA-SHADOW.md) added four correct positive answers and no negative answers. The experimental reader remains outside the host.
 
 With the author's exact proposition and exact support injected into the
 evaluator only, DeBERTa recognized 28/29 positive and 26/31 negative
