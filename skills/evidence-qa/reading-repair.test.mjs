@@ -12,11 +12,12 @@ import {publicQuestion, verifyTool} from './ground.mjs';
 import {passageRepairGoal} from './reading-repair.mjs';
 
 const fakeId = 'user-passage:sha256:' + '1'.repeat(64);
-const fixture = parseSop(readFileSync(new URL('./reading-repair-regressions.sop', import.meta.url), 'utf8')).wires;
-const asList = value => Array.isArray(value) ? value : [value];
+const examples = file => parseSop(readFileSync(new URL(file, import.meta.url), 'utf8')).wires;
+const fixture = examples('./reading-repair-regressions.sop');
+const asList = value => value === undefined ? [] : Array.isArray(value) ? value : [value];
 const options = row => ({
-  text: row.question, syntax: [row.syntax], goals: asList(row.original).map(sop => ({sop})),
-  sourceId: fakeId, unread: []
+  text: row.question, syntax: asList(row.syntax), goals: asList(row.original).map(sop => ({sop})),
+  sourceId: fakeId, unread: asList(row.unread)
 });
 
 test('actual train-only formalizations repair one complete source question without inventing a predicate', () => {
@@ -35,6 +36,13 @@ test('actual train-only formalizations repair one complete source question witho
     assert.deepEqual(plan.evidence.originalSemanticGoals, input.goals.map(goal => goal.sop));
     assert.equal(plan.evidence.originalSyntax, example.syntax);
     assert.equal(plan.evidence.sourceId, fakeId);
+  }
+});
+
+test('actual authored probes distinguish same-source questions from mixed instructions', () => {
+  for (const row of examples('./reading-repair-probes.sop')) {
+    const input = options(row);
+    assert.equal(recoverSuppliedPassageQuestion(input).status, row.expected, row.question);
   }
 });
 

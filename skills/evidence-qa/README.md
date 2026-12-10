@@ -35,3 +35,66 @@ Pass the ID from the selection control, including when grounding fails. The host
 A supplied-source citation has `sourceType: 'user'`, the immutable source `id`, `title: 'Your passage'`, and `url: '#reading-source'`. Its `start` and `end` are UTF-16 offsets relative to citation `text`, with the end excluded.
 
 Run `node --test skills/evidence-qa/*.test.mjs` to verify selection, invalidation, three-call execution, abstention, and encyclopedia compatibility.
+
+## Repairing a complete supplied-passage question
+
+If ordinary supplied-source grounding cannot use the semantic reading, pass
+the complete original reader result and exact user question to
+`recoverSuppliedPassageQuestion({text, syntax, goals, unread, sourceId})`.
+Use the original spelling and reader result even when a spell checker proposed
+edits. Call the repair only at grounding, before the evidence chain.
+
+The repair requires one syntax circuit, with one interrogative clause owning
+the WH slot, and no unread segments. Every lexical token has to be present in
+the connected circuit. Additional predicates must be syntactically subordinate
+or share the interrogative's subject and auxiliary through coordination.
+Separate instructions, multiple questions, and write goals are ineligible.
+The alternate query requests an answer from the supplied passage. It preserves
+the exact question, active source ID, original syntax, and up to four original
+read-only semantic circuits as typed inputs. Search, extraction and verification
+independently recheck the scope and syntax witness. The original question goes
+to the local reader even when the alternate query was needed.
+
+[Regression circuits](reading-repair-regressions.sop) preserve six actual
+brainVSS failures sampled from the official SQuAD 2.0 training set. Five
+have a complete single-question witness. One long question was read as a fragment
+and nonfinite clauses, so it remains unresolved. SQuAD 2.0 examples are
+attributed to Rajpurkar, Jia and Liang and the dataset contributors under
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+The questions are verbatim and the syntax and semantic circuits are generated.
+[Official SQuAD download](https://rajpurkar.github.io/SQuAD-explorer/).
+
+Reproduce the independent training-only diagnostic from the repository root.
+
+```sh
+node skills/evidence-qa/measure-reading-repair.mjs /path/to/train-v2.0.json ../nlu-demo
+```
+
+The diagnostic uses the official train digest, selects a different title
+partition from the 40-case diagnosis sample, and takes the first 48 rows by
+the hash of their question IDs. It uses the browser-built brainVSS and passage
+reader modules in Node, with the real symbolic tool chain. It measures the raw
+reading without spelling correction and reuses identical verified baseline
+outcomes when repair is unnecessary. Only the final scorer uses gold labels.
+The diagnostic measures grounding and execution differences on training data
+already used for reader development.
+
+On the disjoint 48-row training diagnostic, baseline and repair both achieved
+13/34 exact positive answers and 13/14 correct abstentions. Each emitted
+18 answers, five of which failed exact scoring, including zero answers to
+the 14 impossible questions. Both left nine rows unresolved. Repair was
+attempted on eight baseline grounding misses and found zero eligible repairs.
+The total added grounding time was 3.55 ms, compared with 67.3 s for syntax
+reading and 12.7 s for the baseline tool chain on the shared host.
+
+The diagnostic cohort digest is
+`79e33cc9ac4f75030cc10f67b425241c4fbd776c1aac60dfb91095741a461788`.
+The passage reader JavaScript digest is
+`429f24898b2f95be87e46ec7fd146afdde56179f6b4814dc260c7667b87874b4`
+and the weights digest is
+`b90c69ef2a9253dfa546636232077f05acc0e3d82989e60fa4a1336b0abd0413`.
+
+Among seven independently authored [brainVSS probes](reading-repair-probes.sop),
+the lexical and syntax witnesses recovered two factual questions with modal
+verbs. The other five remained unresolved, including the mixed question and
+instruction cases.
