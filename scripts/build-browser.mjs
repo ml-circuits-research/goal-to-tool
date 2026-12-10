@@ -13,7 +13,6 @@ import { buildFactualKnowledge } from '../skills/factual/build.mjs';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const dist = new URL('../dist/', import.meta.url);
 await mkdir(dist, { recursive: true });
-await copyFile(new URL('../skills/agenda-routing/policy.sop', import.meta.url), new URL('routing.sop', dist));
 const bundle = await build({
     absWorkingDir: root,
     entryPoints: { runtime: 'lib/index.mjs', tools: 'tools/index.mjs', knowledge: 'knowledge/browser.mjs' },
@@ -68,6 +67,7 @@ await writeFile(new URL('default-knowledge.zip', dist), zip({
 
 const conversation = buildToolCatalog(conversationToolDefinitions);
 const conversationFiles = {
+    'routing.sop': await readFile(new URL('../skills/agenda-routing/policy.sop', import.meta.url)),
     'passage-dialogue.sop': await readFile(new URL('../skills/passage-dialogue/knowledge.sop', import.meta.url)),
     'arithmetic.sop': files['arithmetic.sop'],
     'tools.sop': strToU8(encodeInterchangeSop(conversation.catalogText, 'catalog')),
