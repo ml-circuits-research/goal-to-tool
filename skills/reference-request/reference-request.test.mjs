@@ -56,6 +56,7 @@ test('ambiguity exposes source-grounded descriptions and an executable exact-tit
     const session=createThinkingSession({...registered,context});
     const stopped=readReferenceIntentStop(await session.submitText(ground(topic).requestText));
     assert.equal(stopped.value.choices.length,2);
+    assert.deepEqual(stopped.value.citations.map(row=>row.id),['Cedar','Cedar (community)']);
     assert.match(stopped.value.choices[0].label,/fragrant wood/u);
     const choice=stopped.value.choices.find(choice=>choice.terms.includes('community'));
     const result=readReferenceIntentResult(await session.submitText(choice.plan.requestText));

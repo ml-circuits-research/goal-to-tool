@@ -97,7 +97,7 @@ export const referenceRequestTools=[
             if(matched.length>1) {
                 const choices=bindingChoices(input.topic,matched);
                 return unavailable('Which “'+input.topic+'” did you mean?','invalid',
-                    {question:'Which “'+input.topic+'” did you mean?',choices});
+                    {question:'Which “'+input.topic+'” did you mean?',choices,citations:matched.slice(0,6).map(excerpt)});
             }
             const citation=excerpt(matched[0]);
             return observed(citation.title,[citation],citation.title+' — '+quoted(citation));
