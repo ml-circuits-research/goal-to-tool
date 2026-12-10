@@ -106,3 +106,15 @@ The registered verifier checks the proposed span against typed relation labels i
 The tests exercise independent names, publication roles, subject mismatch, contradictory wording, partial labels and a documented nickname/official-name error. A real-reader replay used the pinned MiniLM archive and two frozen retrieved candidate sets, plus eighteen already-sealed supplied-passage questions. The old and new extraction proposals matched on all twenty. The new verifier rejected the one explicitly wrong-label answer in the retrieved replay. Both versions accepted nine of the eighteen supplied-passage spans, with identical outputs case by case.
 
 Run `node --test skills/evidence-qa/*.test.mjs` for the registered-chain tests. `node skills/evidence-qa/measure-relations.mjs <recorded intent trace> <legacy evidence-qa index.mjs> <shipped reader directory> <report.json>` repeats the reader comparison. The replay SHA-256 was `f28997d21ab43bf030e90f43deb8d14a59e3ae9b09ff75ae47ecda792818dcb5`.
+
+A separate blind supplied-passage check ran the existing SQuAD 2.0 sampler at offset 768 and limit 256 with brainVSS, seven workers per arm and unchanged host revision `3c06b6c`. The baseline toolkit bundle was `9589b00` and the candidate was `b6cd4ae`, which adds only this verifier change. The two runner copies added the same SHA-256 fingerprints of visible replies and accepted spans for pairing. Sampling, inference and scoring were unchanged.
+
+| Cohort | Questions | Exact match, both arms | F1, both arms | Verified spans, both arms | Evidence abstentions, both arms | Unresolved, both arms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| All | 256 | 62.11% | 63.06 | 64 | 141 | 51 |
+| Answerable | 131 | 43.51% | 45.36 | 61 | 39 | 31 |
+| Unanswerable | 125 | 81.60% | 81.60 | 3 | 102 | 20 |
+
+All 256 visible replies, verified spans and outcome categories matched across arms. The direct extractor also matched on every item. The paired original incident still changed in actual native-host replay: the same extracted text stopped with a relation mismatch and no verified citation. The broader sample measures regression behavior and carries no estimate of the guard's recall on relation mistakes.
+
+Dataset SHA-256 `80a5225e94905956a6446d296ca1093975c4d3b3260f1d6c8f68bc2ab77182d8`. Ordered question ID SHA-256 `4383041b544d0297fee271672fc2c08a599380550d04f0e38836cf6dc747089a`. Shared host code SHA-256 `43d7797d7acc4a0a14e537ba9d10b6c3984bdbbbdcf4f91d7e11fb06ceb6fb58`. Asset manifests SHA-256 `66b5e44f99bce5dc68642100ed791aaffa36839d1b08a6d013bf1dd41d9e2208` and `32ec868394542a21adacabf437933de97ddf7b1892cd6e00ddd97a6c12ce4813`. [Existing benchmark protocol](https://github.com/ml-circuits-research/nlu-demo/blob/3c06b6c8f56f37d6df6c287fecc25d645c345c2c/benchmarks/reading/README.md) · [Official SQuAD data](https://rajpurkar.github.io/SQuAD-explorer/).
