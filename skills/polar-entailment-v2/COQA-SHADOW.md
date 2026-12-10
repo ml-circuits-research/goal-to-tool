@@ -46,3 +46,7 @@ node skills/polar-entailment-v2/coqa-shadow.mjs \
 ```
 
 The output is local review material and includes literal evidence excerpts only on new emissions. This report distributes no corpus text. The host build manifest SHA-256 is `3be4d8d3a89c0c68d1ddf6425b76c6a065891fe9ad07acc82670669a2d30f754`; the ordered cohort SHA-256 is `f4aade5fbb223603ee4d717ad8c72cd836d20bc7e8f4d90b2e6d1c713e0ad026`.
+
+## Frozen confirmation on round 4
+
+Use the same host revision, model digest, threshold, polar question gate, evidence checks, context and reference masking. The preexisting disjoint round contains 17 whole conversations and 274 turns with ordered ID SHA-256 `28e90cbad818e3898029802eb5892b9a99691b60d79f7c4422034fff7579a79d`. Append the positional argument `4` after the output path to run it. The visible whole-panel score is paired. Independently review every changed answer against its source and citation. Preserve all misses, audit contradictory or unsupported emissions and distinguish contextual from self-contained receipts. A repeated positive gain can justify an opt-in prototype with no asset load on unsupported turns. Sparse coverage, uncorrected false answers, cold cost and lack of negative transfer constrain what the prototype can support.
