@@ -6,3 +6,4 @@
 @evidence.relation.concept core.slot of=evidence.relation key=concept kind=string many=true present=true
 @evidence.relation.prefix core.slot of=evidence.relation key=prefix kind=string many=true present=true
 @evidence.relation.suffix core.slot of=evidence.relation key=suffix kind=string many=true present=true
+@evidence.relation.action core.slot of=evidence.relation key=action kind=string many=true

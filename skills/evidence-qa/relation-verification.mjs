@@ -15,7 +15,7 @@ const relationRows = parseSop(passageRelationText).wires.map(row=>{
   const surface = request.map(quote).sort((a,b)=>b.length-a.length).join('|');
   const prefix = array(row.prefix).map(quote).sort((a,b)=>b.length-a.length).join('|');
   const suffix = array(row.suffix).map(quote).sort((a,b)=>b.length-a.length).join('|');
-  return {id:row.id.$ref,label:row.label,family:row.family,request,concept:array(row.concept),
+  return {id:row.id.$ref,label:row.label,family:row.family,request,concept:array(row.concept),action:array(row.action),
     before:new RegExp(startBound+'(?<predicate>'+prefix+')'+gap+article+gap+'$','iu'),
     beforeNot:new RegExp(startBound+'(?<predicate>'+prefix+')\\s+(?:not|never)'+gap+article+gap+'$','iu'),
     after:new RegExp('^'+gap+'(?<predicate>'+suffix+')'+endBound,'iu'),
@@ -34,11 +34,11 @@ function headName(rows,term) {
   const names = array(node?.name);
   return names.every(value=>typeof value==='string')?names.join(' '):'';
 }
-function requested(input) {
+function requested(input, allowAction) {
   const rows = parseSop(input.sop).wires;
   const root = rows[0], concept = normalized(root?.concept);
   const typed = relationRows.filter(row=>
-    row.concept.includes(concept) || array(root?.property).some(property=>
+    row.concept.includes(concept) || allowAction && row.action.includes(concept) || array(root?.property).some(property=>
       row.request.includes(normalized(property)) || row.request.includes(normalized(property)+' '+concept)));
   const phrase = normalized(input.text).replace(/\s+\?$/u,'?');
   const surfaced = relationRows.filter(row=>row.question.test(phrase));
@@ -76,7 +76,7 @@ function valuePrefixes(left) {
 }
 const tentative = /\b(?:not|never|allegedly|supposedly|reportedly|perhaps|possibly|purportedly|mistakenly)\s*$/iu;
 
-function witnesses(passage,{start,end}) {
+function witnesses(passage,{start,end},title) {
   const left = passage.slice(Math.max(0,start-176),start), right = passage.slice(end,end+130);
   const matches = [], prefixes = valuePrefixes(left);
   for (const row of relationRows) {
@@ -96,7 +96,10 @@ function witnesses(passage,{start,end}) {
       const {prefix,before,denied} = prefixWitness;
       const index = prefix.toLowerCase().lastIndexOf(before.groups.predicate.toLowerCase());
       const subject = prefix.slice(0,index);
-      matches.push({row,owner:ownerBefore(subject),negative:denied||tentative.test(subject)});
+      // A simple article lead can name its subject before a copular description.
+      const declared = title && new RegExp('^'+quote(title)+'\\s+(?:is|was)\\s+[^.,;:()]{1,100}\\s$','iu').test(subject) &&
+        !/\b(?:and|or|but|who|which|that|whose|if|when|while|after|before|not|never|said|claims?|about|by)\b/iu.test(subject.slice(title.length));
+      matches.push({row,owner:ownerBefore(subject)||(declared?title:null),negative:denied||tentative.test(subject)});
     }
     if (after) {
       const rest = right.slice(after[0].length);
@@ -108,13 +111,13 @@ function witnesses(passage,{start,end}) {
 }
 
 /** Detect an explicitly different relation attached to exactly the proposed literal span. */
-export function checkPassageRelation(input,passage,proposal) {
-  const ask = requested(input);
+export function checkPassageRelation(input,passage,proposal,{requireOwner=false}={}) {
+  const ask = requested(input,requireOwner);
   if (!ask) return {status:'unscoped'};
   if (ask.ambiguous) return {status:'ambiguous-question'};
   const {relation,subject} = ask;
-  const evidence = witnesses(passage.text,proposal);
-  const agreesOwner = witness=>!subject || !witness.owner || normalized(subject)===normalized(witness.owner);
+  const evidence = witnesses(passage.text,proposal,requireOwner ? passage.title.replace(/\s+\([^()]+\)$/u,'') : undefined);
+  const agreesOwner = witness=>subject && witness.owner ? normalized(subject)===normalized(witness.owner) : !requireOwner;
   const matching = evidence.filter(witness=>witness.row===relation && agreesOwner(witness));
   const contrary = evidence.filter(witness=>!witness.negative && witness.row!==relation && agreesOwner(witness));
   if (matching.some(witness=>witness.negative))

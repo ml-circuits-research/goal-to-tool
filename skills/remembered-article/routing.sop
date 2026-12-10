@@ -1,0 +1,2 @@
+@remembered_article routing.intent name="answer.remembered-article" description="Read a requested property of the uniquely confirmed article from the previous turn."
+@remembered_evidence routing.effect intent=$remembered_article tool="knowledge.verify-remembered-article" cost=1

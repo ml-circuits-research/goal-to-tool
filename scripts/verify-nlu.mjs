@@ -71,6 +71,7 @@ for (const [folder, filename, schemaFile = 'schema.sop'] of [
     ['agenda-routing', 'consumer.sop', 'consumer-schema.sop'], ['agenda-routing', 'consumer-intents.sop'],
     ['agenda-routing', 'policy.sop'], ['agenda-routing', '../../catalog/default/intent-providers.sop'],
     ['reference-request', 'routing.sop', '../agenda-routing/schema.sop'],
+    ['remembered-article', 'routing.sop', '../agenda-routing/schema.sop'],
     ['passage-dialogue', 'knowledge.sop'], ['qa-retrieval', 'roles.sop'],
 ]) {
     const base = new URL('../skills/' + folder + '/', import.meta.url);
