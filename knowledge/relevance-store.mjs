@@ -270,7 +270,7 @@ export function createStoreRelevanceRetriever({ store, model, toCandidate, mappe
         throwIfAborted(signal);
         const pool = state.entries.filter(entry => entry.candidate !== null);
         let ranked = [];
-        if (elapsed() < budget.maxMillis) {
+        if (reason !== 'time_budget' && elapsed() < budget.maxMillis) {
             const rankingStarted = readClock();
             const result = rankCandidates({ goal: ownedGoal, candidates: pool.map(entry => entry.candidate), model: rankingModel, limit: rankLimit });
             const byCandidate = new Map(pool.map(entry => [entry.candidate.id, entry]));

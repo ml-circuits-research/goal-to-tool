@@ -157,7 +157,8 @@ test('cooperative external I/O timeout returns partial coverage and aborts the o
         const timer = setTimeout(() => resolve({ records: [], complete: true, snapshot: 's:1', nextCursor: null, examined: 0 }), 1000);
         signal.addEventListener('abort', () => { aborted = true; clearTimeout(timer); reject(signal.reason); }, { once: true });
     }); } };
-    const result = await retriever(store).retrieve({ goal, selectors: [selector('all', {})], budgets: { ...budget, maxMillis: 40 } });
+    // The I/O timer can fire before the accounting clock advances to the deadline.
+    const result = await retriever(store, {clock: () => 0}).retrieve({ goal, selectors: [selector('all', {})], budgets: { ...budget, maxMillis: 40 } });
     assert.equal(result.status, 'partial'); assert.equal(result.stopReason, 'time_budget'); assert.equal(aborted, true);
     assert.equal(result.coverage.selectorsComplete, false); assert.equal(result.coverage.snapshotValidated, false);
     assert.equal(result.accounting.reportedPages, 0); assert.ok(result.accounting.unreportedExaminedUpperBound > 0);
