@@ -54,3 +54,28 @@ The live run used actual brainVSS and spelling with the pinned host, and a separ
 | New, contextual shadow alone | 28.6% (2/7) | 28.6% | 5/5 | 0 | 10/12 |
 
 The host verified 15 of 16 first turns on the previous panel and all 12 on the new one. The shadow received a complete singleton primary reading for 10 follow-ups on each panel. The adapter issued eight rewritten queries from those 20 readings. The other 12 did not satisfy its grounding rules. The final shadow recovered no baseline misses and lost no baseline hits. It preserved the baseline answers when it declined a replacement, including incorrect baseline spans on some controls. The new panel contains a fully specified direct question as a regression control, counted among its seven positives.
+
+## Syntax-only time and place follow-ups
+
+The original live shadow required one semantic goal. On all eight diagnostic turns phrased as “And when?” or “And where?”, brainVSS produced a single complete `syntax.clause` with `form=fragment` and the question word as `modifier`. It produced no semantic goal and no unread tokens. The original gate discarded the fragment before the verifier could associate it with the recent event.
+
+The revised adapter accepts that fragment when the text and syntax agree, with at most the optional conjunction “And.” A missing semantic goal is permitted only on this route. The adapter still needs an immediately preceding verified receipt from the same selected source, an explicit named subject and a unique event sentence supported by the original predicate and complement. It only borrows the opposite member of the time/place pair and revalidates the new span against the original passage.
+
+### Host contract
+
+In a session with a selected passage, route a turn with zero semantic goals, exactly one syntax circuit, no language-reader error and an empty unread list to `checker.ground(undefined, {turn, text, syntax, sourceId, unread})` before the host's no-goal fallback. Pass the exact read text and syntax array. Feed `observe` only actual responses from the immediately previous turn, with the existing eligibility guard for a single selected-source read. Execute a grounded plan with the adapter's `answer` wrapper and use the span only if `validate` succeeds. Continue normal host handling when the adapter abstains. The route does not repair unsupported pronoun syntax or accept a fragment qualified by extra words.
+
+The 16- and 12-story panels are development for this revision. The revised route raised live-host exact matches from 6/10 to 9/10 and from 5/7 to 6/7, with zero regressions or newly accepted controls. The protocol then froze the implementation at `3ff444a` before running the fresh panel, which was itself frozen at `13b54b2`. To reproduce the holdout, add `--phase sealed` to the live host command above. Omit it to rerun the development panels.
+
+### Sealed live results
+
+The fresh panel contains eight answerable turns and six controls from fourteen original passages. The released host verified all fourteen first turns.
+
+| Strategy | Positive EM | Positive token F1 | Controls abstained | Wrong accepted |
+| --- | ---: | ---: | ---: | ---: |
+| Released host | 50% (4/8) | 50% | 3/6 | 3 |
+| Host with original contextual override | 75% (6/8) | 75% | 3/6 | 3 |
+| Host with revised contextual override | 100% (8/8) | 100% | 3/6 | 3 |
+| Revised contextual shadow alone | 87.5% (7/8) | 87.5% | 6/6 | 0 |
+
+The revised adapter recovered two additional exact answers over the original adapter and four over the released host. It lost no correct baseline answers and issued no wrong span on this panel. The combined path still displayed three wrong baseline spans on controls when the adapter abstained. These data support an opt-in trial for complete syntax-only time and place fragments. They do not establish a general safety filter for supplied-passage chat or show gains from changing the pronoun route.
