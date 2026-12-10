@@ -1,0 +1,7 @@
+# Supporting excerpts from a selected passage
+
+The optional Node host can submit the native read intent declared in supporting-excerpt-intent.sop when its ordinary supplied-passage path is unresolved. The original selected semantic-goal circuit and original question travel with the immutable source ID. The existing ranking tool returns the two highest sentence candidates. The next tool checks the frozen gate against the same source, exact sentence offsets, ranking margin and two shared rare semantic anchors. It returns a quotation and provenance with candidate epistemics. The host presents the result as “The passage says, …” and records it as a supporting excerpt. The quotation can help the user locate relevant material, and shared anchors alone establish neither an answer nor the correct relation.
+
+An installation can enable the Node option alongside the WH corroboration option. A successful ordinary read or corroborated span retains precedence. The native read does not answer pending clarification, modify workspace state, create a fresh subject, or add a verified prior receipt. A valid unrevised upstream circuit is necessary even when it could not produce an ordinary answer plan. The verifier can quote at most one matching sentence.
+
+The declaration is checked by verify:nlu. Native tests check source identity, exact offsets, rank margin and common anchors. The Node integration exercises actual upstream semantic readings and controlled answer extractor misses.

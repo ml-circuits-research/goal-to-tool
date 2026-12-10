@@ -1,0 +1,2 @@
+@supporting_excerpt routing.intent name="read-supporting-source-excerpt" description="Find an exact selected-source quotation with two shared rare semantic anchors."
+@supporting_excerpt_provider routing.effect intent=$supporting_excerpt tool="knowledge.verify-supporting-source-excerpt" cost=1
