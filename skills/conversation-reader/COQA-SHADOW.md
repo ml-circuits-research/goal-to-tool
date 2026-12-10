@@ -42,3 +42,10 @@ is a separate evaluator-only diagnostic. Report parsed scope, host verified-span
 coverage, overlay emissions, exact-reference successes/errors, improvement and
 regression counts, unknown/abstention outcomes, and underlying host errors.
 Publish no raw stories, questions, responses, labels, or evidence excerpts.
+
+The selected 24 source groups contain 361 turns. The ordered conversation
+ID SHA-256 is `288d3ed5a1d2e7ca054d8a57b8ac8da3315d41e71fc342fe2e4180f3ad0e490f`.
+The ordered normalized story group SHA-256 is
+`7bc722ac9aa9caa1a4d41177c0c23f7ef06acf801c76051efa1dcb27a94cfaae`.
+The selected groups span Wikipedia (7), MCTest (6), CNN (5), Gutenberg (1)
+and RACE (5).
