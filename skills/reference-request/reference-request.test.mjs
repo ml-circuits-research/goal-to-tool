@@ -180,3 +180,15 @@ test('overview tries an exact dictionary lookup after a bounded article miss',as
     assert.match(readReferenceIntentStop(miss).summary,/public article search.*English dictionary entry.*Veldrim/u);
     assert.deepEqual(words,['Catkin','Veldrim']);
 });
+
+test('an unrestricted definition can retrieve a verb sense',async()=>{
+    const projection=ground({text:'Define disagree.',syntax:[],
+        sop:'@q semantic-goal.task concept="define" agent=assistant theme="disagree"'},{allowSyntax:false});
+    const session=createThinkingSession({...registered,context:{lexicon:async()=>({
+        metadata:{source:'Fixture lexicon'},
+        lookup:word=>word==='disagree'?[{id:'disagree.v',pos:'verb',gloss:'Hold a different opinion.'}]:[]
+    })}});
+    const answer=readReferenceIntentResult(await session.submitText(projection.requestText));
+    assert.match(answer.summary,/Hold a different opinion/u);
+    assert.equal(answer.value.senses[0].pos,'verb');
+});

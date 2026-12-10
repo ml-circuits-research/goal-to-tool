@@ -150,6 +150,8 @@ function embeddedDefinition(root,byId,frame,consumed) {
         if(operands.length!==2 || operands.filter(ref=>frame.lexical(ref)==='what').length!==1)return null;
         const target=operands.find(ref=>frame.lexical(ref)!=='what');
         targetNominal=frame.byId.get(target.$ref);
+        if (list(targetNominal?.dependent).some(value=>['a','an','the'].includes(comparable(value))))
+            frame.partOfSpeech='noun';
         frame.used.add(operands.find(ref=>frame.lexical(ref)==='what').$ref);
         lexicalTerm=attachNominal(target,frame);
     } else if (predicate==='means') {
@@ -221,12 +223,12 @@ function explicitMeaning(root,byId,consumed) {
     return null;
 }
 
-function plan(sop,topic,definition,projection,availableIntents) {
+function plan(sop,topic,definition,projection,availableIntents,partOfSpeech) {
     if (!topic||topic.length>100||!words(topic).length||words(topic).length>12||banned.test(topic))return null;
     const intent=definition?definitionIntent:overviewIntent;
     if(!availableIntents?.has(intent))return null;
     return {status:'grounded',reference:true,intent,
-        requestText:cognitiveRequest(intent,definition?{word:topic,partOfSpeech:'noun'}:{topic}),
+        requestText:cognitiveRequest(intent,definition?{word:topic,...(partOfSpeech&&{partOfSpeech})}:{topic}),
         evidence:{originalSemanticGoal:sop,projection,topic}};
 }
 
@@ -249,7 +251,7 @@ export function lowerReferenceRequest(sop,{text,syntax,wholeQuestion,sourceId,al
         const definition=frame.clauses.length===2;
         const topic=(definition?embeddedDefinition:overview)(root,byId,frame,used);
         if(used.size!==wires.length||frame.used.size!==frame.wires.length)return null;
-        const projected=plan(sop,topic,definition,'syntax-assisted',availableIntents);
+        const projected=plan(sop,topic,definition,'syntax-assisted',availableIntents,frame.partOfSpeech);
         return projected && frame.semanticMismatch ? {...projected,evidence:{...projected.evidence,
             semanticMismatch:frame.semanticMismatch}} : projected;
     } catch {return null;}
