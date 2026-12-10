@@ -1,0 +1,9 @@
+# Co-reference requires a verified answer to the matching role question.
+@role_author passage-dialogue.role name="author" verb="write" verb="wrote"
+@role_painter passage-dialogue.role name="painter" verb="paint" verb="painted"
+@role_inventor passage-dialogue.role name="inventor" verb="invent" verb="invented"
+@role_composer passage-dialogue.role name="composer" verb="compose" verb="composed"
+@role_director passage-dialogue.role name="director" verb="direct" verb="directed"
+
+# These lead-in nouns explicitly type the titled subject of an earlier question.
+@nonhuman passage-dialogue.nonhuman noun="book" noun="novel" noun="film" noun="building" noun="bridge" noun="stadium" noun="company" noun="country" noun="city" noun="river" noun="island" noun="language" noun="organization" noun="painting" noun="planet" noun="moon"
