@@ -12,15 +12,7 @@ const profiles = {
     schemaText: 'schema.sop',
 };
 
-export async function loadToolZip(input) {
-    const files = await readZipFiles(input, { maxBytes: 16 * 1024 * 1024, maxFiles: 20 });
-    const compiled = {};
-    for (const [field, name] of Object.entries(profiles)) {
-        if (!files.has(name)) throw new TypeError('Missing tool profile ' + name);
-        compiled[field] = files.get(name);
-        parseSop(compiled[field]);
-    }
-    for (const [field, name] of [
+export const conversationSopFiles = Object.freeze([
         ['skillsText', 'skills.sop'],
         ['arithmeticText', 'arithmetic.sop'],
         ['passageDialogueText', 'passage-dialogue.sop'],
@@ -33,7 +25,17 @@ export async function loadToolZip(input) {
         ['catalogGoalText', 'catalog-native-goals.sop'],
         ['catalogContinuationRoutingText', 'catalog-continuation-routing.sop'],
         ['catalogReferenceGrammarText', 'catalog-reference-grammar.sop'],
-    ]) {
+    ]);
+
+export async function loadToolZip(input) {
+    const files = await readZipFiles(input, { maxBytes: 16 * 1024 * 1024, maxFiles: 20 });
+    const compiled = {};
+    for (const [field, name] of Object.entries(profiles)) {
+        if (!files.has(name)) throw new TypeError('Missing tool profile ' + name);
+        compiled[field] = files.get(name);
+        parseSop(compiled[field]);
+    }
+    for (const [field, name] of conversationSopFiles){
         if (!files.has(name)) continue;
         compiled[field] = files.get(name);
         parseSop(compiled[field]);

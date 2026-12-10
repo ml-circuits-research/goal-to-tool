@@ -5,18 +5,17 @@ import { build } from 'esbuild';
 import { strFromU8, strToU8, zipSync } from 'fflate';
 import { parseSop, serializeCircuit } from '../lib/sop.mjs';
 import { encodeInterchangeSop } from '../lib/sop-interchange.mjs';
-import { buildToolCatalog } from '../tools/default/index.mjs';
+import {loadConversationToolSource} from '../tools/conversation-source.mjs';
+import {conversationSopFiles} from '../tools/tool-zip.mjs';
 import { conversationToolDefinitions } from '../tools/conversation-tools.mjs';
 import { buildPassageQA } from '../skills/passage-qa/build.mjs';
-import { readPassageRelations } from '../skills/evidence-qa/build-relation-asset.mjs';
 import { buildFactualKnowledge } from '../skills/factual/build.mjs';
 import {buildCatalogFactDatabase} from '../skills/catalog-read/build.mjs';
-import {catalogFactSources,catalogFactPolicies} from '../skills/catalog-read/sources.mjs';
+import {catalogFactSources} from '../skills/catalog-read/sources.mjs';
 import { buildSchemaVocabulary } from '../skills/schema-vocabulary/build.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const dist = new URL('../dist/', import.meta.url);
-const passageRelations = await readPassageRelations();
 await mkdir(dist, { recursive: true });
 const bundle = await build({
     absWorkingDir: root,
@@ -71,35 +70,15 @@ await writeFile(new URL('default-knowledge.zip', dist), zip({
     'knowledge.sop': files['knowledge.sop'],
 }));
 
-const conversation = buildToolCatalog(conversationToolDefinitions);
+const conversation = await loadConversationToolSource();
 const conversationFiles = {
-    'consumer.sop': await readFile(new URL('../skills/agenda-routing/consumer.sop', import.meta.url)),
-    'catalog-read.sop': Buffer.from((await Promise.all(catalogFactPolicies.map(name=>
-        readFile(new URL('../skills/catalog-read/'+name,import.meta.url),'utf8')))).join('\n')),
-    'catalog-native-goals.sop': await readFile(new URL('../skills/catalog-read/native-goals.sop',import.meta.url)),
-    'catalog-continuation-routing.sop': await readFile(new URL('../skills/catalog-read/continuation-routing.sop',import.meta.url)),
-    'catalog-reference-grammar.sop': Buffer.from((await Promise.all([
-        '../skills/source-dialogue-grammar/grammar/pronouns.sop','../skills/catalog-read/reference-forms.sop'
-    ].map(name=>readFile(new URL(name,import.meta.url),'utf8')))).join('\n')),
-    'workspace-read.sop': await readFile(new URL('../skills/dialogue/workspace-read.sop', import.meta.url)),
-    'routing.sop': strToU8((await Promise.all([
-        readFile(new URL('../skills/agenda-routing/policy.sop', import.meta.url), 'utf8'),
-        readFile(new URL('../skills/agenda-routing/consumer-intents.sop', import.meta.url), 'utf8'),
-        readFile(new URL('../skills/reference-request/routing.sop', import.meta.url), 'utf8'),
-        readFile(new URL('../skills/schema-vocabulary/routing.sop', import.meta.url), 'utf8'),
-        readFile(new URL('../catalog/default/intent-providers.sop', import.meta.url), 'utf8'),
-    ])).join('\n')),
-    'passage-dialogue.sop': await readFile(new URL('../skills/passage-dialogue/knowledge.sop', import.meta.url)),
-    'passage-relations.sop': strToU8(passageRelations),
-    'passage-relation-schema.sop': await readFile(new URL('../skills/evidence-qa/relation-schema.sop', import.meta.url)),
-    'arithmetic.sop': files['arithmetic.sop'],
+    ...Object.fromEntries(conversationSopFiles.map(([field,name])=>[name,strToU8(conversation[field])])),
     'tools.sop': strToU8(encodeInterchangeSop(conversation.catalogText, 'catalog')),
     'knowledge.sop': strToU8(encodeInterchangeSop(conversation.knowledgeText, 'knowledge')),
     'bindings.sop': strToU8(conversation.bindingText),
     'interpretation.sop': strToU8(conversation.interpretationText),
     'manifest.sop': strToU8(conversation.manifestText),
     'schema.sop': strToU8(conversation.schemaText),
-    'skills.sop': strToU8(strFromU8(files['skills.sop']) + await readFile(new URL('../knowledge/capability-skills.sop', import.meta.url), 'utf8')),
 };
 await writeFile(new URL('conversation-tools.zip', dist), zip(conversationFiles));
 const checks = await readFile(new URL('../knowledge/default-package.sop', import.meta.url), 'utf8');
