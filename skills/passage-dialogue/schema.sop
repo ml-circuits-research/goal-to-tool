@@ -1,0 +1,6 @@
+@passage-dialogue core.module name=passage-dialogue version=1 exports=role exports=nonhuman
+@passage-dialogue.role core.type of=passage-dialogue.role closed=true
+@passage-dialogue.role.name core.slot of=passage-dialogue.role key=name kind=string present=true
+@passage-dialogue.role.verb core.slot of=passage-dialogue.role key=verb kind=string many=true present=true
+@passage-dialogue.nonhuman core.type of=passage-dialogue.nonhuman closed=true
+@passage-dialogue.nonhuman.noun core.slot of=passage-dialogue.nonhuman key=noun kind=string many=true present=true

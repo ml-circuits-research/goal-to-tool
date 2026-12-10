@@ -149,7 +149,7 @@ export async function loadQuestionIndex(bytes) {
     const [metadata, ...extra] = parseSop(files.get('metadata.sop') ?? '').wires;
     const data = files.get('NQ-open.train.jsonl');
     if (metadata?.type !== 'qa.archive' || extra.length || metadata.source !== source || metadata.revision !== revision ||
-        metadata.license !== datasetLicense || metadata.url !== sourceURL || metadata.sha256 !== sourceSha256 || metadata.rows !== rows ||
+        metadata.license !== datasetLicense || metadata.url !== sourceURL || (metadata.digest ?? metadata.sha256) !== sourceSha256 || (metadata.sha256 !== undefined && metadata.sha256 !== sourceSha256) || metadata.rows !== rows ||
         !data || !files.get('NOTICE.txt') || await sha256(new TextEncoder().encode(data)) !== sourceSha256) {
         throw Error('Expected the pinned Natural Questions Open training index');
     }

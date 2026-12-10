@@ -7,6 +7,7 @@ import { nativeSchemas } from '../lib/native-facts.mjs';
 import { packageSchemas } from '../knowledge/knowledge-package.mjs';
 import { parseSop } from '../lib/sop.mjs';
 import { decodeInterchangeSop, encodeInterchangeSop, interchangeSchemaText } from '../lib/sop-interchange.mjs';
+import { archiveMetadata } from '../skills/qa-retrieval/build.mjs';
 import { semanticGoalSchema } from '../lib/semantic-goal.mjs';
 
 const upstream = process.argv[2] ? pathToFileURL(resolve(process.argv[2]) + '/') : new URL('../../soplang-nlu/', import.meta.url);
@@ -29,9 +30,17 @@ for (const profile of ['catalog', 'knowledge']) {
     assert.deepEqual(checkSchema(text), []);
     interchange[profile] = loadSchema(text);
 }
-const arithmeticSchema = await readFile(new URL('../skills/arithmetic/schema.sop', import.meta.url), 'utf8');
-assert.deepEqual(checkSchema(arithmeticSchema), []);
-assert.deepEqual(checkCircuit(await readFile(new URL('../skills/arithmetic/grammar.sop', import.meta.url), 'utf8'), loadSchema(arithmeticSchema)), []);
+for (const [folder, filename] of [
+    ['arithmetic', 'grammar.sop'], ['passage-search', 'controls.sop'],
+    ['passage-dialogue', 'knowledge.sop'], ['qa-retrieval', 'roles.sop'],
+]) {
+    const base = new URL('../skills/' + folder + '/', import.meta.url);
+    const schemaText = await readFile(new URL('schema.sop', base), 'utf8');
+    assert.deepEqual(checkSchema(schemaText), [], folder + ' schema');
+    const schema = loadSchema(schemaText);
+    assert.deepEqual(checkCircuit(await readFile(new URL(filename, base), 'utf8'), schema), [], folder + '/' + filename);
+    if (folder === 'qa-retrieval') assert.deepEqual(checkCircuit(archiveMetadata(), schema), [], 'qa.archive');
+}
 
 const nativeTypes = { ...nativeSchemas, ...packageSchemas };
 const carrier = new Set(['semantic-goal.info', 'semantic-goal.attachment']);

@@ -1,0 +1,5 @@
+@passage core.module name=passage version=1 exports=control
+@passage.control core.type of=passage.control closed=true
+@passage.control.query core.slot of=passage.control key=query kind=string present=true
+@passage.control.expected core.slot of=passage.control key=expected kind=string many=true
+@passage.control.empty core.slot of=passage.control key=empty enum=true

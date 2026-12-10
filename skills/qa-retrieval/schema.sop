@@ -1,0 +1,10 @@
+@qa core.module name=qa version=1 exports=role exports=archive
+@qa.role core.type of=qa.role closed=true
+@qa.role.phrase core.slot of=qa.role key=phrase kind=string present=true
+@qa.archive core.type of=qa.archive closed=true
+@qa.archive.source core.slot of=qa.archive key=source kind=string present=true
+@qa.archive.revision core.slot of=qa.archive key=revision kind=string present=true
+@qa.archive.rows core.slot of=qa.archive key=rows kind=integer present=true
+@qa.archive.license core.slot of=qa.archive key=license kind=string present=true
+@qa.archive.url core.slot of=qa.archive key=url kind=string present=true
+@qa.archive.digest core.slot of=qa.archive key=digest kind=string present=true
