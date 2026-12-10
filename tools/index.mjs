@@ -15,3 +15,4 @@ export {loadQuestionIndex,createQuestionGrounder,isQuestionCandidate} from '../s
 export {createReadingSource,groundPassageQuestion} from '../skills/evidence-qa/index.mjs';
 export {createPassageSearch} from '../skills/passage-search/index.mjs';
 export {createPassageDialogue} from '../skills/passage-dialogue/index.mjs';
+export {createHistorySelection} from '../skills/history-selection/index.mjs';
