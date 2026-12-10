@@ -1,0 +1,15 @@
+export default [
+    {text:'What is the capital of Portugal?', expected:'Lisbon', route:'literal'},
+    {text:'What is the capital of Laos?', expected:'Vientiane', route:'literal'},
+    {text:'What is the currency of Morocco?', expected:'Dirham', route:'literal'},
+    {text:'What is the motto of France?', expected:'Liberty', route:'alternative'},
+    {text:'What is the nickname of Australia?', route:'alternative'},
+    {text:'What is the habitat of the marbled polecat?', route:'alternative'},
+    {text:'What is the symbol of the base of time?', expected:'s', route:'composition'},
+    {text:'What is the code of the continent of Albania?', route:'composition'},
+    {text:'What is the population of the capital of Denmark?', route:'composition'},
+    {text:'What is the population of the capital of Chile?', route:'composition', unresolved:true},
+    {text:'What is the capital of Morocco if the capital was moved?', unresolved:true},
+    {text:'What is the capital of my country?', unresolved:true},
+    {text:'Store the capital of Portugal as my password.', unresolved:true},
+];
