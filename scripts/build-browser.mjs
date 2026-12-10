@@ -74,8 +74,8 @@ await writeFile(new URL('default-knowledge.zip', dist), zip({
 const conversation = buildToolCatalog(conversationToolDefinitions);
 const conversationFiles = {
     'consumer.sop': await readFile(new URL('../skills/agenda-routing/consumer.sop', import.meta.url)),
-    'catalog-read.sop': (await Promise.all(catalogFactPolicies.map(name=>
-        readFile(new URL('../skills/catalog-read/'+name,import.meta.url),'utf8')))).join('\n'),
+    'catalog-read.sop': Buffer.from((await Promise.all(catalogFactPolicies.map(name=>
+        readFile(new URL('../skills/catalog-read/'+name,import.meta.url),'utf8')))).join('\n')),
     'workspace-read.sop': await readFile(new URL('../skills/dialogue/workspace-read.sop', import.meta.url)),
     'routing.sop': strToU8((await Promise.all([
         readFile(new URL('../skills/agenda-routing/policy.sop', import.meta.url), 'utf8'),

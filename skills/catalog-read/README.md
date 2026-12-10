@@ -14,3 +14,17 @@ SOP_PANTHEON_SQLITE=OUTPUT/pantheon-1.sqlite node --test skills/catalog-read/cat
 The standard toolkit build includes the policy in `conversation-tools.zip`, exports the portable client module `catalog-facts.mjs`, and publishes separate native SQLite and compressed SQLite assets. Node opens the database read-only. The WASM client decompresses the same indexed SQLite bytes and opens them query-only. Neither backend parses SOP or rebuilds indexes on first use. The app opens the source lazily and reuses a handle per shared resources object.
 
 The first package contains 11,341 entities and 33,508 public source assertions derived from 51 canonical SOP shards. Raw SQLite is 2,265,088 B and gzip transfer is 923,411 B. Two builds generated identical SQLite and gzip digests. These sizes are file sizes.
+
+## GeoNames city records
+
+The second declarative policy exposes recorded population, primary country, source elevation in metres, and time zone. It combines the complete official `cities15000` extract with the companion `countryInfo` table from 2026-12-10. The canonical SOP preserves the original city and country fields, the publisher's aliases and stable GeoNames IDs, and the primary and secondary country codes as separate fields. Population and other values refer to the pinned source snapshot. The database does not infer citizenship, distances, current population or the meaning of an unqualified ambiguous name. [GeoNames extract and CC BY 4.0 terms](https://download.geonames.org/export/dump/).
+
+The client and server load only the source selected by the verified question. The city database exposes 107,312 public field values for 34,272 cities. It holds 360,933 normalized name-to-record pairs, representing 345,458 distinct aliases. Ordinary lookup uses the indexed name, exact record and field, with a separate country qualifier check where supplied. An ambiguous name yields cited choices. More than sixteen matches require narrower criteria. A source-qualified miss uses the pinned inventory citation and does not silently discard the requested country.
+
+City SQLite is 16,867,328 B raw and 6,831,298 B gzip. Combined with Pantheon, the packs total 19,132,416 B raw and 7,754,709 B gzip. Runtime requests choose one file per source, using native SQLite or the compressed WASM path. Explicit build commands are reproducible from the pinned world checkout.
+
+```sh
+node skills/catalog-read/build.mjs OUTPUT WORLD_CHECKOUT geonames-cities
+SOP_GEONAMES_SQLITE=OUTPUT/geonames-cities.sqlite SOP_GEONAMES_RAW=WORLD_CHECKOUT \
+  node --test skills/catalog-read/geonames.test.mjs
+```
