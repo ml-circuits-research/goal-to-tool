@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {createThinkingSession} from '../../../lib/thinking-session.mjs';
-import {buildToolCatalog} from '../../../tools/default/catalog.mjs';
-import {installIntentRoles} from '../../agenda-routing/catalog.mjs';
+import {createThinkingSession} from '../../lib/thinking-session.mjs';
+import {buildToolCatalog} from '../../tools/default/catalog.mjs';
+import {installIntentRoles} from '../agenda-routing/catalog.mjs';
 import {createTableSource,groundTableQuery,structuredTableTools,tableIntentRouting,
-    tableClarifyIntent,tableClarifyTool} from '../index.mjs';
+    tableClarifyIntent,tableClarifyTool} from './index.mjs';
 
 const data={id:'wood',title:'Mill records',record:'plank',identity:'name',
     columns:[

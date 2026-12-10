@@ -32,5 +32,5 @@ Frozen experiment `7340010`. Node v22.23.2, demo source `771c5de` with its local
 ```sh
 node skills/structured-table/transfer/replay.mjs capture "$DEMO" > /tmp/table-bind-capture.jsonl
 node skills/structured-table/transfer/replay.mjs score /tmp/table-bind-capture.jsonl > /tmp/table-bind-scores.jsonl
-node --test skills/structured-table/structured-table.test.mjs skills/structured-table/transfer/binding.test.mjs
+node --test skills/structured-table/structured-table.test.mjs skills/structured-table/binding.test.mjs
 ```
