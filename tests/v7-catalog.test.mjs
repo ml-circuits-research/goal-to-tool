@@ -6,10 +6,12 @@ import {loadCatalog, prepareCatalog, catalogSchemas} from '../lib/contracts.mjs'
 import {loadToolBindings, bindingSchemas} from '../tools/tool-bindings.mjs';
 import {parseSop, validateWires} from '../lib/sop.mjs';
 import {checkSemanticGoal} from '../lib/semantic-goal.mjs';
+import {parseObservation} from '../lib/observations.mjs';
 import {runAgent} from '../lib/engine.mjs';
 import {runDefaultToolsDemo, defaultDemoSchemas, dependencyOrder} from '../scripts/default-tools-demo.mjs';
 
-const compiled=buildToolCatalog(defaultTools), preparedCatalog=prepareCatalog(compiled.catalogText);
+const compiled=buildToolCatalog(defaultTools), preparedCatalog=prepareCatalog(compiled.catalogText),
+ catalogForReceipts=loadCatalog(compiled.catalogText);
 let demonstration;
 const demo=()=>demonstration??=runDefaultToolsDemo();
 
@@ -22,6 +24,7 @@ test('the public catalogue contains exactly 100 unique contracts, schemas and ex
  assert.deepEqual(validateWires(parseSop(compiled.bindingText).wires,bindingSchemas),[]);
  const catalog=loadCatalog(compiled.catalogText),bindings=loadToolBindings(compiled.bindingText,{catalog});
  assert.equal(catalog.tools.length,100);assert.equal(bindings.count,100);
+ assert.ok(bindings.entries.every(row=>row.result==='sop'));
  for(const def of defaultTools) {
   assert.ok(def.description&&def.semantics&&def.limits,def.name);
   assert.ok(def.sample.input&&typeof def.sample.input==='object',def.name);
@@ -49,7 +52,13 @@ test('all 100 fixtures execute through the same complete symbolic catalogue',asy
   assert.equal(checkSemanticGoal(item.requestText).ok,true);
   assert.ok(item.run.observations.length>0);
   for(const plan of item.run.plans)assert.ok(parseSop(plan.text).wires.some(w=>w.type==='agent.call'));
-  for(const observation of item.run.observations)assert.ok(parseSop(observation.text).wires.some(w=>w.type==='kb.observation'));
+  for(const observation of item.run.observations){
+   const checked=checkSemanticGoal(observation.text,{mode:'circuit'});
+   assert.equal(checked.ok,true);
+   assert.equal(checked.wires[0].attrs.concept,'tool-result');
+   const decoded=parseObservation(observation.text,{catalog:catalogForReceipts,operation:observation.operation,tool:observation.tool});
+   assert.ok(decoded.facts.some(fact=>fact.concept==='cognition-result'&&fact.tool===observation.tool));
+  }
  });
 });
 

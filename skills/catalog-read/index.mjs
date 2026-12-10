@@ -160,10 +160,15 @@ export function createCatalogFactReader({source,open,referenceGrammar}) {
             if(read.status==='unreported')return result(read,profile.title+' lists '+read.entity.name+
                 ', but its record has no reported '+label+'.',{status:'partial',epistemic:'observed',evidence:read.citations});
             if(read.status!=='ok'||read.values.length!==1)return null;
+            const source=read.citations[0], value=read.values[0].value;
+            const identity={source:source.source,revision:source.sourceRevision,record:read.entity.id};
+            const facts=[{concept:'source-record',...identity,name:read.entity.name,url:source.url},
+                {concept:'source-field',...identity,field:attribute,
+                    ...(typeof value==='number'?{numericValue:value}:{textValue:String(value)})}];
             return result({...read,catalogProfile:profile.name,
                 ...(bound&&{retained:{id:bound.prior.id,source:bound.prior.citation.source,turn:bound.prior.turn,
                     projection:bound.evidence,original:input.sop,bound:bound.sop}})},'Recorded '+label+' of '+read.entity.name+': '+String(read.values[0].value)+(unit?' '+unit:'')+
-                '. Source: '+profile.title+'.'+(profile.note?' '+profile.note:''),{epistemic:'observed',evidence:read.citations});
+                '. Source: '+profile.title+'.'+(profile.note?' '+profile.note:''),{epistemic:'observed',evidence:read.citations,facts});
         }
     };
 }

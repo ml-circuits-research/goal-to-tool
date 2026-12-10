@@ -1,3 +1,6 @@
+import {loadCatalog} from '../lib/contracts.mjs';
+import {parseObservation} from '../lib/observations.mjs';
+import {buildToolCatalog,cognitiveResult} from '../tools/default/catalog.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {createThinkingSession} from '../lib/thinking-session.mjs';
@@ -28,7 +31,9 @@ test('an injected ranker cannot alter a premise or fabricate a proof receipt', a
         return {candidates:[{candidate:candidates[0],score:5}],examined:1,modelId:'host-ranker'};
     };
     const tool = defaultToolByName.get('intuition-relevance');
-    const rejected = await tool.run(input,{intuitionRanker});
+    const catalog=loadCatalog(buildToolCatalog([tool]).catalogText);
+    const source=await tool.run(input,{intuitionRanker,catalog,operationId:'check_ranker'});
+    const rejected=cognitiveResult(parseObservation(source,{catalog,tool:tool.name,operation:'check_ranker'}),tool.name);
     assert.equal(rejected.status,'invalid');
     assert.equal(rejected.complete,false);
     assert.deepEqual(rejected.evidence,[]);

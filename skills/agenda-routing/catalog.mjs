@@ -28,8 +28,7 @@ export function installIntentRoles(compiled, source) {
     const catalog = parseSop(compiled.catalogText).wires, bindings = parseSop(compiled.bindingText).wires;
     const intents = new Map(), named = new Set(), providers = new Set();
     const native = (id,type,values) => catalog.push(record('role_'+id,type,values));
-    const binding = (id,type,values) => bindings.push(record('role_'+id,type,values));
-    native('receipt','fact.spec',{concept:'intent-result',mode:'receipt'});
+    native('receipt','fact.spec',{concept:'intent-result',mode:'derived'});
     for (const [role,datatype] of [['intent','string'],['tool','string'],['input','Record'],['value','Record']])
         native('slot_'+role,'fact.slot',{fact:ref('role_receipt'),role,datatype,required:true});
     for (const row of declarations.filter(row => row.type === 'routing.intent')) {
@@ -50,20 +49,18 @@ export function installIntentRoles(compiled, source) {
             throw Error('Invalid or unsafe intent provider ' + row.tool);
         const outcome = catalog.find(native => native.type==='tool.outcome' && native.tool.$ref===tool.id.$ref && native.name==='ok');
         const mapper = bindings.find(binding => binding.type==='binding.spec' && binding.tool===row.tool);
-        const ok = bindings.find(native => native.type==='binding.outcome' && native.binding.$ref===mapper?.id.$ref && native.name==='ok');
-        if (outcome?.action !== 'continue' || !ok) throw Error('Provider has no complete native success: ' + row.tool);
+        if (outcome?.action !== 'continue' || !mapper) throw Error('Provider has no complete native success: ' + row.tool);
         providers.add(row.tool);
         tool.cost=row.cost;
         const common={concept:'intent-result',intent:intent.name,tool:row.tool,input:variable('input'),value:variable('value')};
         native(id+'_claim','kb.pattern',common);
-        native(id+'_provides','tool.provide',{tool:tool.id,pattern:ref('role_'+id+'_claim')});
-        native(id+'_observe','tool.observe',{outcome:outcome.id,pattern:ref('role_'+id+'_claim'),required:true});
-        const fact=ref('role_'+id+'_fact');
-        binding(id+'_fact','binding.fact',{outcome:ok.id,concept:'intent-result'});
-        for (const [role,value] of [['intent',intent.name],['tool',row.tool]])
-            binding(id+'_'+role,'binding.field',{fact,role,source:'literal',value});
-        binding(id+'_input','binding.field',{fact,role:'input',source:'argument',name:'input'});
-        binding(id+'_value','binding.field',{fact,role:'value',source:'result',path:'/value'});
+        const receipt={concept:'cognition-result',tool:row.tool,input:variable('input'),value:variable('value'),
+            status:'ok',complete:true,usable:true};
+        const rule=ref('role_'+id+'_rule');
+        native(id+'_premise','kb.pattern',receipt);
+        native(id+'_rule','rule.spec',{name:id+'_accepted_receipt'});
+        native(id+'_when','rule.when',{rule,order:1,pattern:ref('role_'+id+'_premise')});
+        native(id+'_then','rule.then',{rule,pattern:ref('role_'+id+'_claim')});
         if (row.after) {
             const prior=declarations.find(candidate => candidate.type==='routing.effect' && candidate.id.$ref===row.after.$ref);
             if (!prior || prior.id.$ref===id || prior.intent.$ref!==row.intent.$ref || !prior.fallback)
@@ -115,8 +112,10 @@ export function installIntentRoles(compiled, source) {
             // with an undeclared write.
             if (loaded.facts.get(need.concept)?.mode === 'state' && !offered.has(need.concept)) continue;
             if (need.concept === 'intent-result' && typeof need.intent === 'string') {
-                const alternatives = loaded.tools.filter(candidate => candidate.provides.some(pattern =>
-                    pattern.concept === 'intent-result' && pattern.intent === need.intent));
+                const declaration=declarations.find(candidate=>candidate.type==='routing.intent'&&candidate.name===need.intent);
+                const names=new Set(declarations.filter(candidate=>candidate.type==='routing.effect'&&candidate.intent.$ref===declaration?.id.$ref)
+                    .map(candidate=>candidate.tool));
+                const alternatives=loaded.tools.filter(candidate=>names.has(candidate.name));
                 if (!alternatives.length) throw Error('An intent prerequisite has no registered provider');
                 for (const alternative of alternatives) checkProvider(alternative,ancestors);
                 continue;

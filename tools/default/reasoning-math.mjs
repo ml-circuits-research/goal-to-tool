@@ -17,8 +17,12 @@ function integer(value, name) { need(Number.isSafeInteger(value), name + ' must 
 function extended(a, b) { let oldR = a, r = b, oldS = 1n, s = 0n, oldT = 0n, t = 1n; while (r) { const q = oldR / r; [oldR, r] = [r, oldR - q * r]; [oldS, s] = [s, oldS - q * s]; [oldT, t] = [t, oldT - q * t]; } if (oldR < 0n) return [-oldR, -oldS, -oldT]; return [oldR, oldS, oldT]; }
 const mod = (a, m) => (a % m + m) % m;
 
+const exactRationalEffect={concept:'rational-evaluation',inputRole:'input',required:true,
+ fields:{input:'Record',numerator:'string',denominator:'string',exact:'string'}};
+const nativeExactRational=definition=>({...definition,observedFacts:[exactRationalEffect]});
+
 export const mathTools = [
- define('math.rational.evaluate', 'exact-math', 'Evaluate an explicit arithmetic expression using bounded exact rational arithmetic.', [field('expression', 'Record')], input => {
+ nativeExactRational(define('math.rational.evaluate', 'exact-math', 'Evaluate an explicit arithmetic expression using bounded exact rational arithmetic.', [field('expression', 'Record')], input => {
   finiteTree(input.expression, 32, 4096); const work = budget(input); let exhausted = false;
   function evaluate(node) {
    need(isRecord(node), 'An expression node must be a record'); if (!work.take()) { exhausted = true; return [0n, 1n]; }
@@ -29,8 +33,10 @@ export const mathTools = [
    if (node.op === 'add') return add(a, b); if (node.op === 'subtract') return sub(a, b); if (node.op === 'multiply') return mul(a, b); if (node.op === 'divide') return div(a, b);
    need(b[1] === 1n && abs(b[0]) <= 64n, 'A rational exponent must be an integer in -64..64'); need(!(a[0] === 0n && b[0] === 0n), 'Zero to the zero power is not defined by this arithmetic profile'); const exponent = abs(b[0]); return b[0] < 0n ? rational(a[1] ** exponent, a[0] ** exponent) : rational(a[0] ** exponent, a[1] ** exponent);
   }
-  const value = evaluate(input.expression); return exhausted ? partial({ evaluatedNodes: work.work }, 'The exact expression was not fully evaluated.') : result(packed(value), 'The exact result is ' + format(value) + '.');
- }, { expression: { op: 'add', args: [{ value: '1/3' }, { op: 'multiply', args: [{ value: '1/2' }, { value: '3/5' }] }] } }, { limits: 'At most 4096 expression nodes, depth32, 128-digit input integers, 4096-bit intermediate rationals; no eval or floating conversion.' }),
+  const value = evaluate(input.expression); return exhausted ? partial({ evaluatedNodes: work.work }, 'The exact expression was not fully evaluated.') : result(packed(value), 'The exact result is ' + format(value) + '.',{
+   facts:[{concept:'rational-evaluation',input,...packed(value)}]
+  });
+ }, { expression: { op: 'add', args: [{ value: '1/3' }, { op: 'multiply', args: [{ value: '1/2' }, { value: '3/5' }] }] } }, { limits: 'At most 4096 expression nodes, depth32, 128-digit input integers, 4096-bit intermediate rationals; no eval or floating conversion.' })),
  define('math.integer.gcd', 'exact-math', 'Compute a greatest common divisor and a Bezout certificate.', [field('a', 'integer'), field('b', 'integer')], input => {
   const a = integer(input.a, 'a'), b = integer(input.b, 'b'), [g, x, y] = extended(a, b); return result({ gcd: String(g), x: String(x), y: String(y), a: String(a), b: String(b) }, 'The greatest common divisor is ' + g + ', with an exact Bezout certificate.', { evidence: [{ identity: 'a*x+b*y=gcd', left: String(a * x + b * y), right: String(g) }] });
  }, { a: 84, b: 30 }),

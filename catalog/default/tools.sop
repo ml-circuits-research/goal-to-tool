@@ -48,6 +48,11 @@
 @workspace_version_scope fact.slot fact=$workspace_version role="scope" datatype="string" required=true
 @workspace_version_number fact.slot fact=$workspace_version role="revision" datatype="integer" required=true
 @workspace_version_key fact.key fact=$workspace_version role="scope" order=1
+@effect_rational_evaluation fact.spec concept="rational-evaluation" mode="receipt"
+@effect_rational_evaluation_input fact.slot fact=$effect_rational_evaluation role="input" datatype="Record" required=true
+@effect_rational_evaluation_numerator fact.slot fact=$effect_rational_evaluation role="numerator" datatype="string" required=true
+@effect_rational_evaluation_denominator fact.slot fact=$effect_rational_evaluation role="denominator" datatype="string" required=true
+@effect_rational_evaluation_exact fact.slot fact=$effect_rational_evaluation role="exact" datatype="string" required=true
 @tool_logic_horn_normalize_input_type type.spec name="Input_logic_horn_normalize" kind="record" closed=false
 @tool_logic_horn_normalize_field_facts type.field of=$tool_logic_horn_normalize_input_type name="facts" datatype="Strings" required=false
 @tool_logic_horn_normalize_field_rules type.field of=$tool_logic_horn_normalize_input_type name="rules" datatype="Records" required=true
@@ -1117,6 +1122,9 @@
 @tool_math_rational_evaluate_provide tool.provide tool=$tool_math_rational_evaluate pattern=$tool_math_rational_evaluate_result_ok
 @tool_math_rational_evaluate_outcome_ok tool.outcome tool=$tool_math_rational_evaluate name="ok" action="continue" applied="none"
 @tool_math_rational_evaluate_observe_ok tool.observe outcome=$tool_math_rational_evaluate_outcome_ok pattern=$tool_math_rational_evaluate_result_ok required=true
+@tool_math_rational_evaluate_effect_ok_0 kb.pattern concept="rational-evaluation" input=?input
+@tool_math_rational_evaluate_effect_ok_0_observe tool.observe outcome=$tool_math_rational_evaluate_outcome_ok pattern=$tool_math_rational_evaluate_effect_ok_0 required=true
+@tool_math_rational_evaluate_effect_ok_0_provide tool.provide tool=$tool_math_rational_evaluate pattern=$tool_math_rational_evaluate_effect_ok_0
 @tool_math_rational_evaluate_result_partial kb.pattern concept="cognition-result" tool="math.rational.evaluate" input=?input epistemic=?epistemic value=?value evidence=?evidence summary=?summary status="partial" complete=false usable=true
 @tool_math_rational_evaluate_outcome_partial tool.outcome tool=$tool_math_rational_evaluate name="partial" action="continue" applied="none"
 @tool_math_rational_evaluate_observe_partial tool.observe outcome=$tool_math_rational_evaluate_outcome_partial pattern=$tool_math_rational_evaluate_result_partial required=true

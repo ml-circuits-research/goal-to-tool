@@ -1,3 +1,4 @@
+import {sourceRecordFacts} from './facts.mjs';
 import {checkSemanticGoal} from '../../lib/semantic-goal.mjs';
 import {parseSop,serializeCircuit} from '../../lib/sop.mjs';
 import {cognitiveRequest} from '../../tools/default/catalog.mjs';
@@ -7,6 +8,7 @@ import {catalogFactSources} from './sources.mjs';
 
 export const catalogContextIntent='answer.catalog-evidence';
 export const retainedCatalogTools=[{
+    observedFacts:sourceRecordFacts,
     name:'knowledge.read-retained-catalog-field',kind:'read',family:'knowledge',
     description:'Read one field for the same source record after checking the prior observed identity.',
     inputFields:['sop','text','syntax','catalogBinding'].map(name=>field(name,'string')),

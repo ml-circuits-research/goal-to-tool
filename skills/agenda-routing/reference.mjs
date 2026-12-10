@@ -1,3 +1,5 @@
+import {sourceRecordFacts} from '../catalog-read/facts.mjs';
+import {semanticTool} from '../../tools/default/semantic-tool.mjs';
 import {buildToolCatalog,cognitiveRequest,cognitiveResult} from '../../tools/default/catalog.mjs';
 import {field,result} from '../../tools/default/reasoning-common.mjs';
 import {checkSemanticGoal} from '../../lib/semantic-goal.mjs';
@@ -40,6 +42,7 @@ async function chainRead(context, deadline, read) {
 const validBytes = (value, limit) => Number.isSafeInteger(value) && value >= 0 && value <= limit;
 
 const worldIntentTool = {
+    observedFacts:sourceRecordFacts,
     name:'knowledge.resolve-catalog-property',kind:'read',family:'knowledge',
     description:'Resolve one standalone property in the typed world catalog.',
     inputFields:[...standaloneFields,field('catalogChoice','string',false)],
@@ -122,9 +125,10 @@ export const relationalIntentTools = [
                 values:fact.values,citations:fact.citations}];
             const citations=sourceRows(nextPath);
             const state={...input,path:nextPath,bytes,deadline};
+            const observed=(value,summary)=>result(value,summary,{epistemic:'observed',evidence:citations,
+                facts:[{concept:stepFact,possessor:input,property:attribute,theme:value}]});
             if (nextPath.length===input.attributes.length)
-                return result({...state,values:fact.values},'Observed the terminal catalog property.',
-                    {epistemic:'observed',evidence:citations});
+                return observed({...state,values:fact.values},'Observed the terminal catalog property.');
             const {entity,targets,reason}=relationalTarget(found.value,fact.values);
             if (reason) return failChain(reason,nextPath);
             let type=targets[0];
@@ -138,8 +142,7 @@ export const relationalIntentTools = [
                 type=resolvedRelationalType({...discovered,candidates:discovered.candidates?.filter(row=>targets.includes(row.type))},targets);
                 if (!type) return failChain(discovered.status==='budget'?'budget':'unresolved-target-type',nextPath);
             }
-            return result({...state,entity,type,bytes},'Observed one catalog-linked entity with its declared type.',
-                {epistemic:'observed',evidence:citations});
+            return observed({...state,entity,type,bytes},'Observed one catalog-linked entity with its declared type.');
         }},
     {name:last,kind:'pure',family:'knowledge',description:'Verify and render the terminal fact of an observed source chain.',
         inputFields:chainFields,
@@ -189,16 +192,13 @@ const passageAdapter = {...evidenceTools.find(tool => tool.name === verifyTool),
     name:'knowledge.intent.verify-passage-answer'};
 
 function declareRelationalObservation(compiled) {
-    const catalog=parseSop(compiled.catalogText).wires, bindings=parseSop(compiled.bindingText).wires;
+    const catalog=parseSop(compiled.catalogText).wires;
     const row=(destination,id,type,fields)=>destination.push({id:ref('relational_'+id),type,...fields});
     const native=(id,type,fields)=>row(catalog,id,type,fields);
-    const binding=(id,type,fields)=>row(bindings,id,type,fields);
     const variable=$var=>({$var});
     const provider=catalog.find(wire=>wire.type==='tool.spec'&&wire.name===stepTool);
     const terminal=catalog.find(wire=>wire.type==='tool.spec'&&wire.name===last);
     const outcome=catalog.find(wire=>wire.type==='tool.outcome'&&wire.tool.$ref===provider.id.$ref&&wire.name==='ok');
-    const mapper=bindings.find(wire=>wire.type==='binding.spec'&&wire.tool===stepTool);
-    const ok=bindings.find(wire=>wire.type==='binding.outcome'&&wire.binding.$ref===mapper.id.$ref&&wire.name==='ok');
     const fact=ref('relational_receipt');
     native('receipt','fact.spec',{concept:stepFact,mode:'receipt'});
     for (const [role,datatype] of [['possessor','Record'],['property','string'],['theme','Record']])
@@ -211,12 +211,7 @@ function declareRelationalObservation(compiled) {
     native('observe','tool.observe',{outcome:outcome.id,pattern,required:true});
     native('terminal_pattern','kb.pattern',{concept:stepFact,theme:variable('input')});
     native('terminal_need','tool.need',{tool:terminal.id,order:1,pattern:ref('relational_terminal_pattern')});
-    const mapped=ref('relational_mapped');
-    binding('mapped','binding.fact',{outcome:ok.id,concept:stepFact});
-    for (const [role,name] of [['possessor','input'],['property','attribute']])
-        binding('bind_'+role,'binding.field',{fact:mapped,role,source:'argument',name});
-    binding('bind_theme','binding.field',{fact:mapped,role:'theme',source:'result',path:'/value'});
-    return {...compiled,catalogText:serializeCircuit(catalog),bindingText:serializeCircuit(bindings)};
+    return {...compiled,catalogText:serializeCircuit(catalog)};
 }
 
 export function prepareReferenceIntents(definitions,source,base) {
@@ -228,7 +223,7 @@ export function prepareReferenceIntents(definitions,source,base) {
         effects.some(effect=>effect.intent.$ref===row.id.$ref)).map(row=>row.name));
     const hasSelectedSpan = declarations.some(row => row.type === 'routing.need' && row.tool === selectedVerifier);
     const all = [...definitions,factualAdapter,worldIntentTool,passageAdapter,...relationalIntentTools,...providers,
-        ...(hasSelectedSpan ? selectedPassageTools : [])];
+        ...(hasSelectedSpan ? selectedPassageTools : [])].map(semanticTool);
     const generated = buildToolCatalog(all);
     const combined = {...generated,...base};
     if (base) for (const key of ['catalogText','bindingText','interpretationText','knowledgeText','manifestText']) {

@@ -40,6 +40,20 @@ export function buildToolCatalog(definitions){
  row('workspace_version_number','fact.slot',{fact:ref('workspace_version'),role:'revision',datatype:'integer',required:true});
  row('workspace_version_key','fact.key',{fact:ref('workspace_version'),role:'scope',order:1});
  interpretation.push({id:ref('workspace_version_memory'),type:'dialogue.memory',concept:'conversation-revision',scope:'session'});
+ const declaredEffects=new Map();
+ for(const def of definitions)for(const effect of def.observedFacts??[]){
+  const previous=declaredEffects.get(effect.concept);
+  const signature=JSON.stringify({fields:effect.fields,mode:effect.mode,keys:effect.keys,memory:effect.memory});
+  if(previous&&previous!==signature)throw Error('Conflicting tool effect schema '+effect.concept);
+  if(previous)continue;
+  declaredEffects.set(effect.concept,signature);
+  const id='effect_'+safe(effect.concept);
+  row(id,'fact.spec',{concept:effect.concept,mode:effect.mode??'receipt'});
+  if(effect.memory)interpretation.push({id:ref(id+'_memory'),type:'dialogue.memory',concept:effect.concept,scope:effect.memory});
+  for(const [role,datatype]of Object.entries(effect.fields))row(id+'_'+safe(role),'fact.slot',{
+   fact:ref(id),role,datatype:datatype.replace(/\?$/u,''),required:!datatype.endsWith('?')});
+  for(const [order,role]of (effect.keys??[]).entries())row(id+'_key_'+order,'fact.key',{fact:ref(id),role,order:order+1});
+ }
  for(const [at,def]of definitions.entries()){
   const id='tool_'+safe(def.name),inputType='Input_'+safe(def.name),kind=def.kind??'pure',deps=def.dependencies??[];
   if(!['pure','read','write'].includes(kind)||!Array.isArray(def.inputFields))throw Error('Invalid contract '+def.name);
@@ -55,6 +69,7 @@ export function buildToolCatalog(definitions){
    row(id+'_need_'+index,'tool.need',{tool:ref(id),order:index+1,pattern:ref(pattern)});
    manifest.push({id:ref('dependency_'+at+'_'+index),type:'default.dependency',tool:def.name,provider:dep.tool,as:dep.as,allowPartial:dep.allowPartial===true});
   }
+  const direct=def.resultMode==='sop';
   const workspaceTool=def.family.startsWith('conversation-');
   if(workspaceTool&&kind==='read'){
    row(id+'_revision_local','tool.local',{tool:ref(id),variable:variable('workspace_revision'),datatype:'integer'});
@@ -72,6 +87,13 @@ export function buildToolCatalog(definitions){
    // They do not satisfy a complete-result goal.
    row(outcome,'tool.outcome',{tool:ref(id),name:status,action:usable?'continue':'stop',applied:kind==='write'&&status==='ok'?'yes':'none'});
    row(id+'_observe_'+tag,'tool.observe',{outcome:ref(outcome),pattern:ref(pattern),required:true});
+   for(const [index,effect]of (def.observedFacts??[]).entries()){
+    if(!direct||!(effect.outcomes??['ok']).includes(status))continue;
+    const observed=id+'_effect_'+tag+'_'+index;
+    row(observed,'kb.pattern',{concept:effect.concept,...(effect.inputRole&&{[effect.inputRole]:variable('input')})});
+    row(observed+'_observe','tool.observe',{outcome:ref(outcome),pattern:ref(observed),required:effect.required===true});
+    if(status==='ok')row(observed+'_provide','tool.provide',{tool:ref(id),pattern:ref(observed)});
+   }
    if(workspaceTool&&kind==='write'&&status==='ok'){
     row(id+'_revision_result','kb.pattern',{concept:'conversation-revision',scope:'main',revision:variable('workspace_revision')});
     row(id+'_observe_revision','tool.observe',{outcome:ref(outcome),pattern:ref(id+'_revision_result'),required:true});
@@ -85,11 +107,11 @@ export function buildToolCatalog(definitions){
   row(id+'_wanted','kb.pattern',{concept:'cognition-result',tool:def.name,input:variable('theme'),status:'ok',complete:true});
   row(id+'_want','goal.want',{intent:ref(id+'_intent'),order:1,pattern:ref(id+'_wanted')});
   const binding='binding_'+safe(def.name);
-  bind(binding,'binding.spec',{tool:def.name,target:def.name,transport:'function',result:'project',description:'Native input and confirmed prerequisite values are passed to the registered implementation.'});
+  bind(binding,'binding.spec',{tool:def.name,target:def.name,transport:'function',result:direct?'sop':'project',description:'Native input and confirmed prerequisite values are passed to the registered implementation.'});
   bind(binding+'_args','binding.arg',{binding:ref(binding),order:1,source:'arguments'});
   bind(binding+'_operation','binding.arg',{binding:ref(binding),order:2,source:'operation'});
   bind(binding+'_signal','binding.arg',{binding:ref(binding),order:3,source:'signal'});
-  for(const status of ['ok','partial','invalid','not-found']){
+  if(!direct)for(const status of ['ok','partial','invalid','not-found']){
    const outcome=binding+'_'+safe(status),fact=outcome+'_fact';
    bind(outcome,'binding.outcome',{binding:ref(binding),name:status,source:'return',path:'/status',equals:status});
    bind(fact,'binding.fact',{outcome:ref(outcome),concept:'cognition-result'});
@@ -116,7 +138,8 @@ export function registerToolDefinitions(definitions,{compiled=buildToolCatalog(d
  for(const def of definitions)functions[def.name]=async(params,operationId,signal)=>{
   const evidence=Object.fromEntries((def.dependencies??[]).map(dep=>[dep.as,structuredClone(params['evidence_'+dep.as])]));
   const call={tool:def.name,input:structuredClone(params.input),operationId};calls.push(call);if(onCall)await onCall(structuredClone(call));
-  const result=await def.run(structuredClone(params.input),{...context,evidence,operationId,signal,...(def.nativeParameters===true&&{parameters:structuredClone(params)})});
+  const result=await def.run(structuredClone(params.input),{...context,evidence,operationId,signal,catalog,toolName:def.name,...(def.nativeParameters===true&&{parameters:structuredClone(params)})});
+  if(def.resultMode==='sop')return result;
   if(!result||!['ok','partial','invalid','not-found'].includes(result.status)||result.complete!==(result.status==='ok')||!['entailed','hypothesis','candidate','observed','summary'].includes(result.epistemic)||!result.value||typeof result.value!=='object'||Array.isArray(result.value)||!Array.isArray(result.evidence)||typeof result.summary!=='string')throw Error('Tool '+def.name+' returned an invalid reasoning envelope');
   return {...result,usable:['ok','partial'].includes(result.status)};
  };

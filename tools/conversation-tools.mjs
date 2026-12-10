@@ -1,3 +1,4 @@
+import {semanticTool} from './default/semantic-tool.mjs';
 import { schemaVocabularyTools } from '../skills/schema-vocabulary/index.mjs';
 import { historySelectionTools } from '../skills/history-selection/index.mjs';
 import { passageDialogueTools } from '../skills/passage-dialogue/index.mjs';
@@ -13,6 +14,6 @@ import { knowledgeTools } from './knowledge-tools.mjs';
 
 export const conversationToolDefinitions = Object.freeze([
     ...defaultTools, ...schemaVocabularyTools, ...knowledgeTools, ...proofQueryTools, ...worldFactTools, ...worldCatalogTools, ...factualTools, ...claimTools, ...lexicalTools, ...evidenceTools, ...passageDialogueTools, ...historySelectionTools,
-]);
+].map(semanticTool));
 
 export { groundDefinition, loadLexiconZip } from '../skills/lexicon/index.mjs';

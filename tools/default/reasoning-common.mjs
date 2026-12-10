@@ -7,7 +7,7 @@ export const unique = values => [...new Set(values)];
 export const complement = literal => literal.startsWith('~') ? literal.slice(1) : '~' + literal;
 export function atom(value) { requireValue(typeof value === 'string' && /^~?[A-Za-z_][A-Za-z0-9_.:-]{0,127}$/.test(value), 'Use a ground literal such as p or ~p'); return value; }
 export function budget(input, defaultLimit = 10000) { const limit = input.maxWork ?? defaultLimit; requireValue(Number.isSafeInteger(limit) && limit >= 1 && limit <= 1000000, 'maxWork must be an integer in 1..1000000'); let work = 0; return { take(amount = 1) { if (work + amount > limit) return false; work += amount; return true; }, get work() { return work; }, limit }; }
-export function result(value, summary, { status = 'ok', complete = status === 'ok', epistemic = 'entailed', evidence = [] } = {}) { return { status, complete, epistemic, value, evidence, summary }; }
+export function result(value, summary, { status = 'ok', complete = status === 'ok', epistemic = 'entailed', evidence = [], facts, coverage } = {}) { return { status, complete, epistemic, value, evidence, summary, ...(facts&&{facts}), ...(coverage&&{coverage}) }; }
 export const partial = (value, summary, evidence = [], epistemic = 'entailed') => result(value, summary, { status: 'partial', complete: false, evidence, epistemic });
 export const field = (name, datatype, required = true, description = '') => ({ name, datatype, required, ...(description ? { description } : {}) });
 export function define(name, family, description, fields, run, sample, options = {}) {
