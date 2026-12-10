@@ -145,3 +145,22 @@ export function interpretInputAnswer(text, question, {catalog} = {}) {
         return failure();
     }
 }
+
+/** Turn a rejected semantic circuit into a request for the missing distinction. */
+export function clarifySemanticReading(findings = []) {
+    if (findings.some(finding => finding.code === 'goal-referred')) {
+        return 'I could not tell which part of the description the question refers to. Could you separate the description from the question?';
+    }
+    const quantity = findings.find(finding => finding.code === 'wrong-value-kind' &&
+        ['minimum', 'maximum', 'quantity'].includes(finding.key) && /^-?\d+\.\d+$/u.test(String(finding.value)));
+    if (quantity) {
+        return 'I read a quantity of ' + quantity.value + '. What does that quantity measure or limit in your question?';
+    }
+    if (findings.some(finding => finding.key === 'property' && finding.code === 'wrong-value-kind')) {
+        return 'I could not connect the attribute to its subject. Could you name the subject and the detail you want to know about it?';
+    }
+    if (findings.some(finding => finding.code === 'empty-wire')) {
+        return 'Part of the request has no identifiable subject or action. Could you restate that part using its name?';
+    }
+    return 'I could read the words, but could not identify a complete request. Could you phrase it as a single question or instruction?';
+}
