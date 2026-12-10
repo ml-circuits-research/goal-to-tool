@@ -115,3 +115,25 @@ test('optional grounding has no catalog access until the entire literal factual 
     assert.equal(response.result.calls.length, 1);
     assert.equal(response.result.calls[0].handler, plan.tool);
 });
+
+test('a complete nominal relation can align a compound identity and an inflected attribute', async () => {
+    const text = 'What is the plating of bronze tile?';
+    const syntax = ['@w syntax.nominal head="What"\n@c syntax.clause form=interrogative verb="is" complement=$w subject=$a\n@a syntax.nominal dependent="the" head="plating"\n@r syntax.relation marker="of" from=$a to=$e\n@e syntax.nominal dependent="bronze" head="tile"'];
+    const sop = '@q semantic-goal.query concept="plate" possessor=$e\n@e semantic-goal.query concept="tile" property="bronze"';
+    const reads = [];
+    const store = {lookup: async input => {
+        reads.push(input);
+        return {status:'ok',values:[{value:'copper'}],schemaSlot:'example.tile.plating',entity:{world:'example',type:'example.tile',name:'bronze tile'}};
+    }};
+    assert.equal((await groundWorldCatalogFact(sop, {text, syntax, store})).status, 'grounded');
+    assert.deepEqual(reads, [{entity:'bronze tile',attribute:'plating'}]);
+    for (const [goal, tree, question] of [
+        [sop.replace('bronze', 'silver'), syntax, text],
+        [sop.replace('plate', 'weight'), syntax, text],
+        [sop, [syntax[0].replace('from=$a to=$e', 'from=$e to=$a')], text],
+        [sop, [syntax[0] + '\n@x syntax.nominal head="today"'], text],
+        [sop, syntax, 'What is the plating of bronze tile if painted?'],
+        [sop + '\n@extra semantic-goal.query concept="paint"', syntax, text],
+    ]) assert.equal((await groundWorldCatalogFact(goal, {text:question,syntax:tree,store})).status,'unmatched');
+    assert.equal(reads.length, 1);
+});

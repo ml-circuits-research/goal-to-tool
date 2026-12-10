@@ -4,6 +4,8 @@ import {normalizeKey} from '../factual/keys.mjs';
 import {cognitiveRequest} from '../../tools/default/catalog.mjs';
 import {field, result} from '../../tools/default/reasoning-common.mjs';
 
+import {alignPropertyReading} from './nominal-grounding.mjs';
+
 const tool = 'knowledge.lookup-world-catalog';
 const noMatch = Object.freeze({status: 'unmatched'});
 const functionalWords = /\b(?:if|unless|assuming|except|despite|instead|without|otherwise|only|between|compare|not|currently|latest|today|tomorrow|yesterday|my|mine|our|ours|your|yours)\b/iu;
@@ -24,19 +26,20 @@ function literalSlots(text) {
 }
 
 /** Narrow optional natural-language grounding, with no fetch before the whole turn is supported. */
-export async function groundWorldCatalogFact(sop, {text, store, signal} = {}) {
+export async function groundWorldCatalogFact(sop, {text, syntax, store, signal} = {}) {
     const witness = literalSlots(text);
     if (!witness || typeof sop !== 'string' || sop.length > 8192 || !checkSemanticGoal(sop).ok ||
         typeof store?.lookup !== 'function') return noMatch;
     const goal = readFactualQuery(sop);
-    if (!goal || normalizeKey(witness.entity) !== goal.entity ||
-        ![goal.attribute, goal.alternativeAttribute].includes(normalizeKey(witness.attribute))) return noMatch;
+    const direct = goal && normalizeKey(witness.entity) === goal.entity &&
+        [goal.attribute, goal.alternativeAttribute].includes(normalizeKey(witness.attribute));
+    if (!direct && !alignPropertyReading(sop, syntax, witness)) return noMatch;
     const input = {entity: witness.entity, attribute: witness.attribute};
     const fact = await store.lookup(input, {signal});
     if (fact?.status !== 'ok' || !fact.values?.length || !fact.schemaSlot || !fact.entity?.type) return noMatch;
     const requestText = cognitiveRequest(tool, {...input, world: fact.entity.world, type: fact.entity.type});
     return {status: 'grounded', tool, skill: 'world-catalog-attribute', requestText,
-        evidence: {originalSemanticGoal: sop, entity: fact.entity.name, attribute: fact.attribute, schemaSlot: fact.schemaSlot}};
+        evidence: {originalSemanticGoal: sop, ...(!direct && {alignedSyntax: syntax}), entity: fact.entity.name, attribute: fact.attribute, schemaSlot: fact.schemaSlot}};
 }
 
 export const worldCatalogTools = Object.freeze([{
