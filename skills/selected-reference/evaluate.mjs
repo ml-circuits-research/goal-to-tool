@@ -7,12 +7,12 @@ import {pathToFileURL} from 'node:url';
 import {createThinkingSession} from '../../lib/thinking-session.mjs';
 import {createContextualEvidence} from '../contextual-evidence/index.mjs';
 import {createReadingSource,evidenceTools} from '../evidence-qa/index.mjs';
-import panel from './heldout.mjs';
+import authored from './heldout.mjs';
 
-const pinned='b35a360';
+const supported=['b35a360','8d0ebc3'];
 const host=resolve(process.argv[2]??'../nlu-demo');
 const revision=execFileSync('git',['-C',host,'rev-parse','HEAD'],{encoding:'utf8'}).trim();
-if (!revision.startsWith(pinned) || execFileSync('git',['-C',host,'status','--porcelain','--','docs','scripts/node-pipeline.mjs'],
+if (!supported.some(pinned=>revision.startsWith(pinned)) || execFileSync('git',['-C',host,'status','--porcelain','--','docs','scripts/node-pipeline.mjs'],
     {encoding:'utf8'}).trim()) throw Error('Expected the pinned clean released host');
 const assets=await readFile(join(host,'docs/build/agent/passage-qa-assets.zip'));
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
@@ -38,6 +38,12 @@ const answerFrom=(response,source)=>{
         Number.isInteger(citation.start)&&Number.isInteger(citation.end)&&citation.start>=0&&citation.end>citation.start&&
         source.text.slice(citation.start,citation.end)===value.answer ? value.answer : '';
 };
+const specified=process.argv[3];
+const input=specified ? JSON.parse(await readFile(specified,'utf8')) : authored;
+const partition=Number(process.argv[4]??0), parts=Number(process.argv[5]??1);
+if (!Number.isSafeInteger(partition) || !Number.isSafeInteger(parts) ||
+    partition<0 || parts<1 || partition>=parts) throw Error('Invalid panel partition');
+const panel=input.filter((_,index)=>index%parts===partition);
 const events=[];
 try {
     await mkdir(docs);
@@ -83,7 +89,7 @@ try {
             for(const [i,item] of row.turns.entries()){
                 trace.length=0;
                 let visible;
-                await session.handleTurn({id:i+1,text:item.text,reader:'brainvss',spell:false},event=>{
+                await session.handleTurn({id:i+1,text:item.text,reader:'brainvss',spell:Boolean(specified)},event=>{
                     if(event.answer)visible=event;
                 });
                 if(visible?.failed)throw Error(visible.answer);
