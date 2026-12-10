@@ -20,3 +20,5 @@ export {openWorldCatalog, groundWorldCatalogFact} from '../skills/world-catalog/
 export {groundWorldFact, loadWorldFactsZip} from '../skills/world-facts/index.mjs';
 export {clarifySemanticReading} from '../skills/clarification/index.mjs';
 export {groundProofQuery, loadProofExampleZip, loadProofWorkspace} from '../skills/proof-query/index.mjs';
+
+export {createContextualEvidence} from '../skills/contextual-evidence/index.mjs';
