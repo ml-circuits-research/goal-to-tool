@@ -1,0 +1,8 @@
+@source_identity query.binding concept="public-source-entity" role="identity"
+@source_identity_name query.role concept="public-source-entity" semantic="topic" field="name"
+@observed_target query.binding concept="observed-property-target" role="target"
+@observed_subject query.role concept="observed-property-target" semantic="possessor" field="subject"
+@observed_relation query.role concept="observed-property-target" semantic="property" field="field"
+@observed_property goal.intent concept="answer.observed-property" description="Read an exact property of the resolved source entity."
+@observed_property_fact kb.pattern concept="observed-property-result" subject=?topic field=?property
+@observed_property_want goal.want intent=$observed_property pattern=$observed_property_fact order=1

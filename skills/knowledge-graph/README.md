@@ -75,3 +75,47 @@ binding. Options are data records and display labels. They carry no executable
 plan. Once the user selects one, the planner searches again with the remaining
 step and cost budgets and considers only read contracts that support the
 selected bindings.
+
+### Typed nested property goals
+
+`relational.mjs` exports `graphRelationalTools` and
+`graphRelationalRequest({entity, fields})`. With Node, register those tool
+definitions, append `relational-goals.sop` to the compiled catalog, and supply
+an open graph store as `context.graphStore`. Submit the request to the existing
+`ThinkingSession`. For example, the fields `["P50", "P27"]` on subject
+`"Q41567"` ask for citizenship of the entity observed as author. The request
+contains typed query dependencies. The planner finds providers from their
+effects. The next read receives the observed source identity, which includes
+the entity ID and both snapshot hashes. A complete terminal result can contain
+several cited targets. A missing, truncated, or ambiguous intermediate cannot
+supply a unique target. A finite query may revisit a source entity. The
+request builder validates the semantic circuit and the planner controls
+execution with its existing budgets. The test panel lengths do not limit the
+accepted circuit length.
+
+The opt-in `parameterOnly: true` registration mode emits native `tool.param`
+ports without a required boxed `input` port. Definitions use
+`nativeParameters: true`, SOP-returning bindings, an empty `inputFields` list,
+and required typed `parameters`. Optional generated ports and the old
+input-correlated convenience dependency descriptors are rejected in this mode.
+Native SOP preconditions can still refer to the individual typed ports.
+Optional outputs that only materialize for some observations use effect
+`outputs` mappings and declared typed output ports. The names `input`,
+`status`, `complete`, `usable`, `epistemic`, `value`, `evidence`, and
+`summary` are reserved by the receipt envelope. The handler and receipt see a
+record assembled from already-bound arguments. Pure, read and write contracts
+retain their existing kind and outcome policy. Parameter-only tools participate
+through independent SOP goals and effects. They have no automatically
+generated tool-name intent that takes a boxed `theme`.
+
+The frozen panel contains four source-generated queries at each length of two,
+three and four relations. It was derived using raw indexed rows, outside the
+provider and planner, and exercises 36 relation steps and 37 exact edge
+receipts against the pinned source. This tests direct semantic goals and source
+evidence. The new path has no English formalizer or chat entry integration.
+
+```sh
+node skills/knowledge-graph/freeze-relational.mjs /path/to/graph.sqlite /tmp/relational-panel.mjs
+cmp skills/knowledge-graph/relational-panel.mjs /tmp/relational-panel.mjs
+SOP_WIKIDATA5M_SQLITE=/path/to/graph.sqlite node --test skills/knowledge-graph/relational.test.mjs tests/parameter-only-tools.test.mjs
+```

@@ -3,7 +3,8 @@ import {serializeCircuit} from '../../lib/sop.mjs';
 import {loadCatalog,schemasText} from '../../lib/contracts.mjs';
 import {createBoundInvoker,inspectToolBindings} from '../tool-bindings.mjs';
 import {createValueWriter,emitSemantic} from '../../lib/values.mjs';
-import {data,unboxData} from '../../lib/terms.mjs';
+import {parseObservation} from '../../lib/observations.mjs';
+import {data,stableKey,unboxData} from '../../lib/terms.mjs';
 
 const ref=id=>({$ref:id}),variable=name=>({$var:name}),safe=name=>name.replaceAll(/[^A-Za-z0-9_]/g,'_');
 const shape=fields=>({open:false,fields:Object.fromEntries(Object.entries(fields).map(([key,type])=>[key,{type:type.replace(/\?$/,''),required:!type.endsWith('?')}]))});
@@ -56,12 +57,16 @@ export function buildToolCatalog(definitions){
  }
  for(const [at,def]of definitions.entries()){
   const id='tool_'+safe(def.name),inputType='Input_'+safe(def.name),kind=def.kind??'pure',deps=def.dependencies??[];
+  const parameterOnly=def.parameterOnly===true;
   if(!['pure','read','write'].includes(kind)||!Array.isArray(def.inputFields))throw Error('Invalid contract '+def.name);
+  if(parameterOnly&&(def.resultMode!=='sop'||!def.nativeParameters||def.inputFields.length||
+     !def.parameters?.length||def.parameters.some(port=>port.required===false)||deps.length||def.prerequisites?.length||def.observedFacts?.some(effect=>effect.inputRole)))
+   throw Error('Parameter-only tools require separate typed ports and SOP effects '+def.name);
   row(id+'_input_type','type.spec',{name:inputType,kind:'record',closed:false});
-  for(const field of def.inputFields)row(id+'_field_'+safe(field.name),'type.field',{of:ref(id+'_input_type'),name:field.name,datatype:field.datatype,required:field.required!==false,...(field.description?{description:field.description}:{})});
+  for(const field of parameterOnly?def.parameters:def.inputFields)row(id+'_field_'+safe(field.name),'type.field',{of:ref(id+'_input_type'),name:field.name,datatype:field.datatype,required:field.required!==false,...(field.description?{description:field.description}:{})});
   row(id,'tool.spec',{name:def.name,handler:def.name,kind,cost:def.cost??1,retries:0,idempotent:kind!=='write'||def.idempotent!==false,description:def.description});
-  row(id+'_input','tool.param',{tool:ref(id),name:'input',variable:variable('input'),datatype:inputType,required:true});
-  const inputParameters=new Set(['input']);
+  if(!parameterOnly)row(id+'_input','tool.param',{tool:ref(id),name:'input',variable:variable('input'),datatype:inputType,required:true});
+  const inputParameters=new Set(['input',...(parameterOnly?Object.keys(outputFields):[])]);
   for(const parameter of def.parameters??[]){
    if(!/^[A-Za-z][A-Za-z0-9_]*$/u.test(parameter.name)||inputParameters.has(parameter.name))throw Error('Invalid contract parameter '+def.name);
    inputParameters.add(parameter.name);
@@ -99,11 +104,20 @@ export function buildToolCatalog(definitions){
   }
   if(workspaceTool&&kind==='write')row(id+'_revision_output','tool.output',{tool:ref(id),name:'workspaceRevision',variable:variable('workspace_revision'),datatype:'integer'});
   for(const [field,datatype]of Object.entries(outputFields))if(!['status','complete','usable'].includes(field))row(id+'_output_'+field,'tool.output',{tool:ref(id),name:field,variable:variable(field),datatype});
+  const nativeOutputs=new Set();
+  for(const output of def.outputs??[]){
+   if(!parameterOnly||!/^[A-Za-z][A-Za-z0-9_]*$/u.test(output.name)||inputParameters.has(output.name)||nativeOutputs.has(output.name))
+    throw Error('Invalid native output port '+def.name);
+   nativeOutputs.add(output.name);
+   row(id+'_native_output_'+output.name,'tool.output',{tool:ref(id),name:output.name,
+    variable:variable(output.name),datatype:output.datatype});
+  }
+  if(parameterOnly)row(id+'_output_input','tool.output',{tool:ref(id),name:'input',variable:variable('input'),datatype:inputType});
   const observationBase={concept:'cognition-result',tool:def.name,input:variable('input'),epistemic:variable('epistemic'),value:variable('value'),evidence:variable('evidence'),summary:variable('summary')};
   for(const status of ['ok','partial','invalid','not-found']){
    const tag=safe(status),usable=['ok','partial'].includes(status),complete=status==='ok',pattern=id+'_result_'+tag,outcome=id+'_outcome_'+tag;
    row(pattern,'kb.pattern',{...observationBase,status,complete,usable});
-   if(status==='ok')row(id+'_provide','tool.provide',{tool:ref(id),pattern:ref(pattern)});
+   if(status==='ok'&&!parameterOnly)row(id+'_provide','tool.provide',{tool:ref(id),pattern:ref(pattern)});
    // Partial facts remain inspectable and may feed an explicit progress renderer.
    // They do not satisfy a complete-result goal.
    row(outcome,'tool.outcome',{tool:ref(id),name:status,action:usable||status==='not-found'&&def.continueOnMiss===true&&kind==='read'?'continue':'stop',applied:kind==='write'&&status==='ok'?'yes':'none'});
@@ -111,8 +125,12 @@ export function buildToolCatalog(definitions){
    for(const [index,effect]of (def.observedFacts??[]).entries()){
     if(!direct||!(effect.outcomes??['ok']).includes(status))continue;
     const observed=id+'_effect_'+tag+'_'+index;
+    if(parameterOnly&&Object.values(effect.parameters??{}).some(name=>!def.parameters.some(port=>port.name===name)))
+     throw Error('An effect refers to an undeclared native input '+def.name);
+    if(Object.values(effect.outputs??{}).some(name=>!nativeOutputs.has(name)))
+     throw Error('An effect refers to an undeclared native output '+def.name);
     row(observed,'kb.pattern',{concept:effect.concept,...effect.constants,...Object.fromEntries(
-     Object.entries(effect.parameters??{}).map(([role,name])=>[role,variable(name)])),
+     Object.entries({...effect.parameters,...effect.outputs}).map(([role,name])=>[role,variable(name)])),
      ...(effect.inputRole&&{[effect.inputRole]:variable('input')})});
     row(observed+'_observe','tool.observe',{outcome:ref(outcome),pattern:ref(observed),required:effect.required===true});
     if(status==='ok'&&effect.provide!==false)row(observed+'_provide','tool.provide',{tool:ref(id),pattern:ref(observed)});
@@ -126,9 +144,11 @@ export function buildToolCatalog(definitions){
     }
    }
   }
-  row(id+'_intent','goal.intent',{concept:def.name,description:def.description});
-  row(id+'_wanted','kb.pattern',{concept:'cognition-result',tool:def.name,input:variable('theme'),status:'ok',complete:true});
-  row(id+'_want','goal.want',{intent:ref(id+'_intent'),order:1,pattern:ref(id+'_wanted')});
+  if(!parameterOnly){
+   row(id+'_intent','goal.intent',{concept:def.name,description:def.description});
+   row(id+'_wanted','kb.pattern',{concept:'cognition-result',tool:def.name,input:variable('theme'),status:'ok',complete:true});
+   row(id+'_want','goal.want',{intent:ref(id+'_intent'),order:1,pattern:ref(id+'_wanted')});
+  }
   const binding='binding_'+safe(def.name);
   bind(binding,'binding.spec',{tool:def.name,target:def.name,transport:'function',result:direct?'sop':'project',description:'Native input and confirmed prerequisite values are passed to the registered implementation.'});
   bind(binding+'_args','binding.arg',{binding:ref(binding),order:1,source:'arguments'});
@@ -147,7 +167,7 @@ export function buildToolCatalog(definitions){
     bind(fact+'_revision_value','binding.field',{fact:ref(fact+'_revision'),role:'revision',source:'result',path:'/value/revision'});
    }
   }
-  interpretation.push({id:ref(id+'_cnl'),type:'cnl.intent',concept:def.name,verb:def.cnl??def.name.replaceAll(/[.-]/g,' ')},{id:ref(id+'_cnl_input'),type:'cnl.role',concept:def.name,role:'theme',label:'problem'},{id:ref(id+'_slot'),type:'interpretation.slot',concept:def.name,role:'theme',datatype:inputType,label:'structured problem data'});
+  if(!parameterOnly)interpretation.push({id:ref(id+'_cnl'),type:'cnl.intent',concept:def.name,verb:def.cnl??def.name.replaceAll(/[.-]/g,' ')},{id:ref(id+'_cnl_input'),type:'cnl.role',concept:def.name,role:'theme',label:'problem'},{id:ref(id+'_slot'),type:'interpretation.slot',concept:def.name,role:'theme',datatype:inputType,label:'structured problem data'});
   const fact={name:def.name,family:def.family,kind,description:def.description,semantics:String(def.semantics??def.description),limits:String(def.limits??'Finite input; bounded computation.'),prerequisites:deps.length+typedNeeds.length};
   knowledge.push({id:ref('capability_'+at),type:'kb.fact',concept:'cognitive-capability',...fact});
   manifest.push({id:ref('definition_'+at),type:'default.capability',...fact,inputType});
@@ -160,9 +180,18 @@ export function registerToolDefinitions(definitions,{compiled=buildToolCatalog(d
  const catalog=loadCatalog(compiled.catalogText),functions=Object.create(null),calls=[];
  for(const def of definitions)functions[def.name]=async(params,operationId,signal)=>{
   const evidence=Object.fromEntries([...(def.dependencies??[]),...(def.prerequisites??[])].map(dep=>[dep.as,structuredClone(params['evidence_'+dep.as])]));
-  const call={tool:def.name,input:structuredClone(params.input),operationId};calls.push(call);if(onCall)await onCall(structuredClone(call));
-  const result=await def.run(structuredClone(params.input),{...context,evidence,operationId,signal,catalog,toolName:def.name,...(def.nativeParameters===true&&{parameters:structuredClone(params)})});
-  if(def.resultMode==='sop')return result;
+  const input=def.parameterOnly===true?Object.fromEntries(def.parameters.map(({name})=>[name,params[name]])):params.input;
+  const call={tool:def.name,input:structuredClone(input),operationId};calls.push(call);if(onCall)await onCall(structuredClone(call));
+  const result=await def.run(structuredClone(input),{...context,evidence,operationId,signal,catalog,toolName:def.name,...(def.nativeParameters===true&&{parameters:structuredClone(params)})});
+  if(def.resultMode==='sop'){
+   if(def.parameterOnly===true){
+    const observation=parseObservation(result,{tool:def.name,operation:operationId,catalog});
+    const receipts=observation.facts.filter(fact=>fact.concept==='cognition-result');
+    if(receipts.length!==1||receipts[0].tool!==def.name||stableKey(unboxData(receipts[0].input))!==stableKey(input))
+     throw Error('The tool receipt does not match its declared argument values');
+   }
+   return result;
+  }
   if(!result||!['ok','partial','invalid','not-found'].includes(result.status)||result.complete!==(result.status==='ok')||!['entailed','hypothesis','candidate','observed','summary'].includes(result.epistemic)||!result.value||typeof result.value!=='object'||Array.isArray(result.value)||!Array.isArray(result.evidence)||typeof result.summary!=='string')throw Error('Tool '+def.name+' returned an invalid reasoning envelope');
   return {...result,usable:['ok','partial'].includes(result.status)};
  };
