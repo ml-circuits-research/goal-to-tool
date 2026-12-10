@@ -73,6 +73,32 @@ test('requires an original whole scope token and retains a corroborated omitted 
         '@s syntax.nominal dependent="this" head="workspace"',
     ]};
     const text='How many open questions are in this workspace?';
-    assert.equal(project(input,{text,mode:'strict'}).evidence.requestedView,undefined);
+    assert.equal(project(input,{text,mode:'strict'}),null);
     assert.equal(project(input,{text}).evidence.requestedView,'count');
+});
+
+test('a copular status predicate stays bound to the workspace query', async()=>{
+    const reading={
+        unread:[],
+        goals:[{sop:'@q semantic-goal.query concept="question" property="workspace" quantity=several'}],
+        syntax:['@subject syntax.nominal dependent="Which" dependent="workspace" head="questions"\n' +
+            '@c syntax.clause form=interrogative verb="are" modifier="open" subject=$subject']
+    };
+    const text='Which workspace questions are open?';
+    const plan=project(reading,{text});
+    assert.equal(plan.evidence.projection,'syntax-corroborated');
+    assert.equal(project(reading,{text,mode:'strict'}),null);
+    assert.equal(project({...reading,syntax:[]},{text}),null);
+    assert.equal(project(reading,{text:'Which workspace questions are open and resolved?'}),null);
+    assert.equal(project(reading,{text:'Which workspace questions are open from my inbox?'}),null);
+    const compiled=installIntentRoles(buildToolCatalog(definitions),routingText);
+    const session=createThinkingSession({definitions,compiled,questions:[
+        {id:'kept',text:'Which route?',status:'open'},
+        {id:'excluded',text:'Which gate?',status:'resolved',answer:'north'},
+    ]});
+    const before=session.workspace.view();
+    const response=await session.submitText(plan.requestText);
+    assert.equal(response.status,'solved');
+    assert.deepEqual(response.observation.value.rows.map(row=>row.id),['kept']);
+    assert.deepEqual(session.workspace.view(),before);
 });

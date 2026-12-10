@@ -144,8 +144,8 @@ function syntaxMeaning(wires,categories,text){
     const clause=wires.find(wire=>wire.type==='syntax.clause');
     if(!only(clause,['form','verb','auxiliary','subject','complement','modifier']))return null;
     const imperative=clause.form==='imperative', interrogative=clause.form==='interrogative';
-    const modifiers=list(clause.modifier).map(lower);
-    if((!imperative&&!interrogative)||!modifiers.every(word=>word==='please'))return null;
+    const modifiers=list(clause.modifier).map(lower).filter(word=>word!=='please');
+    if((!imperative&&!interrogative)||(!interrogative&&modifiers.length))return null;
     const verb=lower(clause.verb);
     const aux=lower(clause.auxiliary);
     const complements=list(clause.complement).map(get);
@@ -177,6 +177,8 @@ function syntaxMeaning(wires,categories,text){
     const qualifiers=interrogative?determinants.slice(marker==='how many'?2:1):determinants;
     let status=null, scope=category.mode==='summary'&&category.scopes.has(lower(item.head));
     const containsStatus=term=>category.statuses.get(term);
+    if(modifiers.length>1||modifiers.some(term=>!containsStatus(term)))return null;
+    qualifiers.push(...modifiers);
     if(interrogative&&aux&&!be.has(verb))qualifiers.push(verb);
     for(const qualifier of qualifiers){
         if(category.scopes.has(qualifier))scope=true;
@@ -219,8 +221,8 @@ export function createWorkspaceReadProjector({source,routingText,definitions}){
         const syntax=mode==='strict'?null:readSyntax(reading.syntax);
         if(primary&&syntaxVeto(syntax,primary))return null;
         const corroborated=syntaxMeaning(syntax,categories,text);
-        if(primary&&corroborated&&(primary.category!==corroborated.category||primary.status!==corroborated.status||
-            primary.count&&!corroborated.count))return null;
+        if(primary&&corroborated&&(primary.category!==corroborated.category||
+            primary.status&&primary.status!==corroborated.status||primary.count&&!corroborated.count))return null;
         const selected=primary??corroborated;
         if(!selected)return null;
         // The original circuit must independently identify the requested category.
@@ -232,13 +234,19 @@ export function createWorkspaceReadProjector({source,routingText,definitions}){
             if(root.type===taskType&&!readAction)return null;
             if(!checked.wires.some(wire=>categories.get(wire.attrs.concept)===selected.category))return null;
         }
-        const {category,status}=selected;
-        if(!words(text).some(word=>category.scopes.has(word)))return null;
+        const {category}=selected;
+        const surface=words(text);
+        if(!surface.some(word=>category.scopes.has(word)))return null;
+        const status=selected.status||corroborated?.status;
+        const statedStatuses=new Set(surface.map(word=>category.statuses.get(word)).filter(Boolean));
+        if((status&&!statedStatuses.has(status))||[...statedStatuses].some(stated=>stated!==status))return null;
         const count=selected.count||corroborated?.count;
+        if(!count&&surface.some((word,index)=>word==='how'&&surface[index+1]==='many'))return null;
+        const recovered=!primary||(!primary.status&&status)||(!primary.count&&count);
         const input={...(status&&{status}),...(category.mode==='summary'&&{limit:1000})};
         return {status:'grounded',intent:category.intent,tool:category.tool,
             requestText:cognitiveRequest(category.intent,input),skill:'workspace-read',
-            evidence:{originalSemanticGoal:sop,projection:primary?'semantic':'syntax-corroborated',
-                ...(count&&{requestedView:'count'}),...(!primary&&{syntax:reading.syntax[0]})}};
+            evidence:{originalSemanticGoal:sop,projection:recovered?'syntax-corroborated':'semantic',
+                ...(count&&{requestedView:'count'}),...(recovered&&{syntax:reading.syntax[0]})}};
     };
 }
