@@ -73,3 +73,15 @@ test('arithmetic requires a single complete expression with matched syntax evide
         text:'but one plus two?',syntax:[transcript],
     }).status,'unmatched');
 });
+
+test('a complete spoken expression can recover an absent goal without inheriting an operand', () => {
+    const syntax = ['@x syntax.nominal head="three"\n@y syntax.nominal head="five"\n' +
+        '@sum syntax.coordination conjunction="plus" conjunct=$x conjunct=$y\n@clause syntax.clause form=fragment complement=$sum'];
+    const input = {text:'three plus five?', syntax, goals:[], unread:[]};
+    const plan = ground.recover(input);
+    assert.equal(plan.status, 'grounded');
+    assert.equal(plan.tool, 'math.rational.evaluate');
+    assert.equal(ground.recover({...input,text:'three plus five and clear the notes'}).status, 'unmatched');
+    assert.equal(ground.recover({...input,unread:['another part']}).status, 'unmatched');
+    assert.equal(ground.recover({...input,goals:[{sop:'@s semantic-goal.info concept="amount"'}]}).status, 'unmatched');
+});

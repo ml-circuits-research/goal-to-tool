@@ -133,7 +133,7 @@ export function createArithmeticGrounder({grammarText}) {
     ).sort((a,b) => b.words.length-a.words.length);
     const wrappers = new Set(wires.filter(w => w.type === 'arithmetic.wrapper').flatMap(w => asList(w.surface)));
     const frames = wires.filter(w => w.type === 'arithmetic.frame');
-    return (goal,{syntax,text}={}) => {
+    const ground = (goal,{syntax,text}={}) => {
         if (!Array.isArray(syntax) || syntax.length !== 1 || typeof text !== 'string' || text.length > 16_384 || !checkSemanticGoal(goal).ok) return unsupported;
         const {wires:meaning} = parseSop(goal);
         const kind = meaning[0].type.slice('semantic-goal.'.length);
@@ -162,4 +162,14 @@ export function createArithmeticGrounder({grammarText}) {
         }
         return unsupported;
     };
+    ground.recover = ({text, syntax, unread, goals}) => {
+        if (!Array.isArray(goals) || goals.length || !Array.isArray(unread) || unread.length)
+            return unsupported;
+        const semanticGoal = '@goal semantic-goal.query concept="amount" quantity=asked';
+        const plan = ground(semanticGoal, {text, syntax});
+        if (plan.status !== 'grounded') return unsupported;
+        return {...plan, evidence: {...plan.evidence, semanticGoal, originalGoals: [],
+            reconstruction: 'complete arithmetic expression in the selected syntax'}};
+    };
+    return ground;
 }
