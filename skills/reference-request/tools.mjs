@@ -22,6 +22,8 @@ function excerpt(passage) {
     return {id:passage.id,title:passage.title,url:passage.url,source:passage.source,text:passage.text,
         start:first.index,end,...(passage.license&&{license:passage.license}),
         ...(passage.licenseUrl&&{licenseUrl:passage.licenseUrl}),
+        ...(typeof passage.contributorsUrl==='string'&&passage.contributorsUrl.startsWith('https://')&&
+            {contributorsUrl:passage.contributorsUrl}),
         ...(passage.sourceRevision&&{sourceRevision:passage.sourceRevision})};
 }
 
@@ -115,16 +117,32 @@ export const referenceRequestTools=[
                 const citation=excerpt(articles[0]);
                 return observed(word,[citation],citation.title+' — '+quoted(citation));
             }
-            const compound=/^([A-Z]{2,6}) ([\p{L}][\p{L}\p{M}'’-]*)$/u.exec(word);
-            if(!compound)return unavailable('I found neither a dictionary sense nor a directly named public article for “'+word+'”.');
-            const [,alias,head]=compound;
-            const [alternatives,heads]=await Promise.all([search(alias,context),search(head,context)]);
-            const expansions=aliasExpansion(alias,alternatives), exactHeads=exact(head,heads);
-            if(expansions.length!==1||exactHeads.length!==1)
-                return unavailable('I could not verify a unique source-backed expansion of “'+word+'”.');
-            const genre=excerpt(expansions[0]), noun=excerpt(exactHeads[0]);
-            const composition=genre.title.toLowerCase()+' '+head;
-            return observed(word,[genre,noun],word+' means '+composition+
-                '.\n'+lead(genre)+'\n'+lead(noun));
+            const parts=word.split(/\s+/u);
+            const head=parts.at(-1), modifier=parts.slice(0,-1).join(' ');
+            if(!modifier||parts.length>6||!parts.every(part=>/^[\p{L}][\p{L}\p{M}'’-]*$/u.test(part)))
+                return unavailable('I found neither a dictionary sense nor a directly named public article for “'+word+'”.');
+            const alias=/^[A-Z]{2,6}$/u.test(modifier)?modifier:null;
+            const [alternatives,heads]=await Promise.all([alias?search(alias,context):[],search(head,context)]);
+            const expansions=alias?aliasExpansion(alias,alternatives):[], exactHeads=exact(head,heads);
+            const expansion=expansions.length===1?excerpt(expansions[0]):null;
+            const noun=exactHeads.length===1?excerpt(exactHeads[0]):null;
+            const citations=[expansion,noun].filter(Boolean);
+            if(expansion&&noun) {
+                const composition=expansion.title.toLowerCase()+' '+head;
+                return result({word,composition,disposition:'source-supported-composition',citations},
+                    'The sources support reading “'+word+'” as “'+composition+'”.\n'+lead(expansion)+'\n'+lead(noun),
+                    {epistemic:'summary',evidence:citations});
+            }
+            if(!citations.length)return unavailable('I found neither an exact definition nor a verified component of “'+word+'”.');
+            const missing=[...(!expansion?['modifier']:[]),...(!noun?['head']:[]),'whole-term'];
+            const detail=expansion ?
+                'One source spells out “'+alias+'” as “'+expansion.title+'”. '+lead(expansion) :
+                'I found a source for “'+head+'”. '+lead(noun);
+            const limit=!expansion&&expansions.length>1 ?
+                'The sources give several expansions of “'+modifier+'”, so the modifier remains unresolved.' :
+                !expansion ? 'I could not verify the modifier “'+modifier+'” in this phrase.' :
+                'I could not verify what “'+head+'” refers to in this expression.';
+            return result({word,missing,citations},detail+' '+limit,
+                {status:'partial',epistemic:'summary',evidence:citations});
         }},
 ];

@@ -23,7 +23,8 @@ const term={
         '@n syntax.nominal dependent="a" dependent="GL" head="notebook"\n@r syntax.relation from=$a to=$b'],
 };
 const passage=(title,text)=>({id:title,title,text,source:'Independent fixture',url:'https://example.org/'+encodeURIComponent(title)});
-const tree=passage('Cedar','A cedar is a tree with fragrant wood.');
+const tree={...passage('Cedar','A cedar is a tree with fragrant wood.'),
+    contributorsUrl:'https://example.org/cedar/authors'};
 const community=passage('Cedar (community)','Cedar is a community beside the river.');
 const unrelated=passage('Red cedar trees','This title is a distinct article.');
 const gloss=passage('Graph Lab','Graph Lab (abbreviated GL) was a method for drawing diagrams.');
@@ -57,6 +58,7 @@ test('ambiguity exposes source-grounded descriptions and an executable exact-tit
     const stopped=readReferenceIntentStop(await session.submitText(ground(topic).requestText));
     assert.equal(stopped.value.choices.length,2);
     assert.deepEqual(stopped.value.citations.map(row=>row.id),['Cedar','Cedar (community)']);
+    assert.equal(stopped.value.citations[0].contributorsUrl,tree.contributorsUrl);
     assert.match(stopped.value.choices[0].label,/fragrant wood/u);
     const choice=stopped.value.choices.find(choice=>choice.terms.includes('community'));
     const result=readReferenceIntentResult(await session.submitText(choice.plan.requestText));
@@ -79,7 +81,45 @@ test('a definitive dictionary miss enables only independently sourced component 
     assert.deepEqual(calls,['GL notebook','GL','notebook']);
     const answer=readReferenceIntentResult(result);
     assert.match(answer.summary,/Graph Lab notebook/iu);
+    assert.equal(answer.value.disposition,'source-supported-composition');
+    assert.equal(answer.epistemic,'summary');
     assert.match(answer.summary,/drawing diagrams/u);
     assert.match(answer.summary,/writing notes/u);
     assert.deepEqual(answer.value.citations.map(c=>c.id),['Graph Lab','Notebook']);
+});
+
+
+test('a sourced component survives an unresolved companion without attributing an exact definition',async()=>{
+    const session=createThinkingSession({...registered,context:{
+        lexicon:async()=>({lookup:()=>[],metadata:{source:'Fixture'}}),
+        passageSearch:async()=>({async search(topic){
+            if(topic==='GL')return {passages:[gloss]};
+            if(topic==='GX')return {passages:[passage('GX Weekly','GX Weekly is a newspaper.')]};
+            return {passages:topic==='notebook'?[book]:[]};
+        }})
+    }});
+    const project=(modifier,head)=>{
+        const rename=value=>value.replaceAll('GL',modifier).replaceAll('notebook',head);
+        return ground({text:rename(term.text),sop:rename(term.sop),syntax:term.syntax.map(rename)});
+    };
+    const cases=[
+        ['GX','notebook',['modifier','whole-term'],'Notebook','writing notes'],
+        ['GL','sampler',['head','whole-term'],'Graph Lab','drawing diagrams'],
+        ['glossy','notebook',['modifier','whole-term'],'Notebook','writing notes'],
+    ];
+    for (const [modifier,head,missing,source,quoted] of cases) {
+        const response=await session.submitText(project(modifier,head).requestText);
+        assert.equal(readReferenceIntentResult(response),null);
+        const partial=readReferenceIntentStop(response);
+        assert.equal(partial.status,'partial');
+        assert.equal(partial.complete,false);
+        assert.deepEqual(partial.value.missing,missing);
+        assert.deepEqual(partial.value.citations.map(row=>row.id),[source]);
+        assert.ok(partial.summary.includes(quoted));
+        assert.match(partial.summary,/could not verify/u);
+    }
+    const negative=await session.submitText(project('GX','sampler').requestText);
+    const stopped=readReferenceIntentStop(negative);
+    assert.equal(stopped.status,'not-found');
+    assert.equal(stopped.value.citations,undefined);
 });
