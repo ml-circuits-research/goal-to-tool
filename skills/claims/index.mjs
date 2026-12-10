@@ -5,6 +5,7 @@ import {parseSop} from '../../lib/sop.mjs';
 import {cognitiveRequest} from '../../tools/default/catalog.mjs';
 import {reportedContentKey} from './reported-content.mjs';
 import {createGivenIndex} from './context.mjs';
+import {statementAdmission} from './admission.mjs';
 import {field,result} from '../../tools/default/reasoning-common.mjs';
 
 const noMatch = Object.freeze({status:'unmatched'});
@@ -36,26 +37,7 @@ function reading(circuit) {
   }catch{return null}
 }
 const stable=x=>JSON.stringify(x);
-function statementText(text) {
-  return typeof text === 'string' && text.trim().length > 0 &&
-    !text.trimEnd().endsWith('?') &&
-    !/^(?:who|whom|whose|what|where|when|which|why|how)\b/iu.test(text.trimStart());
-}
-function completeStatement(sop, text, syntax) {
-  if (!statementText(text)) return false;
-  if (!syntax?.length || /[.!]$/u.test(text.trim()) || /^remember\b/iu.test(text.trim())) return true;
-  if (syntax.length !== 1) return false;
-  let wires;
-  try { ({wires}=parseSop(syntax[0])); } catch { return false; }
-  const clauses=wires.filter(w=>w.type==='syntax.clause');
-  // Unpunctuated noun phrases can contain a relative clause. Store self reports
-  // or a complete independent declaration before treating one as a statement.
-  if (checkSemanticGoal(sop).wires[0]?.type === 'semantic-goal.profile') return true;
-  return clauses.length === 1 && clauses[0].form === 'declarative' && clauses[0].subject &&
-    !/\b(?:as|by|for|from|of|to|with)\s*$/iu.test(text);
-}
-function projections(circuit){
-  const read=reading(circuit);
+function projections(read){
   if(!read)return null;
   let {tree,kind}=read;
   if(kind==='task' && tree.concept==='remember' && tree.agent==='assistant' &&
@@ -88,14 +70,15 @@ export function createClaimMemory(){
   return {
     has:key=>records.has(key),resolveGivens:given.resolve,
     lookup:key=>structuredClone(records.get(key)??[]),
-    record(circuit,text,operationId){
+    record(circuit,text,operationId,syntax){
       const prior=operations.get(operationId);
       if(prior){
         if(prior.circuit!==circuit || prior.text!==text)throw Error('Operation identity reused with different data');
         return prior.id;
       }
-      const rows=projections(circuit);
-      if(!rows || !operationId || !statementText(text) || text.length>4000 || operations.size>=256)throw Error('This statement exceeds the local claim profile');
+      const read=reading(circuit), rows=projections(read);
+      if(!rows || !operationId || statementAdmission(read,text,syntax)!=='accepted' || operations.size>=256)
+        throw Error('This statement exceeds the local claim profile');
       const id='statement_'+(operations.size+1);
       for(const {key,value} of rows){
         const list=records.get(key)??[];
@@ -109,10 +92,14 @@ export function createClaimMemory(){
 }
 export function createClaimGrounder({memory}){
   return (sop,{text,syntax}={})=>{
-    const claim=projections(sop);
     const read=reading(sop);
-    if(claim && completeStatement(sop,text,syntax))return {status:'grounded',skill:'record-user-statement',tool:'claims.record',
-      requestText:cognitiveRequest('claims.record',{circuit:sop,text})};
+    const claim=projections(read);
+    if(claim){
+      const admission=statementAdmission(read,text,syntax);
+      if(admission!=='accepted')return {status:'unmatched',reason:admission};
+      return {status:'grounded',skill:'record-user-statement',tool:'claims.record',
+        requestText:cognitiveRequest('claims.record',{circuit:sop,text,...(syntax?.length===1&&{syntax:syntax[0]})})};
+    }
     if(read?.kind==='query' && (memory.has(stable(read.tree)) || reportedContentKey(read.tree,memory.has) || read.tree.possessor==='user')){
       return {status:'grounded',skill:'recall-user-statement',tool:'claims.lookup',requestText:cognitiveRequest('claims.lookup',{circuit:sop})};
     }
@@ -121,11 +108,13 @@ export function createClaimGrounder({memory}){
 }
 export const claimTools=[
   {name:'claims.record',family:'session-claims',kind:'write',idempotent:true,
-    description:'Retain a user-reported statement with its source in this chat.',inputFields:[field('circuit','string'),field('text','string')],
-    async run({circuit,text},{claimMemory,operationId}){
+    description:'Retain a user-reported statement with its source in this chat.',inputFields:[field('circuit','string'),field('text','string'),field('syntax','string',false)],
+    async run({circuit,text,syntax},{claimMemory,operationId}){
       if(!claimMemory)return result({},'The session has no claim store.',{status:'invalid'});
-      if(!statementText(text))return result({},'A question cannot establish a reported statement.',{status:'invalid'});
-      const id=claimMemory.record(circuit,text,operationId);
+      const selected=syntax===undefined?undefined:[syntax];
+      const reason=statementAdmission(reading(circuit),text,selected);
+      if(reason!=='accepted')return result({reason},'The input does not establish a complete reported statement.',{status:'invalid'});
+      const id=claimMemory.record(circuit,text,operationId,selected);
       return result({id,source:'user'},'I’ll remember that for this session.',{epistemic:'observed',evidence:[{id,source:'user'}]});
     }},
   {name:'claims.lookup',family:'session-claims',kind:'read',description:'Find previous user statements that match a semantic role query.',
