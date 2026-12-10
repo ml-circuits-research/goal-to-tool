@@ -1,0 +1,20 @@
+# Independently authored retrieval controls. No prompts or expected passages were used to construct the index.
+@c01 passage.control query="How do trees exchange gases and make sugars using sunlight?" expected="Photosynthesis"
+@c02 passage.control query="Which island in France has a medieval abbey surrounded by a tidal bay?" expected="Mont-Saint-Michel"
+@c03 passage.control query="The first artificial satellite the Soviet Union launched into orbit" expected="Sputnik 1"
+@c04 passage.control query="Which ancient Greek scientist proposed a rule of buoyancy about displaced fluid?" expected="Archimedes" expected="Archimedes' principle"
+@c05 passage.control query="civil rights boycott of segregated buses in Alabama after Rosa Parks" expected="Montgomery bus boycott"
+@c06 passage.control query="How was penicillin discovered by Alexander Fleming?" expected="Penicillin" expected="Alexander Fleming"
+@c07 passage.control query="Who painted the Dutch picture The Night Watch?" expected="The Night Watch" expected="Rembrandt"
+@c08 passage.control query="periodic rise and fall of sea level due to the Moon and Sun" expected="Tide"
+@c09 passage.control query="Iceland city capital northernmost capital Reykjavik" expected="Reykjavík" expected="Iceland"
+@c10 passage.control query="carbon isotope used to estimate the age of old objects" expected="Radiocarbon dating" expected="Carbon-14"
+@c11 passage.control query="largest primate native to forests in Borneo and Sumatra" expected="Orangutan"
+@c12 passage.control query="European river running through Vienna and Budapest" expected="Danube"
+@c13 passage.control query="Sericulture silkworm cocoons silk farming" expected="Sericulture" expected="Silkworm" expected="Silk"
+@c14 passage.control query="Mary Shelley novel about a scientist who creates a living creature" expected="Frankenstein"
+@c15 passage.control query="Jupiter moon volcanic activity innermost Galilean moon Io" expected="Io (moon)"
+@c16 passage.control query="What are the barriers that make sound in musical instruments? vibrating reeds clarinet" expected="Clarinet" expected="Reed (mouthpiece)"
+@n01 passage.control query="qxznorv kimblertax" empty=true
+@n02 passage.control query="the and what is" empty=true
+@n03 passage.control query="   " empty=true
