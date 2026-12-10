@@ -1,0 +1,22 @@
+# Public-domain text excerpts. Questions and scope labels authored for this audit.
+@geology reader.source topic="geology" credit="U.S. Geological Survey" url="https://pubs.usgs.gov/gip/acidrain/glossary.html" text="Diabase - a dark-gray to black, fine-textured igneous rock, composed of the minerals feldspar and pyroxene."
+@g1 reader.turn source=$geology question="Is diabase made of feldspar?" answer=yes evidence="Diabase - a dark-gray to black, fine-textured igneous rock, composed of the minerals feldspar and pyroxene."
+@g2 reader.turn source=$geology question="Is it composed of pyroxene?" answer=yes evidence="Diabase - a dark-gray to black, fine-textured igneous rock, composed of the minerals feldspar and pyroxene."
+@g3 reader.turn source=$geology question="Is it located in Nevada?" answer=unknown
+@park reader.source topic="park visitor center" credit="U.S. National Park Service" url="https://www.nps.gov/inde/planyourvisit/independencevisitorcenter.htm" text="The Independence Visitor Center is located in Independence National Historical Park at 6th and Market Streets."
+@p1 reader.turn source=$park question="Is the Independence Visitor Center in Independence National Historical Park?" answer=yes evidence="The Independence Visitor Center is located in Independence National Historical Park at 6th and Market Streets."
+@p2 reader.turn source=$park question="Does it contain a bookstore?" answer=unknown
+@p3 reader.turn source=$park question="Is the Independence Visitor Center made of brick?" answer=unknown
+@cave reader.source topic="cave management" credit="U.S. National Park Service" url="https://parkplanning.nps.gov/showFile.cfm?projectID=17856&sfid=42842#page=46" text="The Monument contains nine other caves, all less than 300 feet in length. The cave is not a maternity site."
+@c1 reader.turn source=$cave question="Does the Monument contain nine other caves?" answer=yes evidence="The Monument contains nine other caves, all less than 300 feet in length."
+@c2 reader.turn source=$cave question="Is the cave a maternity site?" answer=no evidence="The cave is not a maternity site."
+@c3 reader.turn source=$cave question="Does it contain bats?" answer=unknown
+@watershed reader.source topic="river monitoring" credit="U.S. Geological Survey" url="https://www.usgs.gov/centers/ohio-kentucky-indiana-water-science-center/science/school-branch-cr750n-brownsburg" text="School Branch is part of the Eagle Creek watershed and is the tributary which confluences with Eagle Creek in the Eagle Creek Reservoir near the dam."
+@w1 reader.turn source=$watershed question="Is School Branch part of the Eagle Creek watershed?" answer=yes evidence="School Branch is part of the Eagle Creek watershed and is the tributary which confluences with Eagle Creek in the Eagle Creek Reservoir near the dam."
+@w2 reader.turn source=$watershed question="Is it part of the Missouri River watershed?" answer=unknown
+@space reader.source topic="planetary surface" credit="NASA Science" url="https://science.nasa.gov/asset/hubble/europa/" text="The bright white and bluish part of Europa's surface is composed mostly of water ice, with very few non-ice materials."
+@s1 reader.turn source=$space question="Is the bright white and bluish part of Europa's surface made of water ice?" answer=yes evidence="The bright white and bluish part of Europa's surface is composed mostly of water ice, with very few non-ice materials."
+@s2 reader.turn source=$space question="Does it contain methane?" answer=unknown
+@mineral reader.source topic="mineral science" credit="U.S. Geological Survey" url="https://www.usgs.gov/science/science-explorer/minerals/minerals-101" text="A rock is an aggregate of one or more minerals, or a body of undifferentiated mineral matter."
+@m1 reader.turn source=$mineral question="Is rock made of minerals?" answer=yes evidence="A rock is an aggregate of one or more minerals, or a body of undifferentiated mineral matter."
+@m2 reader.turn source=$mineral question="Does it contain feldspar?" answer=unknown
