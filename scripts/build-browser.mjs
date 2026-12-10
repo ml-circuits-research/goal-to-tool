@@ -10,6 +10,8 @@ import { conversationToolDefinitions } from '../tools/conversation-tools.mjs';
 import { buildPassageQA } from '../skills/passage-qa/build.mjs';
 import { readPassageRelations } from '../skills/evidence-qa/build-relation-asset.mjs';
 import { buildFactualKnowledge } from '../skills/factual/build.mjs';
+import {buildCatalogFactDatabase} from '../skills/catalog-read/build.mjs';
+import {pantheon} from '../skills/catalog-read/sources.mjs';
 import { buildSchemaVocabulary } from '../skills/schema-vocabulary/build.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -19,7 +21,7 @@ await mkdir(dist, { recursive: true });
 const bundle = await build({
     absWorkingDir: root,
     entryPoints: { runtime: 'lib/index.mjs', tools: 'tools/index.mjs', knowledge: 'knowledge/browser.mjs',
-        'schema-vocabulary': 'skills/schema-vocabulary/browser.mjs' },
+        'schema-vocabulary': 'skills/schema-vocabulary/browser.mjs', 'catalog-facts': 'skills/catalog-read/browser.mjs' },
     outdir: 'dist',
     outExtension: { '.js': '.mjs' },
     chunkNames: 'chunks/[name]-[hash]',
@@ -72,6 +74,7 @@ await writeFile(new URL('default-knowledge.zip', dist), zip({
 const conversation = buildToolCatalog(conversationToolDefinitions);
 const conversationFiles = {
     'consumer.sop': await readFile(new URL('../skills/agenda-routing/consumer.sop', import.meta.url)),
+    'catalog-read.sop': await readFile(new URL('../skills/catalog-read/pantheon.sop', import.meta.url)),
     'workspace-read.sop': await readFile(new URL('../skills/dialogue/workspace-read.sop', import.meta.url)),
     'routing.sop': strToU8((await Promise.all([
         readFile(new URL('../skills/agenda-routing/policy.sop', import.meta.url), 'utf8'),
@@ -133,3 +136,4 @@ for (const name of await readdir(chunks)) {
 }
 
 await buildSchemaVocabulary(fileURLToPath(dist));
+await buildCatalogFactDatabase(pantheon,fileURLToPath(new URL('catalog-facts/',dist)));

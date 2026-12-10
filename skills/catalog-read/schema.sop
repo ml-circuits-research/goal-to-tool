@@ -1,0 +1,20 @@
+@catalog-read core.module name=catalog-read version=1 exports=profile exports=attribute exports=frame
+@catalog-read.profile core.type of=catalog-read.profile closed=true
+@catalog-read.profile.name core.slot of=catalog-read.profile key=name kind=string present=true
+@catalog-read.profile.world core.slot of=catalog-read.profile key=world kind=string present=true
+@catalog-read.profile.record core.slot of=catalog-read.profile key=record kind=string present=true
+@catalog-read.profile.title core.slot of=catalog-read.profile key=title kind=string present=true
+@catalog-read.attribute core.type of=catalog-read.attribute closed=true
+@catalog-read.attribute.profile core.slot of=catalog-read.attribute key=profile kind=ref type=catalog-read.profile present=true
+@catalog-read.attribute.label core.slot of=catalog-read.attribute key=label kind=string present=true
+@catalog-read.attribute.field core.slot of=catalog-read.attribute key=field kind=string present=true
+@catalog-read.attribute.alias core.slot of=catalog-read.attribute key=alias kind=string many=true present=true
+@catalog-read.frame core.type of=catalog-read.frame closed=true
+@catalog-read.frame.attribute core.slot of=catalog-read.frame key=attribute kind=ref type=catalog-read.attribute present=true
+@catalog-read.frame.predicate core.slot of=catalog-read.frame key=predicate kind=string present=true
+@catalog-read.frame.entity core.slot of=catalog-read.frame key=entity kind=string present=true
+@catalog-read.frame.asked core.slot of=catalog-read.frame key=asked kind=string
+@catalog-read.frame.tense core.slot of=catalog-read.frame key=tense kind=string present=true
+@catalog-read.frame.container core.slot of=catalog-read.frame key=container kind=string
+@catalog-read.frame.qualifier core.slot of=catalog-read.frame key=qualifier kind=string
+@catalog-read.frame.value core.slot of=catalog-read.frame key=value kind=string

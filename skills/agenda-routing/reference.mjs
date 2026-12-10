@@ -42,9 +42,12 @@ const validBytes = (value, limit) => Number.isSafeInteger(value) && value >= 0 &
 const worldIntentTool = {
     name:'knowledge.resolve-catalog-property',kind:'read',family:'knowledge',
     description:'Resolve one standalone property in the typed world catalog.',
-    inputFields:standaloneFields,
+    inputFields:[...standaloneFields,field('catalogChoice','string',false)],
     async run(input,context) {
-        const {worldCatalog,signal}=context;
+        const {worldCatalog,signal,catalogFacts}=context;
+        const fromIndexedSource=await catalogFacts?.read(input,{signal});
+        if(fromIndexedSource)return fromIndexedSource;
+        if(input.catalogChoice!==undefined)return stop('unresolved-catalog-choice','invalid');
         if (!worldCatalog?.lookup) return stop('catalog-unavailable','invalid');
         let observed;
         const plan = await groundWorldCatalogFact(input.sop,{

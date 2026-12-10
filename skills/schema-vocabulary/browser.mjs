@@ -12,7 +12,7 @@ export function sqliteVocabularyBytes(input) {
     return gunzipSync(bytes,{out:new Uint8Array(rawSize)});
 }
 let initializer;
-export async function openBrowserSchemaVocabulary({database,wasmUrl,wasmBinary}={}) {
+export async function openReadonlySqliteDriver({database,wasmUrl,wasmBinary}={}) {
     const bytes=sqliteVocabularyBytes(database);
     if(bytes.length<100) throw Error('Invalid Schema.org SQLite size');
     initializer??=initializeSqlite({...wasmBinary&&{wasmBinary},
@@ -21,7 +21,7 @@ export async function openBrowserSchemaVocabulary({database,wasmUrl,wasmBinary}=
     const sqlite=await initializer;
     const db=new sqlite.Database(bytes);
     db.exec('PRAGMA query_only=ON');
-    const driver={
+    return {
         prepare(sql) {
             const statement=db.prepare(sql);
             function all(...values) {
@@ -36,8 +36,11 @@ export async function openBrowserSchemaVocabulary({database,wasmUrl,wasmBinary}=
         },
         close:()=>db.close()
     };
+}
+export async function openBrowserSchemaVocabulary(options) {
+    const driver=await openReadonlySqliteDriver(options);
     try {return makeVocabularyReader(driver);}
-    catch(error) {db.close();throw error;}
+    catch(error) {driver.close();throw error;}
 }
 
 export {readSchemaVocabularyZip} from './zip.mjs';

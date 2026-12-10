@@ -28,3 +28,5 @@ export {createGoalConsumer} from '../skills/agenda-routing/consumer.mjs';
 export {selectedPassagePlan,selectedVerifier} from '../skills/agenda-routing/supplied.mjs';
 
 export {groundSchemaVocabulary,schemaVocabularyTool,schemaVocabularyIntent} from '../skills/schema-vocabulary/index.mjs';
+
+export {createCatalogFactReader} from '../skills/catalog-read/index.mjs';
