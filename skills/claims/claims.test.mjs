@@ -30,3 +30,14 @@ test('an interrogative cannot become a stored assertion through a statement-shap
     assert.throws(()=>memory.record(reading,text,'op'));
   }
 });
+test('an embedded self-report location query reuses only the matching user-attributed predicate',()=>{
+  const memory=createClaimMemory(),ground=createClaimGrounder({memory});
+  const statement='@g semantic-goal.profile concept="work" tense=present agent=user location="Turin"';
+  const query='@g semantic-goal.query concept="mention" tense=past agent=user theme=$content location=asked\n@content semantic-goal.info concept="work" tense=present agent=user';
+  assert.equal(ground(query).status,'unmatched');
+  memory.record(statement,'I work in Turin.','one');
+  assert.equal(ground(query).tool,'claims.lookup');
+  assert.equal(ground(query.replace('location=asked','time=asked')).status,'unmatched');
+  assert.equal(ground(query.replace('concept="work"','concept="study"')).status,'unmatched');
+  assert.equal(ground(query.replace('agent=user','agent=assistant')).status,'unmatched');
+});

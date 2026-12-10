@@ -3,6 +3,7 @@
 import {checkSemanticGoal} from '../../lib/semantic-goal.mjs';
 import {parseSop} from '../../lib/sop.mjs';
 import {cognitiveRequest} from '../../tools/default/catalog.mjs';
+import {reportedContentKey} from './reported-content.mjs';
 import {createGivenIndex} from './context.mjs';
 import {field,result} from '../../tools/default/reasoning-common.mjs';
 
@@ -39,6 +40,19 @@ function statementText(text) {
   return typeof text === 'string' && text.trim().length > 0 &&
     !text.trimEnd().endsWith('?') &&
     !/^(?:who|whom|whose|what|where|when|which|why|how)\b/iu.test(text.trimStart());
+}
+function completeStatement(sop, text, syntax) {
+  if (!statementText(text)) return false;
+  if (!syntax?.length || /[.!]$/u.test(text.trim()) || /^remember\b/iu.test(text.trim())) return true;
+  if (syntax.length !== 1) return false;
+  let wires;
+  try { ({wires}=parseSop(syntax[0])); } catch { return false; }
+  const clauses=wires.filter(w=>w.type==='syntax.clause');
+  // Unpunctuated noun phrases can contain a relative clause. Store self reports
+  // or a complete independent declaration before treating one as a statement.
+  if (checkSemanticGoal(sop).root?.type === 'semantic-goal.profile') return true;
+  return clauses.length === 1 && clauses[0].form === 'declarative' && clauses[0].subject &&
+    !/\b(?:as|by|for|from|of|to|with)\s*$/iu.test(text);
 }
 function projections(circuit){
   const read=reading(circuit);
@@ -94,12 +108,12 @@ export function createClaimMemory(){
   };
 }
 export function createClaimGrounder({memory}){
-  return (sop,{text}={})=>{
+  return (sop,{text,syntax}={})=>{
     const claim=projections(sop);
     const read=reading(sop);
-    if(claim && statementText(text))return {status:'grounded',skill:'record-user-statement',tool:'claims.record',
+    if(claim && completeStatement(sop,text,syntax))return {status:'grounded',skill:'record-user-statement',tool:'claims.record',
       requestText:cognitiveRequest('claims.record',{circuit:sop,text})};
-    if(read?.kind==='query' && (memory.has(stable(read.tree)) || read.tree.possessor==='user')){
+    if(read?.kind==='query' && (memory.has(stable(read.tree)) || reportedContentKey(read.tree,memory.has) || read.tree.possessor==='user')){
       return {status:'grounded',skill:'recall-user-statement',tool:'claims.lookup',requestText:cognitiveRequest('claims.lookup',{circuit:sop})};
     }
     return noMatch;
@@ -118,7 +132,9 @@ export const claimTools=[
     inputFields:[field('circuit','string')],async run({circuit},{claimMemory}){
       const q=reading(circuit);
       if(q?.kind!=='query' || !claimMemory)return result({},'A semantic query and a session store are required.',{status:'invalid'});
-      const rows=claimMemory.lookup(stable(q.tree)),values=[...new Set(rows.map(r=>r.value))];
+      const direct = stable(q.tree);
+      const key = claimMemory.has(direct) ? direct : reportedContentKey(q.tree,claimMemory.has) ?? direct;
+      const rows=claimMemory.lookup(key),values=[...new Set(rows.map(r=>r.value))];
       if(!values.length)return result({},'You haven’t told me that yet.',{status:'not-found',epistemic:'summary'});
       const summary=values.length===1?'You told me: '+values[0]+'.':'You have given different answers: '+values.join(', ')+'.';
       return result({values},summary,{epistemic:'observed',evidence:rows});
