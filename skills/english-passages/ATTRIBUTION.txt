@@ -1,0 +1,9 @@
+English Wikipedia contributors via Google Natural Questions v1.0 simplified training data.
+Each passage cites the original English Wikipedia revision and links to its contributor history.
+Natural Questions: Tom Kwiatkowski et al. (2019), Natural Questions: A Benchmark for Question Answering Research.
+Dataset terms: https://ai.google.com/research/NaturalQuestions/download
+Source mirror revision: 749c02daef3e3124c440559868183e6495e41ff5
+Source: https://huggingface.co/datasets/artefactory/natural-questions/tree/749c02daef3e3124c440559868183e6495e41ff5/data
+CC BY-SA 3.0: https://creativecommons.org/licenses/by-sa/3.0/
+Wikimedia reuse terms: https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use#7._Licensing_of_Content
+Adaptation: selected annotated prose spans, removed markup, normalized whitespace, and capped length.
