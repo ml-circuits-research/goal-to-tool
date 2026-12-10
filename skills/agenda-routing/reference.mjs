@@ -1,3 +1,4 @@
+import {declareFocusedCatalog,focusedCatalogTool} from '../catalog-read/native-focus.mjs';
 import {sourceRecordFacts} from '../catalog-read/facts.mjs';
 import {semanticTool} from '../../tools/default/semantic-tool.mjs';
 import {buildToolCatalog,cognitiveRequest,cognitiveResult} from '../../tools/default/catalog.mjs';
@@ -222,7 +223,7 @@ export function prepareReferenceIntents(definitions,source,base) {
         [overviewIntent,definitionIntent].includes(row.name) &&
         effects.some(effect=>effect.intent.$ref===row.id.$ref)).map(row=>row.name));
     const hasSelectedSpan = declarations.some(row => row.type === 'routing.need' && row.tool === selectedVerifier);
-    const all = [...definitions,factualAdapter,worldIntentTool,passageAdapter,...relationalIntentTools,...providers,
+    const all = [...definitions,factualAdapter,worldIntentTool,passageAdapter,...relationalIntentTools,focusedCatalogTool,...providers,
         ...(hasSelectedSpan ? selectedPassageTools : [])].map(semanticTool);
     const generated = buildToolCatalog(all);
     const combined = {...generated,...base};
@@ -232,7 +233,7 @@ export function prepareReferenceIntents(definitions,source,base) {
         const added = parseSop(generated[key]).wires.filter(wire => !ids.has(wire.id.$ref));
         combined[key] = serializeCircuit([...original,...added]);
     }
-    return {definitions:all, compiled:declareRelationalObservation(installIntentRoles(combined,source)),
+    return {definitions:all, compiled:declareFocusedCatalog(declareRelationalObservation(installIntentRoles(combined,source))),
         lowerReferenceRequest:(sop,evidence)=>lowerReferenceRequest(sop,{...evidence,availableIntents})};
 }
 

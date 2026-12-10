@@ -23,7 +23,7 @@ const words=value=>normalizeKey(value)?.match(/[\p{L}\p{M}\p{N}]+/gu)?.join(' ')
 const only=(wire,fields)=>wire&&wire.slots.every(slot=>fields.includes(slot.key));
 const marker=token=>/^[\p{L}\p{M}\p{N}][\p{L}\p{M}\p{N}'’. \-]{0,219}$/u.test(token);
 
-export function compileCatalogRead(source) {
+function catalogPolicy(source) {
     if(typeof source!=='string'||source.length>16384)throw TypeError('Invalid catalog-read rules');
     const {wires}=parseSop(source);
     if(validateWires(wires,schemas).length)throw TypeError('Malformed catalog-read policy');
@@ -50,7 +50,7 @@ export function compileCatalogRead(source) {
             !frame.demand_concept||!['quantity','property'].includes(frame.demand_role)||!frame.value))
         throw TypeError('Invalid declared catalog semantic frame');
 
-    return (sop,text,{reference}={})=>{
+    const project=(sop,text,{reference}={})=>{
         if(typeof sop!=='string'||sop.length>8192||typeof text!=='string'||text.length>600||
             !text.trim().endsWith('?')||rejectedSurface.test(text)||/[;!?]\s*\S/u.test(text.trim())||
             !/\b(?:what|which|where|when|whose|how many)\b/iu.test(text))return null;
@@ -109,10 +109,13 @@ export function compileCatalogRead(source) {
         if(list(field.exclude).some(contains))return null;
         return {entity,scope,attribute:field.field,label:field.label,unit:field.unit,profile:profiles.get(field.profile.$ref)};
     };
+    return {project,profiles:new Map([...profiles.values()].map(row=>[row.name,row])),attributes:[...attributes.values()]};
 }
 
+export const compileCatalogRead=source=>catalogPolicy(source).project;
+
 export function createCatalogFactReader({source,open,referenceGrammar}) {
-    const project=compileCatalogRead(source);
+    const {project,profiles,attributes}=catalogPolicy(source);
     const context=referenceGrammar ? createCatalogContext({project,referenceGrammar}) : undefined;
     return {
         project,
@@ -160,15 +163,32 @@ export function createCatalogFactReader({source,open,referenceGrammar}) {
             if(read.status==='unreported')return result(read,profile.title+' lists '+read.entity.name+
                 ', but its record has no reported '+label+'.',{status:'partial',epistemic:'observed',evidence:read.citations});
             if(read.status!=='ok'||read.values.length!==1)return null;
-            const source=read.citations[0], value=read.values[0].value;
-            const identity={source:source.source,revision:source.sourceRevision,record:read.entity.id};
-            const facts=[{concept:'source-record',...identity,name:read.entity.name,url:source.url},
-                {concept:'source-field',...identity,field:attribute,
-                    ...(typeof value==='number'?{numericValue:value}:{textValue:String(value)})}];
-            return result({...read,catalogProfile:profile.name,
-                ...(bound&&{retained:{id:bound.prior.id,source:bound.prior.citation.source,turn:bound.prior.turn,
-                    projection:bound.evidence,original:input.sop,bound:bound.sop}})},'Recorded '+label+' of '+read.entity.name+': '+String(read.values[0].value)+(unit?' '+unit:'')+
-                '. Source: '+profile.title+'.'+(profile.note?' '+profile.note:''),{epistemic:'observed',evidence:read.citations,facts});
+            return citedCatalogResult(read,{attribute,label,unit,profile},bound&&{id:bound.prior.id,
+                source:bound.prior.citation.source,turn:bound.prior.turn,projection:bound.evidence,original:input.sop,bound:bound.sop});
+        },
+        async readFocused(selector,attribute,{signal}={}) {
+            const profile=profiles.get(selector.profile);
+            const field=attributes.find(row=>row.profile.$ref===profile?.id.$ref&&row.field===attribute);
+            if(!field)return null;
+            const database=await open(profile.name);
+            const citation=database?.catalogCitation;
+            if(citation?.source!==selector.source||citation?.sourceRevision!==selector.revision)return null;
+            const read=await database.lookup({entity:selector.name,record:selector.record,attribute},{signal});
+            if(read.status!=='ok'||read.values.length!==1||read.entity.id!==selector.record||read.entity.name!==selector.name)return null;
+            return citedCatalogResult(read,{attribute,label:field.label,unit:field.unit,profile});
         }
     };
+}
+
+function citedCatalogResult(read,{attribute,label,unit,profile},retained) {
+    const source=read.citations[0], value=read.values[0].value;
+    const identity={source:source.source,revision:source.sourceRevision,record:read.entity.id};
+    const selector={...identity,name:read.entity.name,profile:profile.name};
+    const facts=[{concept:'source-record',...identity,name:read.entity.name,url:source.url},
+        {concept:'source-focus',scope:'public-catalog',profile:profile.name,name:read.entity.name,selector},
+        {concept:'source-field',...identity,field:attribute,selector,
+            ...(typeof value==='number'?{numericValue:value}:{textValue:String(value)})}];
+    return result({...read,catalogProfile:profile.name,...(retained&&{retained})},
+        'Recorded '+label+' of '+read.entity.name+': '+String(value)+(unit?' '+unit:'')+
+        '. Source: '+profile.title+'.'+(profile.note?' '+profile.note:''),{epistemic:'observed',evidence:read.citations,facts});
 }
