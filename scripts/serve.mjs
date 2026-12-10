@@ -6,7 +6,7 @@ import {resolve,extname,sep} from 'node:path';
 const root=await realpath(fileURLToPath(new URL('../',import.meta.url)));
 const port=Number(process.argv[2]??8080);
 if(!Number.isInteger(port)||port<1||port>65535)throw Error('Port must be between 1 and 65535');
-const types={'.html':'text/html; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.sop':'text/plain; charset=utf-8','.md':'text/plain; charset=utf-8'};
+const types={'.html':'text/html; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.wasm':'application/wasm','.sop':'text/plain; charset=utf-8','.md':'text/plain; charset=utf-8'};
 createServer(async(request,response)=>{
  try{
   if(request.method!=='GET'&&request.method!=='HEAD'){response.writeHead(405,{Allow:'GET, HEAD'});response.end();return;}

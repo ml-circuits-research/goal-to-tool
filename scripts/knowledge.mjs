@@ -1,11 +1,11 @@
-/** knowledge <validate|preview|import|check> manifest.sop [--db path] [--snapshot token --digest sha256] */
+/** knowledge <validate|preview|import|check> manifest.sop [--db path] [--clock-ms epoch] [--snapshot token --digest sha256] */
 import { loadKnowledgePackage, previewKnowledgePackage, importKnowledgePackage, checkKnowledgePackage } from '../knowledge/knowledge-node.mjs';
 import { knowledgeReport } from '../knowledge/knowledge-package.mjs';
 
 let prepared;
 const [command, manifestPath, ...args] = process.argv.slice(2);
 try {
-    if (!['validate', 'preview', 'import', 'check'].includes(command) || !manifestPath || args.length % 2) throw new TypeError('Usage: knowledge <validate|preview|import|check> manifest.sop [--db path] [--snapshot token --digest sha256]');
+    if (!['validate', 'preview', 'import', 'check'].includes(command) || !manifestPath || args.length % 2) throw new TypeError('Usage: knowledge <validate|preview|import|check> manifest.sop [--db path] [--clock-ms epoch] [--snapshot token --digest sha256]');
     const options = new Map();
     for (let index = 0; index < args.length; index += 2) {
         const key = args[index], value = args[index + 1];

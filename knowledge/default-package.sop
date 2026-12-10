@@ -1,0 +1,5 @@
+@package knowledge.package name="default-tool-capabilities" version="1" catalog="catalog.sop" policy="reject-conflict"
+@source knowledge.source name="goal-to-tool" uri="https://github.com/ml-circuits-research/goal-to-tool" license="MIT"
+@data knowledge.dataset source=$source path="knowledge.sop" format="sop"
+@pattern kb.pattern concept="cognitive-capability"
+@check knowledge.check name="catalog-capabilities" pattern=$pattern min=100 max=100
