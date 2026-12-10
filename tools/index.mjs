@@ -11,3 +11,4 @@ export { conversationToolDefinitions, groundDefinition, loadLexiconZip } from '.
 export { renderInputClarification, interpretInputAnswer } from '../skills/clarification/index.mjs';
 export { createSkillSuggester, loadSkillSelectionZip } from '../skills/skill-selection/index.mjs';
 export { createContinuationGrounder } from '../skills/continuation/index.mjs';
+export {loadQuestionIndex,createQuestionGrounder,isQuestionCandidate} from '../skills/qa-retrieval/index.mjs';

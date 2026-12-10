@@ -7,6 +7,7 @@ import { parseSop, serializeCircuit } from '../lib/sop.mjs';
 import { encodeInterchangeSop } from '../lib/sop-interchange.mjs';
 import { buildToolCatalog } from '../tools/default/index.mjs';
 import { conversationToolDefinitions } from '../tools/conversation-tools.mjs';
+import { buildQuestionIndex } from '../skills/qa-retrieval/build.mjs';
 import { buildFactualKnowledge } from '../skills/factual/build.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -77,6 +78,7 @@ await writeFile(new URL('conversation-knowledge.zip', dist), zip({
 }));
 
 await copyFile(new URL('../skills/lexicon/lexicon.zip', import.meta.url), new URL('lexicon.zip',dist));
+await buildQuestionIndex(fileURLToPath(new URL('qa-questions.zip', dist)));
 await buildFactualKnowledge(fileURLToPath(new URL('factual-knowledge.zip', dist)));
 const selectionDirectory = new URL('../skills/skill-selection/', import.meta.url);
 await writeFile(new URL('skill-selection.zip', dist), zip({
