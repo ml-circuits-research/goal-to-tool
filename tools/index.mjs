@@ -5,6 +5,7 @@ export { createSkillGrounder, skillSchemas } from './skill-grounder.mjs';
 export { knowledgeTools } from './knowledge-tools.mjs';
 export { createArithmeticGrounder } from '../skills/arithmetic/index.mjs';
 export { createDialogueGrounder } from '../skills/dialogue/index.mjs';
+export { createWorkspaceReadProjector } from '../skills/dialogue/workspace-read.mjs';
 export { readFactualQuery, groundLegacyFactualQuery, answerFactualQuery, factualTools } from '../skills/factual/index.mjs';
 export { createClaimMemory, createClaimGrounder, claimTools } from '../skills/claims/index.mjs';
 export { conversationToolDefinitions, groundDefinition, loadLexiconZip } from './conversation-tools.mjs';
