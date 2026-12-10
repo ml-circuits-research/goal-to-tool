@@ -1,0 +1,3 @@
+@split_train intuition.split split="train" groups=324 families="horn-weave" families="route-weave" families="bound-weave" families="horn-cycle" families="route-cycle" families="bound-cycle" digest="43c8eebc818f0148e5fde0b442bce8be7592f5fa9f4bb46587fe5bf9998391cb" sharedGroups=0 sharedCandidateIds=0
+@split_validation intuition.split split="validation" groups=72 families="horn-merge" families="route-merge" families="bound-merge" digest="11de82d1b17c817707d0155d4d37550ebf8e7739407a22dd1fa45a939cb5b3fe" sharedGroups=0 sharedCandidateIds=0
+@split_test intuition.split split="test" groups=84 families="horn-mirror" families="route-mirror" families="bound-mirror" digest="d08e0d7e13c20d135724684f78a4e32b7c604ee7789d7b5aad5cf7b9dc263328" sharedGroups=0 sharedCandidateIds=0

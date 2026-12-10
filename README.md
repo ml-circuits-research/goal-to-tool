@@ -26,3 +26,5 @@ const session = createThinkingSession({ compiled, runOptions: { knowledgeStore }
 
 - The tool bundle includes a declarative catalog for grounding validated NLU circuits. Use `createSkillGrounder({ catalogText: compiled.skillsText })` from the tools bundle before submitting a supported request to the session.
 - The package loaders accept the upstream-compatible catalog and knowledge profiles. See [SOP interchange](docs/reference/interchange.md) for validation and conversion.
+
+For SQLite capability discovery, load `conversation-tools.zip` and `conversation-knowledge.zip` using the same loaders. Import `defaultTools` and `knowledgeTools` from the tools module, combine them in `definitions`, and pass `definitions` to the grounder and session. The resulting `knowledge.list-capabilities` tool reads actual rows from the supplied knowledge store and accepts exact family or name filters.

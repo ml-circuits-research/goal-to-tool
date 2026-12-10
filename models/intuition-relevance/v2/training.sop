@@ -1,0 +1,1 @@
+@training intuition.training seed=7319 trainGroups=324 validationGroups=72 testGroups=84 trainDigest="43c8eebc818f0148e5fde0b442bce8be7592f5fa9f4bb46587fe5bf9998391cb" testDigest="d08e0d7e13c20d135724684f78a4e32b7c604ee7789d7b5aad5cf7b9dc263328" seconds=0.880726 pythonOnlyTraining=true runtimeDependencies=0 selection="lowest-validation-balanced-log-loss" testUsedForTraining=false

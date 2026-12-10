@@ -1,0 +1,13 @@
+@list_tools skill.spec name="list-tools" action="list" action="show" action="enumerate" kind="task" kind="query" tool="knowledge.list-capabilities"
+@list_tools_theme skill.match skill=$list_tools path="theme.concept" value="tool"
+@list_tools_plural skill.allow skill=$list_tools path="theme.quantity" value="several"
+@list_tools_family skill.argument skill=$list_tools parameter="family" path="theme.property"
+
+@list_capabilities skill.spec name="list-capabilities" action="list" action="show" action="enumerate" kind="task" kind="query" tool="knowledge.list-capabilities"
+@list_capabilities_theme skill.match skill=$list_capabilities path="theme.concept" value="capability"
+@list_capabilities_plural skill.allow skill=$list_capabilities path="theme.quantity" value="several"
+@list_capabilities_family skill.argument skill=$list_capabilities parameter="family" path="theme.property"
+
+@find_capability skill.spec name="find-capability" action="find" action="search" kind="task" kind="query" tool="knowledge.list-capabilities"
+@find_capability_theme skill.match skill=$find_capability path="theme.concept" value="tool"
+@find_capability_name skill.argument skill=$find_capability parameter="name" path="theme.name"
