@@ -199,7 +199,7 @@ function nominalComputation(concept, values, { catalog, ground, tools }) {
     const tool = tools.get(plan.tool);
     if (plan.status !== 'grounded' || !readonly(tool)) return null;
     const editable = requiredOperand(tool, catalog);
-    const input = cognitiveInput(plan.requestText, plan.tool);
+    const input = cognitiveInput(plan.requestText, plan.intent ?? plan.tool);
     if (!editable || !isRecord(input) || Object.keys(input).length !== 1 ||
         !equal(list(input[editable.name]), values) || !matchesDatatype(input, editable.record, catalog.types)) return null;
     return { plan, input, projection };
@@ -284,12 +284,15 @@ export function createContinuationGrounder({ catalog, ground }) {
     function observe({ plan, response } = {}) {
         const previous = prior;
         prior = undefined;
-        const name = plan?.tool, tool = tools.get(name), receipt = response?.observation;
+        const receipt = response?.observation;
+        const name = plan?.intent ? receipt?.tool : plan?.tool;
+        const tool = tools.get(name), intent = plan?.intent;
         if (!readonly(tool) || response?.status !== 'solved' || receipt?.tool !== name ||
             receipt.status !== 'ok' || receipt.complete !== true || receipt.usable !== true) return;
         try {
-            const input = cognitiveInput(plan.requestText, name);
-            if (!input || !equal(input, receipt.input) || !equal(input, cognitiveInput(response.effectiveRequestText, name))) return;
+            const input = cognitiveInput(plan.requestText, intent ?? name);
+            if (!input || !equal(input, receipt.input) ||
+                !equal(input, cognitiveInput(response.effectiveRequestText, intent ?? name))) return;
             const calls = response.result?.calls ?? [];
             const [call] = calls;
             if (calls.length !== 1 || call.tool !== name || !equal(call.args?.input, input) ||
@@ -299,7 +302,7 @@ export function createContinuationGrounder({ catalog, ground }) {
             if (editable && isRecord(input) && Object.keys(input).length === 1 && Object.hasOwn(input, editable.name)) {
                 const inherited = previous && continuations.get(plan) === previous ? previous.lineage : [];
                 const verified = { input, operation: call.operation, execution: response.result.executionId };
-                prior = { name, editable, ...verified, lineage: [verified, ...inherited].slice(0, 8) };
+                prior = { name, intent, editable, ...verified, lineage: [verified, ...inherited].slice(0, 8) };
             }
         } catch {
             // A malformed or unavailable observation cannot become an antecedent.
@@ -319,7 +322,8 @@ export function createContinuationGrounder({ catalog, ground }) {
             const values = selectedGoal(source, reading, wire => {
                 if (!prior || !keysWithin(wire, ['concept', 'possessor'])) return false;
                 const computation = nominalComputation(wire.concept, list(wire.possessor), contract);
-                if (computation?.plan.tool !== prior.name) return false;
+                if (!computation || (prior.intent ? computation.plan.intent !== prior.intent : computation.plan.tool !== prior.name))
+                    return false;
                 referent = prior.lineage.find(rec => equal(rec.input, computation.input));
                 return Boolean(referent);
             });
@@ -333,7 +337,7 @@ export function createContinuationGrounder({ catalog, ground }) {
                 proposal.set(result, { replacement, values, syntax: syntax[0], semanticGoal: source });
                 return result;
             }
-            const { name: tool, editable, operation, execution } = prior;
+            const { name: tool, intent, editable, operation, execution } = prior;
             const circuit = emitSemantic([{ id: ref('operand'), type: 'semantic-goal.query',
                 concept: 'argument-value', property: editable.datatype, topic: tool }]);
             const parsed = interpretInputAnswer(replacement, {
@@ -344,8 +348,11 @@ export function createContinuationGrounder({ catalog, ground }) {
             const input = { [editable.name]: operandValue };
             if (!equal(values, list(operandValue)) || !matchesDatatype(input, editable.record, catalog.types))
                 return { status: 'unmatched', reason: 'replacement-evidence-disagrees' };
-            const requestText = cognitiveRequest(tool, input);
-            const validated = ground(requestText);
+            const requestText = cognitiveRequest(intent ?? tool, input);
+            const validated = intent
+                ? (catalog.intents.has(intent) && checkSemanticGoal(requestText).ok
+                    ? {status:'grounded',tool,intent,requestText} : {status:'unmatched'})
+                : ground(requestText);
             if (validated.status !== 'grounded' || validated.tool !== tool)
                 return { status: 'unmatched', reason: 'replacement-rejected-by-symbolic-grounder' };
             const result = { ...validated, skill: 'replace-input', evidence: {

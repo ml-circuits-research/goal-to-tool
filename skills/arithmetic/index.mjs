@@ -126,8 +126,12 @@ function syntaxSupports(source,input,kind) {
 /** Reconstruct a closed expression from the current spelling and selected syntax.
  * Semantic-goal can project spoken numbers lossily or include earlier referents.
  * It supplies the speech act. Neither it nor prior receipts supply operands. */
-export function createArithmeticGrounder({grammarText}) {
+export function createArithmeticGrounder({grammarText,nativeIntents=false}) {
     const {wires} = parseSop(grammarText);
+    const intents=wires.filter(wire=>wire.type==='arithmetic.intent');
+    const intent=nativeIntents?intents[0]?.name:undefined;
+    if(nativeIntents&&(intents.length!==1||typeof intent!=='string'||!/^answer\.[a-z][a-z0-9.-]{0,72}$/u.test(intent)))
+        throw new TypeError('Expected the arithmetic desired fact contract');
     const operators = wires.filter(w => w.type === 'arithmetic.operator').flatMap(w =>
         asList(w.surface).map(surface => ({op:w.op,precedence:w.precedence,words:tokens(surface)}))
     ).sort((a,b) => b.words.length-a.words.length);
@@ -157,7 +161,7 @@ export function createArithmeticGrounder({grammarText}) {
                     (withoutCourtesy === evidence || !syntaxSupports(syntax[0],withoutCourtesy,kind))) return unsupported;
             } catch { return unsupported; }
             const tool = 'math.rational.evaluate';
-            return {status:'grounded',skill:'arithmetic',tool,requestText:cognitiveRequest(tool,{expression}),
+            return {status:'grounded',skill:'arithmetic',tool,...(intent&&{intent}),requestText:cognitiveRequest(intent??tool,{expression}),
                 evidence:{frame:frame.id.$ref,syntax:syntax[0],semanticGoal:goal}};
         }
         return unsupported;

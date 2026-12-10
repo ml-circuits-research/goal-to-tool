@@ -11,3 +11,18 @@ The evaluator compares the default and opt-in workbench using rVSS and the actua
 The pilot currently covers narrowly validated standalone property queries and two-hop property chains. General dialogue, arithmetic, continuation, supplied passages, explicit proof workspaces, raw or corrected reading recovery, longer chains, and queries without a supported intent still use their existing routes. The source methods experiment is separate. Neither the held-out questions nor the failure diagnosis are consulted during execution.
 
 The reviewed shared-session build admitted 9 of 13 turns. Three direct facts and two typed compositions matched the baseline supported answers. The encyclopedia pipeline reached a valid span for the Australia nickname question, but both hosts gave the official name, so that outcome counts as a semantic failure. The France motto question abstained after both observed lookup misses and article extraction. The two unresolved compositions stopped after typed reads. No control produced a complete proof. Four turns continued through the unchanged host paths. This panel shows that the native planner can replace the corresponding manual order while preserving its observed outcomes. It does not support a gain in answer accuracy.
+
+The conversation ZIP also carries the declarative skill provider roles.
+Opt-in skill grounding uses `skill.spec intent` and its declared required
+fields when the English reading supplies complete arguments. These requests
+ask for the desired result, and the planner chooses an existing provider
+contract. The compatibility tool name in a skill is used for legacy direct
+requests and input clarification. It does not identify the tool the native
+intent will execute. An application can register a different read-only
+provider and remove the default provider while keeping the native skill
+projection unchanged. [Skill declarations](../../catalog/default/skills.sop) · [Provider declarations](../../catalog/default/intent-providers.sop)
+
+The session derives the effective provider from a matching operation and
+accepted result. Seeded workspace state is a permitted read prerequisite
+when the catalog offers no tool to produce it. Data-dependent typed repairs,
+writes, and explicit named tool requests keep their original entry points.
