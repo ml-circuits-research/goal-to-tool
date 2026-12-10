@@ -2,6 +2,8 @@
 
 Plan and execute typed tool calls from SOP semantic-goal circuits.
 
+The [planning and tool contracts](AGENTS.md) apply to every change to the planner, intuition policy and tool catalog.
+
 Requires Node 22.13 or later. Install with `npm ci`. Run `npm test`, `npm run verify`, and `npm run verify:nlu` to check behavior, package profiles, and the semantic-goal boundary. The last command uses the adjacent `soplang-nlu` checkout by default. Pass its path after `--` to use another checkout.
 
 `npm run build` writes the browser runtime, tools, and knowledge modules to `dist/`. Serve the entire directory so browsers can resolve shared JavaScript modules and load SQLite WebAssembly. The same build packages the checked-in tools and declarative capability facts as ZIP files.
