@@ -1,0 +1,3 @@
+@alias_obligation kb.pattern concept="public-source-entity" source="wikidata5m" name=?name
+@alias_discovery kb.pattern concept="source-entity-options" source="wikidata5m" name=?name descriptionField="P31"
+@inspect_aliases investigation.spec obligation=$alias_obligation discovery=$alias_discovery role="identity"

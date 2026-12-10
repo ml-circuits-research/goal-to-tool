@@ -1,4 +1,4 @@
-@gtt-catalog core.module name=gtt-catalog version=1 exports=type-spec exports=type-enum exports=type-field exports=type-option exports=rule-spec exports=rule-when exports=rule-then exports=rule-guard exports=policy-scope exports=policy-forbid exports=policy-penalty exports=tool-transition exports=tool-effect exports=tool-search exports=tool-spec exports=tool-param exports=tool-output exports=tool-local exports=tool-need exports=tool-provide exports=tool-outcome exports=tool-observe exports=tool-invalidate exports=tool-reconcile exports=tool-argv exports=sg-pattern exports=kb-pattern exports=query-role exports=goal-intent exports=goal-want exports=query-binding exports=fact-spec exports=fact-key exports=fact-slot exports=field
+@gtt-catalog core.module name=gtt-catalog version=1 exports=type-spec exports=type-enum exports=type-field exports=type-option exports=rule-spec exports=rule-when exports=rule-then exports=rule-guard exports=policy-scope exports=policy-forbid exports=policy-penalty exports=tool-transition exports=tool-effect exports=tool-search exports=investigation-spec exports=tool-spec exports=tool-param exports=tool-output exports=tool-local exports=tool-need exports=tool-provide exports=tool-outcome exports=tool-observe exports=tool-invalidate exports=tool-reconcile exports=tool-argv exports=sg-pattern exports=kb-pattern exports=query-role exports=goal-intent exports=goal-want exports=query-binding exports=fact-spec exports=fact-key exports=fact-slot exports=field
 @gtt-catalog.wire core.type of=gtt-catalog.wire
 @gtt-catalog.extensible core.type of=gtt-catalog.extensible extends=gtt-catalog.wire
 @gtt-catalog.type-spec core.type of=gtt-catalog.type-spec extends=gtt-catalog.wire closed=true
@@ -70,6 +70,10 @@
 @gtt-catalog.tool-search.cursor core.slot of=gtt-catalog.tool-search key=cursor kind=string
 @gtt-catalog.tool-search.page_size core.slot of=gtt-catalog.tool-search key=page_size kind=string
 @gtt-catalog.tool-search.description core.slot of=gtt-catalog.tool-search key=description kind=string
+@gtt-catalog.investigation-spec core.type of=gtt-catalog.investigation-spec extends=gtt-catalog.wire closed=true
+@gtt-catalog.investigation-spec.obligation core.slot of=gtt-catalog.investigation-spec key=obligation kind=ref type=gtt-catalog.wire present=true
+@gtt-catalog.investigation-spec.discovery core.slot of=gtt-catalog.investigation-spec key=discovery kind=ref type=gtt-catalog.wire present=true
+@gtt-catalog.investigation-spec.role core.slot of=gtt-catalog.investigation-spec key=role kind=string present=true
 @gtt-catalog.tool-spec core.type of=gtt-catalog.tool-spec extends=gtt-catalog.wire closed=true
 @gtt-catalog.tool-spec.name core.slot of=gtt-catalog.tool-spec key=name kind=string present=true
 @gtt-catalog.tool-spec.handler core.slot of=gtt-catalog.tool-spec key=handler kind=string present=true

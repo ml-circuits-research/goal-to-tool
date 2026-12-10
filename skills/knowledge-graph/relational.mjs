@@ -79,6 +79,32 @@ export const graphRelationalTools=[
         }),
 ];
 
+export const graphAliasInspectionTool=capability('knowledge.inspect-indexed-source-aliases',
+    'Collect exact alias candidates and a declared source description without choosing an identity.',
+    [field('name','string'),field('source','string'),field('descriptionField','string')],[field('inspection','Record')],[{
+        concept:'source-entity-options',required:true,parameters:{name:'name',source:'source',descriptionField:'descriptionField'},
+        outputs:{inspection:'inspection'},fields:{name:'string',source:'string',descriptionField:'string',inspection:'Record'}
+    }],
+    async ({name,source:requested,descriptionField},{graphStore,signal})=>{
+        if(requested!==source||!validSelector(name)||graphNumber(descriptionField,'P')===null||!graphStore?.inspectEntityAliases)
+            return miss('source-unavailable');
+        const aliases=await graphStore.inspectEntityAliases(name,{signal});
+        if(aliases.status!=='ok')return miss(aliases.status);
+        const descriptions=await Promise.all(aliases.candidates.map(({record:entity})=>
+            graphStore.lookup({entity:entity.id,attribute:descriptionField,limit:3},{signal})));
+        const evidence=aliases.candidates.map(row=>row.evidence);
+        const candidates=aliases.candidates.map(({record:entity},index)=>{
+            const observation=descriptions[index];
+            if(observation.status!=='ok'||!observation.complete)return {...entity,descriptions:[]};
+            evidence.push(...observation.citations);
+            return {...entity,descriptionLabel:observation.relation.aliases[0]??descriptionField,
+                descriptions:observation.values.map(value=>({id:value.id,label:value.aliases[0]??value.id}))};
+        });
+        const inspection={candidates,truncated:aliases.truncated,descriptionField};
+        return result(inspection,'Inspected source alias candidates. No identity was selected.',
+            {epistemic:'candidate',evidence,facts:[{concept:'source-entity-options',name,source,descriptionField,inspection}]});
+    });
+
 /** Build an explicit source-relation request from already grounded selectors. */
 export function graphRelationalRequest({entity,fields}) {
     if(!Array.isArray(fields)||!fields.length||!(validSelector(entity)||validIdentity(entity,entity)))return null;

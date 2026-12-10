@@ -50,13 +50,26 @@ export function openGraphStore(path,{expectedGraph,expectedAliases}={}) {
             signal?.throwIfAborted();
             if(!ids.length)return {status:'not-found'};
             if(ids.length>1)return {status:'ambiguous',candidates:ids.slice(0,2).map(id=>record('Q',id)),truncated:ids.length>2};
-            const [id]=ids, item=record('Q',id);
+            return {status:'ok',...entityEvidence(entity,ids[0])};
+        }
+        function entityEvidence(entity,id) {
+            const item=record('Q',id);
             const alias=exactAlias.get('Q',normalizeAlias(entity),id);
             const observed=alias?{id:'wikidata5m:alias:'+alias.source_row+':'+alias.ordinal,
                 alias:alias.text,row:alias.source_row,ordinal:alias.ordinal,sourceRevision:metadata.hashes.aliases}:
                 {id:'wikidata5m:entity:'+item.id,sourceRevision:metadata.hashes.graph};
-            return {status:'ok',record:item,evidence:{...observed,entity:item.id,title:'Wikidata5M entity index',
+            return {record:item,evidence:{...observed,entity:item.id,title:'Wikidata5M entity index',
                 source:'Wikidata5M',url:metadata.publisher,entityUrl:item.url}};
+        }
+        function inspectEntityAliases(entity,{signal,limit=8}={}) {
+            signal?.throwIfAborted();
+            if(!aliasInput(entity)||!Number.isSafeInteger(limit)||limit<2||limit>16)return {status:'invalid'};
+            const ids=resolve('Q',entity,limit+1);
+            const candidates=ids.slice(0,limit).map(id=>{
+                signal?.throwIfAborted();
+                return entityEvidence(entity,id);
+            });
+            return {status:'ok',candidates,truncated:ids.length>limit};
         }
         function lookup({entity,attribute,direction='forward',limit=16}={}, {signal,selection}={}) {
             if(selection!==undefined&&(!selection||selection.graph!==metadata.hashes.graph||selection.aliases!==metadata.hashes.aliases))
@@ -99,7 +112,7 @@ export function openGraphStore(path,{expectedGraph,expectedAliases}={}) {
             return {status:complete?'ok':'partial',complete,entity:record('Q',id),relation:record('P',pid),
                 attribute:'P'+pid,schemaSlot:'P'+pid,direction,values,citations};
         }
-        return Object.freeze({lookup,resolveEntity,snapshot:Object.freeze(metadata),close:()=>db.close()});
+        return Object.freeze({lookup,resolveEntity,inspectEntityAliases,snapshot:Object.freeze(metadata),close:()=>db.close()});
     } catch(error) {
         db.close();
         throw error;

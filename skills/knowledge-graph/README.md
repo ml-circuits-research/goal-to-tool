@@ -129,3 +129,26 @@ earlier evidence without asserting a terminal answer. Ask a new complete
 question to narrow the selection. A standalone ID only continues a pending
 single-property clarification. The nested strategy is opt-in and does not
 alter the normal graph setting when disabled.
+
+The optional Node strategy also installs a declared investigation for a blocked
+entity identity. It preserves the requested name and source and lets the
+existing planner acquire a bounded candidate inspection. The graph reports
+exact indexed alias matches and any complete source descriptions available on the relation named by
+`alias-investigation.sop`. Alias and description citations
+describe the candidates. They do not resolve the intended entity or establish
+the requested property. The source marks truncated candidate lists.
+
+The general `investigation.spec` declaration pairs a blocked fact pattern and
+its unresolved role with a distinct typed discovery fact. A declaration must
+retain its grounded scope. The executive considers it after the ordinary
+search returns complete but blocked and only executes a read or pure plan
+within the existing permission and budget checks. Actual observations may
+guide a later independent verification plan. Candidate receipts alone cannot
+satisfy the original fact pattern. The assessment records the blocked
+obligation, discovery goal, selected proof and estimated cost.
+
+Blocker diagnostics describe the current catalog and explored branches. A
+missing-compatible-capability result means this catalog supplied no matching
+effect for that obligation. Other catalogs may have a provider. A scoped miss
+records an attempted read that did not establish the requested information.
+It does not establish absence across sources.

@@ -16,6 +16,8 @@
 @diagnostics_schema_diagnostic_issue_provider slot schema=$diagnostics_schema_diagnostic_issue name="provider" kind="string" required=false order=7
 @diagnostics_schema_diagnostic_issue_parameter slot schema=$diagnostics_schema_diagnostic_issue name="parameter" kind="string" required=false order=8
 @diagnostics_schema_diagnostic_issue_pattern slot schema=$diagnostics_schema_diagnostic_issue name="pattern" kind="ref" required=false order=9
+@diagnostics_schema_diagnostic_issue_category slot schema=$diagnostics_schema_diagnostic_issue name="category" kind="string" required=false order=10
+@diagnostics_schema_diagnostic_issue_operation slot schema=$diagnostics_schema_diagnostic_issue name="operation" kind="string" required=false order=11
 @diagnostics_schema_diagnostic_achievement schema name="diagnostic.achievement" closed=true
 @diagnostics_schema_diagnostic_achievement_source slot schema=$diagnostics_schema_diagnostic_achievement name="source" kind="string" required=true order=1
 @diagnostics_schema_diagnostic_achievement_state slot schema=$diagnostics_schema_diagnostic_achievement name="state" kind="string" required=true order=2

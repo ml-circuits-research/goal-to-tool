@@ -161,3 +161,33 @@ test('changed observations determine subsequent parameters, finite revisits reus
     assert.notEqual(stale.status,'solved');
     assert.equal(sources(stale).length,0);
 });
+
+test('alias inspection follows the description relation declared by the installed SOP',
+    {skip:!path},async t=>{
+    const store=openGraphStore(path);
+    t.after(()=>store.close());
+    const source=await readFile(new URL('alias-investigation.sop',import.meta.url),'utf8');
+    const request=graphRelationalRequest({entity:'Hamlet',fields:['P50','P27']});
+    const observe=async investigationText=>{
+        const strategy=createGraphRelationalStrategy(declarations,{investigationText});
+        const built=buildToolCatalog(strategy.tools);
+        const session=createThinkingSession({definitions:strategy.tools,
+            compiled:{...built,catalogText:built.catalogText+strategy.catalogText},context:{graphStore:store}});
+        const response=await session.submitText(request);
+        assert.equal(response.status,'blocked',response.cnlText);
+        const discovery=response.result.assessments.find(row=>row.investigation).investigation;
+        const receipt=response.result.facts.find(row=>row.concept==='source-entity-options');
+        const display=strategy.readResult(response,{catalog:session.registered.catalog});
+        const options=unboxData(receipt.inspection);
+        assert.deepEqual(options.candidates.map(row=>row.id),['Q41567','Q3333989']);
+        assert.match(display.presentation,/Q41567.*Q3333989/u);
+        return {discovery,receipt,display};
+    };
+    for(const relation of ['P31','P50']){
+        const {discovery,receipt,display}=await observe(source.replace('descriptionField="P31"','descriptionField="'+relation+'"'));
+        assert.equal(discovery.demand.descriptionField,relation);
+        assert.equal(receipt.descriptionField,relation);
+        assert.ok(display.citations.some(row=>row.subject==='Q41567'&&row.predicate===relation&&row.candidateEvidence));
+        assert.ok(display.citations.every(row=>!row.predicate||row.predicate===relation));
+    }
+});
