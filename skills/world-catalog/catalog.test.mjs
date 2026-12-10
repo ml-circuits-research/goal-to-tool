@@ -155,3 +155,27 @@ test('a clarification narrows the original name and property and verifies the se
     assert.equal(exact.status,'ok');
     assert.equal(exact.attribute,'count');
 });
+
+test('an aborted reader releases its shard without cancelling another consumer', async () => {
+    const release = Promise.withResolvers();
+    const started = Promise.withResolvers();
+    let physicalLoads = 0;
+    const catalog = await openWorldCatalog({loadShard: async (path, {signal}) => {
+        if (path.startsWith('names-')) {
+            physicalLoads++;
+            started.resolve(signal);
+            await release.promise;
+        }
+        return data(path);
+    }});
+    const controller = new AbortController();
+    const first = catalog.find('wolf', {signal: controller.signal});
+    const physicalSignal = await started.promise;
+    const second = catalog.find('wolf');
+    controller.abort();
+    await assert.rejects(first, {name: 'AbortError'});
+    assert.equal(physicalSignal.aborted, false);
+    release.resolve();
+    assert.equal((await second).status, 'ok');
+    assert.equal(physicalLoads, 1);
+});
