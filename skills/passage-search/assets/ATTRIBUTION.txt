@@ -1,0 +1,9 @@
+Simple English Wikipedia contributors.
+Adaptation: article lead excerpts, truncated and whitespace-normalized.
+Each returned excerpt includes its source article and contributor history URLs.
+Source: https://huggingface.co/datasets/wikimedia/wikipedia/tree/3e1f92c331f318af862b87e2319ed5dc26d80f5d/20231101.simple
+Snapshot: 20231101.simple
+License: Creative Commons Attribution-ShareAlike 3.0 International
+https://creativecommons.org/licenses/by-sa/3.0/
+Wikimedia reuse terms:
+https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use#7._Licensing_of_Content
