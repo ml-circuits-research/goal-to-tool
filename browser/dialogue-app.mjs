@@ -10,12 +10,12 @@ const twoFiles = oneFile + '@draft semantic-goal.info concept="file" name="draft
 const correction = '@replace semantic-goal.correction concept="replace" theme=$updated\n@updated semantic-goal.info concept="file" name="notes" theme="notes.txt" topic=$updated_content\n@updated_content semantic-goal.attachment concept="text" text="now there are four"\n';
 const countRequest = '@task semantic-goal.task concept="count-words" agent=assistant theme="notes.txt"\n';
 const presets = new Map([
-  ['ambiguous', { label: 'Referință ambiguă · alege documentul', context: twoFiles, request: '@task semantic-goal.task concept="count-words" agent=assistant theme=$file\n@file semantic-goal.query concept="file" theme=asked\n', help: 'Trimite cererea. Două documente corespund query-ului; motorul propune circuite distincte și cere alegerea în CNL. Niciun tool nu este apelat înainte de alegere.' }],
-  ['typo', { label: 'Nume apropiat · confirmă reinterpretarea', context: oneFile, request: countRequest.replace('count-words', 'count-wrods'), help: 'Trimite cererea cu count-wrods. Motorul propune count-words, afișează circuitul și așteaptă confirmarea. Poți răspunde Choose 1.' }],
-  ['correction', { label: 'Corecție de context · numără din nou', context: oneFile, request: countRequest, help: '1. Trimite cererea: rezultatul este 3 cuvinte. 2. Pregătește corecția notes.txt și adaugă numai contextul. 3. Trimite aceeași cerere: rezultatul este 4. Istoricul rămâne vizibil.' }],
-  ['alias', { label: 'Echivalență declarată · aplicare automată', context: oneFile + '@mode semantic-goal.preference concept="interpretation" property="mode" theme="auto-equivalent"\n', request: countRequest.replace('count-words', 'word-count'), help: 'Autorul domeniului declară word-count echivalent cu count-words. Preferința auto-equivalent permite această schimbare automat; o simplă greșeală de scriere tot cere confirmare.' }],
-  ['lookup', { label: 'Informație externă · caută înainte de a întreba', context: '', request: '@task semantic-goal.task concept="count-words" agent=assistant theme=$file\n@file semantic-goal.query concept="file" name="archive" theme=asked\n', help: 'Documentul archive nu este în context. Un tool de căutare declarat îl poate aduce; motorul compune căutarea, numărarea și răspunsul.' }],
-  ['value', { label: 'Argument lipsă · răspunde în CNL', context: '', request: '@task semantic-goal.task concept="double" agent=assistant\n', help: 'Trimite cererea fără quantity. Motorul întreabă ce întreg să folosească. Răspunde Set quantity to 12. sau furnizează un circuit semantic-goal.answer.' }],
+  ['ambiguous', { label: 'Ambiguous reference · choose a document', context: twoFiles, request: '@task semantic-goal.task concept="count-words" agent=assistant theme=$file\n@file semantic-goal.query concept="file" theme=asked\n', help: 'Submit the request. Two documents match the query. The engine proposes a circuit for each and asks you to choose in controlled natural language before calling a tool.' }],
+  ['typo', { label: 'Similar name · confirm the interpretation', context: oneFile, request: countRequest.replace('count-words', 'count-wrods'), help: 'Submit the request with count-wrods. The engine suggests count-words, shows the circuit and waits for confirmation. You can reply with “Choose 1.”' }],
+  ['correction', { label: 'Context correction · count again', context: oneFile, request: countRequest, help: '1. Submit the request to count 3 words. 2. Prepare the notes.txt correction and add only the context. 3. Submit the same request to count 4 words. The previous turns remain visible.' }],
+  ['alias', { label: 'Declared equivalence · apply automatically', context: oneFile + '@mode semantic-goal.preference concept="interpretation" property="mode" theme="auto-equivalent"\n', request: countRequest.replace('count-words', 'word-count'), help: 'The domain declares word-count equivalent to count-words. The auto-equivalent preference applies that substitution automatically. A misspelling still requires confirmation.' }],
+  ['lookup', { label: 'External information · search before asking', context: '', request: '@task semantic-goal.task concept="count-words" agent=assistant theme=$file\n@file semantic-goal.query concept="file" name="archive" theme=asked\n', help: 'The archive document is missing from the context. A declared search tool can retrieve it. The engine combines search, word counting and a reply.' }],
+  ['value', { label: 'Missing argument · answer in controlled natural language', context: '', request: '@task semantic-goal.task concept="double" agent=assistant\n', help: 'Submit the request without quantity. The engine asks which integer to use. Reply with “Set quantity to 12.” or provide a semantic-goal.answer circuit.' }],
 ]);
 let catalogText, interpretationText, catalog, fixture, session, busy = false;
 
@@ -41,17 +41,17 @@ function setBusy(value) {
 const choiceButtons = [];
 function renderContext() {
   const context = session.context;
-  elements.memory.textContent = context.domainContextText || 'Nu există încă fapte în memorie.';
-  elements.preferences.textContent = context.contextText || 'Nu există preferințe persistente explicite.';
+  elements.memory.textContent = context.domainContextText || 'Memory contains no facts yet.';
+  elements.preferences.textContent = context.contextText || 'No persistent preferences are set.';
   const rows = session.history;
-  elements.stats.textContent = `Cereri în istoric: ${rows.length} · Apeluri efective: ${fixture.calls.length} · Revizie context: ${session.revision}`;
+  elements.stats.textContent = `Requests in history ${rows.length} · Calls made ${fixture.calls.length} · Context revision ${session.revision}`;
   elements.history.replaceChildren();
-  if (!rows.length) elements.history.append(node('p', 'Conversația nu are încă cereri.', 'empty'));
+  if (!rows.length) elements.history.append(node('p', 'The conversation has no requests yet.', 'empty'));
   for (const row of rows) {
     const article = node('article', undefined, 'history-turn');
-    article.append(node('h3', `Cererea ${row.order} · ${row.status}`), node('p', `${row.steps} apeluri · ${row.detail || 'Datele cererii și dovezile sunt păstrate mai jos.'}`, 'hint'));
-    article.append(detail('Cererea originală', row.original), detail('Cererea efectivă', row.effective));
-    if (row.observations.length) article.append(detail('Observații', row.observations.map(observation => '# ' + observation.tool + ' · ' + observation.operation + ' · ' + (observation.accepted ? 'accepted' : 'not accepted') + '\n' + observation.text).join('\n')));
+    article.append(node('h3', `Request ${row.order} · ${row.status}`), node('p', `${row.steps} calls · ${row.detail || 'Request details and evidence appear below.'}`, 'hint'));
+    article.append(detail('Original request', row.original), detail('Effective request', row.effective));
+    if (row.observations.length) article.append(detail('Observations', row.observations.map(observation => '# ' + observation.tool + ' · ' + observation.operation + ' · ' + (observation.accepted ? 'accepted' : 'not accepted') + '\n' + observation.text).join('\n')));
     elements.history.append(article);
   }
   elements.calls.replaceChildren();
@@ -69,7 +69,7 @@ function renderQuestion(question) {
     const button = node('button', `Choose ${choice.number}.`);
     button.addEventListener('click', () => choose(choice.number, question.id));
     choiceButtons.push(button);
-    card.append(button, node('span', choice.equivalent ? 'Echivalență declarată' : 'Necesită confirmare', 'badge'), node('p', choice.cnl), detail('Circuitul propus', choice.circuit));
+    card.append(button, node('span', choice.equivalent ? 'Declared equivalence' : 'Confirmation required', 'badge'), node('p', choice.cnl), detail('Proposed circuit', choice.circuit));
     elements.choices.append(card);
   }
   elements.reply.placeholder = question.kind === 'value' ? `Set ${question.role} to 12.` : 'Choose 1.';
@@ -106,7 +106,7 @@ function newSession() {
   session = createDialogue({ catalogText, interpretationText, invoke: fixture.invoke });
   for (const id of ['cnl','answer','original','effective','diagnostics','interpretations','facts','plans','observations','progress','snapshot-text']) elements[id].textContent = '';
   elements.reply.value = '';
-  elements.status.textContent = 'Conversație nouă. Intrările sunt gata de trimis.';
+  elements.status.textContent = 'New conversation. The inputs are ready to submit.';
   elements.status.dataset.state = 'ready';
   renderQuestion(null); renderContext();
 }
@@ -132,7 +132,7 @@ async function remember() {
     const result = session.remember({ contextText: elements.context.value });
     elements.context.value = '';
     renderContext();
-    elements.status.textContent = session.pendingQuestion ? 'Context actualizat. Confirmarea va reevalua întrebarea.' : 'Context actualizat. Poți trimite următoarea cerere.';
+    elements.status.textContent = session.pendingQuestion ? 'Context updated. The engine will reevaluate the question when you confirm.' : 'Context updated. You can submit the next request.';
     elements.status.dataset.state = 'ready';
     return result;
   });
@@ -159,7 +159,7 @@ elements.preset.addEventListener('change', loadPreset);
 elements.reset.addEventListener('click', () => {
   if (busy) return;
   newSession(); elements.request.value = ''; elements.context.value = '';
-  elements['preset-help'].textContent = 'Conversație goală. Poți introduce context și cereri semantic-goal pentru toolurile din acest catalog.';
+  elements['preset-help'].textContent = 'Start by entering context or a semantic-goal request for the tools in this catalog.';
 });
 elements.submit.addEventListener('click', submit);
 elements.remember.addEventListener('click', remember);
@@ -173,7 +173,7 @@ elements.snapshot.addEventListener('click', () => {
 try {
   [catalogText, interpretationText] = await Promise.all(['catalog.sop','interpretation.sop'].map(async name => {
     const result = await fetch(new URL('../examples/dialogue/' + name, import.meta.url));
-    if (!result.ok) throw Error('Nu pot încărca ' + name + '. Pornește node scripts/serve.mjs și deschide /browser/dialogue.html.');
+    if (!result.ok) throw Error('Could not load ' + name + '. Run node scripts/serve.mjs and open /browser/dialogue.html.');
     return result.text();
   }));
   catalog = loadCatalog(catalogText);

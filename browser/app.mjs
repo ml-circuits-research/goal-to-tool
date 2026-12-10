@@ -9,19 +9,19 @@ import {isVar,isRef,isData,data} from '../lib/terms.mjs';
 
 const $=id=>document.getElementById(id);
 const ui={scenario:$('scenario'),run:$('run'),request:$('request'),context:$('context'),state:$('state'),stateLabel:$('state-label'),events:$('events'),status:$('status'),stats:$('stats'),trace:$('trace'),finalState:$('final-state'),belief:$('belief'),effects:$('effects'),iterations:$('iterations'),assessments:$('assessments'),progress:$('progress'),preferences:$('preferences')};
-const labels={solved:'Scop îndeplinit',blocked:'Nu există o continuare eligibilă',budget:'Buget epuizat',needs_input:'Este necesară dezambiguizarea',no_capability:'Nu există o capacitate declarată pentru cerere',invalid_observation:'Observație respinsă',needs_observation:'Efect neconfirmat; este necesară observarea',tool_stopped:'Oprire declarată de rezultatul toolului',invalid_input:'Intrare invalidă',invalid_plan:'Plan invalid',tool_error:'Eroare de tool',inconsistent_goal:'Condițiile scopului se contrazic',needs_model:'Este necesar un model al efectelor',needs_coverage:'Lipsește dovada exhaustivității',not_found:'Sursa complet verificată nu conține rezultatul',needs_store:'Este necesară o sursă externă configurată',needs_persistence:'Este necesar un jurnal durabil configurat',needs_checkpoint:'Lipsește checkpointul cerut',persistence_conflict:'Conflict cu execuția salvată',persistence_error:'Eroare de persistență',paused:'Execuție suspendată conform preferinței',invalid_knowledge:'Cunoaștere incompatibilă'};
-const states={supported:'Susținut de fapte',bound:'Valoare fixată pentru task',missing:'Lipsește',unbound:'Valori încă nelegate',unexamined:'Neevaluat',completed:'Încheiat',ambiguous:'Ambiguu'};
-const reasons={achieve_task:'Obținerea rezultatului cerut',resolve_query:'Rezolvarea unei valori necunoscute',reconcile:'Verificarea rezultatului unei operații anterioare',complete_query:'Închiderea căutării în sursa declarată',retrieve_query:'Recuperarea informației din sursa externă',resume_call:'Reluarea unei operații întrerupte'};
+const labels={solved:'Goal achieved',blocked:'No eligible continuation',budget:'Budget exhausted',needs_input:'Clarification required',no_capability:'No declared capability for this request',invalid_observation:'Observation rejected',needs_observation:'An observation is required to confirm the effect',tool_stopped:'Tool result stopped execution',invalid_input:'Invalid input',invalid_plan:'Invalid plan',tool_error:'Tool error',inconsistent_goal:'Goal conditions conflict',needs_model:'An effect model is required',needs_coverage:'Coverage evidence is missing',not_found:'The complete source search found no result',needs_store:'An external source must be configured',needs_persistence:'A durable log must be configured',needs_checkpoint:'The requested checkpoint is missing',persistence_conflict:'Conflict with the saved execution',persistence_error:'Persistence error',paused:'Execution paused according to preference',invalid_knowledge:'Incompatible knowledge'};
+const states={supported:'Supported by facts',bound:'Value bound to the task',missing:'Missing',unbound:'Values still unbound',unexamined:'Not evaluated',completed:'Complete',ambiguous:'Ambiguous'};
+const reasons={achieve_task:'Achieve the requested result',resolve_query:'Resolve an unknown value',reconcile:'Verify the result of an earlier operation',complete_query:'Complete the search of the declared source',retrieve_query:'Retrieve information from the external source',resume_call:'Resume an interrupted operation'};
 const ref=id=>({$ref:id});
 const filesystemWorld=snapshot=>serializeCircuit([...snapshot.directories.map((path,i)=>({id:ref('directory_'+i),type:'simulation.directory',path})),...snapshot.files.map((file,i)=>({id:ref('file_'+i),type:'simulation.file',...file}))]);
 const domains=[
- {id:'deployment',label:'Scopuri conjunctive și replanificare globală',catalog:'../examples/global/catalog.sop',manifest:'../examples/global/scenarios.sop',fixtures:'../examples/global/',create:createDeploymentSimulation,world:deploymentWorldCircuit,stateLabel:'Starea efectivă a API-ului și bazei de date',load:scenario=>Promise.all([scenario.request,'context.sop','state.sop',scenario.events].map(file=>read('../examples/global/'+file)))},
- {id:'knowledge',label:'Prospețime și căutare exhaustivă',catalog:'../examples/knowledge/catalog.sop',manifest:'../examples/knowledge/scenarios.sop',fixtures:'../examples/knowledge/',create:createKnowledgeSimulation,clock:()=>KNOWLEDGE_TIME,world:snapshot=>emitSemantic(snapshot.items.map((fact,index)=>({id:ref('item_'+index),type:'semantic-goal.info',...fact}))),stateLabel:'Conținutul efectiv al sursei de inventar',load:scenario=>Promise.all([scenario.request,'context.sop','state.sop',scenario.events].map(file=>read('../examples/knowledge/'+file))),timeHint:'Ceasul scenariului: 2026-12-09T06:00:00Z'},
- {id:'workspace',label:'Resurse API și eligibilitate',catalog:'../examples/workspace/catalog.sop',manifest:'../examples/workspace/scenarios.sop',fixtures:'../examples/workspace/',create:createWorkspaceSimulation,world:workspaceWorldCircuit,stateLabel:'Starea efectivă a resurselor și conturilor'},
- {id:'files',label:'Fișiere și comenzi',catalog:'../catalog/tools.sop',manifest:'../examples/scenarios.sop',fixtures:'../examples/',create:createSimulation,world:filesystemWorld,stateLabel:'Starea efectivă a fișierelor virtuale'},
+ {id:'deployment',label:'Conjunctive goals and global replanning',catalog:'../examples/global/catalog.sop',manifest:'../examples/global/scenarios.sop',fixtures:'../examples/global/',create:createDeploymentSimulation,world:deploymentWorldCircuit,stateLabel:'Current API and database state',load:scenario=>Promise.all([scenario.request,'context.sop','state.sop',scenario.events].map(file=>read('../examples/global/'+file)))},
+ {id:'knowledge',label:'Freshness and exhaustive search',catalog:'../examples/knowledge/catalog.sop',manifest:'../examples/knowledge/scenarios.sop',fixtures:'../examples/knowledge/',create:createKnowledgeSimulation,clock:()=>KNOWLEDGE_TIME,world:snapshot=>emitSemantic(snapshot.items.map((fact,index)=>({id:ref('item_'+index),type:'semantic-goal.info',...fact}))),stateLabel:'Current contents of the inventory source',load:scenario=>Promise.all([scenario.request,'context.sop','state.sop',scenario.events].map(file=>read('../examples/knowledge/'+file))),timeHint:'Scenario time 2026-12-09T06:00:00Z'},
+ {id:'workspace',label:'API resources and eligibility',catalog:'../examples/workspace/catalog.sop',manifest:'../examples/workspace/scenarios.sop',fixtures:'../examples/workspace/',create:createWorkspaceSimulation,world:workspaceWorldCircuit,stateLabel:'Current resource and account state'},
+ {id:'files',label:'Files and commands',catalog:'../catalog/tools.sop',manifest:'../examples/scenarios.sop',fixtures:'../examples/',create:createSimulation,world:filesystemWorld,stateLabel:'Current virtual filesystem state'},
 ];
 let cases=[],serial=0,loading=0;
-async function read(relative){const response=await fetch(new URL(relative,import.meta.url));if(!response.ok)throw Error('Nu pot încărca '+relative+' ('+response.status+')');return response.text();}
+async function read(relative){const response=await fetch(new URL(relative,import.meta.url));if(!response.ok)throw Error('Could not load '+relative+' ('+response.status+')');return response.text();}
 function status(text,state=''){ui.status.textContent=text;ui.status.dataset.state=state;}
 function clear(){for(const element of [ui.trace,ui.finalState,ui.belief,ui.effects,ui.stats,ui.progress,ui.preferences])element.textContent='';ui.iterations.replaceChildren();ui.assessments.replaceChildren();}
 function section(parent,title,text,open=false){const details=document.createElement('details'),summary=document.createElement('summary'),pre=document.createElement('pre');summary.textContent=title;pre.textContent=text;details.open=open;details.append(summary,pre);parent.append(details);}
@@ -38,87 +38,87 @@ function patternText(pattern,prefix='wanted'){
  };
  return serializeWire({id:ref(prefix),type:'agent.pattern',...Object.fromEntries(Object.entries(pattern).map(([key,value])=>[key,term(value)]))})+'\n'+emitSemantic(writer.wires);
 }
-function valueLabel(value){if(isData(value))return 'Valoare structurată — vezi SOP';if(isVar(value))return '?'+value.$var;if(isRef(value))return '$'+value.$ref;if(value===null)return 'null';return value===''?'Șir gol':String(value);}
+function valueLabel(value){if(isData(value))return 'Structured value. See SOP.';if(isVar(value))return '?'+value.$var;if(isRef(value))return '$'+value.$ref;if(value===null)return 'null';return value===''?'Empty string':String(value);}
 function proofTree(node,assessment,domain){
  const list=element('ul',undefined,'proof-tree'),item=element('li');
  const selected=node.kind==='tool'&&node.call===assessment.selectedCall;
  if(selected)item.className='selected';
  const provider=domain.providers.get(node.provider),name=provider?.name??node.provider;
- const label=node.kind==='fact'?'Fapt confirmat · '+node.fact:node.kind==='rule'?'Regulă · '+name:node.kind==='conjunction'?'Toate condițiile trebuie îndeplinite împreună':node.kind==='requirement'?'Condiție a scopului':'Tool · '+name;
+ const label=node.kind==='fact'?'Confirmed fact · '+node.fact:node.kind==='rule'?'Rule · '+name:node.kind==='conjunction'?'All conditions must be met together':node.kind==='requirement'?'Goal condition':'Tool · '+name;
  item.append(element('strong',label));
- if(selected)item.append(document.createTextNode(' '),badge('Selectat pentru apel','supported'));
+ if(selected)item.append(document.createTextNode(' '),badge('Selected for execution','supported'));
  const details=[];
- if(node.provider)details.push((node.kind==='tool'?'contract @':'regulă @')+node.provider);
- if(node.call)details.push('apel p'+assessment.iteration+'_'+node.call);
+ if(node.provider)details.push((node.kind==='tool'?'contract @':'rule @')+node.provider);
+ if(node.call)details.push('call p'+assessment.iteration+'_'+node.call);
  if(node.cost!==undefined)details.push('cost '+node.cost);
- if(node.policies?.length)details.push('politici '+node.policies.map(id=>'@'+id).join(', '));
+ if(node.policies?.length)details.push('policies '+node.policies.map(id=>'@'+id).join(', '));
  if(details.length)item.append(element('p',details.join(' · '),'hint'));
- if(node.wanted)section(item,node.kind==='requirement'?'Condiția cerută':node.kind==='conjunction'?'Prima condiție a conjuncției':'Faptul justificat de acest furnizor',patternText(node.wanted));
+ if(node.wanted)section(item,node.kind==='requirement'?'Requested condition':node.kind==='conjunction'?'First condition in the conjunction':'Fact supported by this provider',patternText(node.wanted));
  for(const child of node.children??[])item.append(proofTree(child,assessment,domain));
  list.append(item);return list;
 }
 function renderAssessments(result,domain){
  for(const assessment of result.assessments??[]){
   const objective=assessment.objective??{},article=element('article',undefined,'assessment');
-  article.append(element('h3','Evaluarea '+(assessment.iteration+1)+' · revizia cunoașterii '+assessment.beliefRevision));
+  article.append(element('h3','Assessment '+(assessment.iteration+1)+' · belief revision '+assessment.beliefRevision));
   const selection=result.plans.find(plan=>plan.iteration===assessment.iteration);
   const summary=element('p',undefined,'hint');
-  if(objective.ready)summary.append(badge('Scopul este susținut','supported'));
-  else if(assessment.status==='reconciling')summary.append(badge('Reconciliere'));
+  if(objective.ready)summary.append(badge('Goal supported','supported'));
+  else if(assessment.status==='reconciling')summary.append(badge('Reconciliation'));
   if(objective.reason)summary.append(document.createTextNode((reasons[objective.reason]??objective.reason)+'. '));
-  summary.append(document.createTextNode(selection?'Apel selectat: '+selection.selected+'.':'Fără apel selectat.'));article.append(summary);
+  summary.append(document.createTextNode(selection?'Selected call '+selection.selected+'.':'No call selected.'));article.append(summary);
   const traces=objective.trace??[];
   if(traces.length){
    const scroll=element('div',undefined,'table-scroll'),table=element('table'),head=element('thead'),header=element('tr'),body=element('tbody');
-   for(const name of ['Fir / obligație','Rol','Concept','Stare','Fapte suport'])header.append(element('th',name));head.append(header);table.append(head);
+   for(const name of ['Wire / obligation','Role','Concept','Status','Supporting facts'])header.append(element('th',name));head.append(header);table.append(head);
    for(const row of traces){
     const tr=element('tr'),identity=element('td'),role=element('td'),state=element('td');
     identity.append(element('code',(row.kind==='want'?'':'@')+row.source));
-    if(row.parent)identity.append(element('small','din @'+row.parent+(row.relation?' · '+row.relation:'')));
-    role.textContent=row.kind==='task'?(row.parent?'Subtask':'Task principal'):row.kind==='query'?'Query':'Rezultat cerut';
+    if(row.parent)identity.append(element('small','from @'+row.parent+(row.relation?' · '+row.relation:'')));
+    role.textContent=row.kind==='task'?(row.parent?'Subtask':'Root task'):row.kind==='query'?'Query':'Requested result';
     state.append(badge(states[row.state]??row.state,row.state));
-    if(row.candidates!==undefined)state.append(element('small',count(row.candidates,'valoare distinctă','valori distincte')));
-    if(Object.hasOwn(row,'value'))state.append(element('small','Valoare: '+valueLabel(row.value)));
+    if(row.candidates!==undefined)state.append(element('small',count(row.candidates,'distinct value','distinct values')));
+    if(Object.hasOwn(row,'value'))state.append(element('small','Value '+valueLabel(row.value)));
     tr.append(identity,role,element('td',row.concept),state,element('td',[...new Set(row.support??[])].join(', ')||'—'));body.append(tr);
    }
    table.append(body);scroll.append(table);article.append(scroll);
    const patterns=traces.filter(row=>row.pattern);
-   if(patterns.length)section(article,'Condițiile evaluate, în SOP Lang',patterns.map((row,index)=>'# '+row.source+' · '+(states[row.state]??row.state)+'\n'+patternText(row.pattern,'condition_'+(index+1))).join('\n'));
-  }else article.append(element('p',assessment.status==='reconciling'?'Bucla verifică efectul apelului anterior înainte de a continua taskul.':'Nu există obligații evaluate în această etapă.','hint'));
-  if(assessment.proof){article.append(element('h4','Dovada continuării alese'));article.append(proofTree(assessment.proof,assessment,domain));}
+   if(patterns.length)section(article,'Evaluated conditions in SOP Lang',patterns.map((row,index)=>'# '+row.source+' · '+(states[row.state]??row.state)+'\n'+patternText(row.pattern,'condition_'+(index+1))).join('\n'));
+  }else article.append(element('p',assessment.status==='reconciling'?'The loop checks the effect of the previous call before the task continues.':'This step evaluated no obligations.','hint'));
+  if(assessment.proof){article.append(element('h4','Proof of the selected continuation'));article.append(proofTree(assessment.proof,assessment,domain));}
   ui.assessments.append(article);
  }
- if(!result.assessments?.length)ui.assessments.append(element('p','Execuția s-a oprit înainte de evaluarea obligațiilor.','hint'));
+ if(!result.assessments?.length)ui.assessments.append(element('p','Execution stopped before evaluating any obligations.','hint'));
  ui.progress.textContent=result.progressText??'';
 }
 async function loadScenario(){
  const token=++loading,selected=cases.find(c=>c.key===ui.scenario.value);if(!selected)return;
- ui.run.disabled=true;clear();status('Se încarcă scenariul.');
+ ui.run.disabled=true;clear();status('Loading the scenario.');
  try{
   const [request,context,state,events]=await (selected.domain.load?selected.domain.load(selected):Promise.all(['request','context','state','events'].map(name=>read(selected.domain.fixtures+selected.folder+'/'+name+'.sop'))));
   if(token!==loading)return;ui.request.value=request;ui.context.value=context;ui.state.value=state;ui.events.value=events;ui.stateLabel.textContent=selected.domain.stateLabel;
-  status('Pregătit pentru execuție.');ui.stats.textContent=selected.domain.label+' · buget: '+selected.maxSteps+' apeluri · rezultatul datelor originale: '+selected.expected+'.'+(selected.domain.timeHint?' '+selected.domain.timeHint:'');ui.run.disabled=false;
+  status('Ready to run.');ui.stats.textContent=selected.domain.label+' · call budget '+selected.maxSteps+' · expected result for the original inputs '+selected.expected+'.'+(selected.domain.timeHint?' '+selected.domain.timeHint:'');ui.run.disabled=false;
  }catch(error){if(token===loading)status(error.message,'error');}
 }
 async function execute(){
  const selected=cases.find(c=>c.key===ui.scenario.value);if(!selected)return;
- ui.run.disabled=true;ui.scenario.disabled=true;clear();status('Bucla rulează.');
+ ui.run.disabled=true;ui.scenario.disabled=true;clear();status('The loop is running.');
  try{
   const domain=selected.domain,simulation=domain.create({stateText:ui.state.value,eventsText:ui.events.value}),executionId='browser_'+(++serial);
-  const result=await runAgent({catalogText:domain.catalogText,requestText:ui.request.value,contextText:ui.context.value,invoke:simulation.invoke,executionId,...(domain.clock?{clock:domain.clock}:{}),limits:{maxSteps:selected.maxSteps},onEvent:event=>{ui.trace.textContent+=serializeWire(event)+'\n';if(event.kind==='invoked')status('Apel '+event.operation+': '+event.tool);}});
+  const result=await runAgent({catalogText:domain.catalogText,requestText:ui.request.value,contextText:ui.context.value,invoke:simulation.invoke,executionId,...(domain.clock?{clock:domain.clock}:{}),limits:{maxSteps:selected.maxSteps},onEvent:event=>{ui.trace.textContent+=serializeWire(event)+'\n';if(event.kind==='invoked')status('Call '+event.operation+': '+event.tool);}});
   status((labels[result.status]??result.status)+(result.detail?' — '+result.detail:''),result.status==='solved'?'solved':['invalid_input','invalid_observation','invalid_plan','no_capability'].includes(result.status)?'error':'');
-  ui.stats.textContent=[count(result.steps,'apel','apeluri'),count(result.plans.length,'circuit','circuite'),count(result.observations.length,'observație','observații'),count(simulation.effects.length,'efect','efecte')+' în simulator',count(result.assessments.length,'evaluare','evaluări')].join(' · ');
-  ui.trace.textContent=result.traceText;ui.preferences.textContent=result.controlsText||'Nu există preferințe explicite; se aplică valorile implicite și limitele gazdei.';ui.belief.textContent=result.stateText;ui.finalState.textContent=domain.world(simulation.snapshot());
-  ui.effects.textContent=simulation.effects.length?simulation.effects.map((e,i)=>(i+1)+'. '+(e.handler??e.tool)+' · '+e.operation).join('\n'):'Niciun efect.';
+  ui.stats.textContent=[count(result.steps,'call','calls'),count(result.plans.length,'circuit','circuits'),count(result.observations.length,'observation','observations'),count(simulation.effects.length,'effect','effects')+' in the simulator',count(result.assessments.length,'assessment','assessments')].join(' · ');
+  ui.trace.textContent=result.traceText;ui.preferences.textContent=result.controlsText||'The host applies its default preferences and limits.';ui.belief.textContent=result.stateText;ui.finalState.textContent=domain.world(simulation.snapshot());
+  ui.effects.textContent=simulation.effects.length?simulation.effects.map((e,i)=>(i+1)+'. '+(e.handler??e.tool)+' · '+e.operation).join('\n'):'No effects.';
   renderAssessments(result,domain);
   for(const plan of result.plans){
-   const article=element('article',undefined,'iteration');article.append(element('h3','Iterația '+(plan.iteration+1)+' · apel selectat: '+plan.selected));
-   section(article,'Circuitul compilat',plan.text);
+   const article=element('article',undefined,'iteration');article.append(element('h3','Iteration '+(plan.iteration+1)+' · selected call '+plan.selected));
+   section(article,'Compiled circuit',plan.text);
    const call=result.calls.find(c=>c.iteration===plan.iteration),observation=call&&result.observations.find(o=>o.operation===call.operation);
-   if(call?.argv.length)section(article,'Argumentele comenzii, în ordine',call.argv.map((token,i)=>(i+1)+'. '+token).join('\n'));
-   section(article,'Rezultatul toolului în semantic-goal',observation?.text??'Apelul nu a furnizat un rezultat validat.');ui.iterations.append(article);
+   if(call?.argv.length)section(article,'Command arguments in order',call.argv.map((token,i)=>(i+1)+'. '+token).join('\n'));
+   section(article,'Tool result in semantic-goal',observation?.text??'The call returned no validated result.');ui.iterations.append(article);
   }
-  if(!result.plans.length)ui.iterations.append(element('p',result.status==='solved'?'Contextul satisface deja scopul. Nu a fost necesar niciun apel.':'Execuția s-a oprit înainte de primul apel.'));
+  if(!result.plans.length)ui.iterations.append(element('p',result.status==='solved'?'The context already satisfies the goal.':'Execution stopped before the first call.'));
   return result;
  }catch(error){status(error.message,'error');}
  finally{ui.run.disabled=false;ui.scenario.disabled=false;}
@@ -131,6 +131,6 @@ try{
   domain.cases=parseSop(manifest).wires.map(scenario=>({...scenario,domain,key:domain.id+':'+scenario.folder}));
  }));
  cases=domains.flatMap(domain=>domain.cases);ui.scenario.replaceChildren();
- for(const domain of domains){const group=document.createElement('optgroup');group.label=domain.label+' · '+domain.cases.length+' scenarii';for(const scenario of domain.cases){const option=element('option',scenario.folder.slice(0,2)+' · '+scenario.title);option.value=scenario.key;group.append(option);}ui.scenario.append(group);}
+ for(const domain of domains){const group=document.createElement('optgroup');group.label=domain.label+' · '+domain.cases.length+' scenarios';for(const scenario of domain.cases){const option=element('option',scenario.folder.slice(0,2)+' · '+scenario.title);option.value=scenario.key;group.append(option);}ui.scenario.append(group);}
  ui.scenario.value=cases[0].key;ui.scenario.disabled=false;await loadScenario();
 }catch(error){status(error.message,'error');}

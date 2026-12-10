@@ -1,87 +1,87 @@
 <!doctype html>
-<html lang="ro">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Dialog simbolic · SOP</title>
+  <title>Symbolic dialogue · SOP</title>
   <style>
     :root{font:16px/1.5 system-ui,sans-serif;color:#182f3f;background:#f2f6f8;color-scheme:light}*{box-sizing:border-box}body{max-width:1250px;margin:auto;padding:28px}header{margin-bottom:24px}h1{font-size:1.9rem;line-height:1.2;margin:8px 0 12px}h2{font-size:1.2rem;margin:0 0 12px}h3{font-size:1rem;margin:0 0 8px}p{max-width:900px}a{color:#195d79}.hint{color:#586d7b;font-size:.92rem}.panel{background:#fff;border:1px solid #d5e0e7;border-radius:12px;padding:20px;margin:18px 0}.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.toolbar .field{flex:1;min-width:230px}label{display:block;font-weight:650;margin-bottom:6px}button,select,input,textarea{font:inherit}button{border:0;border-radius:7px;padding:10px 15px;background:#195d79;color:#fff;cursor:pointer;font-weight:650}button.secondary{background:#e7eff4;color:#254c64}button:disabled,select:disabled{opacity:.55;cursor:wait}select,input{padding:9px 10px;border:1px solid #b5c7d1;border-radius:6px;background:#fff;max-width:100%}select{width:100%}textarea{width:100%;min-height:180px;display:block;padding:12px;border:1px solid #becfd9;border-radius:7px;background:#fbfdfe;font:13px/1.5 ui-monospace,monospace;resize:vertical}.editors{display:grid;grid-template-columns:1fr 1fr;gap:18px}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:470px;overflow:auto;background:#f3f7fa;padding:13px;border-radius:6px;font:12.5px/1.55 ui-monospace,monospace}details{border-top:1px solid #e0e8ed;padding:12px 0}summary{cursor:pointer;font-weight:650}.status{font-weight:650;margin:0 0 8px}.status[data-state="solved"]{color:#196842}.status[data-state="needs_input"]{color:#8c510a}.status[data-state="error"]{color:#a03535}.cnl{font-size:1.05rem;border-left:3px solid #82a9ba;padding-left:14px;white-space:pre-wrap}.answer{background:#eaf5ef;border-radius:7px;padding:13px;white-space:pre-wrap}.answer:empty{display:none}.choice{border:1px solid #d8e3e9;border-radius:8px;padding:13px;margin:12px 0}.choice button{margin-bottom:8px}.choice p{margin:5px 0}.choice details{padding-bottom:0}.reply{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin-top:15px}.reply .field{flex:1;min-width:230px}.reply textarea{min-height:74px}.badge{font-size:.84rem;background:#e9f0f4;color:#456375;border-radius:20px;padding:3px 9px;display:inline-block;margin-left:6px}.empty{color:#5a7180}ol.calls{padding-left:24px}ol.calls li{margin:7px 0}.history-turn{margin-top:12px;border:1px solid #dbe5eb;border-radius:8px;padding:14px}.history-turn p{margin:4px 0 8px}#question-panel[hidden]{display:none}.history-turn pre{max-height:240px}.footnote{font-size:.9rem;color:#5b7180}@media(max-width:760px){body{padding:16px}.editors{grid-template-columns:1fr}.panel{padding:16px}.toolbar button,.reply button{width:100%}h1{font-size:1.5rem}.toolbar .field{min-width:100%}.cnl{font-size:1rem}}
   </style>
 </head>
 <body>
   <header>
-    <a href="./index.html">Demo-ul scenariilor</a> · <a href="../docs/README.md">Documentație</a>
-    <h1>Dialog simbolic cu memorie și clarificări</h1>
-    <p>Trimite circuite <strong>semantic-goal</strong>, păstrează contextul între cereri și inspectează reinterpretările propuse. Motorul și calculele rulează în browser, fără LLM. Documentele și copiile lor sunt simulate în memorie.</p>
+    <a href="./index.html">Scenario demo</a> · <a href="../docs/README.md">Documentation</a>
+    <h1>Symbolic dialogue with memory and clarification</h1>
+    <p>Submit <strong>semantic-goal</strong> circuits, keep context between requests and inspect proposed interpretations. The engine and calculations run locally in the browser. Documents and copies are simulated in memory.</p>
   </header>
 
   <section class="panel">
     <div class="toolbar">
-      <div class="field"><label for="preset">Exemplu</label><select id="preset" disabled></select></div>
-      <button id="load" class="secondary" disabled>Încarcă exemplul · sesiune nouă</button>
-      <button id="reset" class="secondary" disabled>Conversație goală</button>
+      <div class="field"><label for="preset">Example</label><select id="preset" disabled></select></div>
+      <button id="load" class="secondary" disabled>Load example in a new session</button>
+      <button id="reset" class="secondary" disabled>Start an empty conversation</button>
     </div>
     <p id="preset-help" class="hint"></p>
   </section>
 
   <section class="panel">
-    <h2>Cerere și context nou</h2>
+    <h2>Request and new context</h2>
     <div class="editors">
-      <div><label for="request">Cererea curentă</label><textarea id="request" spellcheck="false"></textarea></div>
-      <div><label for="context">Informație sau corecție de adăugat în conversație</label><textarea id="context" spellcheck="false"></textarea></div>
+      <div><label for="request">Current request</label><textarea id="request" spellcheck="false"></textarea></div>
+      <div><label for="context">Information or correction to add to the conversation</label><textarea id="context" spellcheck="false"></textarea></div>
     </div>
-    <p class="hint">Contextul din editor se trimite o singură dată și apoi editorul se golește. Memoria confirmată rămâne vizibilă mai jos. O cerere nouă nu execută din nou taskurile istorice.</p>
+    <p class="hint">Submitting the editor context clears the editor. Confirmed memory remains visible below. Each request starts a new execution with the current context.</p>
     <div class="toolbar">
-      <button id="submit" disabled>Trimite cererea</button>
-      <button id="remember" class="secondary" disabled>Adaugă numai contextul</button>
-      <button id="prepare-correction" class="secondary" disabled>Pregătește corecția notes.txt</button>
+      <button id="submit" disabled>Submit request</button>
+      <button id="remember" class="secondary" disabled>Add context only</button>
+      <button id="prepare-correction" class="secondary" disabled>Prepare the notes.txt correction</button>
     </div>
   </section>
 
   <section class="panel" aria-live="polite">
-    <h2>Răspuns</h2>
-    <p id="status" class="status">Se încarcă motorul și catalogul.</p>
+    <h2>Response</h2>
+    <p id="status" class="status">Loading the engine and catalog.</p>
     <p id="stats" class="hint"></p>
     <p id="cnl" class="cnl"></p>
     <p id="answer" class="answer"></p>
     <div id="question-panel" hidden>
-      <h3 id="question-title">Clarificare în CNL engleză</h3>
+      <h3 id="question-title">Clarification in controlled English</h3>
       <p id="question" class="cnl"></p>
       <div id="choices"></div>
       <div class="reply">
-        <div class="field"><label for="reply">Răspuns CNL sau semantic-goal.answer</label><textarea id="reply" spellcheck="false" placeholder="Choose 1."></textarea></div>
-        <button id="send-reply" disabled>Trimite clarificarea</button>
+        <div class="field"><label for="reply">Controlled-English reply or semantic-goal.answer</label><textarea id="reply" spellcheck="false" placeholder="Choose 1."></textarea></div>
+        <button id="send-reply" disabled>Submit clarification</button>
       </div>
-      <p class="hint">CNL acceptă formele afișate: <code>Choose 1.</code> sau <code>Set quantity to 12.</code>. Butoanele aleg exact circuitul afișat. Dacă schimbi contextul între timp, întrebarea este reevaluată.</p>
+      <p class="hint">Use a controlled-English reply such as <code>Choose 1.</code> or <code>Set quantity to 12.</code>. Each choice button submits the displayed circuit. If the context changes, the engine reevaluates the question.</p>
     </div>
     <div class="editors">
-      <details open><summary>Circuitul original al cererii</summary><pre id="original"></pre></details>
-      <details open><summary>Circuitul efectiv după confirmare</summary><pre id="effective"></pre></details>
+      <details open><summary>Original request circuit</summary><pre id="original"></pre></details>
+      <details open><summary>Effective circuit after confirmation</summary><pre id="effective"></pre></details>
     </div>
-    <details><summary>Diagnosticul și reinterpretările în SOP</summary><pre id="diagnostics"></pre><pre id="interpretations"></pre></details>
-    <details><summary>Faptele rezultatului curent</summary><pre id="facts"></pre></details>
+    <details><summary>Diagnostics and reinterpretations in SOP</summary><pre id="diagnostics"></pre><pre id="interpretations"></pre></details>
+    <details><summary>Facts from the current result</summary><pre id="facts"></pre></details>
   </section>
 
   <section class="panel">
-    <h2>Ce s-a executat efectiv</h2>
+    <h2>Calls made</h2>
     <ol id="calls" class="calls"></ol>
-    <p id="calls-empty" class="empty">Niciun tool nu a fost apelat.</p>
-    <details open><summary>Circuitele de apel ale ultimei execuții</summary><pre id="plans"></pre></details>
-    <details><summary>Observațiile ultimei execuții</summary><pre id="observations"></pre></details>
-    <details><summary>Progresul ultimei execuții</summary><pre id="progress"></pre></details>
+    <p id="calls-empty" class="empty">No tools called.</p>
+    <details open><summary>Call circuits from the last execution</summary><pre id="plans"></pre></details>
+    <details><summary>Observations from the last execution</summary><pre id="observations"></pre></details>
+    <details><summary>Progress from the last execution</summary><pre id="progress"></pre></details>
   </section>
 
   <section class="panel">
-    <h2>Contextul și istoricul conversației</h2>
-    <p class="hint">Memoria canonică conține fapte curente și preferințe persistente. Istoricul păstrează cererile originale, cererile efective și observațiile; un task anterior nu devine automat o obligație nouă.</p>
+    <h2>Conversation context and history</h2>
+    <p class="hint">Canonical memory contains current facts and persistent preferences. History preserves original requests, effective requests and observations. Each new obligation comes from the current request.</p>
     <div class="editors">
-      <details open><summary>Fapte curente în SOP</summary><pre id="memory"></pre></details>
-      <details open><summary>Preferințe persistente</summary><pre id="preferences"></pre></details>
+      <details open><summary>Current facts in SOP</summary><pre id="memory"></pre></details>
+      <details open><summary>Persistent preferences</summary><pre id="preferences"></pre></details>
     </div>
     <div id="history"></div>
-    <details><summary>Snapshot SOP al conversației</summary><button id="snapshot" class="secondary" disabled>Afișează snapshotul curent</button><pre id="snapshot-text"></pre></details>
+    <details><summary>Conversation snapshot in SOP</summary><button id="snapshot" class="secondary" disabled>Show current snapshot</button><pre id="snapshot-text"></pre></details>
   </section>
-  <p class="footnote">Pagina păstrează conversația în memoria tabului. Un reload pornește altă sesiune. Cererile, contextul și corecțiile pot fi editate; exemplele doar pregătesc datele de intrare.</p>
+  <p class="footnote">The conversation stays in the tab’s memory. Reload the page to start a new session. You can edit the requests, context and corrections supplied by the examples.</p>
   <script type="module" src="./dialogue-app.mjs"></script>
 </body>
 </html>

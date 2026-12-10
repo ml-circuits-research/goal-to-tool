@@ -34,7 +34,7 @@ test('browser module executes every selectable scenario and renders global proof
    if(option.value==='deployment:01_global'){
     assert.deepEqual(result.calls.map(call=>call.tool),['database.migrate','service.start']);
     assert.match(elements.get('preferences').textContent,/semantic-goal.preference/);
-    const strings=flatten(elements.get('assessments')).map(node=>node.textContent).join('\n');assert.match(strings,/Toate condițiile trebuie îndeplinite împreună/);assert.doesNotMatch(strings,/Tool · undefined/);
+    const strings=flatten(elements.get('assessments')).map(node=>node.textContent).join('\n');assert.match(strings,/All conditions must be met together/);assert.doesNotMatch(strings,/Tool · undefined/);
    }
   }
   select.value='deployment:01_global';await select.listeners.get('change')();
