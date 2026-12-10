@@ -32,9 +32,11 @@
 @list_turns_theme skill.match skill=$list_turns path="theme.concept" value="turn"
 
 @summarize_history skill.spec name="summarize-history" action="summarize" action="recap" tool="history.summarize"
+@summarize_history_limit skill.argument skill=$summarize_history parameter="limit" value=1000
 @summarize_history_theme skill.match skill=$summarize_history path="theme.concept" value="history"
 
 @summarize_conversation skill.spec name="summarize-conversation" action="summarize" action="recap" tool="history.summarize"
+@summarize_conversation_limit skill.argument skill=$summarize_conversation parameter="limit" value=1000
 @summarize_conversation_theme skill.match skill=$summarize_conversation path="theme.concept" value="conversation"
 
 @occurrence skill.spec name="find-facts-about" action="find" action="search" tool="memory.find-facts"

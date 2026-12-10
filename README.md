@@ -28,3 +28,9 @@ const session = createThinkingSession({ compiled, runOptions: { knowledgeStore }
 - The package loaders accept the upstream-compatible catalog and knowledge profiles. See [SOP interchange](docs/reference/interchange.md) for validation and conversion.
 
 For SQLite capability discovery, load `conversation-tools.zip` and `conversation-knowledge.zip` using the same loaders. Import `defaultTools` and `knowledgeTools` from the tools module, combine them in `definitions`, and pass `definitions` to the grounder and session. The resulting `knowledge.list-capabilities` tool reads actual rows from the supplied knowledge store and accepts exact family or name filters.
+
+Load `conversationToolDefinitions` from the tools module for the extended tool bundle. Pass `createThinkingSession` a `historySource` callback to summarize visible turns even when no engine task was accepted. Each completed row needs a positive increasing `order` and a `status`. It may include visible `text`, validated semantic-goal `original` or `effective` circuits, and a unique `engineTurn` pointing to the internal archive. Only the internal archive supplies observations and clarification exchanges. The callback is read once per execution turn. Keep host history in host storage when restoring a session.
+
+`loadIntuitionZip` from the runtime module loads the model in `intuition-relevance-v3.zip`. Pass it as `intuitionModel` to select this ranker explicitly. The model archive includes the training record and comparison. Review the [scope and measured results](docs/intuition/experiment-v3.md).
+
+Run `npm run build && npm run smoke` to exercise the built bundles with Node SQLite and Chromium WebAssembly SQLite. Set `BROWSER_BIN` to use another Chromium executable, or pass `-- --node-only` to run the Node leg.

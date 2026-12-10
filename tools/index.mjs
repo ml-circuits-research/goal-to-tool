@@ -4,3 +4,7 @@ export { loadToolZip } from './tool-zip.mjs';
 export { createSkillGrounder, skillSchemas } from './skill-grounder.mjs';
 export { knowledgeTools } from './knowledge-tools.mjs';
 export { createArithmeticGrounder } from '../skills/arithmetic/index.mjs';
+export { createDialogueGrounder } from '../skills/dialogue/index.mjs';
+export { readFactualQuery, answerFactualQuery, factualTools } from '../skills/factual/index.mjs';
+export { createClaimMemory, createClaimGrounder, claimTools } from '../skills/claims/index.mjs';
+export { conversationToolDefinitions } from './conversation-tools.mjs';

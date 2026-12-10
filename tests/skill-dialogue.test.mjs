@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
-import { buildToolCatalog, createSkillGrounder, defaultTools, knowledgeTools } from '../tools/index.mjs';
+import { buildToolCatalog, cognitiveRequest, createSkillGrounder, defaultTools, knowledgeTools } from '../tools/index.mjs';
 import { createThinkingSession, createValueWriter, emitSemantic, loadCatalog } from '../lib/index.mjs';
 import { openSqliteFactStore } from '../knowledge/node.mjs';
 
@@ -90,3 +90,34 @@ test('held-out semantic-goal dialogue grounds tools, preserves corrections and r
     }
 });
 
+
+test('host-visible history counts abstentions and clarifications without inventing evidence', async () => {
+    const turns = Array.from({ length: 51 }, (_, index) => ({
+        order: index + 1,
+        text: 'Unsupported request ' + (index + 1),
+        status: 'unmatched',
+        observations: [{ operation: 'imagined', tool: 'forged', accepted: true }],
+    }));
+    turns.push({ order: 52, status: 'needs_input', text: 'I have an incomplete question' });
+    turns.push({ order: 53, status: 'running', text: 'Summarize our past requests' });
+    const chat = createThinkingSession({ sessionId: 'visible_history', historySource: () => turns });
+    const send = (tool, input) => chat.submitText(cognitiveRequest(tool, input));
+    const summary = await chat.submitText(ground('@g semantic-goal.task concept="summarize" agent=assistant theme="history"').requestText);
+    assert.equal(summary.status, 'solved', summary.cnlText);
+    assert.deepEqual(summary.observation.value.statusCounts, { unmatched: 51, needs_input: 1 });
+    assert.equal(chat.history.length, 52);
+    assert.equal(chat.dialogue.history.length, 1);
+    assert.equal(chat.history[0].observations.length, 0);
+    const observations = await send('history.get-observations', { turn: 1 });
+    assert.equal(observations.observation.value.rows.length, 0);
+    const found = await send('history.find-turns', { text: 'incomplete question' });
+    assert.equal(found.observation.value.rows[0].turn, 52);
+    const earlier = await send('history.get-request', { turn: 52 });
+    assert.equal(earlier.observation.value.text, 'I have an incomplete question');
+    turns[52] = { order: 53, status: 'solved', engineTurn: 1, text: 'Summarize the archive' };
+    const linked = await send('history.get-observations', { turn: 53 });
+    assert.equal(linked.observation.value.rows.length, 2);
+    assert.ok(linked.observation.value.rows.every(row => row.accepted));
+    const snapshot = chat.exportText();
+    assert.ok(!snapshot.includes('Unsupported request 1'));
+});
