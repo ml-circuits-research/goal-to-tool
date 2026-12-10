@@ -94,7 +94,8 @@ test('a sourced component survives an unresolved companion without attributing a
         lexicon:async()=>({lookup:()=>[],metadata:{source:'Fixture'}}),
         passageSearch:async()=>({async search(topic){
             if(topic==='GL')return {passages:[gloss]};
-            if(topic==='GX')return {passages:[passage('GX Weekly','GX Weekly is a newspaper.')]};
+            if(topic==='GX')return {passages:[passage('GX Weekly','GX Weekly is a newspaper.'),
+                passage('Green Xylophone','Green Xylophone (not abbreviated GX) describes a painted instrument.')]};
             return {passages:topic==='notebook'?[book]:[]};
         }})
     }});

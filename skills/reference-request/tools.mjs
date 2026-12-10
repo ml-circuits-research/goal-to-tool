@@ -76,7 +76,8 @@ function aliasExpansion(alias,passages) {
         const prefix=/^([^()]{2,100})\(([^()]{1,100})\)/u.exec(passage.text.trim());
         if(!prefix||comparable(prefix[1])!==comparable(passage.title))return false;
         const text=prefix[2], options=text.match(/[\p{L}\p{N}]+/gu)??[];
-        return (options.length===1 || /\b(?:shortened|abbreviated|known|called)\b/iu.test(text))&&
+        return !/\b(?:not|never|except|unrelated|rather|mistakenly|incorrectly)\b/iu.test(text)&&
+            (options.length===1 || /\b(?:shortened|abbreviated|known|called)\b/iu.test(text))&&
             options.includes(alias)&&comparable(passage.title).split(' ').map(word=>word[0]).join('').toUpperCase()===alias;
     });
 }
