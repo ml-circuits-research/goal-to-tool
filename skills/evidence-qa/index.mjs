@@ -1,6 +1,7 @@
 import {field, result} from '../../tools/default/reasoning-common.mjs';
 import {publicQuestion, verifyTool} from './ground.mjs';
 import {selectedReadingSource} from './reading-source.mjs';
+import {checkPassageRelation} from './relation-verification.mjs';
 
 export {groundPassageQuestion, recoverSuppliedPassageQuestion} from './ground.mjs';
 export {createReadingSource, maxReadingSourceLength} from './reading-source.mjs';
@@ -197,7 +198,7 @@ export const evidenceTools = [
     description:
       'Verify a proposed answer against its retrieved encyclopedia or user source.',
     semantics:
-      'Verifies source identity and literal span support. Model confidence estimates relevance to the question.',
+      'Verifies source identity and literal offsets, and rejects explicitly conflicting relation evidence.',
     run(input, {evidence, readingSource} = {}) {
       const frame = publicQuestion(input);
       if (!frame)
@@ -220,6 +221,18 @@ export const evidenceTools = [
         return stop(
           'The proposed answer could not be verified against its source.'
         );
+      const relation = checkPassageRelation(input, passage, proposal);
+      if (relation.status === 'different-relation') {
+        return stop('The cited words establish the property “' +
+          relation.observed.join('” or “') + '”. The requested property “' +
+          relation.requested + '” needs separate evidence.');
+      }
+      if (relation.status === 'different-subject')
+        return stop('The cited wording assigns that property to a different subject.');
+      if (relation.status === 'ambiguous-source')
+        return stop('The cited wording is ambiguous about the requested property.');
+      if (relation.status === 'ambiguous-question')
+        return stop('Please ask for one property at a time.');
       const {
         id,
         title,
