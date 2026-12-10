@@ -51,6 +51,26 @@ function recoveredQuestion(checked, syntax, word) {
   );
 }
 
+// A preposition can carry the requested slot before or after the verb. Reject
+// embedded relative-clause questions unless the interrogative clause owns the slot.
+function scopedInterrogative(text, syntax) {
+  if (!text.endsWith('?') || typeof syntax !== 'string') return null;
+  const tokens = text.toLowerCase().match(/[\p{L}]+/gu) ?? [];
+  const questionWords = tokens.filter(token => wh.test(token));
+  if (questionWords.length !== 1) return null;
+  let wires;
+  try { ({wires} = parseSop(syntax)); } catch { return null; }
+  const clauses = wires.filter(wire => wire.type === 'syntax.clause' && wire.form === 'interrogative');
+  if (clauses.length !== 1) return null;
+  const clause = clauses[0], word = questionWords[0];
+  const refs = [...asList(clause.subject), ...asList(clause.complement),
+    ...wires.filter(w => w.type === 'syntax.relation' && w.from?.$ref === clause.id.$ref && w.marker).map(w => w.to)];
+  return refs.some(ref => {
+    const noun = wires.find(w => w.id.$ref === ref?.$ref && w.type === 'syntax.nominal');
+    return noun && [noun.head, ...asList(noun.dependent)].some(value => String(value).toLowerCase() === word);
+  }) ? word : null;
+}
+
 /** Validate the request again at the tool boundary, including the syntax witness for a recovered reading. */
 export function publicQuestion({sop, text, syntax, sourceId} = {}) {
   if (
@@ -64,7 +84,7 @@ export function publicQuestion({sop, text, syntax, sourceId} = {}) {
   )
     return null;
   const question = text.trim(),
-    first = wh.exec(question)?.[1].toLowerCase();
+    first = wh.exec(question)?.[1].toLowerCase() ?? (sourceId && scopedInterrogative(question, syntax));
   if (
     !first ||
     !question.slice(first.length).trim() ||

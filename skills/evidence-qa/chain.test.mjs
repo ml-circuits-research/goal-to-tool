@@ -109,3 +109,13 @@ test('a passage about a different named entity cannot enter extraction', async (
     [searchTool]
   );
 });
+
+test('prepositional interrogatives need a linked interrogative slot in supplied-passage mode', () => {
+  const sourceId='user-passage:sha256:'+'c'.repeat(64);
+  const input={sourceId,text:'During which season did the crew visit?',
+    sop:'@g semantic-goal.query concept="visit" tense=past time="season"',
+    syntax:'@c syntax.clause form=interrogative auxiliary="did" verb="visit"\n@r syntax.relation marker="During" from=$c to=$season\n@season syntax.nominal dependent="which" head="season"'};
+  assert.equal(publicQuestion(input)?.sourceId,sourceId);
+  assert.equal(publicQuestion({...input, syntax:input.syntax.replace('from=$c','from=$other')}),null);
+  assert.equal(publicQuestion({...input, sourceId:undefined}),null);
+});
