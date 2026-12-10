@@ -63,6 +63,7 @@ for (const profile of ['catalog', 'knowledge']) {
 }
 for (const [folder, filename] of [
     ['arithmetic', 'grammar.sop'], ['passage-search', 'controls.sop'],
+    ['agenda-routing', 'policy.sop'], ['agenda-routing', '../../catalog/default/intent-providers.sop'],
     ['passage-dialogue', 'knowledge.sop'], ['qa-retrieval', 'roles.sop'],
 ]) {
     const base = new URL('../skills/' + folder + '/', import.meta.url);

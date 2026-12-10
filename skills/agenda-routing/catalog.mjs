@@ -4,7 +4,7 @@ import {parseSop, serializeCircuit, validateWires} from '../../lib/sop.mjs';
 const fields = entries => Object.fromEntries(entries.map(([name,type,required=true]) => [name,{type,required}]));
 export const routingSchemas = {
     'routing.intent':{fields:fields([['name','string'],['description','string']])},
-    'routing.effect':{fields:fields([['intent','ref'],['tool','string'],['cost','number'],['after','ref',false],['continue-miss','boolean',false]])},
+    'routing.effect':{fields:fields([['intent','ref'],['tool','string'],['cost','number'],['after','ref',false],['fallback','boolean',false]])},
 };
 const ref = id => ({$ref:id});
 const variable = name => ({$var:name});
@@ -15,6 +15,13 @@ const token = name => /^[a-z][a-z0-9.-]{0,79}$/u.test(name);
 export function installIntentRoles(compiled, source) {
     if (typeof source !== 'string' || source.length > 65_536) throw new TypeError('Expected bounded role policy');
     const declarations = parseSop(source).wires;
+    for (const row of declarations) {
+        // Previously shipped catalogs used a hyphenated slot unavailable in the upstream schema.
+        if (row.type === 'routing.effect' && Object.hasOwn(row,'continue-miss') && !Object.hasOwn(row,'fallback')) {
+            row.fallback = row['continue-miss'];
+            delete row['continue-miss'];
+        }
+    }
     const errors = validateWires(declarations,routingSchemas);
     if (errors.length || declarations.length > 64) throw Error('Invalid role declarations ' + errors.join(' · '));
     const catalog = parseSop(compiled.catalogText).wires, bindings = parseSop(compiled.bindingText).wires;
@@ -58,7 +65,7 @@ export function installIntentRoles(compiled, source) {
         binding(id+'_value','binding.field',{fact,role:'value',source:'result',path:'/value'});
         if (row.after) {
             const prior=declarations.find(candidate => candidate.type==='routing.effect' && candidate.id.$ref===row.after.$ref);
-            if (!prior || prior.id.$ref===id || prior.intent.$ref!==row.intent.$ref || !prior['continue-miss'])
+            if (!prior || prior.id.$ref===id || prior.intent.$ref!==row.intent.$ref || !prior.fallback)
                 throw Error('An alternate must name its own declared definitive-miss premise');
             native(id+'_miss','kb.pattern',{concept:'cognition-result',tool:prior.tool,input:variable('input'),
                 status:'not-found',complete:false,usable:false});
@@ -66,7 +73,7 @@ export function installIntentRoles(compiled, source) {
                 .reduce((last,native) => Math.max(last,native.order),0);
             native(id+'_precondition','tool.need',{tool:tool.id,order:lastNeed+1,pattern:ref('role_'+id+'_miss')});
         }
-        if (row['continue-miss']) {
+        if (row.fallback) {
             const miss=catalog.find(native => native.type==='tool.outcome' && native.tool.$ref===tool.id.$ref && native.name==='not-found');
             if (miss?.action !== 'stop' || miss.applied !== 'none') throw Error('Only definite read misses can enable fallback');
             // A qualified factual adapter can stop separately on ambiguous or uncertain readings.

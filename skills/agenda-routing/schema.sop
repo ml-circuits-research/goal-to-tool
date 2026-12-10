@@ -1,0 +1,10 @@
+@routing core.module name=routing version=1 exports=intent exports=effect
+@routing.intent core.type of=routing.intent closed=true
+@routing.intent.name core.slot of=routing.intent key=name kind=string present=true
+@routing.intent.description core.slot of=routing.intent key=description kind=string present=true
+@routing.effect core.type of=routing.effect closed=true
+@routing.effect.intent core.slot of=routing.effect key=intent kind=ref type=routing.intent present=true
+@routing.effect.tool core.slot of=routing.effect key=tool kind=string present=true
+@routing.effect.cost core.slot of=routing.effect key=cost kind=integer present=true
+@routing.effect.after core.slot of=routing.effect key=after kind=ref type=routing.effect
+@routing.effect.fallback core.slot of=routing.effect key=fallback enum=true enum=false

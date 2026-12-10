@@ -6,7 +6,7 @@ import {field,result} from '../../tools/default/reasoning-common.mjs';
 import {installIntentRoles} from './catalog.mjs';
 
 const source = `@goal routing.intent name="lookup-answer" description="Resolve a verified answer."
-@primary routing.effect intent=$goal tool="sample.exact" cost=1 continue-miss=true
+@primary routing.effect intent=$goal tool="sample.exact" cost=1 fallback=true
 @secondary routing.effect intent=$goal tool="sample.archive" cost=6 after=$primary`;
 function definitions() {
     const def = (name,run) => ({name,kind:'read',family:'test',description:'Probe source',

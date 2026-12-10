@@ -1,4 +1,4 @@
-@arithmetic core.module name=arithmetic version=1 exports=frame exports=operator exports=wrapper
+@arithmetic core.module name=arithmetic version=1 exports=intent exports=frame exports=operator exports=wrapper
 @arithmetic.operator core.type of=arithmetic.operator closed=true
 @arithmetic.operator.op core.slot of=arithmetic.operator key=op kind=string present=true
 @arithmetic.operator.surface core.slot of=arithmetic.operator key=surface kind=string many=true present=true
@@ -9,3 +9,5 @@
 @arithmetic.frame.op core.slot of=arithmetic.frame key=op kind=string
 @arithmetic.wrapper core.type of=arithmetic.wrapper closed=true
 @arithmetic.wrapper.surface core.slot of=arithmetic.wrapper key=surface kind=string many=true present=true
+@arithmetic.intent core.type of=arithmetic.intent closed=true
+@arithmetic.intent.name core.slot of=arithmetic.intent key=name kind=string present=true

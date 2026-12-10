@@ -60,7 +60,7 @@ test('the same goal follows provider costs and observations after provider renam
 test('a different observation changes the next action with identical request, policy and tool names', async () => {
     const names = [0, 1].map(i => 'meter.' + label('missing-reading', i));
     const roles = [
-        '@first routing.effect intent=$measure tool="' + names[0] + '" cost=1 continue-miss=true',
+        '@first routing.effect intent=$measure tool="' + names[0] + '" cost=1 fallback=true',
         '@second routing.effect intent=$measure tool="' + names[1] + '" cost=4 after=$first'
     ];
     const primary = new Map([[args.name, label('first reading', 0)]]);
