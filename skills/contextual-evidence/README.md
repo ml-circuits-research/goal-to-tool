@@ -14,7 +14,7 @@ All stories and conversations were written for this experiment and frozen in `36
 
 Fifteen initial turns yielded verified answers. The adapter issued ten rewrites, preserved all six correct current-chain answers and recovered three more. The chain stopped on the remaining positive. No control reached the reader via the contextual route. Controls covered source changes, old turns, competing antecedents, incompatible pronouns and unrelated attributes. One competing-event control had no initial verified answer and therefore exercised the missing-evidence guard.
 
-The adapter is a candidate for an opt-in integration test. This small authored panel does not establish precision or coverage through live NLU, where the selected circuit may omit a surface role or use another representation. Keep this experiment out of the default host until that integration is tested. The surface agreement rules are deliberately narrow. They require multiword capitalized names and one uniquely aligned sentence. They can miss single-token names, indirect references, richer clauses and events expressed across sentences. Exact offsets establish source anchoring, while the extractive reader supplies answer relevance.
+The live shadow check below found no incremental recovery. Keep the adapter experimental. The small authored panel isolates behavior with explicit witnesses, while live NLU can omit a surface role or use another representation. The surface agreement rules are deliberately narrow. They require multiword capitalized names and one uniquely aligned sentence. They can miss single-token names, indirect references, richer clauses and events expressed across sentences. Exact offsets establish source anchoring, while the extractive reader supplies answer relevance.
 
 ## API
 
@@ -35,3 +35,22 @@ node skills/contextual-evidence/measure.mjs --phase sealed --selection /tmp/cont
 ```
 
 The runner validates the passage reader ZIP against SHA-256 `b90c69ef2a9253dfa546636232077f05acc0e3d82989e60fa4a1336b0abd0413`.
+
+## Live host reproduction
+
+Use a clean detached `nlu-demo` checkout of release `8f072010702cb685510e8b077152ed4bf8215b3f`, including its tracked browser assets. Run `node skills/contextual-evidence/host-measure.mjs --host <checkout> --output /tmp/context-shadow.json` from the package root. The runner copies the host modules to a temporary directory, inserts two observation callbacks, and leaves release files and tool selection intact. The shadow receives the primary host circuit when it is the only complete reading. It does not receive alternate readings or replay corrected questions. Scores use verified original-passage receipts, excluding prose and clarification messages.
+
+### Live results
+
+The live run used actual brainVSS and spelling with the pinned host, and a separate read-only shadow ran the frozen adapter. The second panel was frozen in `da27363` before host inference.
+
+| Panel and strategy | Positive EM | Positive token F1 | Controls abstained | Wrong accepted | All abstentions |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Previous sealed, released host | 60% (6/10) | 60% | 4/6 | 2 | 8/16 |
+| Previous sealed, host with shadow override | 60% (6/10) | 60% | 4/6 | 2 | 8/16 |
+| Previous sealed, contextual shadow alone | 60% (6/10) | 60% | 6/6 | 0 | 10/16 |
+| New, released host | 71.4% (5/7) | 71.4% | 1/5 | 4 | 3/12 |
+| New, host with shadow override | 71.4% (5/7) | 71.4% | 1/5 | 4 | 3/12 |
+| New, contextual shadow alone | 28.6% (2/7) | 28.6% | 5/5 | 0 | 10/12 |
+
+The host verified 15 of 16 first turns on the previous panel and all 12 on the new one. The shadow received a complete singleton primary reading for 10 follow-ups on each panel. The adapter issued eight rewritten queries from those 20 readings. The other 12 did not satisfy its grounding rules. The final shadow recovered no baseline misses and lost no baseline hits. It preserved the baseline answers when it declined a replacement, including incorrect baseline spans on some controls. The new panel contains a fully specified direct question as a regression control, counted among its seven positives.
