@@ -20,3 +20,4 @@ export {openWorldCatalog, groundWorldCatalogFact} from '../skills/world-catalog/
 export {groundWorldFact, loadWorldFactsZip} from '../skills/world-facts/index.mjs';
 export {clarifySemanticReading} from '../skills/clarification/index.mjs';
 export {groundProofQuery, loadProofExampleZip, loadProofWorkspace} from '../skills/proof-query/index.mjs';
+export {createRelationalCursor, groundRelationalProof} from '../skills/relational-proof/index.mjs';
