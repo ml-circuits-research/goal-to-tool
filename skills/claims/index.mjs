@@ -3,6 +3,7 @@
 import {checkSemanticGoal} from '../../lib/semantic-goal.mjs';
 import {parseSop} from '../../lib/sop.mjs';
 import {cognitiveRequest} from '../../tools/default/catalog.mjs';
+import {createGivenIndex} from './context.mjs';
 import {field,result} from '../../tools/default/reasoning-common.mjs';
 
 const noMatch = Object.freeze({status:'unmatched'});
@@ -64,9 +65,9 @@ function projections(circuit){
 }
 
 export function createClaimMemory(){
-  const records=new Map(),operations=new Map();
+  const records=new Map(),operations=new Map(),given=createGivenIndex();
   return {
-    has:key=>records.has(key),
+    has:key=>records.has(key),resolveGivens:given.resolve,
     lookup:key=>structuredClone(records.get(key)??[]),
     record(circuit,text,operationId){
       const prior=operations.get(operationId);
@@ -81,6 +82,7 @@ export function createClaimMemory(){
         const list=records.get(key)??[];
         list.push({id,value,source:'user',text});records.set(key,list);
       }
+      given.record(circuit,id);
       operations.set(operationId,{id,circuit,text});
       return id;
     }

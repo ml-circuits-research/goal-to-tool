@@ -13,3 +13,12 @@ test('keeps the source of conflicting observations and supports later role queri
   assert.deepEqual(memory.lookup('{"agent":"user","concept":"live","location":"asked","tense":"present"}').map(x=>x.value),['Paris','Rome']);
   assert.equal(ground(query.replace('user','assistant')).status,'unmatched');
 });
+test('discharges exactly observed givens across local wire renaming',()=>{
+  const memory=createClaimMemory();
+  const profile='@g semantic-goal.profile concept="be" tense=present theme="Ada" theme=$q\n@q semantic-goal.query concept="name" possessor=user';
+  memory.record(profile,'My name is Ada.','first');
+  const query='@root semantic-goal.query concept="name" possessor=user';
+  const joined=query+' given=$previous\n'+profile.replace('@g ','@previous ').replaceAll('$q','$desc').replace('@q ','@desc ');
+  assert.equal(memory.resolveGivens(joined).request,query);
+  assert.equal(memory.resolveGivens(joined.replace('Ada','Eve')),null);
+});
