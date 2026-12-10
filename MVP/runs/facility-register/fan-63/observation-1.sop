@@ -1,0 +1,2 @@
+@observation kb.observation operation="facility_fan-63_operation_1" tool="service.calculate" outcome="ok"
+@fact_1 kb.fact concept="service-estimate" equipmentId="fan-63" cents=13813 polarity="positive"

@@ -1,0 +1,180 @@
+@skill_forward_schema_skill-forward_readiness schema name="skill-forward.readiness" closed=true
+@skill_forward_schema_skill-forward_readiness_episodes slot schema=$skill_forward_schema_skill-forward_readiness name="episodes" kind="number" required=true order=1
+@skill_forward_schema_skill-forward_readiness_candidates slot schema=$skill_forward_schema_skill-forward_readiness name="candidates" kind="number" required=true order=2
+@skill_forward_schema_skill-forward_readiness_positives slot schema=$skill_forward_schema_skill-forward_readiness name="positives" kind="number" required=true order=3
+@skill_forward_schema_skill-forward_readiness_negatives slot schema=$skill_forward_schema_skill-forward_readiness name="negatives" kind="number" required=true order=4
+@skill_forward_schema_skill-forward_readiness_unknowns slot schema=$skill_forward_schema_skill-forward_readiness name="unknowns" kind="number" required=true order=5
+@skill_forward_schema_skill-forward_readiness_frozenGroups slot schema=$skill_forward_schema_skill-forward_readiness name="frozenGroups" kind="number" required=true order=6
+@skill_forward_schema_skill-forward_readiness_preparedGroups slot schema=$skill_forward_schema_skill-forward_readiness name="preparedGroups" kind="number" required=true order=7
+@skill_forward_schema_skill-forward_readiness_readyForTraining slot schema=$skill_forward_schema_skill-forward_readiness name="readyForTraining" kind="boolean" required=true order=8
+@skill_forward_schema_skill-forward_readiness_readyForEvaluation slot schema=$skill_forward_schema_skill-forward_readiness name="readyForEvaluation" kind="boolean" required=true order=9
+@skill_forward_schema_skill-forward_readiness_trainedModels slot schema=$skill_forward_schema_skill-forward_readiness name="trainedModels" kind="number" required=true order=10
+@skill_forward_schema_skill-forward_readiness_reason slot schema=$skill_forward_schema_skill-forward_readiness name="reason" kind="string" required=true order=11
+@skill_forward_schema_skill-forward_split schema name="skill-forward.split" closed=true
+@skill_forward_schema_skill-forward_split_split slot schema=$skill_forward_schema_skill-forward_split name="split" kind="string" required=true order=1
+@skill_forward_schema_skill-forward_split_episodes slot schema=$skill_forward_schema_skill-forward_split name="episodes" kind="number" required=true order=2
+@skill_forward_schema_skill-forward_split_groups slot schema=$skill_forward_schema_skill-forward_split name="groups" kind="number" required=true order=3
+@skill_forward_schema_skill-forward_split_positives slot schema=$skill_forward_schema_skill-forward_split name="positives" kind="number" required=true order=4
+@skill_forward_schema_skill-forward_split_negatives slot schema=$skill_forward_schema_skill-forward_split name="negatives" kind="number" required=true order=5
+@skill_forward_schema_skill-forward_split_unknowns slot schema=$skill_forward_schema_skill-forward_split name="unknowns" kind="number" required=true order=6
+@skill_forward_schema_skill-forward_replay schema name="skill-forward.replay" closed=true
+@skill_forward_schema_skill-forward_replay_episode slot schema=$skill_forward_schema_skill-forward_replay name="episode" kind="string" required=true order=1
+@skill_forward_schema_skill-forward_replay_group slot schema=$skill_forward_schema_skill-forward_replay name="group" kind="string" required=true order=2
+@skill_forward_schema_skill-forward_replay_family slot schema=$skill_forward_schema_skill-forward_replay name="family" kind="string" required=true order=3
+@skill_forward_schema_skill-forward_replay_source slot schema=$skill_forward_schema_skill-forward_replay name="source" kind="string" required=true order=4
+@skill_forward_schema_skill-forward_replay_model slot schema=$skill_forward_schema_skill-forward_replay name="model" kind="string" required=true order=5
+@skill_forward_schema_skill-forward_replay_policy slot schema=$skill_forward_schema_skill-forward_replay name="policy" kind="string" required=true order=6
+@skill_forward_schema_skill-forward_replay_budget slot schema=$skill_forward_schema_skill-forward_replay name="budget" kind="number" required=true order=7
+@skill_forward_schema_skill-forward_replay_candidates slot schema=$skill_forward_schema_skill-forward_replay name="candidates" kind="number" required=true order=8
+@skill_forward_schema_skill-forward_replay_support slot schema=$skill_forward_schema_skill-forward_replay name="support" kind="number" required=true order=9
+@skill_forward_schema_skill-forward_replay_retainedSupport slot schema=$skill_forward_schema_skill-forward_replay name="retainedSupport" kind="number" required=true order=10
+@skill_forward_schema_skill-forward_replay_supportRecallInPool slot schema=$skill_forward_schema_skill-forward_replay name="supportRecallInPool" kind="number" required=true order=11
+@skill_forward_schema_skill-forward_replay_selectionRecall slot schema=$skill_forward_schema_skill-forward_replay name="selectionRecall" kind="number" required=true order=12
+@skill_forward_schema_skill-forward_replay_precision slot schema=$skill_forward_schema_skill-forward_replay name="precision" kind="number" required=true order=13
+@skill_forward_schema_skill-forward_replay_solved slot schema=$skill_forward_schema_skill-forward_replay name="solved" kind="boolean" required=true order=14
+@skill_forward_schema_skill-forward_replay_complete slot schema=$skill_forward_schema_skill-forward_replay name="complete" kind="boolean" required=true order=15
+@skill_forward_schema_skill-forward_replay_operations slot schema=$skill_forward_schema_skill-forward_replay name="operations" kind="number" required=true order=16
+@skill_forward_schema_skill-forward_replay_retrievalQuery slot schema=$skill_forward_schema_skill-forward_replay name="retrievalQuery" kind="string" required=true order=17
+@skill_forward_schema_skill-forward_replay_interpretation slot schema=$skill_forward_schema_skill-forward_replay name="interpretation" kind="string" required=true order=18
+@skill_forward_schema_skill-forward_command schema name="skill-forward.command" closed=true
+@skill_forward_schema_skill-forward_command_command slot schema=$skill_forward_schema_skill-forward_command name="command" kind="string" required=true order=1
+@skill_forward_schema_skill-forward_command_exitCode slot schema=$skill_forward_schema_skill-forward_command name="exitCode" kind="number" required=true order=2
+@skill_forward_schema_skill-forward_command_stdout slot schema=$skill_forward_schema_skill-forward_command name="stdout" kind="string" required=true order=3
+@skill_forward_schema_skill-forward_command_stderr slot schema=$skill_forward_schema_skill-forward_command name="stderr" kind="string" required=true order=4
+@skill_forward_schema_skill-forward_training-gate schema name="skill-forward.training-gate" closed=true
+@skill_forward_schema_skill-forward_training-gate_scriptSha256 slot schema=$skill_forward_schema_skill-forward_training-gate name="scriptSha256" kind="string" required=true order=1
+@skill_forward_schema_skill-forward_training-gate_datasetSha256 slot schema=$skill_forward_schema_skill-forward_training-gate name="datasetSha256" kind="string" required=true order=2
+@skill_forward_schema_skill-forward_training-gate_version slot schema=$skill_forward_schema_skill-forward_training-gate name="version" kind="string" required=true order=3
+@skill_forward_schema_skill-forward_training-gate_exitCode slot schema=$skill_forward_schema_skill-forward_training-gate name="exitCode" kind="number" required=true order=4
+@skill_forward_schema_skill-forward_training-gate_rejected slot schema=$skill_forward_schema_skill-forward_training-gate name="rejected" kind="boolean" required=true order=5
+@skill_forward_schema_skill-forward_training-gate_modelWeightsCreated slot schema=$skill_forward_schema_skill-forward_training-gate name="modelWeightsCreated" kind="number" required=true order=6
+@skill_forward_schema_skill-forward_training-gate_detail slot schema=$skill_forward_schema_skill-forward_training-gate name="detail" kind="string" required=true order=7
+@skill_forward_schema_skill-forward_integrity schema name="skill-forward.integrity" closed=true
+@skill_forward_schema_skill-forward_integrity_path slot schema=$skill_forward_schema_skill-forward_integrity name="path" kind="string" required=true order=1
+@skill_forward_schema_skill-forward_integrity_before slot schema=$skill_forward_schema_skill-forward_integrity name="before" kind="string" required=true order=2
+@skill_forward_schema_skill-forward_integrity_after slot schema=$skill_forward_schema_skill-forward_integrity name="after" kind="string" required=true order=3
+@skill_forward_schema_skill-forward_integrity_unchanged slot schema=$skill_forward_schema_skill-forward_integrity name="unchanged" kind="boolean" required=true order=4
+@skill_forward_schema_intuition_training schema name="intuition.training" closed=true
+@skill_forward_schema_intuition_training_seed slot schema=$skill_forward_schema_intuition_training name="seed" kind="number" required=true order=1
+@skill_forward_schema_intuition_training_trainGroups slot schema=$skill_forward_schema_intuition_training name="trainGroups" kind="number" required=true order=2
+@skill_forward_schema_intuition_training_validationGroups slot schema=$skill_forward_schema_intuition_training name="validationGroups" kind="number" required=true order=3
+@skill_forward_schema_intuition_training_testGroups slot schema=$skill_forward_schema_intuition_training name="testGroups" kind="number" required=true order=4
+@skill_forward_schema_intuition_training_trainDigest slot schema=$skill_forward_schema_intuition_training name="trainDigest" kind="string" required=true order=5
+@skill_forward_schema_intuition_training_testDigest slot schema=$skill_forward_schema_intuition_training name="testDigest" kind="string" required=true order=6
+@skill_forward_schema_intuition_training_seconds slot schema=$skill_forward_schema_intuition_training name="seconds" kind="number" required=true order=7
+@skill_forward_schema_intuition_training_pythonOnlyTraining slot schema=$skill_forward_schema_intuition_training name="pythonOnlyTraining" kind="boolean" required=true order=8
+@skill_forward_schema_intuition_training_runtimeDependencies slot schema=$skill_forward_schema_intuition_training name="runtimeDependencies" kind="number" required=true order=9
+@skill_forward_schema_intuition_training_selection slot schema=$skill_forward_schema_intuition_training name="selection" kind="string" required=true order=10
+@skill_forward_schema_intuition_training_testUsedForTraining slot schema=$skill_forward_schema_intuition_training name="testUsedForTraining" kind="boolean" required=true order=11
+@skill_forward_schema_intuition_metric schema name="intuition.metric" closed=true
+@skill_forward_schema_intuition_metric_split slot schema=$skill_forward_schema_intuition_metric name="split" kind="string" required=true order=1
+@skill_forward_schema_intuition_metric_family slot schema=$skill_forward_schema_intuition_metric name="family" kind="string" required=true order=2
+@skill_forward_schema_intuition_metric_method slot schema=$skill_forward_schema_intuition_metric name="method" kind="string" required=true order=3
+@skill_forward_schema_intuition_metric_k slot schema=$skill_forward_schema_intuition_metric name="k" kind="number" required=true order=4
+@skill_forward_schema_intuition_metric_problems slot schema=$skill_forward_schema_intuition_metric name="problems" kind="number" required=true order=5
+@skill_forward_schema_intuition_metric_groups slot schema=$skill_forward_schema_intuition_metric name="groups" kind="number" required=true order=6
+@skill_forward_schema_intuition_metric_candidates slot schema=$skill_forward_schema_intuition_metric name="candidates" kind="number" required=true order=7
+@skill_forward_schema_intuition_metric_recall slot schema=$skill_forward_schema_intuition_metric name="recall" kind="number" required=true order=8
+@skill_forward_schema_intuition_metric_precision slot schema=$skill_forward_schema_intuition_metric name="precision" kind="number" required=true order=9
+@skill_forward_schema_intuition_metric_proofCoverage slot schema=$skill_forward_schema_intuition_metric name="proofCoverage" kind="number" required=true order=10
+@skill_forward_schema_intuition_metric_solved slot schema=$skill_forward_schema_intuition_metric name="solved" kind="number" required=true order=11
+@skill_forward_schema_intuition_metric_meanVerifierOperations slot schema=$skill_forward_schema_intuition_metric name="meanVerifierOperations" kind="number" required=true order=12
+@skill_forward_schema_intuition_metric_falseAccepted slot schema=$skill_forward_schema_intuition_metric name="falseAccepted" kind="number" required=true order=13
+@skill_forward_schema_intuition_latency schema name="intuition.latency" closed=true
+@skill_forward_schema_intuition_latency_candidates slot schema=$skill_forward_schema_intuition_latency name="candidates" kind="number" required=true order=1
+@skill_forward_schema_intuition_latency_samples slot schema=$skill_forward_schema_intuition_latency name="samples" kind="number" required=true order=2
+@skill_forward_schema_intuition_latency_medianMs slot schema=$skill_forward_schema_intuition_latency name="medianMs" kind="number" required=true order=3
+@skill_forward_schema_intuition_latency_p95Ms slot schema=$skill_forward_schema_intuition_latency name="p95Ms" kind="number" required=true order=4
+@skill_forward_schema_intuition_latency_featureCount slot schema=$skill_forward_schema_intuition_latency name="featureCount" kind="number" required=true order=5
+@skill_forward_schema_intuition_latency_parameterCount slot schema=$skill_forward_schema_intuition_latency name="parameterCount" kind="number" required=true order=6
+@skill_forward_schema_intuition_latency_node slot schema=$skill_forward_schema_intuition_latency name="node" kind="string" required=true order=7
+@skill_forward_schema_intuition_latency_scope slot schema=$skill_forward_schema_intuition_latency name="scope" kind="string" required=true order=8
+@skill_forward_schema_intuition_demo schema name="intuition.demo" closed=true
+@skill_forward_schema_intuition_demo_problem slot schema=$skill_forward_schema_intuition_demo name="problem" kind="string" required=true order=1
+@skill_forward_schema_intuition_demo_family slot schema=$skill_forward_schema_intuition_demo name="family" kind="string" required=true order=2
+@skill_forward_schema_intuition_demo_method slot schema=$skill_forward_schema_intuition_demo name="method" kind="string" required=true order=3
+@skill_forward_schema_intuition_demo_k slot schema=$skill_forward_schema_intuition_demo name="k" kind="number" required=true order=4
+@skill_forward_schema_intuition_demo_solved slot schema=$skill_forward_schema_intuition_demo name="solved" kind="boolean" required=true order=5
+@skill_forward_schema_intuition_demo_support slot schema=$skill_forward_schema_intuition_demo name="support" kind="term" required=false order=6
+@skill_forward_schema_intuition_demo_selected slot schema=$skill_forward_schema_intuition_demo name="selected" kind="term" required=false order=7
+@skill_forward_schema_intuition_demo_operations slot schema=$skill_forward_schema_intuition_demo name="operations" kind="number" required=true order=8
+@skill_forward_schema_intuition_demo_status slot schema=$skill_forward_schema_intuition_demo name="status" kind="string" required=true order=9
+@skill_forward_schema_intuition_split schema name="intuition.split" closed=true
+@skill_forward_schema_intuition_split_split slot schema=$skill_forward_schema_intuition_split name="split" kind="string" required=true order=1
+@skill_forward_schema_intuition_split_groups slot schema=$skill_forward_schema_intuition_split name="groups" kind="number" required=true order=2
+@skill_forward_schema_intuition_split_families slot schema=$skill_forward_schema_intuition_split name="families" kind="term" required=true order=3
+@skill_forward_schema_intuition_split_digest slot schema=$skill_forward_schema_intuition_split name="digest" kind="string" required=true order=4
+@skill_forward_schema_intuition_split_sharedGroups slot schema=$skill_forward_schema_intuition_split name="sharedGroups" kind="number" required=true order=5
+@skill_forward_schema_intuition_split_sharedCandidateIds slot schema=$skill_forward_schema_intuition_split name="sharedCandidateIds" kind="number" required=true order=6
+@skill_forward_schema_intuition_negative-check schema name="intuition.negative-check" closed=true
+@skill_forward_schema_intuition_negative-check_split slot schema=$skill_forward_schema_intuition_negative-check name="split" kind="string" required=true order=1
+@skill_forward_schema_intuition_negative-check_method slot schema=$skill_forward_schema_intuition_negative-check name="method" kind="string" required=true order=2
+@skill_forward_schema_intuition_negative-check_problems slot schema=$skill_forward_schema_intuition_negative-check name="problems" kind="number" required=true order=3
+@skill_forward_schema_intuition_negative-check_falseAccepted slot schema=$skill_forward_schema_intuition_negative-check name="falseAccepted" kind="number" required=true order=4
+@skill_forward_schema_intuition_negative-check_construction slot schema=$skill_forward_schema_intuition_negative-check name="construction" kind="string" required=true order=5
+@skill_forward_schema_intuition_source schema name="intuition.source" closed=true
+@skill_forward_schema_intuition_source_name slot schema=$skill_forward_schema_intuition_source name="name" kind="string" required=true order=1
+@skill_forward_schema_intuition_source_version slot schema=$skill_forward_schema_intuition_source name="version" kind="string" required=true order=2
+@skill_forward_schema_intuition_source_origin slot schema=$skill_forward_schema_intuition_source name="origin" kind="string" required=true order=3
+@skill_forward_schema_intuition_source_license slot schema=$skill_forward_schema_intuition_source name="license" kind="string" required=true order=4
+@skill_forward_schema_intuition_source_artifact slot schema=$skill_forward_schema_intuition_source name="artifact" kind="string" required=true order=5
+@skill_forward_schema_intuition_source_checksum slot schema=$skill_forward_schema_intuition_source name="checksum" kind="string" required=true order=6
+@skill_forward_schema_intuition_source_transform slot schema=$skill_forward_schema_intuition_source name="transform" kind="string" required=true order=7
+@skill_forward_schema_intuition_source_verification slot schema=$skill_forward_schema_intuition_source name="verification" kind="string" required=true order=8
+@skill_forward_schema_intuition_source_status slot schema=$skill_forward_schema_intuition_source name="status" kind="string" required=true order=9
+@skill_forward_schema_intuition_problem schema name="intuition.problem" closed=true
+@skill_forward_schema_intuition_problem_name slot schema=$skill_forward_schema_intuition_problem name="name" kind="string" required=true order=1
+@skill_forward_schema_intuition_problem_group slot schema=$skill_forward_schema_intuition_problem name="group" kind="string" required=true order=2
+@skill_forward_schema_intuition_problem_split slot schema=$skill_forward_schema_intuition_problem name="split" kind="string" required=true order=3
+@skill_forward_schema_intuition_problem_family slot schema=$skill_forward_schema_intuition_problem name="family" kind="string" required=true order=4
+@skill_forward_schema_intuition_problem_seed slot schema=$skill_forward_schema_intuition_problem name="seed" kind="number" required=true order=5
+@skill_forward_schema_intuition_problem_concept slot schema=$skill_forward_schema_intuition_problem name="concept" kind="string" required=true order=6
+@skill_forward_schema_intuition_problem_target slot schema=$skill_forward_schema_intuition_problem name="target" kind="string" required=true order=7
+@skill_forward_schema_intuition_problem_start slot schema=$skill_forward_schema_intuition_problem name="start" kind="string" required=false order=8
+@skill_forward_schema_intuition_problem_known slot schema=$skill_forward_schema_intuition_problem name="known" kind="term" required=false order=9
+@skill_forward_schema_intuition_problem_maxCost slot schema=$skill_forward_schema_intuition_problem name="maxCost" kind="number" required=false order=10
+@skill_forward_schema_intuition_candidate schema name="intuition.candidate" closed=true
+@skill_forward_schema_intuition_candidate_problem slot schema=$skill_forward_schema_intuition_candidate name="problem" kind="ref" required=true order=1
+@skill_forward_schema_intuition_candidate_name slot schema=$skill_forward_schema_intuition_candidate name="name" kind="string" required=true order=2
+@skill_forward_schema_intuition_candidate_concept slot schema=$skill_forward_schema_intuition_candidate name="concept" kind="string" required=true order=3
+@skill_forward_schema_intuition_candidate_atom slot schema=$skill_forward_schema_intuition_candidate name="atom" kind="string" required=false order=4
+@skill_forward_schema_intuition_candidate_head slot schema=$skill_forward_schema_intuition_candidate name="head" kind="string" required=false order=5
+@skill_forward_schema_intuition_candidate_body slot schema=$skill_forward_schema_intuition_candidate name="body" kind="term" required=false order=6
+@skill_forward_schema_intuition_candidate_from slot schema=$skill_forward_schema_intuition_candidate name="from" kind="string" required=false order=7
+@skill_forward_schema_intuition_candidate_to slot schema=$skill_forward_schema_intuition_candidate name="to" kind="string" required=false order=8
+@skill_forward_schema_intuition_candidate_cost slot schema=$skill_forward_schema_intuition_candidate name="cost" kind="number" required=false order=9
+@skill_forward_schema_intuition_candidate_offset slot schema=$skill_forward_schema_intuition_candidate name="offset" kind="number" required=false order=10
+@skill_forward_schema_intuition_candidate_polarity slot schema=$skill_forward_schema_intuition_candidate name="polarity" kind="string" required=false order=11
+@skill_forward_schema_intuition_label schema name="intuition.label" closed=true
+@skill_forward_schema_intuition_label_problem slot schema=$skill_forward_schema_intuition_label name="problem" kind="ref" required=true order=1
+@skill_forward_schema_intuition_label_candidate slot schema=$skill_forward_schema_intuition_label name="candidate" kind="ref" required=true order=2
+@skill_forward_schema_intuition_label_relevance slot schema=$skill_forward_schema_intuition_label name="relevance" kind="number" required=true order=3
+@skill_forward_schema_intuition_label_basis slot schema=$skill_forward_schema_intuition_label name="basis" kind="string" required=true order=4
+@skill_forward_schema_intuition_label_verifier slot schema=$skill_forward_schema_intuition_label name="verifier" kind="string" required=true order=5
+@skill_forward_schema_intuition_collection schema name="intuition.collection" closed=true
+@skill_forward_schema_intuition_collection_format slot schema=$skill_forward_schema_intuition_collection name="format" kind="number" required=true order=1
+@skill_forward_schema_intuition_collection_session slot schema=$skill_forward_schema_intuition_collection name="session" kind="string" required=true order=2
+@skill_forward_schema_intuition_collection_sequence slot schema=$skill_forward_schema_intuition_collection name="sequence" kind="number" required=true order=3
+@skill_forward_schema_intuition_collection_episodes slot schema=$skill_forward_schema_intuition_collection name="episodes" kind="ref" required=true order=4
+@skill_forward_schema_intuition_collection_events slot schema=$skill_forward_schema_intuition_collection name="events" kind="ref" required=true order=5
+@skill_forward_schema_intuition_promotion schema name="intuition.promotion" closed=true
+@skill_forward_schema_intuition_promotion_candidate slot schema=$skill_forward_schema_intuition_promotion name="candidate" kind="string" required=true order=1
+@skill_forward_schema_intuition_promotion_current slot schema=$skill_forward_schema_intuition_promotion name="current" kind="string" required=true order=2
+@skill_forward_schema_intuition_promotion_accepted slot schema=$skill_forward_schema_intuition_promotion name="accepted" kind="boolean" required=true order=3
+@skill_forward_schema_intuition_promotion_samples slot schema=$skill_forward_schema_intuition_promotion name="samples" kind="number" required=true order=4
+@skill_forward_schema_intuition_promotion_reason slot schema=$skill_forward_schema_intuition_promotion name="reason" kind="term" required=false order=5
+@skill_forward_schema_intuition_activation schema name="intuition.activation" closed=true
+@skill_forward_schema_intuition_activation_order slot schema=$skill_forward_schema_intuition_activation name="order" kind="number" required=true order=1
+@skill_forward_schema_intuition_activation_model slot schema=$skill_forward_schema_intuition_activation name="model" kind="string" required=true order=2
+@skill_forward_schema_intuition_activation_previous slot schema=$skill_forward_schema_intuition_activation name="previous" kind="string" required=true order=3
+@skill_forward_schema_intuition_activation_reason slot schema=$skill_forward_schema_intuition_activation name="reason" kind="string" required=true order=4
+@skill_forward_schema_intuition_group schema name="intuition.group" closed=true
+@skill_forward_schema_intuition_group_name slot schema=$skill_forward_schema_intuition_group name="name" kind="string" required=true order=1
+@skill_forward_schema_intuition_group_split slot schema=$skill_forward_schema_intuition_group name="split" kind="string" required=true order=2
+@skill_forward_schema_intuition_preparation schema name="intuition.preparation" closed=true
+@skill_forward_schema_intuition_preparation_episodes slot schema=$skill_forward_schema_intuition_preparation name="episodes" kind="number" required=true order=1
+@skill_forward_schema_intuition_preparation_positiveLabels slot schema=$skill_forward_schema_intuition_preparation name="positiveLabels" kind="number" required=true order=2
+@skill_forward_schema_intuition_preparation_negativeLabels slot schema=$skill_forward_schema_intuition_preparation name="negativeLabels" kind="number" required=true order=3
+@skill_forward_schema_intuition_preparation_unlabelled slot schema=$skill_forward_schema_intuition_preparation name="unlabelled" kind="number" required=true order=4
+@skill_forward_schema_intuition_preparation_readyForBinaryTraining slot schema=$skill_forward_schema_intuition_preparation name="readyForBinaryTraining" kind="boolean" required=true order=5
+@skill_forward_schema_intuition_preparation_policy slot schema=$skill_forward_schema_intuition_preparation name="policy" kind="string" required=true order=6

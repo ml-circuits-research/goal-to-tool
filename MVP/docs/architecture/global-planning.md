@@ -45,17 +45,16 @@ Efectele folosesc numai parametri și variabile locale legate din precondiții. 
 
 ## 3. Căutarea efectivă
 
-Algoritmul din [global-planner.mjs](../../src/global-planner.mjs) este o căutare uniformă după cost:
+Algoritmul din [global-planner.mjs](../../src/global-planner.mjs) folosește A* cu o coadă binară și stări persistente:
 
-1. Păstrează toate condițiile dorite și verifică contradicțiile evidente între valori ale aceleiași identități de stare.
-2. Formează un domeniu finit de valori din scopuri, memoria curentă, constantele modelelor și valorile implicite ale parametrilor.
-3. Leagă precondițiile fiecărui tool în starea explorată. Parametrii rămași primesc numai valori compatibile cu tipul declarat, din domeniul finit.
-4. Elimină acțiunile interzise de politici și calculează costul lor, inclusiv penalitățile.
-5. Aplică efectele numai asupra unei copii ipotetice a memoriei. Retrage concluziile afectate și aplică regulile asupra noii stări.
-6. Introduce starea rezultată în coadă dacă nu a fost atinsă deja la un cost mai mic sau egal.
-7. Extrage mereu starea cu cel mai mic cost acumulat. Succesul cere ca toate condițiile să fie satisfăcute în aceeași stare.
+1. Păstrează conjuncția scopurilor și verifică identitățile incompatibile. Selectează conceptele folosite de scopuri, modele, reguli și politici; include suporturile lor. Nu folosește similaritate aproximativă.
+2. Leagă precondițiile prin indexuri și unificare. Domeniul complet de constante este construit numai dacă au rămas parametri liberi; aceștia sunt limitați prin tipuri și bugetul de instanțiere.
+3. Aplică politicile și costurile nenegative. Fiecare succesor modifică un overlay al stării părinte, fără clonarea și reindexarea întregii stări. Inferența moștenește cursorul părintelui.
+4. Prioritatea este `g+h`. Limita inferioară `h` folosește costul minim al producătorilor direcți ai scopurilor de stare și numărul de identități de stare lipsă raportat la numărul maxim de efecte aditive per acțiune. Scopurile derivate nu contribuie la această numărătoare. Numărul condițiilor lipsă este și criteriu de departajare.
+5. Identitatea stării folosește diferențele exacte față de starea inițială, inclusiv suporturile. Frontiera păstrează perechi nedominante cost/adâncime; o cale mai ieftină, dar prea adâncă, nu elimină automat o alternativă mai scurtă.
+6. Succesul necesită satisfacerea conjuncției în aceeași stare. Bugetele pot trunchia căutarea; rezultatele sunt relative la modelele și domeniul finit declarate, nu la toate operațiile posibile în lume.
 
-O amprentă canonică a faptelor active elimină ciclurile de tip pornire–oprire–pornire. Costurile sunt nenegative. Când un scop este extras înaintea epuizării bugetului, planul are cost minim în spațiul finit de modele și instanțieri explorat de această căutare. Nu este o afirmație despre operații necunoscute catalogului sau valori încă nedescoperite în mediu.
+În testul cu 20 de resurse independente, algoritmul găsește 20 de apeluri cu cost total 20, după 20 de expansiuni și 1.010 instanțieri. Acesta este un caz favorabil euristicii, nu o garanție pentru orice planificare.
 
 Modelul are un singur rezultat optimist per tool. Ramurile de eroare sunt tratate de bucla de observație și replanificare, nu ca o politică contingentă exhaustivă în acest algoritm.
 

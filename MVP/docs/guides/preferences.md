@@ -1,8 +1,30 @@
 # Preferințe operaționale exprimate în semantic-goal
 
+## Reinterpretarea unei cereri în sesiunea v8
+
+Următoarele preferințe sunt interpretate de `createDialogue`, deasupra executivului. `runAgent` rămâne interfața strictă a unei singure execuții. Toate variantele păstrează originalul și preferințele sale.
+
+| Concept / proprietate | Valori | Implicit |
+|---|---|---|
+| `interpretation.mode` | `strict`, `ask`, `auto-equivalent` | `ask` |
+| `interpretation.max-candidates` | întreg pozitiv | 8 |
+| `interpretation.max-edits` | întreg pozitiv | 2 |
+| `interpretation.max-probes` | întreg pozitiv | 16 |
+
+`strict` explică eroarea fără a propune o cerere modificată. `ask` propune variante și cere alegerea uneia. `auto-equivalent` permite aplicarea automată numai a unei reinterpretări unice, alcătuite din echivalențe declarate, pentru care proba găsește un front executabil ori un scop susținut. O asemănare de scriere și alegerea între două entități nu devin automat echivalențe.
+
+În [domeniul documentelor](../../examples/dialogue/interpretation.sop), autorul declară `word-count` echivalent cu `count-words`:
+
+```sop
+@task semantic-goal.task concept="word-count" agent=assistant theme="/docs/note.txt" given=$repair
+@repair semantic-goal.preference concept="interpretation" property="mode" theme="auto-equivalent"
+```
+
+Plafoanele hostului pot restrânge căutarea de variante. Confirmarea unei variante nu reînnoiește bugetul de apeluri sau de cost al aceleiași cereri. Schimbarea contextului după afișarea unei întrebări cere o întrebare recalculată; o alegere veche nu este aplicată pe ascuns noilor date. Vezi [ghidul sesiunii](../dialogue/README.md).
+
 Preferințele sunt fire `semantic-goal.preference`. Nucleul păstrează schema upstream semantic-goal și declară separat interpretarea operațională a perechilor `concept`–`property`. Lista normativă executabilă este `controlDefinitions` din [controls.mjs](../../src/controls.mjs).
 
-Aceleași 38 de opțiuni sunt disponibile ca date SOP în [control-options.sop](../../catalog/control-options.sop), conform [schemei registrului](../../schemas/controls.sop). Registrul este generat direct din cod și declară tipurile, valorile implicite, domeniile, enumerările și unitățile.
+Aceleași 46 de opțiuni sunt disponibile ca date SOP în [control-options.sop](../../catalog/control-options.sop), conform [schemei registrului](../../schemas/controls.sop). Registrul este generat direct din cod și declară tipurile, valorile implicite, domeniile, enumerările și unitățile.
 
 O preferință a cererii se leagă de taskul principal prin `given`. Exemplul următor folosește [domeniul de deploy](../../examples/global/catalog.sop):
 
@@ -34,7 +56,7 @@ Un număr fracționar păstrează tipul printr-un literal, de exemplu:
 @number semantic-goal.info concept="number" property="0.75"
 ```
 
-Un fir are exact unul dintre `quantity` și `theme`. Duratele acceptă `millisecond`, `second`, `minute`, `hour`, `day`; lipsa unității înseamnă milisecunde. Momentele absolute cer o dată ISO cu fus orar. Pentru valori booleene, `polarity=negative` inversează valoarea declarată; forma cu `theme="false"` este de obicei mai clară.
+Un fir are exact unul dintre `quantity` și `theme`. Duratele acceptă `millisecond`, `second`, `minute`, `hour`, `day`, formele lor la plural și aliasurile declarate `ms`, `s`, `sec`, `min`, `h`, `hr`, `d`; lipsa unității înseamnă milisecunde. `m` nu este interpretat implicit. Momentele absolute cer o dată ISO cu fus orar. Pentru valori booleene, `polarity=negative` inversează valoarea declarată; forma cu `theme="false"` este de obicei mai clară.
 
 `modality=necessity` este acceptată pentru a face caracterul obligatoriu explicit. Profilul implementează valori operaționale exacte. O preferință graduală între tooluri se exprimă prin penalități nenegative, nu prin ignorarea unei limite atunci când devine incomodă.
 
@@ -71,6 +93,8 @@ Acest circuit este sintactic semantic-goal. Execuția cu `coverage="complete"` c
 | `resume` | `auto` / `require` / `never`; implicit `auto` | Reia dacă există stare; cere stare existentă; respectiv refuză reluarea |
 | `on-uncertain` | `reconcile` / `stop`; implicit `reconcile` | Decide dacă se verifică identitatea unei operații al cărei efect este incert |
 | `allow-write` | Boolean; implicit adevărat | Poate interzice toate toolurile declarate `kind="write"` |
+| `report` | `full` / `summary`; implicit `full` | `summary` evită exportul integral al memoriei, istoricului și dovezilor SOP; păstrează apelurile, observațiile, planurile, evaluările și starea finală a execuției |
+| `call-timeout` | Durată pozitivă; implicit 30 secunde | Limitează așteptarea fiecărui tool/query extern; anulare cooperativă, fără a presupune anularea efectului |
 | `task-binding` | `stable` / `live`; implicit `stable` | Fixează argumentele taskului după rezolvarea intrărilor sau le reevaluează la fiecare iterație |
 
 Contorul `max-steps` numără operațiile logice, nu toate transmisiile fizice: replay-ul păstrează identitatea operației deja rezervate. Fiecare retransmitere consumă însă din `max-replays` și este taxată din nou la costul declarat, în limita `max-cost`. O preferință de retry nu mărește dreptul de repetare peste contractul toolului. O operație cu efect incert nu este transformată într-un retry obișnuit. Reconcilierea folosește identitatea operației originale.
@@ -152,6 +176,7 @@ Ordinea pentru `first` este deterministă; nu înseamnă minim numeric, primul r
 | `page-size` | Întreg ≥ 1; implicit 100 | Dimensiunea paginii cerute furnizorului |
 | `max-pages` | Întreg ≥ 1; implicit 100 | Numărul maxim de pagini recuperate |
 | `max-facts` | Întreg ≥ 1; implicit 10000 | Numărul maxim de fapte recuperate |
+| `max-examined` | Întreg 1..1000000; implicit 10000 | Bugetul candidaților examinați per pagină de store, inclusiv candidații respinși |
 | `max-depth` | Întreg ≥ 1; implicit 18 | Adâncimea regresiei care identifică premisele de recuperat |
 | `max-patterns` | Întreg ≥ 1; implicit 128 | Numărul maxim de frontiere distincte de recuperare |
 | `max-expansions` | Întreg ≥ 1; implicit 5000 | Numărul maxim de expansiuni la descoperirea frontierelor |
@@ -181,3 +206,19 @@ Aceste fire trebuie adăugate în `given` dacă sunt parte din cerere. Un nume d
 Catalogul, adaptoarele, registrul surselor, conexiunile de stocare, ceasul și limitele ferme sunt furnizate de gazdă. Preferințele aleg comportamente în interiorul acestor capacități. Astfel, firele cererii pot controla mecanismele implementate fără a deveni cod executabil sau a introduce arbitrar noi handler-e.
 
 Pentru a adăuga o opțiune nouă se declară tipul, valorile, valoarea implicită și domeniul ei în `controlDefinitions`, apoi se conectează la componenta care o execută și se adaugă un test de comportament. Simplul fapt că un fir este valid semantic-goal nu îi conferă o interpretare operațională: o setare fără implementare este respinsă.
+
+### Raportare selectivă (v4)
+
+```sop
+@report semantic-goal.preference concept="execution" property="report" theme="summary"
+```
+
+Leagă firul în `given` al cererii. `reportMode` și `reportOmissions` marchează explicit proiecția. `facts` și `history` goale în modul `summary` nu afirmă că memoria este goală; `stateText` este omis, iar `progressText` conține numai finalizarea. Nu schimbă semantica rezolvării, nu reduce costul checkpointurilor durabile și nu este substitut pentru raportul integral de audit.
+
+## 10. Deadline și bugetul candidaților în v5
+
+`execution.call-timeout` acceptă unitățile duratelor; valoarea efectivă în milisecunde trebuie să fie în 1..2147483647. Gazda poate impune `limits.callTimeoutMs` și `limits.maxExamined` mai mici. `runAgent({signal})` propagă anularea către adaptoare. Un timeout de scriere păstrează efectul ca neconfirmat; nu produce succes sau certitudinea lipsei efectului. O pagină fără rezultate poate rămâne parțială dacă s-a atins bugetul candidaților. [Ghidul de operare](../operations/README.md) descrie reluarea și limitele calculului sincron.
+
+## Buget de timp al execuției
+
+`execution.time-budget` acceptă o durată pozitivă și limitează cooperativ rularea. Gazda poate impune un plafon mai mic prin `limits.timeBudgetMs`. Bugetul este verificat înainte de planificare, retrieval și dispatch și după callbackurile de checkpoint. Nu întrerupe forțat codul JavaScript sincron. Căutarea de reinterpretări are limite separate; vezi [ghidul chatului](chat-demo.md).

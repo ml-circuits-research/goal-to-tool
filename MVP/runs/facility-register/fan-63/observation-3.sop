@@ -1,0 +1,2 @@
+@observation kb.observation operation="facility_fan-63_operation_3" tool="quote.render" outcome="ok"
+@fact_1 kb.fact concept="quote-report" equipmentId="fan-63" cents=13813 withinBudget=true text="The service estimate for fan-63 is 13813 euro-cents. The estimate is within the declared budget." polarity="positive"

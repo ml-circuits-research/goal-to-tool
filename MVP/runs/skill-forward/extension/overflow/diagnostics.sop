@@ -1,0 +1,3 @@
+@diagnosis diagnostic.summary status="tool_stopped" complete=true attempted=1 achieved=0 scope="active-evidence-and-attempted-branches" detail="learning.weighted-mean: invalid"
+@issue_1 diagnostic.issue kind="tool_stopped" stage="execution" message="learning.weighted-mean: invalid"
+@diagnostic_cnl diagnostic.cnl language="en" text="A declared tool outcome stopped this execution.\nI attempted 1 tool call.\nlearning.weighted-mean: invalid"

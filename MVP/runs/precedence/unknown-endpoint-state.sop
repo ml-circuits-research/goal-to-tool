@@ -1,0 +1,12 @@
+@observation kb.observation operation="precedence_unknown-endpoint_final" tool="agent.memory" outcome="tool_stopped"
+@fact_1 kb.fact concept="precedence-invalid" polarity="positive" graph=$native_value_1 message="Each precedence endpoint must name a declared task."
+@native_value_1 semantic-goal.info concept="value-record" quantity=2 theme=$native_value_2 theme=$native_value_5
+@native_value_2 semantic-goal.info concept="value-field" property="nodes" theme=$native_value_3
+@native_value_3 semantic-goal.info concept="value-list" quantity=1 theme=$native_value_4
+@native_value_4 semantic-goal.info concept="value-item" quantity=1 theme="A"
+@native_value_5 semantic-goal.info concept="value-field" property="edges" theme=$native_value_6
+@native_value_6 semantic-goal.info concept="value-list" quantity=1 theme=$native_value_7
+@native_value_7 semantic-goal.info concept="value-item" quantity=1 theme=$native_value_8
+@native_value_8 semantic-goal.info concept="value-record" quantity=2 theme=$native_value_9 theme=$native_value_10
+@native_value_9 semantic-goal.info concept="value-field" property="before" theme="A"
+@native_value_10 semantic-goal.info concept="value-field" property="after" theme="unknown"

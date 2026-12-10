@@ -1,0 +1,6 @@
+@answer semantic-goal.task concept="answer-earliest-slot" quantity=1440 agent=assistant theme=$windows_1
+@windows_1 semantic-goal.info concept="value-list" quantity=1 theme=$windows_2
+@windows_2 semantic-goal.info concept="value-item" quantity=1 theme=$windows_3
+@windows_3 semantic-goal.info concept="value-record" quantity=2 theme=$windows_4 theme=$windows_5
+@windows_4 semantic-goal.info concept="value-field" property="begin" theme=0
+@windows_5 semantic-goal.info concept="value-field" property="finish" theme=1440

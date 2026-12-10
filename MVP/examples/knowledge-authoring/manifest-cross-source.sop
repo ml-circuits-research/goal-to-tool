@@ -1,0 +1,5 @@
+@package knowledge.package name="unresolved-source-conflict" version="1" catalog="catalog.sop" policy="same-source-newer"
+@secondary knowledge.source name="secondary-registry" uri="urn:example:secondary-registry:2026-12-09" license="Synthetic demonstration data"
+@rows knowledge.dataset source=$secondary path="updates/cross-source.sop" format="sop" observedAt=1796803201000
+@other_pattern kb.pattern concept="equipment" equipmentId="pump-17" modelId="P-200" condition="ready"
+@other_check knowledge.check name="proposed-other-source-value" pattern=$other_pattern min=1 max=1

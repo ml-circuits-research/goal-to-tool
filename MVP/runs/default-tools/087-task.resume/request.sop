@@ -1,0 +1,6 @@
+@task semantic-goal.task concept="task.resume" agent=assistant theme=$problem_1
+@problem_1 semantic-goal.info concept="value-record" quantity=3 theme=$problem_2 theme=$problem_3 theme=$problem_4
+@problem_2 semantic-goal.info concept="value-field" property="expectedRevision" theme=0
+@problem_3 semantic-goal.info concept="value-field" property="taskId" theme="t1"
+@problem_4 semantic-goal.info concept="value-field" property="reason" theme=$problem_5
+@problem_5 semantic-goal.attachment concept="text" text="The requested clarification is available."

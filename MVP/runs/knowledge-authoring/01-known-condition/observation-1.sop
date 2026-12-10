@@ -1,0 +1,2 @@
+@observation kb.observation operation="knowledge_01-known-condition_operation_1" tool="answer.render" outcome="ok"
+@fact_1 kb.fact concept="simple-answer" topic="condition" value="service-needed" text="The condition is service-needed." polarity="positive"

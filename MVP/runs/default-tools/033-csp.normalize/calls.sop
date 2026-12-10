@@ -1,0 +1,40 @@
+@call_1 default-demo.call order=1 tool="csp.normalize" operation="default_033_csp_normalize_operation_1" arguments=$call_value_1
+@call_value_1 semantic-goal.info concept="value-record" quantity=1 theme=$call_value_2
+@call_value_2 semantic-goal.info concept="value-field" property="input" theme=$call_value_3
+@call_value_3 semantic-goal.info concept="value-record" quantity=2 theme=$call_value_4 theme=$call_value_35
+@call_value_4 semantic-goal.info concept="value-field" property="problem" theme=$call_value_5
+@call_value_5 semantic-goal.info concept="value-record" quantity=2 theme=$call_value_6 theme=$call_value_23
+@call_value_6 semantic-goal.info concept="value-field" property="domains" theme=$call_value_7
+@call_value_7 semantic-goal.info concept="value-record" quantity=3 theme=$call_value_8 theme=$call_value_13 theme=$call_value_18
+@call_value_8 semantic-goal.info concept="value-field" property="a" theme=$call_value_9
+@call_value_9 semantic-goal.info concept="value-list" quantity=3 theme=$call_value_10 theme=$call_value_11 theme=$call_value_12
+@call_value_10 semantic-goal.info concept="value-item" quantity=1 theme=1
+@call_value_11 semantic-goal.info concept="value-item" quantity=2 theme=2
+@call_value_12 semantic-goal.info concept="value-item" quantity=3 theme=3
+@call_value_13 semantic-goal.info concept="value-field" property="b" theme=$call_value_14
+@call_value_14 semantic-goal.info concept="value-list" quantity=3 theme=$call_value_15 theme=$call_value_16 theme=$call_value_17
+@call_value_15 semantic-goal.info concept="value-item" quantity=1 theme=1
+@call_value_16 semantic-goal.info concept="value-item" quantity=2 theme=2
+@call_value_17 semantic-goal.info concept="value-item" quantity=3 theme=3
+@call_value_18 semantic-goal.info concept="value-field" property="c" theme=$call_value_19
+@call_value_19 semantic-goal.info concept="value-list" quantity=3 theme=$call_value_20 theme=$call_value_21 theme=$call_value_22
+@call_value_20 semantic-goal.info concept="value-item" quantity=1 theme=1
+@call_value_21 semantic-goal.info concept="value-item" quantity=2 theme=2
+@call_value_22 semantic-goal.info concept="value-item" quantity=3 theme=3
+@call_value_23 semantic-goal.info concept="value-field" property="constraints" theme=$call_value_24
+@call_value_24 semantic-goal.info concept="value-list" quantity=2 theme=$call_value_25 theme=$call_value_30
+@call_value_25 semantic-goal.info concept="value-item" quantity=1 theme=$call_value_26
+@call_value_26 semantic-goal.info concept="value-record" quantity=3 theme=$call_value_27 theme=$call_value_28 theme=$call_value_29
+@call_value_27 semantic-goal.info concept="value-field" property="left" theme="a"
+@call_value_28 semantic-goal.info concept="value-field" property="right" theme="b"
+@call_value_29 semantic-goal.info concept="value-field" property="operator" theme="lt"
+@call_value_30 semantic-goal.info concept="value-item" quantity=2 theme=$call_value_31
+@call_value_31 semantic-goal.info concept="value-record" quantity=3 theme=$call_value_32 theme=$call_value_33 theme=$call_value_34
+@call_value_32 semantic-goal.info concept="value-field" property="left" theme="b"
+@call_value_33 semantic-goal.info concept="value-field" property="right" theme="c"
+@call_value_34 semantic-goal.info concept="value-field" property="operator" theme="lt"
+@call_value_35 semantic-goal.info concept="value-field" property="assignment" theme=$call_value_36
+@call_value_36 semantic-goal.info concept="value-record" quantity=3 theme=$call_value_37 theme=$call_value_38 theme=$call_value_39
+@call_value_37 semantic-goal.info concept="value-field" property="a" theme=1
+@call_value_38 semantic-goal.info concept="value-field" property="b" theme=2
+@call_value_39 semantic-goal.info concept="value-field" property="c" theme=3

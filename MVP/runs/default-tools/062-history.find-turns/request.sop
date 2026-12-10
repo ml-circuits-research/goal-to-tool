@@ -1,0 +1,3 @@
+@task semantic-goal.task concept="history.find-turns" agent=assistant theme=$problem_1
+@problem_1 semantic-goal.info concept="value-record" quantity=1 theme=$problem_2
+@problem_2 semantic-goal.info concept="value-field" property="text" theme="count"

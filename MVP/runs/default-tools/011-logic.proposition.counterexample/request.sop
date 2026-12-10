@@ -1,0 +1,15 @@
+@task semantic-goal.task concept="logic.proposition.counterexample" agent=assistant theme=$problem_1
+@problem_1 semantic-goal.info concept="value-record" quantity=1 theme=$problem_2
+@problem_2 semantic-goal.info concept="value-field" property="formula" theme=$problem_3
+@problem_3 semantic-goal.info concept="value-record" quantity=2 theme=$problem_4 theme=$problem_5
+@problem_4 semantic-goal.info concept="value-field" property="op" theme="implies"
+@problem_5 semantic-goal.info concept="value-field" property="args" theme=$problem_6
+@problem_6 semantic-goal.info concept="value-list" quantity=2 theme=$problem_7 theme=$problem_11
+@problem_7 semantic-goal.info concept="value-item" quantity=1 theme=$problem_8
+@problem_8 semantic-goal.info concept="value-record" quantity=2 theme=$problem_9 theme=$problem_10
+@problem_9 semantic-goal.info concept="value-field" property="op" theme="atom"
+@problem_10 semantic-goal.info concept="value-field" property="name" theme="a"
+@problem_11 semantic-goal.info concept="value-item" quantity=2 theme=$problem_12
+@problem_12 semantic-goal.info concept="value-record" quantity=2 theme=$problem_13 theme=$problem_14
+@problem_13 semantic-goal.info concept="value-field" property="op" theme="atom"
+@problem_14 semantic-goal.info concept="value-field" property="name" theme="b"

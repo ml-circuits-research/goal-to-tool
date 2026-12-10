@@ -1,0 +1,3 @@
+@latency_64 intuition.latency candidates=64 samples=20 medianMs=0.45204850000004626 p95Ms=0.5325819999998203 featureCount=32 parameterCount=817 node="v24.22.3" scope="bounded-pool-feature-extraction-plus-js-reranking"
+@latency_512 intuition.latency candidates=512 samples=20 medianMs=3.632026499999938 p95Ms=4.300834000000123 featureCount=32 parameterCount=817 node="v24.22.3" scope="bounded-pool-feature-extraction-plus-js-reranking"
+@latency_2048 intuition.latency candidates=2048 samples=20 medianMs=13.614004000000023 p95Ms=15.301339999999982 featureCount=32 parameterCount=817 node="v24.22.3" scope="bounded-pool-feature-extraction-plus-js-reranking"

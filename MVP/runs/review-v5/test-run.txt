@@ -1,0 +1,1343 @@
+TAP version 13
+# Subtest: browser module executes every selectable scenario and renders global proofs and SOP controls
+ok 1 - browser module executes every selectable scenario and renders global proofs and SOP controls
+  ---
+  duration_ms: 1062.868351
+  type: 'test'
+  ...
+# Subtest: an executable SOP circuit decodes typed ground arguments and contract argv
+ok 2 - an executable SOP circuit decodes typed ground arguments and contract argv
+  ---
+  duration_ms: 5.485785
+  type: 'test'
+  ...
+# Subtest: a selected call cannot consume an unresolved output or a nonlocal reference
+ok 3 - a selected call cannot consume an unresolved output or a nonlocal reference
+  ---
+  duration_ms: 8.566182
+  type: 'test'
+  ...
+# Subtest: changed argument types, command tokens, catalog identities and selection are rejected
+ok 4 - changed argument types, command tokens, catalog identities and selection are rejected
+  ---
+  duration_ms: 10.365758
+  type: 'test'
+  ...
+# Subtest: tool contracts resolve declarations, ordered needs, output variables and semantic goals
+ok 5 - tool contracts resolve declarations, ordered needs, output variables and semantic goals
+  ---
+  duration_ms: 27.243989
+  type: 'test'
+  ...
+# Subtest: partial patterns are allowed while actual facts enforce all typed roles
+ok 6 - partial patterns are allowed while actual facts enforce all typed roles
+  ---
+  duration_ms: 2.985123
+  type: 'test'
+  ...
+# Subtest: unsafe metadata, unknown owners, undeclared promises and duplicate ports are rejected
+ok 7 - unsafe metadata, unknown owners, undeclared promises and duplicate ports are rejected
+  ---
+  duration_ms: 20.967481
+  type: 'test'
+  ...
+# Subtest: command tokens are structured and every variable is an input
+ok 8 - command tokens are structured and every variable is an input
+  ---
+  duration_ms: 9.356344
+  type: 'test'
+  ...
+# Subtest: unknown effects cannot enter the normal retry path
+ok 9 - unknown effects cannot enter the normal retry path
+  ---
+  duration_ms: 1.352871
+  type: 'test'
+  ...
+# Subtest: observation circuits lower multiline data, bind operation identity and remain valid semantic-goal
+ok 10 - observation circuits lower multiline data, bind operation identity and remain valid semantic-goal
+  ---
+  duration_ms: 5.060675
+  type: 'test'
+  ...
+# Subtest: empty file text round-trips through a zero-length text carrier
+ok 11 - empty file text round-trips through a zero-length text carrier
+  ---
+  duration_ms: 1.228583
+  type: 'test'
+  ...
+# Subtest: observation facts cannot inject tasks, unknown references or control links
+ok 12 - observation facts cannot inject tasks, unknown references or control links
+  ---
+  duration_ms: 1.115953
+  type: 'test'
+  ...
+# Subtest: context mode accepts independent info wires and preserves explicit negation
+ok 13 - context mode accepts independent info wires and preserves explicit negation
+  ---
+  duration_ms: 1.132628
+  type: 'test'
+  ...
+# Subtest: semantic emission respects role order, lexical kinds and integer boundaries
+ok 14 - semantic emission respects role order, lexical kinds and integer boundaries
+  ---
+  duration_ms: 0.683771
+  type: 'test'
+  ...
+# Subtest: Boolean and decimal values round-trip through typed semantic carriers
+ok 15 - Boolean and decimal values round-trip through typed semantic carriers
+  ---
+  duration_ms: 0.999718
+  type: 'test'
+  ...
+# Subtest: read-only reconciliation may observe any registered fact without making planning promises
+ok 16 - read-only reconciliation may observe any registered fact without making planning promises
+  ---
+  duration_ms: 8.205608
+  type: 'test'
+  ...
+# Subtest: input reference decoding distinguishes literals from domain entities
+ok 17 - input reference decoding distinguishes literals from domain entities
+  ---
+  duration_ms: 1.837091
+  type: 'test'
+  ...
+# Subtest: reconciliation receipts are concrete selectors bound only by reconciler inputs
+ok 18 - reconciliation receipts are concrete selectors bound only by reconciler inputs
+  ---
+  duration_ms: 9.75734
+  type: 'test'
+  ...
+# Subtest: a fixed source snapshot cannot contradict a keyed identity across separate pages
+ok 19 - a fixed source snapshot cannot contradict a keyed identity across separate pages
+  ---
+  duration_ms: 6.759978
+  type: 'test'
+  ...
+# Subtest: identical overlapping rows across pages preserve one coherent covered fact
+ok 20 - identical overlapping rows across pages preserve one coherent covered fact
+  ---
+  duration_ms: 1.102463
+  type: 'test'
+  ...
+# Subtest: confirmed value changes withdraw affected completeness while metadata refresh and current page exceptions preserve it
+ok 21 - confirmed value changes withdraw affected completeness while metadata refresh and current page exceptions preserve it
+  ---
+  duration_ms: 1.835009
+  type: 'test'
+  ...
+# Subtest: an exhaustive query is repeated after a write changes its known source scope
+ok 22 - an exhaustive query is repeated after a write changes its known source scope
+  ---
+  duration_ms: 51.615185
+  type: 'test'
+  ...
+# Subtest: decimal euro adapter converts exactly and rejects ambiguous or lossy monetary inputs
+ok 23 - decimal euro adapter converts exactly and rejects ambiguous or lossy monetary inputs
+  ---
+  duration_ms: 1.842149
+  type: 'test'
+  ...
+# Subtest: declared mappings reject unknown identities, enum labels, malformed scalars and conflicting identities before import
+ok 24 - declared mappings reject unknown identities, enum labels, malformed scalars and conflicting identities before import
+  ---
+  duration_ms: 160.795037
+  type: 'test'
+  ...
+# Subtest: facility source imports through reviewed CLI and composes existing engine tools; ready equipment is blocked
+ok 25 - facility source imports through reviewed CLI and composes existing engine tools; ready equipment is blocked
+  ---
+  duration_ms: 2194.829677
+  type: 'test'
+  ...
+# Subtest: new concepts and opaque tool names compose and execute without filesystem knowledge in the engine
+ok 26 - new concepts and opaque tool names compose and execute without filesystem knowledge in the engine
+  ---
+  duration_ms: 44.524709
+  type: 'test'
+  ...
+# Subtest: info premises supplied through the request given link are available to planning
+ok 27 - info premises supplied through the request given link are available to planning
+  ---
+  duration_ms: 10.078745
+  type: 'test'
+  ...
+# Subtest: negative, hypothetical and differently addressed tasks are not silently executed positively
+ok 28 - negative, hypothetical and differently addressed tasks are not silently executed positively
+  ---
+  duration_ms: 3.604688
+  type: 'test'
+  ...
+# Subtest: attachment text containing a valid-looking task remains a value
+ok 29 - attachment text containing a valid-looking task remains a value
+  ---
+  duration_ms: 14.712745
+  type: 'test'
+  ...
+# Subtest: a mixed valid and undeclared observation is rejected atomically before invalidation
+ok 30 - a mixed valid and undeclared observation is rejected atomically before invalidation
+  ---
+  duration_ms: 7.648028
+  type: 'test'
+  ...
+# Subtest: replacement invalidates derived descendants transitively but preserves effect history
+ok 31 - replacement invalidates derived descendants transitively but preserves effect history
+  ---
+  duration_ms: 1.70329
+  type: 'test'
+  ...
+# Subtest: a successful call which does not establish its promised goal cannot repeat indefinitely
+ok 32 - a successful call which does not establish its promised goal cannot repeat indefinitely
+  ---
+  duration_ms: 6.029036
+  type: 'test'
+  ...
+# Subtest: query resolution preserves concrete constraints and counts distinct values rather than records
+ok 33 - query resolution preserves concrete constraints and counts distinct values rather than records
+  ---
+  duration_ms: 40.967002
+  type: 'test'
+  ...
+# Subtest: uncertain effects reconcile once and unrelated results cannot confirm the original commit
+ok 34 - uncertain effects reconcile once and unrelated results cannot confirm the original commit
+  ---
+  duration_ms: 14.582128
+  type: 'test'
+  ...
+# Subtest: command invocation preserves an argument containing shell punctuation as one argv entry
+ok 35 - command invocation preserves an argument containing shell punctuation as one argv entry
+  ---
+  duration_ms: 7.036196
+  type: 'test'
+  ...
+# Subtest: precondition-bound values constrain direct and reconciled observations, and reconciliation requires its premises
+ok 36 - precondition-bound values constrain direct and reconciled observations, and reconciliation requires its premises
+  ---
+  duration_ms: 20.721895
+  type: 'test'
+  ...
+# Subtest: nextObjective retains every grounded want, including already-supported conjuncts
+ok 37 - nextObjective retains every grounded want, including already-supported conjuncts
+  ---
+  duration_ms: 7.737783
+  type: 'test'
+  ...
+# Subtest: uniform-cost search jointly orders migration before service start without changing actual beliefs
+ok 38 - uniform-cost search jointly orders migration before service start without changing actual beliefs
+  ---
+  duration_ms: 8.529798
+  type: 'test'
+  ...
+# Subtest: incompatible values of one declared state identity are rejected before searching
+ok 39 - incompatible values of one declared state identity are rejected before searching
+  ---
+  duration_ms: 0.591403
+  type: 'test'
+  ...
+# Subtest: a finite reversible cycle is exhausted without claiming arbitrary logical impossibility
+ok 40 - a finite reversible cycle is exhausted without claiming arbitrary logical impossibility
+  ---
+  duration_ms: 6.085601
+  type: 'test'
+  ...
+# Subtest: budget exhaustion stays distinct from a closed finite search
+ok 41 - budget exhaustion stays distinct from a closed finite search
+  ---
+  duration_ms: 2.225707
+  type: 'test'
+  ...
+# Subtest: global hypothetical states apply logical rules and invalidate their supports
+ok 42 - global hypothetical states apply logical rules and invalidate their supports
+  ---
+  duration_ms: 2.616547
+  type: 'test'
+  ...
+# Subtest: policies and execution exclusions apply to the real first action
+ok 43 - policies and execution exclusions apply to the real first action
+  ---
+  duration_ms: 4.703225
+  type: 'test'
+  ...
+# Subtest: global models cannot hide broad invalidations or bind output-only variables
+ok 44 - global models cannot hide broad invalidations or bind output-only variables
+  ---
+  duration_ms: 7.582689
+  type: 'test'
+  ...
+# Subtest: executive uses observed results to achieve conjunction, with valid provenance
+ok 45 - executive uses observed results to achieve conjunction, with valid provenance
+  ---
+  duration_ms: 62.435058
+  type: 'test'
+  ...
+# Subtest: explicit global request stops an inconsistent conjunction before effects
+ok 46 - explicit global request stops an inconsistent conjunction before effects
+  ---
+  duration_ms: 15.287236
+  type: 'test'
+  ...
+# Subtest: an unexpected observed state causes a new global sequence before the remaining effects
+ok 47 - an unexpected observed state causes a new global sequence before the remaining effects
+  ---
+  duration_ms: 56.816973
+  type: 'test'
+  ...
+# Subtest: auto mode requires models for all relevant mutating providers
+ok 48 - auto mode requires models for all relevant mutating providers
+  ---
+  duration_ms: 1.135643
+  type: 'test'
+  ...
+# Subtest: contradictory hypothetical rule consequences are knowledge errors, not exhausted search budgets
+ok 49 - contradictory hypothetical rule consequences are knowledge errors, not exhausted search budgets
+  ---
+  duration_ms: 4.117171
+  type: 'test'
+  ...
+# Subtest: one incremental addition processes only its delta and agrees with fresh full closure
+ok 50 - one incremental addition processes only its delta and agrees with fresh full closure
+  ---
+  duration_ms: 700.295252
+  type: 'test'
+  ...
+# Subtest: overdeleted conclusions are rederived from an unchanged alternative support
+ok 51 - overdeleted conclusions are rederived from an unchanged alternative support
+  ---
+  duration_ms: 3.945653
+  type: 'test'
+  ...
+# Subtest: recursive joins preserve full-closure equivalence across insertion and deletion with alternate paths
+ok 52 - recursive joins preserve full-closure equivalence across insertion and deletion with alternate paths
+  ---
+  duration_ms: 4.77933
+  type: 'test'
+  ...
+# Subtest: delta anchors respect an evidence-filtered view instead of bypassing its candidates
+ok 53 - delta anchors respect an evidence-filtered view instead of bypassing its candidates
+  ---
+  duration_ms: 1.852605
+  type: 'test'
+  ...
+# Subtest: restoring a snapshot safely initializes incremental caches from the restored active state
+ok 54 - restoring a snapshot safely initializes incremental caches from the restored active state
+  ---
+  duration_ms: 1.698593
+  type: 'test'
+  ...
+# Subtest: fresh alternative proofs replace stale hidden supports without losing identity or dependent inference
+ok 55 - fresh alternative proofs replace stale hidden supports without losing identity or dependent inference
+  ---
+  duration_ms: 4.585648
+  type: 'test'
+  ...
+# Subtest: same-fact inference support replacement cannot introduce a cycle and is atomic
+ok 56 - same-fact inference support replacement cannot introduce a cycle and is atomic
+  ---
+  duration_ms: 0.935431
+  type: 'test'
+  ...
+# Subtest: native nominal facts validate independently of linguistic roles and reject undeclared fields
+ok 57 - native nominal facts validate independently of linguistic roles and reject undeclared fields
+  ---
+  duration_ms: 4.919461
+  type: 'test'
+  ...
+# Subtest: real SQLite transaction replans after an external version change and deduplicates by transaction id
+ok 58 - real SQLite transaction replans after an external version change and deduplicates by transaction id
+  ---
+  duration_ms: 79.139778
+  type: 'test'
+  ...
+# Subtest: native knowledge storage and query projection use named fields, not linguistic role aliases
+ok 59 - native knowledge storage and query projection use named fields, not linguistic role aliases
+  ---
+  duration_ms: 13.972709
+  type: 'test'
+  ...
+# Subtest: a conditional prohibition excludes its provider only for the matching argument and known condition
+ok 60 - a conditional prohibition excludes its provider only for the matching argument and known condition
+  ---
+  duration_ms: 54.437373
+  type: 'test'
+  ...
+# Subtest: a conditional penalty changes provider ranking without forbidding a valid provider
+ok 61 - a conditional penalty changes provider ranking without forbidding a valid provider
+  ---
+  duration_ms: 18.479448
+  type: 'test'
+  ...
+# Subtest: query acquisition cannot write by default, while an explicit scope policy can permit it
+ok 62 - query acquisition cannot write by default, while an explicit scope policy can permit it
+  ---
+  duration_ms: 28.307444
+  type: 'test'
+  ...
+# Subtest: all operational settings are declared and unknown or conflicting preferences fail visibly
+ok 63 - all operational settings are declared and unknown or conflicting preferences fail visibly
+  ---
+  duration_ms: 19.931859
+  type: 'test'
+  ...
+# Subtest: request settings override contextual scopes and decimal values retain their numeric SOP type
+ok 64 - request settings override contextual scopes and decimal values retain their numeric SOP type
+  ---
+  duration_ms: 22.991168
+  type: 'test'
+  ...
+# Subtest: knowledge execution known has actual expected values and certified observations
+ok 65 - knowledge execution known has actual expected values and certified observations
+  ---
+  duration_ms: 32.001477
+  type: 'test'
+  ...
+# Subtest: knowledge execution fresh has actual expected values and certified observations
+ok 66 - knowledge execution fresh has actual expected values and certified observations
+  ---
+  duration_ms: 29.277397
+  type: 'test'
+  ...
+# Subtest: knowledge execution complete has actual expected values and certified observations
+ok 67 - knowledge execution complete has actual expected values and certified observations
+  ---
+  duration_ms: 43.595277
+  type: 'test'
+  ...
+# Subtest: knowledge execution unique has actual expected values and certified observations
+ok 68 - knowledge execution unique has actual expected values and certified observations
+  ---
+  duration_ms: 10.085414
+  type: 'test'
+  ...
+# Subtest: knowledge execution empty has actual expected values and certified observations
+ok 69 - knowledge execution empty has actual expected values and certified observations
+  ---
+  duration_ms: 9.26056
+  type: 'test'
+  ...
+# Subtest: knowledge execution changed has actual expected values and certified observations
+ok 70 - knowledge execution changed has actual expected values and certified observations
+  ---
+  duration_ms: 12.633438
+  type: 'test'
+  ...
+# Subtest: knowledge execution uncertified has actual expected values and certified observations
+ok 71 - knowledge execution uncertified has actual expected values and certified observations
+  ---
+  duration_ms: 3.633171
+  type: 'test'
+  ...
+# Subtest: knowledge execution stuck_cursor has actual expected values and certified observations
+ok 72 - knowledge execution stuck_cursor has actual expected values and certified observations
+  ---
+  duration_ms: 4.776055
+  type: 'test'
+  ...
+# Subtest: query-specific freshness can relax a concept default and produce a newly computed answer
+ok 73 - query-specific freshness can relax a concept default and produce a newly computed answer
+  ---
+  duration_ms: 6.583762
+  type: 'test'
+  ...
+# Subtest: request budgets constrain actual calls and source pages before another invocation
+ok 74 - request budgets constrain actual calls and source pages before another invocation
+  ---
+  duration_ms: 7.731423
+  type: 'test'
+  ...
+# Subtest: a request can disable a tool and a host can impose a stricter invocation ceiling
+ok 75 - a request can disable a tool and a host can impose a stricter invocation ceiling
+  ---
+  duration_ms: 8.069212
+  type: 'test'
+  ...
+# Subtest: complete query is acquired from a real SQLite source without calling the source tool
+ok 76 - complete query is acquired from a real SQLite source without calling the source tool
+  ---
+  duration_ms: 35.43768
+  type: 'test'
+  ...
+# Subtest: a complete store traversal with only stale matching facts cannot certify an empty fresh answer
+ok 77 - a complete store traversal with only stale matching facts cannot certify an empty fresh answer
+  ---
+  duration_ms: 9.143303
+  type: 'test'
+  ...
+# Subtest: external provider cannot exceed the requested page size or provide future evidence
+ok 78 - external provider cannot exceed the requested page size or provide future evidence
+  ---
+  duration_ms: 11.334282
+  type: 'test'
+  ...
+# Subtest: workspace progress exposes the rule proof before eligibility is known and closes the root with confirmed support
+ok 79 - workspace progress exposes the rule proof before eligibility is known and closes the root with confirmed support
+  ---
+  duration_ms: 122.979253
+  type: 'test'
+  ...
+# Subtest: an owner conflict invalidates the old eligibility and new proofs use the new account only after its observation
+ok 80 - an owner conflict invalidates the old eligibility and new proofs use the new account only after its observation
+  ---
+  duration_ms: 50.646374
+  type: 'test'
+  ...
+# Subtest: nested query progress changes from unbound requirements to fixed values and a supported final root
+ok 81 - nested query progress changes from unbound requirements to fixed values and a supported final root
+  ---
+  duration_ms: 84.951546
+  type: 'test'
+  ...
+# Subtest: a completed dependency retains historical evidence while the terminal root is supported by the current state
+ok 82 - a completed dependency retains historical evidence while the terminal root is supported by the current state
+  ---
+  duration_ms: 27.195396
+  type: 'test'
+  ...
+# Subtest: SOP checkpoint round-trips controller state and literal term-shaped data
+ok 83 - SOP checkpoint round-trips controller state and literal term-shaped data
+  ---
+  duration_ms: 16.140268
+  type: 'test'
+  ...
+# Subtest: execution identity includes exact catalog, request and context
+ok 84 - execution identity includes exact catalog, request and context
+  ---
+  duration_ms: 4.340338
+  type: 'test'
+  ...
+# Subtest: checkpoint checksum detects altered snapshot data and generation
+ok 85 - checkpoint checksum detects altered snapshot data and generation
+  ---
+  duration_ms: 4.665077
+  type: 'test'
+  ...
+# Subtest: checkpoint codec rejects unsupported values, cycles and unbounded nesting
+ok 86 - checkpoint codec rejects unsupported values, cycles and unbounded nesting
+  ---
+  duration_ms: 0.981681
+  type: 'test'
+  ...
+# Subtest: checksummed but structurally malformed aliases and unreachable records are rejected
+ok 87 - checksummed but structurally malformed aliases and unreachable records are rejected
+  ---
+  duration_ms: 13.594248
+  type: 'test'
+  ...
+# Subtest: memory journal compares generations and preserves the winning checkpoint
+ok 88 - memory journal compares generations and preserves the winning checkpoint
+  ---
+  duration_ms: 3.392758
+  type: 'test'
+  ...
+# Subtest: filesystem journal survives reopening, validates checksums and rejects stale writers
+ok 89 - filesystem journal survives reopening, validates checksums and rejects stale writers
+  ---
+  duration_ms: 35.647072
+  type: 'test'
+  ...
+# Subtest: concurrent filesystem journal writers cannot both commit the same generation
+ok 90 - concurrent filesystem journal writers cannot both commit the same generation
+  ---
+  duration_ms: 3.280128
+  type: 'test'
+  ...
+# Subtest: real process crash after a non-idempotent effect resumes by the original operation receipt
+ok 91 - real process crash after a non-idempotent effect resumes by the original operation receipt
+  ---
+  duration_ms: 930.431099
+  type: 'test'
+  ...
+# Subtest: resume rejects changed request identity before any additional invocation
+ok 92 - resume rejects changed request identity before any additional invocation
+  ---
+  duration_ms: 425.39144
+  type: 'test'
+  ...
+# Subtest: a memory-only journal cannot satisfy a semantic-goal durability requirement
+ok 93 - a memory-only journal cannot satisfy a semantic-goal durability requirement
+  ---
+  duration_ms: 2.617399
+  type: 'test'
+  ...
+# Subtest: interrupted read replays the same saved operation identity and counts one logical call
+ok 94 - interrupted read replays the same saved operation identity and counts one logical call
+  ---
+  duration_ms: 73.829497
+  type: 'test'
+  ...
+# Subtest: resuming a solved execution rechecks facts that expired under its semantic-goal preference
+ok 95 - resuming a solved execution rechecks facts that expired under its semantic-goal preference
+  ---
+  duration_ms: 90.717464
+  type: 'test'
+  ...
+# Subtest: a checkpoint CAS conflict prevents the prepared external call from executing
+ok 96 - a checkpoint CAS conflict prevents the prepared external call from executing
+  ---
+  duration_ms: 11.379037
+  type: 'test'
+  ...
+# Subtest: replayed query calls retain their query policy purpose
+ok 97 - replayed query calls retain their query policy purpose
+  ---
+  duration_ms: 53.406568
+  type: 'test'
+  ...
+# Subtest: an observer exception after an uncertain write cannot erase its recovery identity
+ok 98 - an observer exception after an uncertain write cannot erase its recovery identity
+  ---
+  duration_ms: 42.334785
+  type: 'test'
+  ...
+# Subtest: unknown-effect stop retains the original pending write when no reconciliation exists
+ok 99 - unknown-effect stop retains the original pending write when no reconciliation exists
+  ---
+  duration_ms: 25.689424
+  type: 'test'
+  ...
+# Subtest: explicit stop-on-uncertain preference also forbids automatic idempotent write replay
+ok 100 - explicit stop-on-uncertain preference also forbids automatic idempotent write replay
+  ---
+  duration_ms: 33.313746
+  type: 'test'
+  ...
+# Subtest: the persistent replay cap stops further transmissions across repeated resumptions
+ok 101 - the persistent replay cap stops further transmissions across repeated resumptions
+  ---
+  duration_ms: 63.988422
+  type: 'test'
+  ...
+# Subtest: retrieval regresses through tool requirements and binds a rule premise from a known owner
+ok 102 - retrieval regresses through tool requirements and binds a rule premise from a known owner
+  ---
+  duration_ms: 9.620564
+  type: 'test'
+  ...
+# Subtest: retrieval projections expose omitted variables and never invent an unknown owner
+ok 103 - retrieval projections expose omitted variables and never invent an unknown owner
+  ---
+  duration_ms: 3.372799
+  type: 'test'
+  ...
+# Subtest: a known root still exposes its exact source scope for an exhaustive query
+ok 104 - a known root still exposes its exact source scope for an exhaustive query
+  ---
+  duration_ms: 0.554887
+  type: 'test'
+  ...
+# Subtest: relevance enumeration is deterministic and reports truncation under finite bounds
+ok 105 - relevance enumeration is deterministic and reports truncation under finite bounds
+  ---
+  duration_ms: 0.902271
+  type: 'test'
+  ...
+# Subtest: a completed write dependency is not repeated after the root task deletes its temporary file
+ok 106 - a completed write dependency is not repeated after the root task deletes its temporary file
+  ---
+  duration_ms: 65.468713
+  type: 'test'
+  ...
+# Subtest: per-action retries have a hard limit even when every failure adds a different receipt
+ok 107 - per-action retries have a hard limit even when every failure adds a different receipt
+  ---
+  duration_ms: 23.92973
+  type: 'test'
+  ...
+# Subtest: an omitted optional invalidation input is rejected when the catalog is loaded
+ok 108 - an omitted optional invalidation input is rejected when the catalog is loaded
+  ---
+  duration_ms: 14.31793
+  type: 'test'
+  ...
+# Subtest: conflicting keyed facts reject the whole batch and public candidate snapshots cannot alter memory
+ok 109 - conflicting keyed facts reject the whole batch and public candidate snapshots cannot alter memory
+  ---
+  duration_ms: 1.109974
+  type: 'test'
+  ...
+# Subtest: a contradictory tool observation is rejected before replacing previously confirmed content
+ok 110 - a contradictory tool observation is rejected before replacing previously confirmed content
+  ---
+  duration_ms: 10.653637
+  type: 'test'
+  ...
+# Subtest: a future output argument creates a producer dependency and keeps its consumer unready
+ok 111 - a future output argument creates a producer dependency and keeps its consumer unready
+  ---
+  duration_ms: 2.962649
+  type: 'test'
+  ...
+# Subtest: call-scoped outputs agree across required facts, while declared row scope permits different records
+ok 112 - call-scoped outputs agree across required facts, while declared row scope permits different records
+  ---
+  duration_ms: 4.451054
+  type: 'test'
+  ...
+# Subtest: new diagnostic IDs do not reopen failed query providers which made no relevant progress
+ok 113 - new diagnostic IDs do not reopen failed query providers which made no relevant progress
+  ---
+  duration_ms: 4.437695
+  type: 'test'
+  ...
+# Subtest: safe rules join confirmed facts, apply numeric guards and expose grounded proof provenance
+ok 114 - safe rules join confirmed facts, apply numeric guards and expose grounded proof provenance
+  ---
+  duration_ms: 13.54859
+  type: 'test'
+  ...
+# Subtest: missing negative evidence stays unknown, while explicit negative facts enable the rule
+ok 115 - missing negative evidence stays unknown, while explicit negative facts enable the rule
+  ---
+  duration_ms: 6.188966
+  type: 'test'
+  ...
+# Subtest: one atomic inference round retains independent supports for different conclusions
+ok 116 - one atomic inference round retains independent supports for different conclusions
+  ---
+  duration_ms: 1.919746
+  type: 'test'
+  ...
+# Subtest: replacement invalidates an inferred chain transitively and re-saturation does not invent its former conclusion
+ok 117 - replacement invalidates an inferred chain transitively and re-saturation does not invent its former conclusion
+  ---
+  duration_ms: 2.340351
+  type: 'test'
+  ...
+# Subtest: conflicting functional conclusions abort their whole inference round
+ok 118 - conflicting functional conclusions abort their whole inference round
+  ---
+  duration_ms: 1.349836
+  type: 'test'
+  ...
+# Subtest: inference budgets do not install an arbitrary prefix of a partially explored round
+ok 119 - inference budgets do not install an arbitrary prefix of a partially explored round
+  ---
+  duration_ms: 1.906366
+  type: 'test'
+  ...
+# Subtest: a recursive rule cycle without seed facts proves nothing and a seeded cycle reaches a fixed point
+ok 120 - a recursive rule cycle without seed facts proves nothing and a seeded cycle reaches a fixed point
+  ---
+  duration_ms: 5.558185
+  type: 'test'
+  ...
+# Subtest: unsafe heads, unbound guard variables, absent bodies, missing owners and variable metadata are rejected
+ok 121 - unsafe heads, unbound guard variables, absent bodies, missing owners and variable metadata are rejected
+  ---
+  duration_ms: 7.679796
+  type: 'test'
+  ...
+# Subtest: guards compare exact values, avoid numeric coercion and treat speculative values explicitly
+ok 122 - guards compare exact values, avoid numeric coercion and treat speculative values explicitly
+  ---
+  duration_ms: 4.014756
+  type: 'test'
+  ...
+# Subtest: end-to-end 01_already_known: Scop deja satisfăcut din context
+ok 123 - end-to-end 01_already_known: Scop deja satisfăcut din context
+  ---
+  duration_ms: 33.407518
+  type: 'test'
+  ...
+# Subtest: end-to-end 02_read_file: Verifică existența și citește fișierul
+ok 124 - end-to-end 02_read_file: Verifică existența și citește fișierul
+  ---
+  duration_ms: 30.099027
+  type: 'test'
+  ...
+# Subtest: end-to-end 03_write_missing_directory: Creează directorul lipsă înainte de scriere
+ok 125 - end-to-end 03_write_missing_directory: Creează directorul lipsă înainte de scriere
+  ---
+  duration_ms: 24.42025
+  type: 'test'
+  ...
+# Subtest: end-to-end 04_copy_file: Copiază conținutul unui fișier
+ok 126 - end-to-end 04_copy_file: Copiază conținutul unui fișier
+  ---
+  duration_ms: 18.965581
+  type: 'test'
+  ...
+# Subtest: end-to-end 05_move_file: Compune copierea și ștergerea confirmată
+ok 127 - end-to-end 05_move_file: Compune copierea și ștergerea confirmată
+  ---
+  duration_ms: 19.401388
+  type: 'test'
+  ...
+# Subtest: end-to-end 06_find_then_read: Descoperă calea și apoi citește
+ok 128 - end-to-end 06_find_then_read: Descoperă calea și apoi citește
+  ---
+  duration_ms: 18.505317
+  type: 'test'
+  ...
+# Subtest: end-to-end 07_read_upper_write: Citește, transformă și salvează rezultatul
+ok 129 - end-to-end 07_read_upper_write: Citește, transformă și salvează rezultatul
+  ---
+  duration_ms: 80.243844
+  type: 'test'
+  ...
+# Subtest: end-to-end 08_sort_and_write: Rulează sort și scrie rezultatul
+ok 130 - end-to-end 08_sort_and_write: Rulează sort și scrie rezultatul
+  ---
+  duration_ms: 23.13487
+  type: 'test'
+  ...
+# Subtest: end-to-end 09_count_lines: Descriere de comandă cu argumente wc -l
+ok 131 - end-to-end 09_count_lines: Descriere de comandă cu argumente wc -l
+  ---
+  duration_ms: 13.165291
+  type: 'test'
+  ...
+# Subtest: end-to-end 10_hash_fallback: Fallback de la serviciu indisponibil la tool local
+ok 132 - end-to-end 10_hash_fallback: Fallback de la serviciu indisponibil la tool local
+  ---
+  duration_ms: 24.699956
+  type: 'test'
+  ...
+# Subtest: end-to-end 11_csv_total_report: Calculează suma coloanei și scrie raportul
+ok 133 - end-to-end 11_csv_total_report: Calculează suma coloanei și scrie raportul
+  ---
+  duration_ms: 29.503418
+  type: 'test'
+  ...
+# Subtest: end-to-end 12_write_denied: Refuz confirmat fără efect
+ok 134 - end-to-end 12_write_denied: Refuz confirmat fără efect
+  ---
+  duration_ms: 11.717737
+  type: 'test'
+  ...
+# Subtest: end-to-end 13_copy_version_conflict: Conflict de versiune și observație nouă
+ok 135 - end-to-end 13_copy_version_conflict: Conflict de versiune și observație nouă
+  ---
+  duration_ms: 20.192763
+  type: 'test'
+  ...
+# Subtest: end-to-end 14_retry_busy_read: Retry după busy fără efect
+ok 136 - end-to-end 14_retry_busy_read: Retry după busy fără efect
+  ---
+  duration_ms: 20.699597
+  type: 'test'
+  ...
+# Subtest: end-to-end 15_reconcile_committed_write: Reconciliere fără repetarea scrierii
+ok 137 - end-to-end 15_reconcile_committed_write: Reconciliere fără repetarea scrierii
+  ---
+  duration_ms: 20.770354
+  type: 'test'
+  ...
+# Subtest: end-to-end 16_unresolved_write_outcome: Rezultat incert fără confirmare
+ok 138 - end-to-end 16_unresolved_write_outcome: Rezultat incert fără confirmare
+  ---
+  duration_ms: 21.066255
+  type: 'test'
+  ...
+# Subtest: end-to-end 17_reject_task_observation: Task respins ca observație
+ok 139 - end-to-end 17_reject_task_observation: Task respins ca observație
+  ---
+  duration_ms: 18.557596
+  type: 'test'
+  ...
+# Subtest: end-to-end 18_missing_file: Fișier absent observat
+ok 140 - end-to-end 18_missing_file: Fișier absent observat
+  ---
+  duration_ms: 17.04901
+  type: 'test'
+  ...
+# Subtest: end-to-end 19_execution_budget: Buget de execuție epuizat
+ok 141 - end-to-end 19_execution_budget: Buget de execuție epuizat
+  ---
+  duration_ms: 10.869347
+  type: 'test'
+  ...
+# Subtest: end-to-end 20_ambiguous_file_query: Query cu două rezultate
+ok 142 - end-to-end 20_ambiguous_file_query: Query cu două rezultate
+  ---
+  duration_ms: 20.847989
+  type: 'test'
+  ...
+# Subtest: every supplied fixture has valid semantic-goal inputs and separately parsed simulation data
+ok 143 - every supplied fixture has valid semantic-goal inputs and separately parsed simulation data
+  ---
+  duration_ms: 83.13839
+  type: 'test'
+  ...
+# Subtest: write/read returns actual Unicode bytes and repeated operation identity does not repeat effect
+ok 144 - write/read returns actual Unicode bytes and repeated operation identity does not repeat effect
+  ---
+  duration_ms: 15.824452
+  type: 'test'
+  ...
+# Subtest: recursive directory creation changes the state required for subsequent writes
+ok 145 - recursive directory creation changes the state required for subsequent writes
+  ---
+  duration_ms: 3.333078
+  type: 'test'
+  ...
+# Subtest: a source-version conflict provides the changed content and prevents stale copying
+ok 146 - a source-version conflict provides the changed content and prevents stale copying
+  ---
+  duration_ms: 1.542417
+  type: 'test'
+  ...
+# Subtest: file discovery retains all matches and whitespace path observations remain valid
+ok 147 - file discovery retains all matches and whitespace path observations remain valid
+  ---
+  duration_ms: 5.701591
+  type: 'test'
+  ...
+# Subtest: command handlers compute sort, newline count and the known SHA256 of abc
+ok 148 - command handlers compute sort, newline count and the known SHA256 of abc
+  ---
+  duration_ms: 7.878285
+  type: 'test'
+  ...
+# Subtest: CSV summation uses the requested column, quoted fields, integer arithmetic and explicit failure
+ok 149 - CSV summation uses the requested column, quoted fields, integer arithmetic and explicit failure
+  ---
+  duration_ms: 4.807823
+  type: 'test'
+  ...
+# Subtest: uncertain committed write is reconciled by its operation identity without another effect
+ok 150 - uncertain committed write is reconciled by its operation identity without another effect
+  ---
+  duration_ms: 1.386763
+  type: 'test'
+  ...
+# Subtest: lost receipt leaves the real effect present but reports an unknown outcome honestly
+ok 151 - lost receipt leaves the real effect present but reports an unknown outcome honestly
+  ---
+  duration_ms: 3.583646
+  type: 'test'
+  ...
+# Subtest: generic transient incidents affect only the specified occurrence
+ok 152 - generic transient incidents affect only the specified occurrence
+  ---
+  duration_ms: 3.096751
+  type: 'test'
+  ...
+# Subtest: an injected task is structurally semantic-goal but cannot be accepted as an observation
+ok 153 - an injected task is structurally semantic-goal but cannot be accepted as an observation
+  ---
+  duration_ms: 0.611553
+  type: 'test'
+  ...
+# Subtest: role and identity indexes select a tiny candidate set from twenty thousand facts
+ok 154 - role and identity indexes select a tiny candidate set from twenty thousand facts
+  ---
+  duration_ms: 777.997096
+  type: 'test'
+  ...
+# Subtest: explicit scan mode preserves query meaning while exposing the full candidate scan
+ok 155 - explicit scan mode preserves query meaning while exposing the full candidate scan
+  ---
+  duration_ms: 1.553523
+  type: 'test'
+  ...
+# Subtest: snapshots preserve identities, support, metadata, revisions and the next identity counter
+ok 156 - snapshots preserve identities, support, metadata, revisions and the next identity counter
+  ---
+  duration_ms: 2.635016
+  type: 'test'
+  ...
+# Subtest: same-value observations refresh evidence time and propagate it through derived support chains
+ok 157 - same-value observations refresh evidence time and propagate it through derived support chains
+  ---
+  duration_ms: 1.224397
+  type: 'test'
+  ...
+# Subtest: a derived observation cannot survive the invalidation of its own supporting fact
+ok 158 - a derived observation cannot survive the invalidation of its own supporting fact
+  ---
+  duration_ms: 0.664092
+  type: 'test'
+  ...
+# Subtest: SQLite keeps SOP facts across reopening and uses persisted role and identity indexes
+ok 159 - SQLite keeps SOP facts across reopening and uses persisted role and identity indexes
+  ---
+  duration_ms: 249.97152
+  type: 'test'
+  ...
+# Subtest: paging distinguishes a partial page from a fully traversed generation and rejects stale cursors
+ok 160 - paging distinguishes a partial page from a fully traversed generation and rejects stale cursors
+  ---
+  duration_ms: 12.971203
+  type: 'test'
+  ...
+# Subtest: Node and browser-compatible HTTP client use SOP only and hydrate only the requested facts
+ok 161 - Node and browser-compatible HTTP client use SOP only and hydrate only the requested facts
+  ---
+  duration_ms: 59.183483
+  type: 'test'
+  ...
+# Subtest: SOP transport round-trips opaque structured values and rejects envelope or stray data
+ok 162 - SOP transport round-trips opaque structured values and rejects envelope or stray data
+  ---
+  duration_ms: 3.186057
+  type: 'test'
+  ...
+# Subtest: nested typed settings compose two tools, execute native records and return valid structured evidence
+ok 163 - nested typed settings compose two tools, execute native records and return valid structured evidence
+  ---
+  duration_ms: 67.286997
+  type: 'test'
+  ...
+# Subtest: invalid nested settings fail before any tool invocation or application effect
+ok 164 - invalid nested settings fail before any tool invocation or application effect
+  ---
+  duration_ms: 16.213009
+  type: 'test'
+  ...
+# Subtest: a task keeps its bound input after its own effect replaces the query evidence
+ok 165 - a task keeps its bound input after its own effect replaces the query evidence
+  ---
+  duration_ms: 15.329947
+  type: 'test'
+  ...
+# Subtest: query identity survives a completed dependency and a serializable binding checkpoint
+ok 166 - query identity survives a completed dependency and a serializable binding checkpoint
+  ---
+  duration_ms: 1.985756
+  type: 'test'
+  ...
+# Subtest: a task with unresolved input has no partial binding snapshot
+ok 167 - a task with unresolved input has no partial binding snapshot
+  ---
+  duration_ms: 0.757843
+  type: 'test'
+  ...
+# Subtest: a later query uses a fixed argument without inheriting its invalidated evidence as a live premise
+ok 168 - a later query uses a fixed argument without inheriting its invalidated evidence as a live premise
+  ---
+  duration_ms: 7.267353
+  type: 'test'
+  ...
+# Subtest: stable execution performs one swap and then completes its parent
+ok 169 - stable execution performs one swap and then completes its parent
+  ---
+  duration_ms: 32.339226
+  type: 'test'
+  ...
+# Subtest: explicit live binding follows a moving query and terminates at the operation budget
+ok 170 - explicit live binding follows a moving query and terminates at the operation budget
+  ---
+  duration_ms: 11.857297
+  type: 'test'
+  ...
+# Subtest: a restart between an input-changing effect and completion restores the original task binding
+ok 171 - a restart between an input-changing effect and completion restores the original task binding
+  ---
+  duration_ms: 197.714462
+  type: 'test'
+  ...
+# Subtest: non-plain application objects are rejected before normalization can discard their contents
+ok 172 - non-plain application objects are rejected before normalization can discard their contents
+  ---
+  duration_ms: 2.396675
+  type: 'test'
+  ...
+# Subtest: nested values and arbitrary record keys round-trip through valid semantic-goal circuits
+ok 173 - nested values and arbitrary record keys round-trip through valid semantic-goal circuits
+  ---
+  duration_ms: 9.17436
+  type: 'test'
+  ...
+# Subtest: structured inputs are opaque data and still bind symbolic variables
+ok 174 - structured inputs are opaque data and still bind symbolic variables
+  ---
+  duration_ms: 0.968261
+  type: 'test'
+  ...
+# Subtest: malformed, cyclic, repeated and oversized value representations are rejected
+ok 175 - malformed, cyclic, repeated and oversized value representations are rejected
+  ---
+  duration_ms: 0.913759
+  type: 'test'
+  ...
+# Subtest: named scalar ranges, enums, lists, records and unions constrain values without coercion
+ok 176 - named scalar ranges, enums, lists, records and unions constrain values without coercion
+  ---
+  duration_ms: 6.130979
+  type: 'test'
+  ...
+# Subtest: contracts require explicit locals and compatible variable types at every declared use
+ok 177 - contracts require explicit locals and compatible variable types at every declared use
+  ---
+  duration_ms: 9.603238
+  type: 'test'
+  ...
+# Subtest: compiled SOP calls decode typed record carriers and reject invalid records
+ok 178 - compiled SOP calls decode typed record carriers and reject invalid records
+  ---
+  duration_ms: 2.502946
+  type: 'test'
+  ...
+# Subtest: alternative outcomes and row outputs preserve union types without contradictory call bindings
+ok 179 - alternative outcomes and row outputs preserve union types without contradictory call bindings
+  ---
+  duration_ms: 2.194841
+  type: 'test'
+  ...
+# 20-resource A*: 20 expansions 1010 groundings
+# Subtest: persistent hypothetical siblings never mutate the common parent or each other
+ok 180 - persistent hypothetical siblings never mutate the common parent or each other
+  ---
+  duration_ms: 3.489134
+  type: 'test'
+  ...
+# Subtest: A* solves 20 independent resources without enumerating all 2^20 states
+ok 181 - A* solves 20 independent resources without enumerating all 2^20 states
+  ---
+  duration_ms: 170.792718
+  type: 'test'
+  ...
+# Subtest: cost agenda finds a cheap provider declared after 300 expensive alternatives, with one solution allowed
+ok 182 - cost agenda finds a cheap provider declared after 300 expensive alternatives, with one solution allowed
+  ---
+  duration_ms: 201.019373
+  type: 'test'
+  ...
+# Subtest: authoring sugar cannot silently declare a write as successful or hide an undeclared pattern
+ok 183 - authoring sugar cannot silently declare a write as successful or hide an undeclared pattern
+  ---
+  duration_ms: 0.842341
+  type: 'test'
+  ...
+# Subtest: summary report is explicit and avoids exporting the entire active store
+ok 184 - summary report is explicit and avoids exporting the entire active store
+  ---
+  duration_ms: 8.074741
+  type: 'test'
+  ...
+# Subtest: host timeout bounds an asynchronous read; the late response is not integrated
+ok 185 - host timeout bounds an asynchronous read; the late response is not integrated
+  ---
+  duration_ms: 39.709655
+  type: 'test'
+  ...
+# Subtest: write timeout preserves the original operation and never treats cancellation as no effect
+ok 186 - write timeout preserves the original operation and never treats cancellation as no effect
+  ---
+  duration_ms: 76.375588
+  type: 'test'
+  ...
+# Subtest: cancellation before the run dispatches no tool; cancellation of a pending read reaches its adapter
+ok 187 - cancellation before the run dispatches no tool; cancellation of a pending read reaches its adapter
+  ---
+  duration_ms: 2.885894
+  type: 'test'
+  ...
+# Subtest: semantic-goal duration accepts units and cannot exceed the host timeout cap
+ok 188 - semantic-goal duration accepts units and cannot exceed the host timeout cap
+  ---
+  duration_ms: 17.469114
+  type: 'test'
+  ...
+# Subtest: remote query forwards AbortSignal to fetch without serializing it into SOP
+ok 189 - remote query forwards AbortSignal to fetch without serializing it into SOP
+  ---
+  duration_ms: 2.728376
+  type: 'test'
+  ...
+# Subtest: knowledge authoring composes real imported facts, rule joins and algorithmic tools across new requests
+ok 190 - knowledge authoring composes real imported facts, rule joins and algorithmic tools across new requests
+  ---
+  duration_ms: 239.169621
+  type: 'test'
+  ...
+# Subtest: package maps explicit source vocabulary into typed canonical facts without inferred equivalence
+ok 191 - package maps explicit source vocabulary into typed canonical facts without inferred equivalence
+  ---
+  duration_ms: 14.518632
+  type: 'test'
+  ...
+# Subtest: CSV handles quoting, separators and multiline values while rejecting ambiguous syntax and unsafe numeric conversion
+ok 192 - CSV handles quoting, separators and multiline values while rejecting ambiguous syntax and unsafe numeric conversion
+  ---
+  duration_ms: 1.371679
+  type: 'test'
+  ...
+# Subtest: manifest rejects dangling references, duplicate roles, unused patterns, undeclared fields and package path traversal
+ok 193 - manifest rejects dangling references, duplicate roles, unused patterns, undeclared fields and package path traversal
+  ---
+  duration_ms: 2.664921
+  type: 'test'
+  ...
+# Subtest: SOP imports preserve individual evidence and reject forged source or directly asserted derived facts
+ok 194 - SOP imports preserve individual evidence and reject forged source or directly asserted derived facts
+  ---
+  duration_ms: 3.033716
+  type: 'test'
+  ...
+# Subtest: bounded local loader rejects external symlinks and fingerprints content changes
+ok 195 - bounded local loader rejects external symlinks and fingerprints content changes
+  ---
+  duration_ms: 37.085676
+  type: 'test'
+  ...
+# Subtest: preview, content-bound atomic import, idempotent replay and stored checks form an executable procedure
+ok 196 - preview, content-bound atomic import, idempotent replay and stored checks form an executable procedure
+  ---
+  duration_ms: 24.761404
+  type: 'test'
+  ...
+# Subtest: checks distinguish witnessed lower bound, exhaustive upper bound and an exhausted examination budget
+ok 197 - checks distinguish witnessed lower bound, exhaustive upper bound and an exhausted examination budget
+  ---
+  duration_ms: 1.475826
+  type: 'test'
+  ...
+# Subtest: CLI emits SOP for successful validation and rejected import without raw JSON output
+ok 198 - CLI emits SOP for successful validation and rejected import without raw JSON output
+  ---
+  duration_ms: 213.999924
+  type: 'test'
+  ...
+# Subtest: package checks retain one snapshot across separate assertions
+ok 199 - package checks retain one snapshot across separate assertions
+  ---
+  duration_ms: 2.090354
+  type: 'test'
+  ...
+# Subtest: governed import binds compiled data, policy and catalog to the validated source package
+ok 200 - governed import binds compiled data, policy and catalog to the validated source package
+  ---
+  duration_ms: 22.117395
+  type: 'test'
+  ...
+# Subtest: stored checks reject off-scope facts and malformed or contradictory page envelopes
+ok 201 - stored checks reject off-scope facts and malformed or contradictory page envelopes
+  ---
+  duration_ms: 2.730649
+  type: 'test'
+  ...
+# Subtest: stored checks reject changed snapshots, repeated records/facts and cyclic cursors
+ok 202 - stored checks reject changed snapshots, repeated records/facts and cyclic cursors
+  ---
+  duration_ms: 2.028551
+  type: 'test'
+  ...
+# Subtest: source digest preserves UTF-8 BOM bytes and rejected loaded imports retain digest in SOP report
+ok 203 - source digest preserves UTF-8 BOM bytes and rejected loaded imports retain digest in SOP report
+  ---
+  duration_ms: 145.683069
+  type: 'test'
+  ...
+# Subtest: checked preview is read-only and an exact replay does not change the store generation
+ok 204 - checked preview is read-only and an exact replay does not change the store generation
+  ---
+  duration_ms: 10.88488
+  type: 'test'
+  ...
+# Subtest: conflicting checked import rolls back the whole batch and requires an explicit update policy
+ok 205 - conflicting checked import rolls back the whole batch and requires an explicit update policy
+  ---
+  duration_ms: 2.71164
+  type: 'test'
+  ...
+# Subtest: newer-only updates reject older, equally dated, undated and cross-source replacements
+ok 206 - newer-only updates reject older, equally dated, undated and cross-source replacements
+  ---
+  duration_ms: 3.007117
+  type: 'test'
+  ...
+# Subtest: reobservation refreshes only newer same-source evidence and an older replay is a no-op
+ok 207 - reobservation refreshes only newer same-source evidence and an older replay is a no-op
+  ---
+  duration_ms: 1.686174
+  type: 'test'
+  ...
+# Subtest: different observations of one identity in a batch are rejected independently of their order
+ok 208 - different observations of one identity in a batch are rejected independently of their order
+  ---
+  duration_ms: 1.615967
+  type: 'test'
+  ...
+# Subtest: snapshot compare-and-swap rejects changes made by a second connection after preview
+ok 209 - snapshot compare-and-swap rejects changes made by a second connection after preview
+  ---
+  duration_ms: 15.312711
+  type: 'test'
+  ...
+# Subtest: native SOP import preserves each evidence source and observation time, using defaults only when absent
+ok 210 - native SOP import preserves each evidence source and observation time, using defaults only when absent
+  ---
+  duration_ms: 5.339104
+  type: 'test'
+  ...
+# Subtest: checked ingestion rejects missing, malformed or future metadata without writing facts
+ok 211 - checked ingestion rejects missing, malformed or future metadata without writing facts
+  ---
+  duration_ms: 0.969863
+  type: 'test'
+  ...
+# Subtest: a repeated-variable query advances through bounded empty pages and finds all matching loops
+ok 212 - a repeated-variable query advances through bounded empty pages and finds all matching loops
+  ---
+  duration_ms: 19.666819
+  type: 'test'
+  ...
+# Subtest: common bound-role filters are applied inside a bounded candidate window rather than scanning to a match
+ok 213 - common bound-role filters are applied inside a bounded candidate window rather than scanning to a match
+  ---
+  duration_ms: 17.397896
+  type: 'test'
+  ...
+# Subtest: an exact candidate-budget boundary requires a final completion page and cannot assert premature coverage
+ok 214 - an exact candidate-budget boundary requires a final completion page and cannot assert premature coverage
+  ---
+  duration_ms: 2.026106
+  type: 'test'
+  ...
+# Subtest: workspace rule regression discovers the owner and account before performing an API effect
+ok 215 - workspace rule regression discovers the owner and account before performing an API effect
+  ---
+  duration_ms: 47.155357
+  type: 'test'
+  ...
+# Subtest: workspace already-active evidence satisfies the goal with no invocation or effect
+ok 216 - workspace already-active evidence satisfies the goal with no invocation or effect
+  ---
+  duration_ms: 6.984807
+  type: 'test'
+  ...
+# Subtest: workspace basic subscription cannot establish eligibility and cannot trigger activation
+ok 217 - workspace basic subscription cannot establish eligibility and cannot trigger activation
+  ---
+  duration_ms: 8.112388
+  type: 'test'
+  ...
+# Subtest: workspace version and owner conflict retracts eligibility and replans using the newly discovered account
+ok 218 - workspace version and owner conflict retracts eligibility and replans using the newly discovered account
+  ---
+  duration_ms: 24.674323
+  type: 'test'
+  ...
+# Subtest: workspace uncertain activation is reconciled by operation identity without repeating its effect
+ok 219 - workspace uncertain activation is reconciled by operation identity without repeating its effect
+  ---
+  duration_ms: 9.960857
+  type: 'test'
+  ...
+# Subtest: workspace execution policy can forbid activation independently of domain eligibility
+ok 220 - workspace execution policy can forbid activation independently of domain eligibility
+  ---
+  duration_ms: 5.140746
+  type: 'test'
+  ...
+# Subtest: workspace adapter independently enforces version and account state
+ok 221 - workspace adapter independently enforces version and account state
+  ---
+  duration_ms: 2.735977
+  type: 'test'
+  ...
+# Subtest: workspace receipt replay is stable and operation identity cannot be reused for different arguments
+ok 222 - workspace receipt replay is stable and operation identity cannot be reused for different arguments
+  ---
+  duration_ms: 1.655998
+  type: 'test'
+  ...
+1..222
+# tests 222
+# suites 0
+# pass 222
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2602.985605

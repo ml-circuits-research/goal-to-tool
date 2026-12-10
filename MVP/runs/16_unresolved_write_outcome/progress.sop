@@ -3,7 +3,7 @@
 @pattern_2 agent.pattern concept="directory" location="/docs" polarity="positive"
 @known_fact_2 agent.fact name="fact_2" active=true mode="state" revision=1 pattern=$pattern_2 source="context"
 @pattern_3 agent.pattern concept="parent" theme="/docs/result.txt" location="/docs" polarity="positive"
-@known_fact_3 agent.fact name="fact_3" active=true mode="derived" revision=2 pattern=$pattern_3 observedAt=1796801617793 source="path.parent"
+@known_fact_3 agent.fact name="fact_3" active=true mode="derived" revision=2 pattern=$pattern_3 observedAt=1796860933153 source="path.parent"
 @pattern_5 agent.pattern concept="content" theme="/docs/result.txt" property="effect exists but receipt is lost\n" polarity="positive"
 @assessment_4 agent.assessment iteration=0 beliefRevision=1 root="task" concept="write" status="pending" reason="achieve_task" goal=$pattern_5
 @obligation_6 agent.obligation assessment=$assessment_4 source="task" kind="task" concept="write" state="missing"
@@ -35,5 +35,5 @@
 @evidence_32 agent.evidence fact=$known_fact_1 revision=1 iteration=0 source="context"
 @evidence_33 agent.evidence fact=$known_fact_2 revision=1 iteration=0 source="context"
 @change_34 agent.change iteration=0 kind="confirmed" fact=$known_fact_3
-@evidence_35 agent.evidence fact=$known_fact_3 revision=2 iteration=0 source="path.parent" observedAt=1796801617793
+@evidence_35 agent.evidence fact=$known_fact_3 revision=2 iteration=0 source="path.parent" observedAt=1796860933153
 @completion agent.completion execution="demo_16_unresolved_write_outcome" status="needs_observation" detail="Reconciliation did not confirm the original operation and result"

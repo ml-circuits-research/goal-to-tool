@@ -1,0 +1,9 @@
+@event_1 agent.event order=1 kind="retrieved" iteration=0 added=0 removed=0 beliefRevision=0 detail="knowledge; 0 records; complete"
+@event_2 agent.event order=2 kind="retrieved" iteration=1 added=0 removed=0 beliefRevision=0 detail="knowledge; 0 records; complete"
+@event_3 agent.event order=3 kind="retrieved" iteration=2 added=1 removed=0 beliefRevision=1 detail="knowledge; 1 records; complete"
+@event_4 agent.event order=4 kind="retrieved" iteration=3 added=1 removed=0 beliefRevision=2 detail="knowledge; 1 records; complete"
+@event_5 agent.event order=5 kind="inferred" iteration=4 added=1 beliefRevision=3
+@event_6 agent.event order=6 kind="planned" iteration=4 operation="knowledge_02-derived-eligibility_operation_1" tool="eligibility.render" beliefRevision=3 detail="observation_frontier"
+@event_7 agent.event order=7 kind="invoked" iteration=4 operation="knowledge_02-derived-eligibility_operation_1" tool="eligibility.render"
+@event_8 agent.event order=8 kind="observed" iteration=4 operation="knowledge_02-derived-eligibility_operation_1" tool="eligibility.render" outcome="ok" added=1 removed=0 beliefRevision=4
+@event_9 agent.event order=9 kind="finished" iteration=5 beliefRevision=4

@@ -1,0 +1,17 @@
+@task semantic-goal.task concept="learning.weighted-mean.compare" agent=assistant theme=$problem_1
+@problem_1 semantic-goal.info concept="value-record" quantity=2 theme=$problem_2 theme=$problem_16
+@problem_2 semantic-goal.info concept="value-field" property="samples" theme=$problem_3
+@problem_3 semantic-goal.info concept="value-list" quantity=3 theme=$problem_4 theme=$problem_8 theme=$problem_12
+@problem_4 semantic-goal.info concept="value-item" quantity=1 theme=$problem_5
+@problem_5 semantic-goal.info concept="value-record" quantity=2 theme=$problem_6 theme=$problem_7
+@problem_6 semantic-goal.info concept="value-field" property="value" theme=-7
+@problem_7 semantic-goal.info concept="value-field" property="weight" theme=2
+@problem_8 semantic-goal.info concept="value-item" quantity=2 theme=$problem_9
+@problem_9 semantic-goal.info concept="value-record" quantity=2 theme=$problem_10 theme=$problem_11
+@problem_10 semantic-goal.info concept="value-field" property="value" theme=13
+@problem_11 semantic-goal.info concept="value-field" property="weight" theme=5
+@problem_12 semantic-goal.info concept="value-item" quantity=3 theme=$problem_13
+@problem_13 semantic-goal.info concept="value-record" quantity=2 theme=$problem_14 theme=$problem_15
+@problem_14 semantic-goal.info concept="value-field" property="value" theme=4
+@problem_15 semantic-goal.info concept="value-field" property="weight" theme=3
+@problem_16 semantic-goal.info concept="value-field" property="threshold" theme=7

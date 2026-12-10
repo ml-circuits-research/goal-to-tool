@@ -1,0 +1,35 @@
+@task semantic-goal.task concept="answer.progress-cnl" agent=assistant theme=$problem_1
+@problem_1 semantic-goal.info concept="value-record" quantity=6 theme=$problem_2 theme=$problem_9 theme=$problem_31 theme=$problem_32 theme=$problem_33 theme=$problem_34
+@problem_2 semantic-goal.info concept="value-field" property="nodes" theme=$problem_3
+@problem_3 semantic-goal.info concept="value-list" quantity=5 theme=$problem_4 theme=$problem_5 theme=$problem_6 theme=$problem_7 theme=$problem_8
+@problem_4 semantic-goal.info concept="value-item" quantity=1 theme="start"
+@problem_5 semantic-goal.info concept="value-item" quantity=2 theme="a"
+@problem_6 semantic-goal.info concept="value-item" quantity=3 theme="b"
+@problem_7 semantic-goal.info concept="value-item" quantity=4 theme="c"
+@problem_8 semantic-goal.info concept="value-item" quantity=5 theme="goal"
+@problem_9 semantic-goal.info concept="value-field" property="edges" theme=$problem_10
+@problem_10 semantic-goal.info concept="value-list" quantity=4 theme=$problem_11 theme=$problem_16 theme=$problem_21 theme=$problem_26
+@problem_11 semantic-goal.info concept="value-item" quantity=1 theme=$problem_12
+@problem_12 semantic-goal.info concept="value-record" quantity=3 theme=$problem_13 theme=$problem_14 theme=$problem_15
+@problem_13 semantic-goal.info concept="value-field" property="from" theme="start"
+@problem_14 semantic-goal.info concept="value-field" property="to" theme="a"
+@problem_15 semantic-goal.info concept="value-field" property="cost" theme=1
+@problem_16 semantic-goal.info concept="value-item" quantity=2 theme=$problem_17
+@problem_17 semantic-goal.info concept="value-record" quantity=3 theme=$problem_18 theme=$problem_19 theme=$problem_20
+@problem_18 semantic-goal.info concept="value-field" property="from" theme="a"
+@problem_19 semantic-goal.info concept="value-field" property="to" theme="b"
+@problem_20 semantic-goal.info concept="value-field" property="cost" theme=1
+@problem_21 semantic-goal.info concept="value-item" quantity=3 theme=$problem_22
+@problem_22 semantic-goal.info concept="value-record" quantity=3 theme=$problem_23 theme=$problem_24 theme=$problem_25
+@problem_23 semantic-goal.info concept="value-field" property="from" theme="b"
+@problem_24 semantic-goal.info concept="value-field" property="to" theme="c"
+@problem_25 semantic-goal.info concept="value-field" property="cost" theme=1
+@problem_26 semantic-goal.info concept="value-item" quantity=4 theme=$problem_27
+@problem_27 semantic-goal.info concept="value-record" quantity=3 theme=$problem_28 theme=$problem_29 theme=$problem_30
+@problem_28 semantic-goal.info concept="value-field" property="from" theme="c"
+@problem_29 semantic-goal.info concept="value-field" property="to" theme="goal"
+@problem_30 semantic-goal.info concept="value-field" property="cost" theme=1
+@problem_31 semantic-goal.info concept="value-field" property="start" theme="start"
+@problem_32 semantic-goal.info concept="value-field" property="goal" theme="goal"
+@problem_33 semantic-goal.info concept="value-field" property="expansions" theme=1
+@problem_34 semantic-goal.info concept="value-field" property="timeMs" theme=50

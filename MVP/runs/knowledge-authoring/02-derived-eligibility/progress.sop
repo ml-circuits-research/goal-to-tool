@@ -1,0 +1,58 @@
+@pattern_1 agent.pattern concept="equipment" equipmentId="pump-17" modelId="P-100" condition="service-needed" polarity="positive"
+@known_fact_1 agent.fact name="fact_1" active=true mode="state" revision=1 pattern=$pattern_1 observedAt=1796803200000 source="asset-registry"
+@pattern_2 agent.pattern concept="procedure" modelId="P-100" minutes=90 rateCentsPerHour=8000 polarity="positive"
+@known_fact_2 agent.fact name="fact_2" active=true mode="state" revision=2 pattern=$pattern_2 observedAt=1796803200000 source="maintenance-catalogue"
+@pattern_3 agent.pattern concept="service-eligible" equipmentId="pump-17" modelId="P-100" polarity="positive"
+@known_fact_3 agent.fact name="fact_3" active=true mode="derived" revision=3 pattern=$pattern_3 observedAt=1796803200000 source="inference"
+@support_4 agent.support node=$known_fact_3 fact=$known_fact_1
+@support_5 agent.support node=$known_fact_3 fact=$known_fact_2
+@pattern_6 agent.pattern concept="eligibility-report" equipmentId="pump-17" text="pump-17 needs service. A procedure exists for P-100." polarity="positive"
+@known_fact_4 agent.fact name="fact_4" active=true mode="receipt" revision=4 pattern=$pattern_6 observedAt=1796889600000 source="eligibility.render"
+@pattern_8 agent.pattern concept="eligibility-report" equipmentId="pump-17" polarity="positive"
+@assessment_7 agent.assessment iteration=0 beliefRevision=0 root="task" concept="explain-eligibility" status="pending" reason="achieve_task" goal=$pattern_8
+@obligation_9 agent.obligation assessment=$assessment_7 source="task" kind="task" concept="explain-eligibility" state="missing"
+@pattern_11 agent.pattern concept="eligibility-report" equipmentId="pump-17" polarity="positive"
+@obligation_10 agent.obligation assessment=$assessment_7 source="task.want_1" kind="want" concept="eligibility-report" state="missing" parent=$obligation_9 relation="want" pattern=$pattern_11
+@pattern_13 agent.pattern concept="eligibility-report" equipmentId="pump-17" polarity="positive"
+@assessment_12 agent.assessment iteration=1 beliefRevision=0 root="task" concept="explain-eligibility" status="pending" reason="achieve_task" goal=$pattern_13
+@obligation_14 agent.obligation assessment=$assessment_12 source="task" kind="task" concept="explain-eligibility" state="missing"
+@pattern_16 agent.pattern concept="eligibility-report" equipmentId="pump-17" polarity="positive"
+@obligation_15 agent.obligation assessment=$assessment_12 source="task.want_1" kind="want" concept="eligibility-report" state="missing" parent=$obligation_14 relation="want" pattern=$pattern_16
+@pattern_18 agent.pattern concept="eligibility-report" equipmentId="pump-17" polarity="positive"
+@assessment_17 agent.assessment iteration=2 beliefRevision=0 root="task" concept="explain-eligibility" status="pending" reason="achieve_task" goal=$pattern_18
+@obligation_19 agent.obligation assessment=$assessment_17 source="task" kind="task" concept="explain-eligibility" state="missing"
+@pattern_21 agent.pattern concept="eligibility-report" equipmentId="pump-17" polarity="positive"
+@obligation_20 agent.obligation assessment=$assessment_17 source="task.want_1" kind="want" concept="eligibility-report" state="missing" parent=$obligation_19 relation="want" pattern=$pattern_21
+@pattern_23 agent.pattern concept="eligibility-report" equipmentId="pump-17" polarity="positive"
+@assessment_22 agent.assessment iteration=3 beliefRevision=1 root="task" concept="explain-eligibility" status="pending" reason="achieve_task" goal=$pattern_23
+@obligation_24 agent.obligation assessment=$assessment_22 source="task" kind="task" concept="explain-eligibility" state="missing"
+@pattern_26 agent.pattern concept="eligibility-report" equipmentId="pump-17" polarity="positive"
+@obligation_25 agent.obligation assessment=$assessment_22 source="task.want_1" kind="want" concept="eligibility-report" state="missing" parent=$obligation_24 relation="want" pattern=$pattern_26
+@pattern_28 agent.pattern concept="eligibility-report" equipmentId="pump-17" polarity="positive"
+@assessment_27 agent.assessment iteration=4 beliefRevision=3 root="task" concept="explain-eligibility" status="pending" reason="achieve_task" goal=$pattern_28
+@obligation_29 agent.obligation assessment=$assessment_27 source="task" kind="task" concept="explain-eligibility" state="missing"
+@pattern_31 agent.pattern concept="eligibility-report" equipmentId="pump-17" polarity="positive"
+@obligation_30 agent.obligation assessment=$assessment_27 source="task.want_1" kind="want" concept="eligibility-report" state="missing" parent=$obligation_29 relation="want" pattern=$pattern_31
+@pattern_33 agent.pattern concept="eligibility-report" equipmentId="pump-17" polarity="positive"
+@proof_32 agent.proof assessment=$assessment_27 kind="tool" pattern=$pattern_33 provider="render_eligible" call="p4_call_1" selected=true cost=1
+@pattern_35 agent.pattern concept="service-eligible" equipmentId="pump-17" modelId="P-100" polarity="positive"
+@proof_34 agent.proof assessment=$assessment_27 kind="fact" pattern=$pattern_35 parent=$proof_32
+@support_36 agent.support node=$proof_34 fact=$known_fact_3
+@assessment_37 agent.assessment iteration=5 beliefRevision=4 root="task" concept="explain-eligibility" status="solved"
+@obligation_38 agent.obligation assessment=$assessment_37 source="task" kind="task" concept="explain-eligibility" state="supported"
+@support_40 agent.support node=$obligation_38 fact=$known_fact_4
+@pattern_41 agent.pattern concept="eligibility-report" equipmentId="pump-17" polarity="positive"
+@obligation_39 agent.obligation assessment=$assessment_37 source="task.want_1" kind="want" concept="eligibility-report" state="supported" parent=$obligation_38 relation="want" pattern=$pattern_41
+@support_42 agent.support node=$obligation_39 fact=$known_fact_4
+@change_43 agent.change iteration=2 kind="confirmed" fact=$known_fact_1
+@evidence_44 agent.evidence fact=$known_fact_1 revision=1 iteration=2 source="asset-registry" observedAt=1796803200000
+@change_45 agent.change iteration=3 kind="confirmed" fact=$known_fact_2
+@evidence_46 agent.evidence fact=$known_fact_2 revision=2 iteration=3 source="maintenance-catalogue" observedAt=1796803200000
+@change_47 agent.change iteration=4 kind="confirmed" fact=$known_fact_3
+@evidence_48 agent.evidence fact=$known_fact_3 revision=3 iteration=4 source="inference" observedAt=1796803200000
+@change_49 agent.change iteration=4 kind="confirmed" fact=$known_fact_4
+@evidence_50 agent.evidence fact=$known_fact_4 revision=4 iteration=4 source="eligibility.render" observedAt=1796889600000
+@inference_51 agent.inference iteration=4 rule="eligibility_rule" conclusion=$known_fact_3
+@support_52 agent.support node=$inference_51 fact=$known_fact_1
+@support_53 agent.support node=$inference_51 fact=$known_fact_2
+@completion agent.completion execution="knowledge_02-derived-eligibility" status="solved" detail=""

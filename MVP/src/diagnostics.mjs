@@ -1,0 +1,168 @@
+/** Evidence-based explanations of an attempted compilation. Never invokes tools. */
+import { loadCatalog, catalogSchemas } from './contracts.mjs';
+import { compileControls, applyControlPolicies } from './controls.mjs';
+import { compileRequest, nextObjective } from './goals.mjs';
+import { createBeliefState } from './state.mjs';
+import { parseContextDetailed } from './observations.mjs';
+import { parseNativeFacts, projectSemanticContext } from './native-facts.mjs';
+import { createFreshnessView } from './freshness.mjs';
+import { saturate } from './inference.mjs';
+import { planNext } from './planner.mjs';
+import { serializeCircuit, parseSop, validateWires } from './sop.mjs';
+import { createValueWriter, emitSemantic } from './values.mjs';
+import { isData, isVar, isRef, stableKey } from './terms.mjs';
+
+const shape = fields => ({ open: false, fields: Object.fromEntries(Object.entries(fields).map(([name, type]) => [name, { type: type.replace(/\?$/, ''), required: !type.endsWith('?') }])) });
+export const diagnosticSchemas = {
+    'diagnostic.summary': shape({ status: 'string', complete: 'boolean', attempted: 'number', achieved: 'number', scope: 'string', detail: 'string' }),
+    'diagnostic.issue': shape({ kind: 'string', stage: 'string', message: 'string', wire: 'string?', concept: 'string?', role: 'string?', provider: 'string?', parameter: 'string?', pattern: 'ref?' }),
+    'diagnostic.achievement': shape({ source: 'string', state: 'string', kind: 'string', concept: 'string', pattern: 'ref?' }),
+    'diagnostic.pattern': catalogSchemas['kb.pattern'],
+    'diagnostic.option': shape({ issue: 'ref', order: 'number', value: 'term' }),
+    'diagnostic.policy': shape({ issue: 'ref', name: 'string' }),
+    'diagnostic.cnl': shape({ language: 'string', text: 'string' }),
+};
+const ref = name => ({ $ref: name });
+const statusSentence = {
+    solved: 'The request is satisfied by confirmed evidence.',
+    blocked: 'No eligible continuation was found under the current facts and policies.',
+    budget: 'The search or execution budget was reached. This does not prove that no plan exists.',
+    no_capability: 'The request uses a task meaning that is not declared in the catalog.',
+    needs_input: 'The request needs a value or a choice before execution can continue.',
+    invalid_input: 'The input does not satisfy the declared request contract.',
+    invalid_catalog: 'The tool catalog does not satisfy its declared schema or semantic checks.',
+    needs_observation: 'An external effect or source state remains unconfirmed.',
+    inconsistent_goal: 'The requested final conditions contradict one another for the same state identity.',
+    needs_model: 'A joint plan requires transition models that are missing from the catalog.',
+    invalid_observation: 'A tool result failed the observation contract and was not accepted as evidence.',
+    tool_error: 'A tool invocation failed before a valid result was accepted.',
+    tool_stopped: 'A declared tool outcome stopped this execution.',
+    timeout: 'The invocation deadline was reached.',
+    cancelled: 'The execution was cancelled.',
+    paused: 'The requested execution slice has completed. The task is not yet complete.',
+};
+const primitive = value => typeof value === 'string' ? JSON.stringify(value) : isVar(value) ? '?' + value.$var.replace(/[^A-Za-z0-9_.-]/g, '_') : isRef(value) ? '@' + value.$ref : isData(value) ? '[structured value]' : String(value);
+export function patternCnl(pattern) {
+    if (!pattern) return 'an unspecified fact';
+    const roles = Object.entries(pattern).filter(([key]) => !['concept', 'polarity'].includes(key)).map(([key, value]) => key + '=' + primitive(value));
+    return (pattern.polarity === 'negative' ? 'NOT ' : '') + pattern.concept + '(' + roles.join(', ') + ')';
+}
+function issueMessage(issue) {
+    switch (issue.kind) {
+        case 'missing_role': return 'Supply role ' + issue.role + ' for task @' + issue.wire + ' (' + issue.concept + ').';
+        case 'unknown_intent': return 'Declare an intent and observable completion condition for ' + primitive(issue.concept) + ', or choose a declared task meaning.';
+        case 'ambiguous_query': return 'Choose one of the distinct supported values for query @' + issue.wire + ', role ' + issue.role + '.';
+        case 'query_role': return 'Query @' + issue.wire + ' needs one asked role or a declared query.binding.';
+        case 'uninterpreted_role': return 'Role ' + issue.role + ' on @' + issue.wire + ' has no declared interpretation; it has not been discarded.';
+        case 'invalid_schema': return 'Schema findings: ' + (issue.findings ?? []).map(f => [f.code, f.wire ? '@' + f.wire : '', f.key ?? ''].filter(Boolean).join(' ')).join('; ') + '.';
+        case 'missing_premise': return 'A rejected branch requires ' + patternCnl(issue.pattern) + '. No active matching fact or declared provider matched that obligation.';
+        case 'forbidden_tool': return 'Provider ' + issue.provider + ' is excluded by the current policy for this branch.';
+        case 'disabled_tool': return 'Provider ' + issue.provider + ' was disabled by a previous outcome.';
+        case 'adapter_unavailable': return 'Provider ' + issue.provider + ' has no executable host binding: ' + issue.detail + '.';
+        case 'unbound_parameter': return 'Provider ' + issue.provider + ' needs input ' + issue.parameter + ', which is not bound by the request, its premises, or an earlier output.';
+        case 'parameter_type': case 'local_type': return 'Provider ' + issue.provider + ' has an incompatible binding for ' + issue.parameter + '. ' + (issue.detail ?? '');
+        case 'exhausted_action': return 'The matching invocation of ' + issue.provider + ' has already been attempted without new relevant evidence, or exhausted its retries.';
+        case 'guard_failed': return 'A declared rule comparison is false in a rejected branch.';
+        case 'cycle': return 'A rejected branch repeats the unresolved obligation ' + patternCnl(issue.pattern) + '.';
+        case 'depth_budget': return 'The depth budget was reached while examining ' + patternCnl(issue.pattern) + '.';
+        default: return issue.detail ?? issue.message ?? issue.kind;
+    }
+}
+
+/** Explain only actual execution assessments/rejections; branch gaps are alternatives, not a minimal repair set. */
+export function buildDiagnostics({ status, detail = '', assessments = [], calls = [], failure = null } = {}) {
+    const latest = assessments.at(-1), trace = latest?.objective?.trace ?? [];
+    const achievements = trace.filter(row => ['supported', 'bound', 'completed'].includes(row.state)).map(row => ({ source: row.source, state: row.state, kind: row.kind, concept: row.concept, ...(row.pattern ? { pattern: row.pattern } : {}) }));
+    const issues = [], seen = new Set();
+    const add = issue => {
+        if (!issue) return;
+        const key = stableKey([issue.kind, issue.wire, issue.role, issue.provider, issue.parameter, issue.pattern]);
+        if (seen.has(key)) return;
+        seen.add(key); issues.push({ ...issue, message: issueMessage(issue) });
+    };
+    const lastFailure = failure ?? latest?.failure;
+    if (lastFailure?.kind) add({ stage: 'interpretation', ...lastFailure });
+    for (const issue of latest?.search?.failure?.events ?? []) add({ stage: 'planning', ...issue });
+    if (status !== 'solved' && !issues.length && detail) add({ kind: status ?? 'unknown', stage: 'execution', detail });
+    const complete = status !== 'budget' && !latest?.search?.failure?.truncated;
+    const lines = [statusSentence[status] ?? 'Execution status: ' + status + '.'];
+    lines.push('I attempted ' + calls.length + ' tool call' + (calls.length === 1 ? '.' : 's.'));
+    for (const achievement of achievements.filter(row => row.kind === 'want').slice(0, 12))
+        lines.push((achievement.state === 'completed' ? 'Completed earlier in this task: ' : 'Supported now: ') + patternCnl(achievement.pattern) + '.');
+    for (const issue of issues.slice(0, 12)) lines.push(issue.message);
+    if (!complete) lines.push('The diagnostic search or report is bounded; additional alternatives may exist.');
+    if (issues.some(issue => issue.kind === 'missing_premise'))
+        lines.push('Provide evidence for a missing premise or register a matching capability. Each listed gap belongs to an attempted branch; filling one gap does not by itself prove the whole task can be completed.');
+    const cnlText = lines.join('\n');
+    const rows = [{ id: ref('diagnosis'), type: 'diagnostic.summary', status: status ?? 'unknown', complete, attempted: calls.length, achieved: achievements.filter(a => a.kind === 'want').length, scope: 'active-evidence-and-attempted-branches', detail }];
+    const writer = createValueWriter('diagnostic_value'), variables = new Map();
+    let serial = 0;
+    const lower = value => {
+        if (isVar(value)) {
+            if (!variables.has(value.$var)) variables.set(value.$var, 'v_' + (variables.size + 1));
+            return { $var: variables.get(value.$var) };
+        }
+        if (isData(value) || value === null || Array.isArray(value)) return writer.write(value);
+        return value;
+    };
+    const pattern = value => {
+        const id = 'diagnostic_pattern_' + (++serial);
+        rows.push({ id: ref(id), type: 'diagnostic.pattern', ...Object.fromEntries(Object.entries(value).map(([key, term]) => [key, lower(term)])) });
+        return ref(id);
+    };
+    achievements.forEach((row, index) => rows.push({ id: ref('achievement_' + (index + 1)), type: 'diagnostic.achievement', ...row, ...(row.pattern ? { pattern: pattern(row.pattern) } : {}) }));
+    issues.forEach((issue, index) => {
+        const id = 'issue_' + (index + 1), fields = Object.fromEntries(['wire', 'concept', 'role', 'provider', 'parameter'].filter(key => typeof issue[key] === 'string').map(key => [key, issue[key]]));
+        rows.push({ id: ref(id), type: 'diagnostic.issue', kind: issue.kind, stage: issue.stage, message: issue.message, ...fields, ...(issue.pattern ? { pattern: pattern(issue.pattern) } : {}) });
+        (issue.candidates ?? []).slice(0, 64).forEach((candidate, at) => rows.push({ id: ref(id + '_option_' + (at + 1)), type: 'diagnostic.option', issue: ref(id), order: at + 1, value: lower(candidate.value) }));
+        (issue.policies ?? []).forEach((name, at) => rows.push({ id: ref(id + '_policy_' + (at + 1)), type: 'diagnostic.policy', issue: ref(id), name }));
+    });
+    rows.push({ id: ref('diagnostic_cnl'), type: 'diagnostic.cnl', language: 'en', text: cnlText });
+    return { status, complete, issues, achievements, cnlText, diagnosticText: serializeCircuit(rows) + emitSemantic(writer.wires) };
+}
+
+/** Analyze a supplied result, or perform a bounded, read-only compilation probe against supplied context. */
+export function diagnoseRequest({ catalogText, requestText, contextText = '', domainContextText = '', result, limits = {}, clock = () => Date.now() }) {
+    if (result?.diagnosis) return result.diagnosis;
+    if (result) return buildDiagnostics(result);
+    let catalog, request, objective;
+    try { catalog = loadCatalog(catalogText); }
+    catch (error) { return buildDiagnostics({ status: 'invalid_catalog', detail: error.message }); }
+    try {
+        const controls = compileControls(requestText, contextText);
+        applyControlPolicies(catalog, controls);
+        request = compileRequest(requestText, catalog);
+        const legacy = projectSemanticContext(parseContextDetailed(contextText), catalog), native = parseNativeFacts(domainContextText, { catalog });
+        const state = createBeliefState(catalog, [], { clock });
+        const entries = [...legacy.entries, ...native.entries];
+        state.integrate(entries.map(entry => entry.fact), { metadataByFact: new Map(entries.map(entry => [stableKey(entry.fact), { source: entry.source, observedAt: entry.observedAt }])), source: 'context', observedAt: null });
+        const selected = new Set();
+        function include(reference) {
+            if (!isRef(reference) || selected.has(reference.$ref)) return;
+            const wire = request.byId.get(reference.$ref);
+            if (!wire || !['semantic-goal.info', 'semantic-goal.attachment'].includes(wire.type)) throw Error('A given fact must have ground info/attachment references');
+            selected.add(reference.$ref);
+            for (const [key, value] of Object.entries(wire)) if (key !== 'id') for (const item of Array.isArray(value) ? value : [value]) if (isRef(item)) include(item);
+        }
+        for (const reference of [].concat(request.root.given ?? [])) if (request.byId.get(reference.$ref)?.type === 'semantic-goal.info') include(reference);
+        if (selected.size) {
+            const given = projectSemanticContext(parseContextDetailed(emitSemantic(request.wires.filter(w => selected.has(w.id.$ref)), { sourceText: requestText })), catalog);
+            state.integrate(given.facts, { observedAt: null, source: 'request' });
+        }
+        const view = createFreshnessView(state, controls, { clock, startedAt: clock() });
+        const inference = saturate(catalog, view, { maxRounds: Math.min(controls.get('inference.max-rounds'), limits.maxRounds ?? 64), maxMatches: Math.min(controls.get('inference.max-matches'), limits.maxMatches ?? 5000), maxDerived: Math.min(controls.get('inference.max-derived'), limits.maxDerived ?? 1000) });
+        if (inference.status !== 'ok') return buildDiagnostics({ status: inference.status, detail: inference.detail });
+        objective = nextObjective(request, catalog, view);
+        if (objective.ready) return buildDiagnostics({ status: 'solved', assessments: [{ objective }] });
+        const search = planNext({ catalog, state: view, goal: objective.goal, purpose: objective.query ? 'query' : 'task', limits: { maxDepth: Math.min(controls.get('planning.max-depth'), limits.maxDepth ?? 18), maxExpansions: Math.min(controls.get('planning.max-expansions'), limits.maxExpansions ?? 2000), maxSolutions: Math.min(controls.get('planning.max-solutions'), limits.maxSolutions ?? 64) } });
+        return buildDiagnostics({ status: search.status, detail: search.status === 'planned' ? 'An executable frontier was found. No tool was called and external coverage was not checked.' : 'Read-only probe over the supplied active context; external retrieval and global planning were not performed.', assessments: [{ objective, search }] });
+    }
+    catch (error) { return buildDiagnostics({ status: error.status ?? 'invalid_input', detail: error.message, failure: error.goalIssue, assessments: error.goalTrace ? [{ objective: { trace: error.goalTrace } }] : [] }); }
+}
+
+export function validateDiagnostics(text) {
+    const wires = parseSop(text).wires, errors = validateWires(wires.filter(w => !w.type.startsWith('semantic-goal.')), diagnosticSchemas, { allowVariables: true });
+    const ids = new Set(wires.map(w => w.id.$ref));
+    for (const wire of wires) for (const [key, value] of Object.entries(wire)) if (key !== 'id') for (const item of [].concat(value)) if (isRef(item) && !ids.has(item.$ref)) errors.push('Unresolved diagnostic reference ' + item.$ref);
+    return errors;
+}

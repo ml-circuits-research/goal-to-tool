@@ -1,0 +1,5 @@
+@plan_2 agent.plan execution="knowledge_01-known-condition" revision=2 beliefRevision=1 complete=true cost=1 reason="achieve_task"
+@p2_call_1 agent.call plan=$plan_2 tool="answer.render" contract="render_answer" ready=true selected=true operation="knowledge_01-known-condition_operation_1"
+@p2_call_1_arg_topic agent.argument call=$p2_call_1 name="topic" value="condition"
+@p2_call_1_arg_value agent.argument call=$p2_call_1 name="value" value="service-needed"
+@p2_call_1_output_text agent.output call=$p2_call_1 name="text" datatype="string"

@@ -1,0 +1,64 @@
+$ node scripts/demo.mjs
+01_already_known                solved                0 calls OK
+02_read_file                    solved                2 calls OK
+03_write_missing_directory      solved                4 calls OK
+04_copy_file                    solved                4 calls OK
+05_move_file                    solved                5 calls OK
+06_find_then_read               solved                3 calls OK
+07_read_upper_write             solved                7 calls OK
+08_sort_and_write               solved                5 calls OK
+09_count_lines                  solved                3 calls OK
+10_hash_fallback                solved                4 calls OK
+11_csv_total_report             solved                8 calls OK
+12_write_denied                 tool_stopped          2 calls OK
+13_copy_version_conflict        solved                3 calls OK
+14_retry_busy_read              solved                3 calls OK
+15_reconcile_committed_write    solved                3 calls OK
+16_unresolved_write_outcome     needs_observation     3 calls OK
+17_reject_task_observation      invalid_observation   2 calls OK
+18_missing_file                 blocked               1 calls OK
+19_execution_budget             budget                1 calls OK
+20_ambiguous_file_query         needs_input           1 calls OK
+Artifacts: /workspace/scratch/c08d14f46367/v6-work/sop-symbolic-react/runs/
+$ node scripts/knowledge-demo.mjs
+@case_1 knowledge-demo.case name="01-known-condition" expected="solved" status="solved" calls=1 retrieved=1 answer="The condition is service-needed."
+@case_2 knowledge-demo.case name="02-derived-eligibility" expected="solved" status="solved" calls=1 retrieved=2 answer="pump-17 needs service. A procedure exists for P-100."
+@case_3 knowledge-demo.case name="03-composed-quote" expected="solved" status="solved" calls=3 retrieved=3 answer="The service estimate for pump-17 is 12000 euro-cents. The estimate is within the declared budget." cents=12000 withinBudget=true
+@case_4 knowledge-demo.case name="04-over-budget" expected="solved" status="solved" calls=3 retrieved=3 answer="The service estimate for pump-18 is 12000 euro-cents. The estimate exceeds the declared budget." cents=12000 withinBudget=false
+@case_5 knowledge-demo.case name="05-not-service-needed" expected="blocked" status="blocked" calls=0 retrieved=2
+@case_6 knowledge-demo.case name="06-missing-procedure" expected="blocked" status="blocked" calls=0 retrieved=1
+@case_7 knowledge-demo.case name="07-new-entity" expected="solved" status="solved" calls=3 retrieved=3 answer="The service estimate for pump-21 is 6000 euro-cents. The estimate is within the declared budget." cents=6000 withinBudget=true
+@invariant_1 knowledge-demo.invariant name="idempotent-import" passed=true detail="The repeated package changes no facts and does not advance the generation."
+@invariant_2 knowledge-demo.invariant name="reject-stale" passed=true detail="Rejected atomically; stored fact, provenance and generation are unchanged."
+@invariant_3 knowledge-demo.invariant name="reject-cross-source" passed=true detail="Rejected atomically; stored fact, provenance and generation are unchanged."
+@invariant_4 knowledge-demo.invariant name="new-entity-same-catalogue" passed=true detail="Only equipment and budget facts are added; rules, intents, tool contracts and handlers remain identical."
+$ node scripts/dialogue-demo.mjs
+@scenario_1 dialogue.response status="solved" revision=2 turn=1 original="@g semantic-goal.task concept=\"count-words\" agent=assistant theme=\"notes.txt\"\n" effective="@g semantic-goal.task concept=\"count-words\" agent=assistant theme=\"notes.txt\"\n" cnl="exact-composition: solved; 2 tool calls; 0 writes."
+@scenario_2 dialogue.response status="solved" revision=3 turn=2 original="@g semantic-goal.task concept=\"count-words\" agent=assistant theme=$f\n@f semantic-goal.query concept=\"file\" theme=asked\n" effective="@g semantic-goal.task concept=\"count-words\" agent=assistant theme=$f\n@f semantic-goal.query concept=\"file\" theme=asked\n" cnl="history-query: solved; 4 tool calls; 0 writes."
+@scenario_3 dialogue.response status="solved" revision=2 turn=1 original="@g semantic-goal.task concept=\"count-wrods\" agent=assistant theme=\"notes.txt\"\n" effective="@g semantic-goal.task concept=\"count-words\" agent=assistant theme=\"notes.txt\"\n" cnl="typo-confirmation: solved; 2 tool calls; 0 writes."
+@scenario_4 dialogue.response status="solved" revision=2 turn=1 original="@g semantic-goal.task concept=\"word-count\" agent=assistant theme=\"notes.txt\"\n" effective="@g semantic-goal.task concept=\"count-words\" agent=assistant theme=\"notes.txt\"\n" cnl="equivalent-alias: solved; 2 tool calls; 0 writes."
+@scenario_5 dialogue.response status="solved" revision=2 turn=1 original="@g semantic-goal.task concept=\"count-words\" agent=assistant theme=$f\n@f semantic-goal.query concept=\"file\" theme=asked\n" effective="@g semantic-goal.task concept=\"count-words\" agent=assistant theme=$f\n@f semantic-goal.query concept=\"file\" theme=\"draft.txt\"\n" cnl="ambiguous-query: solved; 2 tool calls; 0 writes."
+@scenario_6 dialogue.response status="solved" revision=2 turn=1 original="@g semantic-goal.task concept=\"count-words\" agent=assistant\n" effective="@g semantic-goal.task concept=\"count-words\" agent=assistant theme=\"notes.txt\"\n" cnl="context-slot: solved; 2 tool calls; 0 writes."
+@scenario_7 dialogue.response status="solved" revision=1 turn=1 original="@g semantic-goal.task concept=\"double\" agent=assistant\n" effective="@g semantic-goal.task concept=\"double\" quantity=12 agent=assistant\n" cnl="typed-value: solved; 1 tool calls; 0 writes."
+@scenario_8 dialogue.response status="solved" revision=2 turn=1 original="@g semantic-goal.task concept=\"count-words\" agent=assistant theme=$f\n@f semantic-goal.query concept=\"file\" name=\"archive\" theme=asked\n" effective="@g semantic-goal.task concept=\"count-words\" agent=assistant theme=$f\n@f semantic-goal.query concept=\"file\" name=\"archive\" theme=asked\n" cnl="external-query: solved; 3 tool calls; 0 writes."
+@scenario_9 dialogue.response status="solved" revision=4 turn=2 original="@g semantic-goal.task concept=\"count-words\" agent=assistant theme=\"notes.txt\"\n" effective="@g semantic-goal.task concept=\"count-words\" agent=assistant theme=\"notes.txt\"\n" cnl="corrected-context: solved; 4 tool calls; 0 writes."
+@scenario_10 dialogue.response status="solved" revision=5 turn=2 original="@g semantic-goal.task concept=\"count-words\" agent=assistant theme=\"out.txt\"\n" effective="@g semantic-goal.task concept=\"count-words\" agent=assistant theme=\"out.txt\"\n" cnl="write-then-query: solved; 3 tool calls; 1 writes."
+@scenario_11 dialogue.response status="blocked" revision=2 turn=1 original="@g semantic-goal.task concept=\"copy-fle\" agent=assistant theme=\"notes.txt\" destination=\"out.txt\"\n" effective="@g semantic-goal.task concept=\"copy-file\" agent=assistant theme=\"notes.txt\" destination=\"out.txt\"\n" cnl="preserved-no-write: blocked; 0 tool calls; 0 writes."
+@scenario_12 dialogue.response status="no_capability" revision=2 turn=1 original="@g semantic-goal.task concept=\"schedule-flight\" agent=assistant theme=\"notes.txt\"\n" effective="@g semantic-goal.task concept=\"schedule-flight\" agent=assistant theme=\"notes.txt\"\n" cnl="unavailable-meaning: no_capability; 0 tool calls; 0 writes."
+@scenario_13 dialogue.response status="solved" revision=3 turn=1 original="@g semantic-goal.task concept=\"count-wrods\" agent=assistant theme=\"notes.txt\"\n" effective="@g semantic-goal.task concept=\"count-words\" agent=assistant theme=\"notes.txt\"\n" cnl="stale-question: solved; 2 tool calls; 0 writes."
+@scenario_14 dialogue.response status="solved" revision=2 turn=1 original="@g semantic-goal.task concept=\"count-wrods\" agent=assistant theme=\"notes.txt\"\n" effective="@g semantic-goal.task concept=\"count-words\" agent=assistant theme=\"notes.txt\"\n" cnl="restored-question: solved; 2 tool calls; 0 writes."
+@scenario_15 dialogue.response status="budget" revision=2 turn=1 original="@g semantic-goal.task concept=\"count-words\" agent=assistant theme=$q given=$steps depends=$before\n@q semantic-goal.query concept=\"file\" theme=asked\n@before semantic-goal.task concept=\"double\" quantity=3 agent=assistant\n@steps semantic-goal.preference concept=\"execution\" property=\"max-steps\" quantity=2\n" effective="@g semantic-goal.task concept=\"count-words\" agent=assistant theme=$q given=$steps depends=$before\n@q semantic-goal.query concept=\"file\" theme=\"draft.txt\"\n@before semantic-goal.task concept=\"double\" quantity=3 agent=assistant\n@steps semantic-goal.preference concept=\"execution\" property=\"max-steps\" quantity=2\n" cnl="cumulative-budget: budget; 2 tool calls; 0 writes."
+@scenario_16 dialogue.response status="solved" revision=5 turn=2 original="@g semantic-goal.task concept=\"count-words\" agent=assistant theme=\"draft.txt\"\n" effective="@g semantic-goal.task concept=\"count-words\" agent=assistant theme=\"draft.txt\"\n" cnl="summary-retains-state: solved; 3 tool calls; 1 writes."
+$ node scripts/tool-bindings-demo.mjs
+@report agent.report execution="ordinary-tools-quote" status="solved" steps=3 plans=3 observations=3 beliefRevision=5 detail=""
+$ node scripts/precedence-demo.mjs
+linear: solved; calls=2
+branch: solved; calls=2
+empty: solved; calls=2
+cycle: tool_stopped; calls=1; precedence.analyze: cycle
+unknown-endpoint: tool_stopped; calls=1; precedence.analyze: invalid
+duplicate-node: tool_stopped; calls=1; precedence.analyze: invalid
+$ node scripts/dialogue-history-demo.mjs
+01-old-and-current: solved, solved, solved, solved
+02-original-and-effective-request: solved, solved
+03-rejected-is-not-evidence: invalid_observation, tool_stopped, solved

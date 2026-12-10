@@ -1,0 +1,10 @@
+@plan_0 agent.plan execution="demo_corrected_context_turn_2_attempt_1" revision=0 beliefRevision=1 complete=true cost=2 reason="achieve_task"
+@p0_call_1 agent.call plan=$plan_0 tool="words.count" contract="count" ready=true selected=true operation="demo_corrected_context_turn_2_attempt_1_operation_1"
+@p0_call_1_arg_path agent.argument call=$p0_call_1 name="path" value="notes.txt"
+@p0_call_1_arg_content agent.argument call=$p0_call_1 name="content" value="now there are four"
+@p0_call_1_output_total agent.output call=$p0_call_1 name="total" datatype="integer"
+@p0_call_2 agent.call plan=$plan_0 tool="answer.count" contract="render" ready=false selected=false
+@p0_call_2_arg_path agent.argument call=$p0_call_2 name="path" value="notes.txt"
+@p0_call_2_arg_total agent.argument call=$p0_call_2 name="total" value=$p0_call_1_output_total
+@p0_call_2_output_text agent.output call=$p0_call_2 name="text" datatype="string"
+@p0_call_2_depends_0 agent.dependency before=$p0_call_1 after=$p0_call_2

@@ -1,0 +1,1 @@
+@report knowledge.report command="import" status="rejected" name="facility-register-maintenance" version="1" facts=5 datasets=3 warnings=0 policy="reject-conflict" digest="194f3020b38028a0af8cdb5750a8fd72384be4c73962b2f77ce8d5c8aac958b2" error="stale_package" detail="Package content differs from the reviewed digest"

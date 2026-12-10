@@ -1,0 +1,712 @@
+@pattern_1 agent.pattern concept="cognitive-capability" name="logic.horn.normalize" family="deduction" kind="pure" description="Normalize finite ground Horn facts and rules, retaining explicit negative literals." semantics="A finite computation over explicitly supplied data. Entailed means relative to that input and this declared fragment." limits="Finite data only; maxWork 1..1000000, default 10000. No natural-language interpretation or external world assertion." prerequisites=0 polarity="positive"
+@known_fact_1 agent.fact name="fact_1" active=true mode="state" revision=1 pattern=$pattern_1 source="context"
+@pattern_2 agent.pattern concept="cognitive-capability" name="logic.horn.forward" family="deduction" kind="pure" description="Compute the least Horn closure with explicit derivation support." semantics="A finite computation over explicitly supplied data. Entailed means relative to that input and this declared fragment." limits="Ground finite Horn rules; explicit ~p is separate from p. maxWork counts rule scans and premise inspections. No negation as failure." prerequisites=1 polarity="positive"
+@known_fact_2 agent.fact name="fact_2" active=true mode="state" revision=1 pattern=$pattern_2 source="context"
+@pattern_3 agent.pattern concept="cognitive-capability" name="logic.horn.explain" family="deduction" kind="pure" description="Extract only the derivation ancestors supporting the requested Horn conclusion." semantics="A finite computation over explicitly supplied data. Entailed means relative to that input and this declared fragment." limits="Finite data only; maxWork 1..1000000, default 10000. No natural-language interpretation or external world assertion." prerequisites=1 polarity="positive"
+@known_fact_3 agent.fact name="fact_3" active=true mode="state" revision=1 pattern=$pattern_3 source="context"
+@pattern_4 agent.pattern concept="cognitive-capability" name="logic.horn.consistency" family="deduction" kind="pure" description="Find explicit positive/negative contradictions in a completed Horn closure." semantics="A finite computation over explicitly supplied data. Entailed means relative to that input and this declared fragment." limits="Finite data only; maxWork 1..1000000, default 10000. No natural-language interpretation or external world assertion." prerequisites=1 polarity="positive"
+@known_fact_4 agent.fact name="fact_4" active=true mode="state" revision=1 pattern=$pattern_4 source="context"
+@pattern_5 agent.pattern concept="cognitive-capability" name="logic.horn.backchain" family="deduction" kind="pure" description="Regress a query through ground Horn rules and report a proof or missing leaves." semantics="A finite computation over explicitly supplied data. Entailed means relative to that input and this declared fragment." limits="Finite data only; maxWork 1..1000000, default 10000. No natural-language interpretation or external world assertion." prerequisites=1 polarity="positive"
+@known_fact_5 agent.fact name="fact_5" active=true mode="state" revision=1 pattern=$pattern_5 source="context"
+@pattern_6 agent.pattern concept="cognitive-capability" name="logic.horn.verify-proof" family="verification" kind="pure" description="Verify an ordered proof against exact input facts and rule IDs." semantics="A finite computation over explicitly supplied data. Entailed means relative to that input and this declared fragment." limits="Finite data only; maxWork 1..1000000, default 10000. No natural-language interpretation or external world assertion." prerequisites=0 polarity="positive"
+@known_fact_6 agent.fact name="fact_6" active=true mode="state" revision=1 pattern=$pattern_6 source="context"
+@pattern_7 agent.pattern concept="cognitive-capability" name="logic.proposition.evaluate" family="propositional" kind="pure" description="Evaluate a finite Boolean formula under a total assignment." semantics="A finite computation over explicitly supplied data. Entailed means relative to that input and this declared fragment." limits="Finite data only; maxWork 1..1000000, default 10000. No natural-language interpretation or external world assertion." prerequisites=0 polarity="positive"
+@known_fact_7 agent.fact name="fact_7" active=true mode="state" revision=1 pattern=$pattern_7 source="context"
+@pattern_8 agent.pattern concept="cognitive-capability" name="logic.proposition.satisfy" family="propositional" kind="pure" description="Find a model of a finite Boolean formula or exhaust its assignments." semantics="A finite computation over explicitly supplied data. Entailed means relative to that input and this declared fragment." limits="Finite data only; maxWork 1..1000000, default 10000. No natural-language interpretation or external world assertion." prerequisites=0 polarity="positive"
+@known_fact_8 agent.fact name="fact_8" active=true mode="state" revision=1 pattern=$pattern_8 source="context"
+@pattern_9 agent.pattern concept="cognitive-capability" name="logic.proposition.entails" family="propositional" kind="pure" description="Test finite propositional entailment by searching for a countermodel." semantics="A finite computation over explicitly supplied data. Entailed means relative to that input and this declared fragment." limits="Finite data only; maxWork 1..1000000, default 10000. No natural-language interpretation or external world assertion." prerequisites=0 polarity="positive"
+@known_fact_9 agent.fact name="fact_9" active=true mode="state" revision=1 pattern=$pattern_9 source="context"
+@pattern_10 agent.pattern concept="cognitive-capability" name="logic.proposition.equivalent" family="propositional" kind="pure" description="Compare two formulas over all their shared finite assignments." semantics="A finite computation over explicitly supplied data. Entailed means relative to that input and this declared fragment." limits="Finite data only; maxWork 1..1000000, default 10000. No natural-language interpretation or external world assertion." prerequisites=0 polarity="positive"
+@known_fact_10 agent.fact name="fact_10" active=true mode="state" revision=1 pattern=$pattern_10 source="context"
+@pattern_11 agent.pattern concept="cognitive-capability" name="logic.proposition.counterexample" family="propositional" kind="pure" description="Find an assignment falsifying a proposed universal Boolean claim." semantics="A finite computation over explicitly supplied data. Entailed means relative to that input and this declared fragment." limits="Finite data only; maxWork 1..1000000, default 10000. No natural-language interpretation or external world assertion." prerequisites=0 polarity="positive"
+@known_fact_11 agent.fact name="fact_11" active=true mode="state" revision=1 pattern=$pattern_11 source="context"
+@pattern_12 agent.pattern concept="cognitive-capability" name="logic.cnf.unit-propagate" family="propositional" kind="pure" description="Propagate unit clauses and detect conflicts without claiming general SAT completeness." semantics="A finite computation over explicitly supplied data. Entailed means relative to that input and this declared fragment." limits="Finite data only; maxWork 1..1000000, default 10000. No natural-language interpretation or external world assertion." prerequisites=0 polarity="positive"
+@known_fact_12 agent.fact name="fact_12" active=true mode="state" revision=1 pattern=$pattern_12 source="context"
+@pattern_13 agent.pattern concept="cognitive-capability" name="logic.abduction.enumerate" family="abduction" kind="pure" description="Enumerate consistent abducible subsets whose Horn closure explains all observations." semantics="An explanation is a consistent set of assumed ground literals sufficient under the rules. Sufficiency does not establish the truth or probability of assumptions." limits="Finite data only; maxWork 1..1000000, default 10000. No natural-language interpretation or external world assertion." prerequisites=0 polarity="positive"
+@known_fact_13 agent.fact name="fact_13" active=true mode="state" revision=1 pattern=$pattern_13 source="context"
+@pattern_14 agent.pattern concept="cognitive-capability" name="logic.abduction.minimal" family="abduction" kind="pure" description="Keep subset-minimal explanations after complete finite enumeration." semantics="A finite computation over explicitly supplied data. Entailed means relative to that input and this declared fragment." limits="Finite data only; maxWork 1..1000000, default 10000. No natural-language interpretation or external world assertion." prerequisites=1 polarity="positive"
+@known_fact_14 agent.fact name="fact_14" active=true mode="state" revision=1 pattern=$pattern_14 source="context"
+@pattern_15 agent.pattern concept="cognitive-capability" name="logic.abduction.discriminate" family="abduction" kind="pure" description="Find unobserved consequences that distinguish minimal hypotheses." semantics="Balanced logical discrimination; no empirical probabilities, observation costs, or diagnostic accuracy are inferred." limits="Finite data only; maxWork 1..1000000, default 10000. No natural-language interpretation or external world assertion." prerequisites=1 polarity="positive"
+@known_fact_15 agent.fact name="fact_15" active=true mode="state" revision=1 pattern=$pattern_15 source="context"
+@pattern_16 agent.pattern concept="cognitive-capability" name="logic.abduction.check" family="abduction" kind="pure" description="Verify one proposed explanation for consistency and sufficiency." semantics="A finite computation over explicitly supplied data. Entailed means relative to that input and this declared fragment." limits="Finite data only; maxWork 1..1000000, default 10000. No natural-language interpretation or external world assertion." prerequisites=0 polarity="positive"
+@known_fact_16 agent.fact name="fact_16" active=true mode="state" revision=1 pattern=$pattern_16 source="context"
+@pattern_17 agent.pattern concept="cognitive-capability" name="logic.abduction.rank" family="abduction" kind="pure" description="Rank minimal hypotheses by explicitly supplied additive assumption costs." semantics="A finite computation over explicitly supplied data. Entailed means relative to that input and this declared fragment." limits="Finite data only; maxWork 1..1000000, default 10000. No natural-language interpretation or external world assertion." prerequisites=1 polarity="positive"
+@known_fact_17 agent.fact name="fact_17" active=true mode="state" revision=1 pattern=$pattern_17 source="context"
+@pattern_18 agent.pattern concept="cognitive-capability" name="induction.conjunction.learn" family="induction" kind="pure" description="Learn the most specific equality conjunction shared by all positive examples." semantics="Find-S over finite scalar equality features. No probabilistic calibration or claim of universal generalization. Missing positive fields remove that constraint." limits="Finite data only; maxWork 1..1000000, default 10000. No natural-language interpretation or external world assertion." prerequisites=0 polarity="positive"
+@known_fact_18 agent.fact name="fact_18" active=true mode="state" revision=1 pattern=$pattern_18 source="context"
+@pattern_19 agent.pattern concept="cognitive-capability" name="induction.conjunction.predict" family="induction" kind="pure" description="Apply a verified training-fit conjunction to a new feature record." semantics="A finite computation over explicitly supplied data. Entailed means relative to that input and this declared fragment." limits="Finite data only; maxWork 1..1000000, default 10000. No natural-language interpretation or external world assertion." prerequisites=1 polarity="positive"
+@known_fact_19 agent.fact name="fact_19" active=true mode="state" revision=1 pattern=$pattern_19 source="context"
+@pattern_20 agent.pattern concept="cognitive-capability" name="induction.sequence.fit" family="induction" kind="pure" description="Fit bounded arithmetic, geometric and quadratic sequence hypotheses." semantics="A finite computation over explicitly supplied data. Entailed means relative to that input and this declared fragment." limits="Finite data only; maxWork 1..1000000, default 10000. No natural-language interpretation or external world assertion." prerequisites=0 polarity="positive"
+@known_fact_20 agent.fact name="fact_20" active=true mode="state" revision=1 pattern=$pattern_20 source="context"
+@pattern_21 agent.pattern concept="cognitive-capability" name="induction.table.counterexamples" family="induction" kind="pure" description="Find labeled examples that contradict an explicit equality-conjunction hypothesis." semantics="A finite computation over explicitly supplied data. Entailed means relative to that input and this declared fragment." limits="Finite data only; maxWork 1..1000000, default 10000. No natural-language interpretation or external world assertion." prerequisites=0 polarity="positive"
+@known_fact_21 agent.fact name="fact_21" active=true mode="state" revision=1 pattern=$pattern_21 source="context"
+@pattern_22 agent.pattern concept="cognitive-capability" name="induction.rule.score" family="induction" kind="pure" description="Measure precision, recall and confusion counts for an explicit learned conjunction." semantics="A finite computation over explicitly supplied data. Entailed means relative to that input and this declared fragment." limits="Finite data only; maxWork 1..1000000, default 10000. No natural-language interpretation or external world assertion." prerequisites=0 polarity="positive"
+@known_fact_22 agent.fact name="fact_22" active=true mode="state" revision=1 pattern=$pattern_22 source="context"
+@pattern_23 agent.pattern concept="cognitive-capability" name="graph.normalize" family="graph" kind="pure" description="Validate explicit graph identities, endpoints, direction and finite edge weights." semantics="A finite computation over explicitly supplied data. Entailed means relative to that input and this declared fragment." limits="At most 512 vertices and 10000 edges; parallel edges are retained; explicit graph data only." prerequisites=0 polarity="positive"
+@known_fact_23 agent.fact name="fact_23" active=true mode="state" revision=1 pattern=$pattern_23 source="context"
+@pattern_24 agent.pattern concept="cognitive-capability" name="graph.reachable" family="graph" kind="pure" description="Compute reachable vertices with bounded breadth-first exploration." semantics="A finite computation over explicitly supplied data. Entailed means relative to that input and this declared fragment." limits="Finite data only; maxWork 1..1000000, default 10000. No natural-language interpretation or external world assertion." prerequisites=1 polarity="positive"
+@known_fact_24 agent.fact name="fact_24" active=true mode="state" revision=1 pattern=$pattern_24 source="context"
+@pattern_25 agent.pattern concept="cognitive-capability" name="graph.shortest-path" family="graph" kind="pure" description="Find a minimum-weight path using bounded Dijkstra exploration." semantics="A finite computation over explicitly supplied data. Entailed means relative to that input and this declared fragment." limits="Nonnegative finite weights; work counts candidate scans and outgoing edges. Partial results do not assert optimality." prerequisites=1 polarity="positive"
+@known_fact_25 agent.fact name="fact_25" active=true mode="state" revision=1 pattern=$pattern_25 source="context"
+@pattern_26 agent.pattern concept="cognitive-capability" name="graph.topological" family="graph" kind="pure" description="Produce a topological order or a residual blocked by directed cycles." semantics="A finite computation over explicitly supplied data. Entailed means relative to that input and this declared fragment." limits="Finite data only; maxWork 1..1000000, default 10000. No natural-language interpretation or external world assertion." prerequisites=1 polarity="positive"
+@known_fact_26 agent.fact name="fact_26" active=true mode="state" revision=1 pattern=$pattern_26 source="context"
+@pattern_27 agent.pattern concept="cognitive-capability" name="graph.strong-components" family="graph" kind="pure" description="Partition a directed graph into strongly connected components." semantics="A finite computation over explicitly supplied data. Entailed means relative to that input and this declared fragment." limits="Finite data only; maxWork 1..1000000, default 10000. No natural-language interpretation or external world assertion." prerequisites=1 polarity="positive"
+@known_fact_27 agent.fact name="fact_27" active=true mode="state" revision=1 pattern=$pattern_27 source="context"
+@pattern_28 agent.pattern concept="cognitive-capability" name="graph.articulation" family="graph" kind="pure" description="Find articulation vertices of a finite undirected graph." semantics="A finite computation over explicitly supplied data. Entailed means relative to that input and this declared fragment." limits="Finite data only; maxWork 1..1000000, default 10000. No natural-language interpretation or external world assertion." prerequisites=1 polarity="positive"
+@known_fact_28 agent.fact name="fact_28" active=true mode="state" revision=1 pattern=$pattern_28 source="context"
+@pattern_29 agent.pattern concept="cognitive-capability" name="graph.minimum-spanning" family="graph" kind="pure" description="Construct a minimum spanning forest by Kruskal edge selection." semantics="A finite computation over explicitly supplied data. Entailed means relative to that input and this declared fragment." limits="Finite data only; maxWork 1..1000000, default 10000. No natural-language interpretation or external world assertion." prerequisites=1 polarity="positive"
+@known_fact_29 agent.fact name="fact_29" active=true mode="state" revision=1 pattern=$pattern_29 source="context"
+@pattern_30 agent.pattern concept="cognitive-capability" name="graph.bipartite" family="graph" kind="pure" description="Check two-colorability and return a conflict edge when it fails." semantics="A finite computation over explicitly supplied data. Entailed means relative to that input and this declared fragment." limits="Finite data only; maxWork 1..1000000, default 10000. No natural-language interpretation or external world assertion." prerequisites=1 polarity="positive"
+@known_fact_30 agent.fact name="fact_30" active=true mode="state" revision=1 pattern=$pattern_30 source="context"
+@pattern_31 agent.pattern concept="cognitive-capability" name="graph.critical-path" family="graph" kind="pure" description="Compute earliest starts and makespan for precedence-constrained node durations." semantics="A finite computation over explicitly supplied data. Entailed means relative to that input and this declared fragment." limits="Finite data only; maxWork 1..1000000, default 10000. No natural-language interpretation or external world assertion." prerequisites=1 polarity="positive"
+@known_fact_31 agent.fact name="fact_31" active=true mode="state" revision=1 pattern=$pattern_31 source="context"
+@pattern_32 agent.pattern concept="cognitive-capability" name="graph.path.verify" family="verification" kind="pure" description="Verify each edge of a supplied path and compute its least parallel-edge cost." semantics="A finite computation over explicitly supplied data. Entailed means relative to that input and this declared fragment." limits="Finite data only; maxWork 1..1000000, default 10000. No natural-language interpretation or external world assertion." prerequisites=1 polarity="positive"
+@known_fact_32 agent.fact name="fact_32" active=true mode="state" revision=1 pattern=$pattern_32 source="context"
+@pattern_33 agent.pattern concept="cognitive-capability" name="csp.normalize" family="constraint" kind="pure" description="Validate finite domains and explicit binary constraints." semantics="A finite computation over explicitly supplied data. Entailed means relative to that input and this declared fragment." limits="Finite data only; maxWork 1..1000000, default 10000. No natural-language interpretation or external world assertion." prerequisites=0 polarity="positive"
+@known_fact_33 agent.fact name="fact_33" active=true mode="state" revision=1 pattern=$pattern_33 source="context"
+@pattern_34 agent.pattern concept="cognitive-capability" name="csp.ac3" family="constraint" kind="pure" description="Enforce arc consistency and retain reasons for removed domain values." semantics="A finite computation over explicitly supplied data. Entailed means relative to that input and this declared fragment." limits="AC-3 for declared binary constraints. maxWork counts candidate value-pair checks. Arc consistency is not a complete decision method." prerequisites=1 polarity="positive"
+@known_fact_34 agent.fact name="fact_34" active=true mode="state" revision=1 pattern=$pattern_34 source="context"
+@pattern_35 agent.pattern concept="cognitive-capability" name="csp.solve" family="constraint" kind="pure" description="Find a finite-CSP solution with MRV ordering and bounded backtracking." semantics="The returned partial assignment is a locally consistent search state, not a guaranteed prefix of a solution." limits="Finite data only; maxWork 1..1000000, default 10000. No natural-language interpretation or external world assertion." prerequisites=1 polarity="positive"
+@known_fact_35 agent.fact name="fact_35" active=true mode="state" revision=1 pattern=$pattern_35 source="context"
+@pattern_36 agent.pattern concept="cognitive-capability" name="csp.verify" family="verification" kind="pure" description="Check a supplied complete assignment against original domains and constraints." semantics="A finite computation over explicitly supplied data. Entailed means relative to that input and this declared fragment." limits="Finite data only; maxWork 1..1000000, default 10000. No natural-language interpretation or external world assertion." prerequisites=0 polarity="positive"
+@known_fact_36 agent.fact name="fact_36" active=true mode="state" revision=1 pattern=$pattern_36 source="context"
+@pattern_37 agent.pattern concept="cognitive-capability" name="csp.all-different" family="constraint" kind="pure" description="Prune all-different domains by testing perfect-matching support for each value." semantics="A finite computation over explicitly supplied data. Entailed means relative to that input and this declared fragment." limits="At most 24 variables, 64 values per variable. Perfect matching supports all-different only, not other CSP constraints." prerequisites=0 polarity="positive"
+@known_fact_37 agent.fact name="fact_37" active=true mode="state" revision=1 pattern=$pattern_37 source="context"
+@pattern_38 agent.pattern concept="cognitive-capability" name="csp.mrv" family="heuristic" kind="pure" description="Choose an unresolved variable by minimum remaining values, breaking ties by degree." semantics="A finite computation over explicitly supplied data. Entailed means relative to that input and this declared fragment." limits="Finite data only; maxWork 1..1000000, default 10000. No natural-language interpretation or external world assertion." prerequisites=0 polarity="positive"
+@known_fact_38 agent.fact name="fact_38" active=true mode="state" revision=1 pattern=$pattern_38 source="context"
+@pattern_39 agent.pattern concept="cognitive-capability" name="math.rational.evaluate" family="exact-math" kind="pure" description="Evaluate an explicit arithmetic expression using bounded exact rational arithmetic." semantics="A finite computation over explicitly supplied data. Entailed means relative to that input and this declared fragment." limits="At most 4096 expression nodes, depth32, 128-digit input integers, 4096-bit intermediate rationals; no eval or floating conversion." prerequisites=0 polarity="positive"
+@known_fact_39 agent.fact name="fact_39" active=true mode="state" revision=1 pattern=$pattern_39 source="context"
+@pattern_40 agent.pattern concept="cognitive-capability" name="math.integer.gcd" family="exact-math" kind="pure" description="Compute a greatest common divisor and a Bezout certificate." semantics="A finite computation over explicitly supplied data. Entailed means relative to that input and this declared fragment." limits="Finite data only; maxWork 1..1000000, default 10000. No natural-language interpretation or external world assertion." prerequisites=0 polarity="positive"
+@known_fact_40 agent.fact name="fact_40" active=true mode="state" revision=1 pattern=$pattern_40 source="context"
+@pattern_41 agent.pattern concept="cognitive-capability" name="math.integer.mod-inverse" family="exact-math" kind="pure" description="Find a modular multiplicative inverse with an exact gcd witness." semantics="A finite computation over explicitly supplied data. Entailed means relative to that input and this declared fragment." limits="Finite data only; maxWork 1..1000000, default 10000. No natural-language interpretation or external world assertion." prerequisites=0 polarity="positive"
+@known_fact_41 agent.fact name="fact_41" active=true mode="state" revision=1 pattern=$pattern_41 source="context"
+@pattern_42 agent.pattern concept="cognitive-capability" name="math.integer.chinese-remainder" family="exact-math" kind="pure" description="Solve compatible modular congruences, including non-coprime moduli." semantics="A finite computation over explicitly supplied data. Entailed means relative to that input and this declared fragment." limits="Finite data only; maxWork 1..1000000, default 10000. No natural-language interpretation or external world assertion." prerequisites=0 polarity="positive"
+@known_fact_42 agent.fact name="fact_42" active=true mode="state" revision=1 pattern=$pattern_42 source="context"
+@pattern_43 agent.pattern concept="cognitive-capability" name="math.linear.solve" family="exact-math" kind="pure" description="Solve a finite rational linear system by exact Gauss-Jordan elimination." semantics="A finite computation over explicitly supplied data. Entailed means relative to that input and this declared fragment." limits="Finite data only; maxWork 1..1000000, default 10000. No natural-language interpretation or external world assertion." prerequisites=0 polarity="positive"
+@known_fact_43 agent.fact name="fact_43" active=true mode="state" revision=1 pattern=$pattern_43 source="context"
+@pattern_44 agent.pattern concept="cognitive-capability" name="math.polynomial.evaluate" family="calculation" kind="pure" description="Evaluate a polynomial and its derivative by Horner recurrences." semantics="Coefficients are in descending degree order. IEEE754 arithmetic; exact rational evaluation is a separate tool." limits="Finite data only; maxWork 1..1000000, default 10000. No natural-language interpretation or external world assertion." prerequisites=0 polarity="positive"
+@known_fact_44 agent.fact name="fact_44" active=true mode="state" revision=1 pattern=$pattern_44 source="context"
+@pattern_45 agent.pattern concept="cognitive-capability" name="math.statistics.describe" family="calculation" kind="pure" description="Compute descriptive statistics with online variance accumulation." semantics="A finite computation over explicitly supplied data. Entailed means relative to that input and this declared fragment." limits="Finite data only; maxWork 1..1000000, default 10000. No natural-language interpretation or external world assertion." prerequisites=0 polarity="positive"
+@known_fact_45 agent.fact name="fact_45" active=true mode="state" revision=1 pattern=$pattern_45 source="context"
+@pattern_46 agent.pattern concept="cognitive-capability" name="math.unit.convert" family="calculation" kind="pure" description="Convert affine units only when their explicitly declared dimensions agree." semantics="A finite computation over explicitly supplied data. Entailed means relative to that input and this declared fragment." limits="Finite data only; maxWork 1..1000000, default 10000. No natural-language interpretation or external world assertion." prerequisites=0 polarity="positive"
+@known_fact_46 agent.fact name="fact_46" active=true mode="state" revision=1 pattern=$pattern_46 source="context"
+@pattern_47 agent.pattern concept="cognitive-capability" name="set.operations" family="collections" kind="pure" description="Compute finite set algebra and exact inclusion relations over string identities." semantics="A finite computation over explicitly supplied data. Entailed means relative to that input and this declared fragment." limits="Finite data only; maxWork 1..1000000, default 10000. No natural-language interpretation or external world assertion." prerequisites=0 polarity="positive"
+@known_fact_47 agent.fact name="fact_47" active=true mode="state" revision=1 pattern=$pattern_47 source="context"
+@pattern_48 agent.pattern concept="cognitive-capability" name="relation.transitive-closure" family="relations" kind="pure" description="Compute positive-length reachability closure of a finite declared relation." semantics="A finite computation over explicitly supplied data. Entailed means relative to that input and this declared fragment." limits="Finite data only; maxWork 1..1000000, default 10000. No natural-language interpretation or external world assertion." prerequisites=0 polarity="positive"
+@known_fact_48 agent.fact name="fact_48" active=true mode="state" revision=1 pattern=$pattern_48 source="context"
+@pattern_49 agent.pattern concept="cognitive-capability" name="relation.equivalence-classes" family="relations" kind="pure" description="Build the least equivalence classes generated by explicit equality pairs." semantics="A finite computation over explicitly supplied data. Entailed means relative to that input and this declared fragment." limits="Finite data only; maxWork 1..1000000, default 10000. No natural-language interpretation or external world assertion." prerequisites=0 polarity="positive"
+@known_fact_49 agent.fact name="fact_49" active=true mode="state" revision=1 pattern=$pattern_49 source="context"
+@pattern_50 agent.pattern concept="cognitive-capability" name="interval.normalize" family="intervals" kind="pure" description="Normalize half-open intervals into a sorted disjoint union." semantics="Intervals are half-open in one declared numeric unit. Adjacent intervals merge; empty intervals contribute no length." limits="Finite data only; maxWork 1..1000000, default 10000. No natural-language interpretation or external world assertion." prerequisites=0 polarity="positive"
+@known_fact_50 agent.fact name="fact_50" active=true mode="state" revision=1 pattern=$pattern_50 source="context"
+@pattern_51 agent.pattern concept="cognitive-capability" name="interval.intersection" family="intervals" kind="pure" description="Intersect two finite unions of half-open intervals." semantics="A finite computation over explicitly supplied data. Entailed means relative to that input and this declared fragment." limits="Finite data only; maxWork 1..1000000, default 10000. No natural-language interpretation or external world assertion." prerequisites=0 polarity="positive"
+@known_fact_51 agent.fact name="fact_51" active=true mode="state" revision=1 pattern=$pattern_51 source="context"
+@pattern_52 agent.pattern concept="cognitive-capability" name="interval.earliest-fit" family="intervals" kind="pure" description="Find the earliest continuous interval of a requested length after an optional lower bound." semantics="A finite computation over explicitly supplied data. Entailed means relative to that input and this declared fragment." limits="Finite data only; maxWork 1..1000000, default 10000. No natural-language interpretation or external world assertion." prerequisites=1 polarity="positive"
+@known_fact_52 agent.fact name="fact_52" active=true mode="state" revision=1 pattern=$pattern_52 source="context"
+@pattern_53 agent.pattern concept="cognitive-capability" name="combinatorics.matching" family="combinatorics" kind="pure" description="Find a maximum bipartite matching using augmenting paths." semantics="A finite computation over explicitly supplied data. Entailed means relative to that input and this declared fragment." limits="Finite data only; maxWork 1..1000000, default 10000. No natural-language interpretation or external world assertion." prerequisites=0 polarity="positive"
+@known_fact_53 agent.fact name="fact_53" active=true mode="state" revision=1 pattern=$pattern_53 source="context"
+@pattern_54 agent.pattern concept="cognitive-capability" name="probability.bayes" family="probability" kind="pure" description="Condition an explicit finite prior on an explicitly supplied observation likelihood." semantics="A finite computation over explicitly supplied data. Entailed means relative to that input and this declared fragment." limits="Finite data only; maxWork 1..1000000, default 10000. No natural-language interpretation or external world assertion." prerequisites=0 polarity="positive"
+@known_fact_54 agent.fact name="fact_54" active=true mode="state" revision=1 pattern=$pattern_54 source="context"
+@pattern_55 agent.pattern concept="cognitive-capability" name="probability.entropy" family="probability" kind="pure" description="Compute Shannon entropy of an explicit normalized finite distribution." semantics="A finite computation over explicitly supplied data. Entailed means relative to that input and this declared fragment." limits="Finite data only; maxWork 1..1000000, default 10000. No natural-language interpretation or external world assertion." prerequisites=0 polarity="positive"
+@known_fact_55 agent.fact name="fact_55" active=true mode="state" revision=1 pattern=$pattern_55 source="context"
+@pattern_56 agent.pattern concept="cognitive-capability" name="decision.expected-utility" family="decision" kind="pure" description="Rank actions by expected utility after an explicit Bayesian update." semantics="A recommendation relative to declared numerical utilities and posterior, not a universal or moral preference." limits="Finite data only; maxWork 1..1000000, default 10000. No natural-language interpretation or external world assertion." prerequisites=1 polarity="positive"
+@known_fact_56 agent.fact name="fact_56" active=true mode="state" revision=1 pattern=$pattern_56 source="context"
+@pattern_57 agent.pattern concept="cognitive-capability" name="decision.pareto" family="decision" kind="pure" description="Find nondominated alternatives under explicitly directed numerical criteria." semantics="A finite computation over explicitly supplied data. Entailed means relative to that input and this declared fragment." limits="Finite data only; maxWork 1..1000000, default 10000. No natural-language interpretation or external world assertion." prerequisites=0 polarity="positive"
+@known_fact_57 agent.fact name="fact_57" active=true mode="state" revision=1 pattern=$pattern_57 source="context"
+@pattern_58 agent.pattern concept="cognitive-capability" name="decision.minimax" family="decision" kind="pure" description="Choose a maximin action against a finite set of adversarial outcomes." semantics="A finite computation over explicitly supplied data. Entailed means relative to that input and this declared fragment." limits="Finite data only; maxWork 1..1000000, default 10000. No natural-language interpretation or external world assertion." prerequisites=0 polarity="positive"
+@known_fact_58 agent.fact name="fact_58" active=true mode="state" revision=1 pattern=$pattern_58 source="context"
+@pattern_59 agent.pattern concept="cognitive-capability" name="decision.set-cover" family="heuristic" kind="pure" description="Construct a greedy weighted cover of explicitly listed requirements." semantics="A finite computation over explicitly supplied data. Entailed means relative to that input and this declared fragment." limits="Finite data only; maxWork 1..1000000, default 10000. No natural-language interpretation or external world assertion." prerequisites=0 polarity="positive"
+@known_fact_59 agent.fact name="fact_59" active=true mode="state" revision=1 pattern=$pattern_59 source="context"
+@pattern_60 agent.pattern concept="cognitive-capability" name="decision.information-gain" family="decision" kind="pure" description="Rank finite diagnostic questions by expected entropy reduction under declared likelihoods." semantics="A finite computation over explicitly supplied data. Entailed means relative to that input and this declared fragment." limits="Finite data only; maxWork 1..1000000, default 10000. No natural-language interpretation or external world assertion." prerequisites=0 polarity="positive"
+@known_fact_60 agent.fact name="fact_60" active=true mode="state" revision=1 pattern=$pattern_60 source="context"
+@pattern_61 agent.pattern concept="cognitive-capability" name="history.list-turns" family="conversation-history" kind="read" description="List archived turn identity, task concept and execution status." semantics="Reports explicit conversation records; it does not certify their content as an external-world truth." limits="Finite data; at most 1000 history turns and 1000 rows per page; writes additionally respect host workspace limits." prerequisites=0 polarity="positive"
+@known_fact_61 agent.fact name="fact_61" active=true mode="state" revision=1 pattern=$pattern_61 source="context"
+@pattern_62 agent.pattern concept="cognitive-capability" name="history.find-turns" family="conversation-history" kind="read" description="Find turns containing a literal text fragment or an exact task concept." semantics="Reports explicit conversation records; it does not certify their content as an external-world truth." limits="Finite data; at most 1000 history turns and 1000 rows per page; writes additionally respect host workspace limits." prerequisites=0 polarity="positive"
+@known_fact_62 agent.fact name="fact_62" active=true mode="state" revision=1 pattern=$pattern_62 source="context"
+@pattern_63 agent.pattern concept="cognitive-capability" name="history.get-request" family="conversation-history" kind="read" description="Retrieve the immutable original and effective circuit of one archived turn." semantics="Reports explicit conversation records; it does not certify their content as an external-world truth." limits="Finite data; at most 1000 history turns and 1000 rows per page; writes additionally respect host workspace limits." prerequisites=0 polarity="positive"
+@known_fact_63 agent.fact name="fact_63" active=true mode="state" revision=1 pattern=$pattern_63 source="context"
+@pattern_64 agent.pattern concept="cognitive-capability" name="history.get-observations" family="conversation-history" kind="read" description="Retrieve tool observations, excluding rejected responses unless explicitly requested." semantics="Reports explicit conversation records; it does not certify their content as an external-world truth." limits="Finite data; at most 1000 history turns and 1000 rows per page; writes additionally respect host workspace limits." prerequisites=0 polarity="positive"
+@known_fact_64 agent.fact name="fact_64" active=true mode="state" revision=1 pattern=$pattern_64 source="context"
+@pattern_65 agent.pattern concept="cognitive-capability" name="history.get-questions" family="conversation-history" kind="read" description="Retrieve the clarification questions actually asked in one turn." semantics="Reports explicit conversation records; it does not certify their content as an external-world truth." limits="Finite data; at most 1000 history turns and 1000 rows per page; writes additionally respect host workspace limits." prerequisites=0 polarity="positive"
+@known_fact_65 agent.fact name="fact_65" active=true mode="state" revision=1 pattern=$pattern_65 source="context"
+@pattern_66 agent.pattern concept="cognitive-capability" name="history.get-answers" family="conversation-history" kind="read" description="Retrieve the answers actually supplied in one archived turn." semantics="Reports explicit conversation records; it does not certify their content as an external-world truth." limits="Finite data; at most 1000 history turns and 1000 rows per page; writes additionally respect host workspace limits." prerequisites=0 polarity="positive"
+@known_fact_66 agent.fact name="fact_66" active=true mode="state" revision=1 pattern=$pattern_66 source="context"
+@pattern_67 agent.pattern concept="cognitive-capability" name="history.get-task-status" family="conversation-history" kind="read" description="Report archived execution status from a retrieved request work product." semantics="Reports explicit conversation records; it does not certify their content as an external-world truth." limits="Finite data; at most 1000 history turns and 1000 rows per page; writes additionally respect host workspace limits." prerequisites=1 polarity="positive"
+@known_fact_67 agent.fact name="fact_67" active=true mode="state" revision=1 pattern=$pattern_67 source="context"
+@pattern_68 agent.pattern concept="cognitive-capability" name="history.compare-requests" family="conversation-history" kind="read" description="Compare wire records and exact text of two archived effective requests." semantics="Reports explicit conversation records; it does not certify their content as an external-world truth." limits="Finite data; at most 1000 history turns and 1000 rows per page; writes additionally respect host workspace limits." prerequisites=0 polarity="positive"
+@known_fact_68 agent.fact name="fact_68" active=true mode="state" revision=1 pattern=$pattern_68 source="context"
+@pattern_69 agent.pattern concept="cognitive-capability" name="history.provenance" family="conversation-history" kind="read" description="Locate an operation in the archive and report acceptance and source turn." semantics="Reports explicit conversation records; it does not certify their content as an external-world truth." limits="Finite data; at most 1000 history turns and 1000 rows per page; writes additionally respect host workspace limits." prerequisites=0 polarity="positive"
+@known_fact_69 agent.fact name="fact_69" active=true mode="state" revision=1 pattern=$pattern_69 source="context"
+@pattern_70 agent.pattern concept="cognitive-capability" name="history.summarize" family="conversation-history" kind="read" description="Produce a deterministic status summary from the retrieved turn list." semantics="Reports explicit conversation records; it does not certify their content as an external-world truth." limits="Finite data; at most 1000 history turns and 1000 rows per page; writes additionally respect host workspace limits." prerequisites=1 polarity="positive"
+@known_fact_70 agent.fact name="fact_70" active=true mode="state" revision=1 pattern=$pattern_70 source="context"
+@pattern_71 agent.pattern concept="cognitive-capability" name="memory.list-facts" family="conversation-memory" kind="read" description="List active confirmed main-branch facts; hypotheses require explicit branch selection." semantics="Reports explicit conversation records; it does not certify their content as an external-world truth." limits="Finite data; at most 1000 history turns and 1000 rows per page; writes additionally respect host workspace limits." prerequisites=0 polarity="positive"
+@known_fact_71 agent.fact name="fact_71" active=true mode="state" revision=1 pattern=$pattern_71 source="context"
+@pattern_72 agent.pattern concept="cognitive-capability" name="memory.find-facts" family="conversation-memory" kind="read" description="Find facts by exact concept, canonical identity or literal value fragment." semantics="Reports explicit conversation records; it does not certify their content as an external-world truth." limits="Finite data; at most 1000 history turns and 1000 rows per page; writes additionally respect host workspace limits." prerequisites=0 polarity="positive"
+@known_fact_72 agent.fact name="fact_72" active=true mode="state" revision=1 pattern=$pattern_72 source="context"
+@pattern_73 agent.pattern concept="cognitive-capability" name="memory.inspect-fact" family="conversation-memory" kind="read" description="Inspect a fact, including source, epistemic status, revision and explicit support IDs." semantics="Reports explicit conversation records; it does not certify their content as an external-world truth." limits="Finite data; at most 1000 history turns and 1000 rows per page; writes additionally respect host workspace limits." prerequisites=0 polarity="positive"
+@known_fact_73 agent.fact name="fact_73" active=true mode="state" revision=1 pattern=$pattern_73 source="context"
+@pattern_74 agent.pattern concept="cognitive-capability" name="memory.find-conflicts" family="conversation-memory" kind="read" description="Find unequal active assertions about the same concept and identity in a branch." semantics="Reports explicit conversation records; it does not certify their content as an external-world truth." limits="Finite data; at most 1000 history turns and 1000 rows per page; writes additionally respect host workspace limits." prerequisites=0 polarity="positive"
+@known_fact_74 agent.fact name="fact_74" active=true mode="state" revision=1 pattern=$pattern_74 source="context"
+@pattern_75 agent.pattern concept="cognitive-capability" name="memory.trace-support" family="conversation-memory" kind="read" description="Traverse explicit support links and report missing or inactive premises." semantics="Reports explicit conversation records; it does not certify their content as an external-world truth." limits="Finite data; at most 1000 history turns and 1000 rows per page; writes additionally respect host workspace limits." prerequisites=1 polarity="positive"
+@known_fact_75 agent.fact name="fact_75" active=true mode="state" revision=1 pattern=$pattern_75 source="context"
+@pattern_76 agent.pattern concept="cognitive-capability" name="memory.propose-change" family="conversation-memory" kind="write" description="Record a proposed new assertion or correction without applying it." semantics="An explicitly requested, atomic conversation-state change. Requires operation identity and exact revision. It creates no external-world effect or evidence." limits="Finite data; at most 1000 history turns and 1000 rows per page; writes additionally respect host workspace limits." prerequisites=0 polarity="positive"
+@known_fact_76 agent.fact name="fact_76" active=true mode="state" revision=1 pattern=$pattern_76 source="context"
+@pattern_77 agent.pattern concept="cognitive-capability" name="memory.apply-change" family="conversation-memory" kind="write" description="Apply a current proposal and invalidate dependent derived facts." semantics="An explicitly requested, atomic conversation-state change. Requires operation identity and exact revision. It creates no external-world effect or evidence." limits="Finite data; at most 1000 history turns and 1000 rows per page; writes additionally respect host workspace limits." prerequisites=0 polarity="positive"
+@known_fact_77 agent.fact name="fact_77" active=true mode="state" revision=1 pattern=$pattern_77 source="context"
+@pattern_78 agent.pattern concept="cognitive-capability" name="memory.retract-fact" family="conversation-memory" kind="write" description="Retract an accepted fact and transitively invalidate dependent conclusions." semantics="An explicitly requested, atomic conversation-state change. Requires operation identity and exact revision. It creates no external-world effect or evidence." limits="Finite data; at most 1000 history turns and 1000 rows per page; writes additionally respect host workspace limits." prerequisites=0 polarity="positive"
+@known_fact_78 agent.fact name="fact_78" active=true mode="state" revision=1 pattern=$pattern_78 source="context"
+@pattern_79 agent.pattern concept="cognitive-capability" name="memory.assume" family="conversation-memory" kind="write" description="Record a hypothetical fact in a named branch without promoting it to confirmed context." semantics="An explicitly requested, atomic conversation-state change. Requires operation identity and exact revision. It creates no external-world effect or evidence." limits="Finite data; at most 1000 history turns and 1000 rows per page; writes additionally respect host workspace limits." prerequisites=0 polarity="positive"
+@known_fact_79 agent.fact name="fact_79" active=true mode="state" revision=1 pattern=$pattern_79 source="context"
+@pattern_80 agent.pattern concept="cognitive-capability" name="memory.compare-branches" family="conversation-memory" kind="read" description="Compare the canonical identities and values of two hypothesis branches." semantics="Reports explicit conversation records; it does not certify their content as an external-world truth." limits="Finite data; at most 1000 history turns and 1000 rows per page; writes additionally respect host workspace limits." prerequisites=0 polarity="positive"
+@known_fact_80 agent.fact name="fact_80" active=true mode="state" revision=1 pattern=$pattern_80 source="context"
+@pattern_81 agent.pattern concept="cognitive-capability" name="task.list" family="conversation-task" kind="read" description="List workspace tasks with revision, parent and lifecycle state." semantics="Reports explicit conversation records; it does not certify their content as an external-world truth." limits="Finite data; at most 1000 history turns and 1000 rows per page; writes additionally respect host workspace limits." prerequisites=0 polarity="positive"
+@known_fact_81 agent.fact name="fact_81" active=true mode="state" revision=1 pattern=$pattern_81 source="context"
+@pattern_82 agent.pattern concept="cognitive-capability" name="task.inspect" family="conversation-task" kind="read" description="Inspect the current task circuit and its explicit obligation ledger." semantics="Reports explicit conversation records; it does not certify their content as an external-world truth." limits="Finite data; at most 1000 history turns and 1000 rows per page; writes additionally respect host workspace limits." prerequisites=0 polarity="positive"
+@known_fact_82 agent.fact name="fact_82" active=true mode="state" revision=1 pattern=$pattern_82 source="context"
+@pattern_83 agent.pattern concept="cognitive-capability" name="task.add" family="conversation-task" kind="write" description="Create a task in the workspace without executing its circuit." semantics="An explicitly requested, atomic conversation-state change. Requires operation identity and exact revision. It creates no external-world effect or evidence." limits="Finite data; at most 1000 history turns and 1000 rows per page; writes additionally respect host workspace limits." prerequisites=0 polarity="positive"
+@known_fact_83 agent.fact name="fact_83" active=true mode="state" revision=1 pattern=$pattern_83 source="context"
+@pattern_84 agent.pattern concept="cognitive-capability" name="task.propose-revision" family="conversation-task" kind="write" description="Propose a new semantic-goal circuit while preserving protected restrictions." semantics="An explicitly requested, atomic conversation-state change. Requires operation identity and exact revision. It creates no external-world effect or evidence." limits="Finite data; at most 1000 history turns and 1000 rows per page; writes additionally respect host workspace limits." prerequisites=0 polarity="positive"
+@known_fact_84 agent.fact name="fact_84" active=true mode="state" revision=1 pattern=$pattern_84 source="context"
+@pattern_85 agent.pattern concept="cognitive-capability" name="task.apply-revision" family="conversation-task" kind="write" description="Apply an unstale task revision, retaining history and resetting its support ledger." semantics="An explicitly requested, atomic conversation-state change. Requires operation identity and exact revision. It creates no external-world effect or evidence." limits="Finite data; at most 1000 history turns and 1000 rows per page; writes additionally respect host workspace limits." prerequisites=0 polarity="positive"
+@known_fact_85 agent.fact name="fact_85" active=true mode="state" revision=1 pattern=$pattern_85 source="context"
+@pattern_86 agent.pattern concept="cognitive-capability" name="task.suspend" family="conversation-task" kind="write" description="Suspend a current workspace task without cancelling external operations." semantics="An explicitly requested, atomic conversation-state change. Requires operation identity and exact revision. It creates no external-world effect or evidence." limits="Finite data; at most 1000 history turns and 1000 rows per page; writes additionally respect host workspace limits." prerequisites=0 polarity="positive"
+@known_fact_86 agent.fact name="fact_86" active=true mode="state" revision=1 pattern=$pattern_86 source="context"
+@pattern_87 agent.pattern concept="cognitive-capability" name="task.resume" family="conversation-task" kind="write" description="Reactivate a suspended workspace task without replaying an archived invocation." semantics="An explicitly requested, atomic conversation-state change. Requires operation identity and exact revision. It creates no external-world effect or evidence." limits="Finite data; at most 1000 history turns and 1000 rows per page; writes additionally respect host workspace limits." prerequisites=0 polarity="positive"
+@known_fact_87 agent.fact name="fact_87" active=true mode="state" revision=1 pattern=$pattern_87 source="context"
+@pattern_88 agent.pattern concept="cognitive-capability" name="task.progress" family="conversation-task" kind="read" description="Compare expected obligations with the explicitly recorded support ledger." semantics="Reports explicit conversation records; it does not certify their content as an external-world truth." limits="Finite data; at most 1000 history turns and 1000 rows per page; writes additionally respect host workspace limits." prerequisites=1 polarity="positive"
+@known_fact_88 agent.fact name="fact_88" active=true mode="state" revision=1 pattern=$pattern_88 source="context"
+@pattern_89 agent.pattern concept="cognitive-capability" name="question.list" family="conversation-question" kind="read" description="List open or resolved questions and their typed choices." semantics="Reports explicit conversation records; it does not certify their content as an external-world truth." limits="Finite data; at most 1000 history turns and 1000 rows per page; writes additionally respect host workspace limits." prerequisites=0 polarity="positive"
+@known_fact_89 agent.fact name="fact_89" active=true mode="state" revision=1 pattern=$pattern_89 source="context"
+@pattern_90 agent.pattern concept="cognitive-capability" name="question.resolve" family="conversation-question" kind="write" description="Record a typed answer to one current question without inferring new facts from it." semantics="An explicitly requested, atomic conversation-state change. Requires operation identity and exact revision. It creates no external-world effect or evidence." limits="Finite data; at most 1000 history turns and 1000 rows per page; writes additionally respect host workspace limits." prerequisites=0 polarity="positive"
+@known_fact_90 agent.fact name="fact_90" active=true mode="state" revision=1 pattern=$pattern_90 source="context"
+@pattern_91 agent.pattern concept="cognitive-capability" name="guidance.goal-gap" family="metareasoning" kind="pure" description="Compare requested patterns with supplied evidence and retain exact witness indices." semantics="Compare requested patterns with supplied evidence and retain exact witness indices." limits="Finite input, explicit work caps; heuristic scores are not truth or completeness certificates." prerequisites=0 polarity="positive"
+@known_fact_91 agent.fact name="fact_91" active=true mode="state" revision=1 pattern=$pattern_91 source="context"
+@pattern_92 agent.pattern concept="cognitive-capability" name="guidance.backward-relevance" family="retrieval" kind="pure" description="Compute a bounded backward Horn dependency slice; select candidate premises, not proved consequences." semantics="Compute a bounded backward Horn dependency slice; select candidate premises, not proved consequences." limits="Finite input, explicit work caps; heuristic scores are not truth or completeness certificates." prerequisites=0 polarity="positive"
+@known_fact_92 agent.fact name="fact_92" active=true mode="state" revision=1 pattern=$pattern_92 source="context"
+@pattern_93 agent.pattern concept="cognitive-capability" name="guidance.rank-obligations" family="metareasoning" kind="pure" description="Order subgoals by an explicit expected gain/cost heuristic with blockers and risk." semantics="Order subgoals by an explicit expected gain/cost heuristic with blockers and risk." limits="Finite input, explicit work caps; heuristic scores are not truth or completeness certificates." prerequisites=0 polarity="positive"
+@known_fact_93 agent.fact name="fact_93" active=true mode="state" revision=1 pattern=$pattern_93 source="context"
+@pattern_94 agent.pattern concept="cognitive-capability" name="guidance.information-gain" family="metareasoning" kind="pure" description="Calculate entropy reduction of complete disjoint answer partitions of weighted hypotheses." semantics="Calculate entropy reduction of complete disjoint answer partitions of weighted hypotheses." limits="Finite input, explicit work caps; heuristic scores are not truth or completeness certificates." prerequisites=0 polarity="positive"
+@known_fact_94 agent.fact name="fact_94" active=true mode="state" revision=1 pattern=$pattern_94 source="context"
+@pattern_95 agent.pattern concept="cognitive-capability" name="guidance.frontier-step" family="search" kind="pure" description="Perform a bounded best-first search slice and retain its frontier. Independently validate any returned path." semantics="Perform a bounded best-first search slice and retain its frontier. Independently validate any returned path." limits="Finite input, explicit work caps; heuristic scores are not truth or completeness certificates." prerequisites=0 polarity="positive"
+@known_fact_95 agent.fact name="fact_95" active=true mode="state" revision=1 pattern=$pattern_95 source="context"
+@pattern_96 agent.pattern concept="cognitive-capability" name="guidance.progress-assess" family="metareasoning" kind="pure" description="Compare explicit progress counters without equating a heuristic improvement with task completion." semantics="Compare explicit progress counters without equating a heuristic improvement with task completion." limits="Finite input, explicit work caps; heuristic scores are not truth or completeness certificates." prerequisites=0 polarity="positive"
+@known_fact_96 agent.fact name="fact_96" active=true mode="state" revision=1 pattern=$pattern_96 source="context"
+@pattern_97 agent.pattern concept="cognitive-capability" name="guidance.choose-strategy" family="metareasoning" kind="pure" description="Select an applicable declared strategy under a cost budget; report the heuristic used." semantics="Select an applicable declared strategy under a cost budget; report the heuristic used." limits="Finite input, explicit work caps; heuristic scores are not truth or completeness certificates." prerequisites=0 polarity="positive"
+@known_fact_97 agent.fact name="fact_97" active=true mode="state" revision=1 pattern=$pattern_97 source="context"
+@pattern_98 agent.pattern concept="cognitive-capability" name="intuition-relevance" family="retrieval" kind="pure" description="Rerank a bounded candidate pool with the trained CPU neural model; return suggestions for formal checking." semantics="Rerank a bounded candidate pool with the trained CPU neural model; return suggestions for formal checking." limits="Finite input, explicit work caps; heuristic scores are not truth or completeness certificates." prerequisites=0 polarity="positive"
+@known_fact_98 agent.fact name="fact_98" active=true mode="state" revision=1 pattern=$pattern_98 source="context"
+@pattern_99 agent.pattern concept="cognitive-capability" name="intuition.feedback-record" family="learning" kind="write" description="Record an explicitly verified or unknown feedback event for offline training preparation." semantics="Record an explicitly verified or unknown feedback event for offline training preparation." limits="Finite input, explicit work caps; heuristic scores are not truth or completeness certificates." prerequisites=0 polarity="positive"
+@known_fact_99 agent.fact name="fact_99" active=true mode="state" revision=1 pattern=$pattern_99 source="context"
+@pattern_100 agent.pattern concept="cognitive-capability" name="answer.progress-cnl" family="communication" kind="pure" description="Render a search observation as an English answer or an explicit intermediate contribution." semantics="Render a search observation as an English answer or an explicit intermediate contribution." limits="Finite input, explicit work caps; heuristic scores are not truth or completeness certificates." prerequisites=1 polarity="positive"
+@known_fact_100 agent.fact name="fact_100" active=true mode="state" revision=1 pattern=$pattern_100 source="context"
+@pattern_101 agent.pattern concept="conversation-revision" scope="main" revision=0 polarity="positive"
+@known_fact_101 agent.fact name="fact_101" active=true mode="state" revision=1 pattern=$pattern_101 source="context"
+@pattern_102 agent.pattern concept="cognition-result" polarity="positive" tool="graph.normalize" input=$progress_value_1 status="ok" complete=true usable=true epistemic="entailed" value=$progress_value_21 evidence=$progress_value_43 summary="The graph contains 3 nodes and 2 edges."
+@known_fact_102 agent.fact name="fact_102" active=true mode="receipt" revision=2 pattern=$pattern_102 observedAt=1796887029439 source="graph.normalize"
+@pattern_103 agent.pattern concept="cognition-result" polarity="positive" tool="graph.bipartite" input=$progress_value_44 status="ok" complete=true usable=true epistemic="entailed" value=$progress_value_64 evidence=$progress_value_72 summary="Every edge joins opposite color classes."
+@known_fact_103 agent.fact name="fact_103" active=true mode="receipt" revision=3 pattern=$pattern_103 observedAt=1796887029443 source="graph.bipartite"
+@pattern_105 agent.pattern concept="cognition-result" tool="graph.bipartite" input=$progress_value_73 status="ok" complete=true polarity="positive"
+@assessment_104 agent.assessment iteration=0 beliefRevision=1 root="task" concept="graph.bipartite" status="pending" reason="achieve_task" goal=$pattern_105
+@obligation_106 agent.obligation assessment=$assessment_104 source="task" kind="task" concept="graph.bipartite" state="missing"
+@pattern_108 agent.pattern concept="cognition-result" tool="graph.bipartite" input=$progress_value_93 status="ok" complete=true polarity="positive"
+@obligation_107 agent.obligation assessment=$assessment_104 source="task.want_1" kind="want" concept="cognition-result" state="missing" parent=$obligation_106 relation="want" pattern=$pattern_108
+@pattern_110 agent.pattern concept="cognition-result" tool="graph.bipartite" input=$progress_value_113 status="ok" complete=true polarity="positive"
+@proof_109 agent.proof assessment=$assessment_104 kind="tool" pattern=$pattern_110 provider="tool_graph_bipartite" call="p0_call_2" selected=false cost=1
+@pattern_112 agent.pattern concept="cognition-result" tool="graph.normalize" input=$progress_value_133 usable=true complete=true status="ok" value=?v_1 polarity="positive"
+@proof_111 agent.proof assessment=$assessment_104 kind="tool" pattern=$pattern_112 parent=$proof_109 provider="tool_graph_normalize" call="p0_call_1" selected=true cost=1
+@pattern_114 agent.pattern concept="cognition-result" tool="graph.bipartite" input=$progress_value_153 status="ok" complete=true polarity="positive"
+@assessment_113 agent.assessment iteration=1 beliefRevision=2 root="task" concept="graph.bipartite" status="pending" reason="achieve_task" goal=$pattern_114
+@obligation_115 agent.obligation assessment=$assessment_113 source="task" kind="task" concept="graph.bipartite" state="missing"
+@pattern_117 agent.pattern concept="cognition-result" tool="graph.bipartite" input=$progress_value_173 status="ok" complete=true polarity="positive"
+@obligation_116 agent.obligation assessment=$assessment_113 source="task.want_1" kind="want" concept="cognition-result" state="missing" parent=$obligation_115 relation="want" pattern=$pattern_117
+@pattern_119 agent.pattern concept="cognition-result" tool="graph.bipartite" input=$progress_value_193 status="ok" complete=true polarity="positive"
+@proof_118 agent.proof assessment=$assessment_113 kind="tool" pattern=$pattern_119 provider="tool_graph_bipartite" call="p1_call_1" selected=true cost=1
+@pattern_121 agent.pattern concept="cognition-result" tool="graph.normalize" input=$progress_value_213 usable=true complete=true status="ok" value=$progress_value_233 polarity="positive"
+@proof_120 agent.proof assessment=$assessment_113 kind="fact" pattern=$pattern_121 parent=$proof_118
+@support_122 agent.support node=$proof_120 fact=$known_fact_102
+@assessment_123 agent.assessment iteration=2 beliefRevision=3 root="task" concept="graph.bipartite" status="solved"
+@obligation_124 agent.obligation assessment=$assessment_123 source="task" kind="task" concept="graph.bipartite" state="supported"
+@support_126 agent.support node=$obligation_124 fact=$known_fact_103
+@pattern_127 agent.pattern concept="cognition-result" tool="graph.bipartite" input=$progress_value_255 status="ok" complete=true polarity="positive"
+@obligation_125 agent.obligation assessment=$assessment_123 source="task.want_1" kind="want" concept="cognition-result" state="supported" parent=$obligation_124 relation="want" pattern=$pattern_127
+@support_128 agent.support node=$obligation_125 fact=$known_fact_103
+@change_129 agent.change iteration=0 kind="confirmed" fact=$known_fact_1
+@change_130 agent.change iteration=0 kind="confirmed" fact=$known_fact_2
+@change_131 agent.change iteration=0 kind="confirmed" fact=$known_fact_3
+@change_132 agent.change iteration=0 kind="confirmed" fact=$known_fact_4
+@change_133 agent.change iteration=0 kind="confirmed" fact=$known_fact_5
+@change_134 agent.change iteration=0 kind="confirmed" fact=$known_fact_6
+@change_135 agent.change iteration=0 kind="confirmed" fact=$known_fact_7
+@change_136 agent.change iteration=0 kind="confirmed" fact=$known_fact_8
+@change_137 agent.change iteration=0 kind="confirmed" fact=$known_fact_9
+@change_138 agent.change iteration=0 kind="confirmed" fact=$known_fact_10
+@change_139 agent.change iteration=0 kind="confirmed" fact=$known_fact_11
+@change_140 agent.change iteration=0 kind="confirmed" fact=$known_fact_12
+@change_141 agent.change iteration=0 kind="confirmed" fact=$known_fact_13
+@change_142 agent.change iteration=0 kind="confirmed" fact=$known_fact_14
+@change_143 agent.change iteration=0 kind="confirmed" fact=$known_fact_15
+@change_144 agent.change iteration=0 kind="confirmed" fact=$known_fact_16
+@change_145 agent.change iteration=0 kind="confirmed" fact=$known_fact_17
+@change_146 agent.change iteration=0 kind="confirmed" fact=$known_fact_18
+@change_147 agent.change iteration=0 kind="confirmed" fact=$known_fact_19
+@change_148 agent.change iteration=0 kind="confirmed" fact=$known_fact_20
+@change_149 agent.change iteration=0 kind="confirmed" fact=$known_fact_21
+@change_150 agent.change iteration=0 kind="confirmed" fact=$known_fact_22
+@change_151 agent.change iteration=0 kind="confirmed" fact=$known_fact_23
+@change_152 agent.change iteration=0 kind="confirmed" fact=$known_fact_24
+@change_153 agent.change iteration=0 kind="confirmed" fact=$known_fact_25
+@change_154 agent.change iteration=0 kind="confirmed" fact=$known_fact_26
+@change_155 agent.change iteration=0 kind="confirmed" fact=$known_fact_27
+@change_156 agent.change iteration=0 kind="confirmed" fact=$known_fact_28
+@change_157 agent.change iteration=0 kind="confirmed" fact=$known_fact_29
+@change_158 agent.change iteration=0 kind="confirmed" fact=$known_fact_30
+@change_159 agent.change iteration=0 kind="confirmed" fact=$known_fact_31
+@change_160 agent.change iteration=0 kind="confirmed" fact=$known_fact_32
+@change_161 agent.change iteration=0 kind="confirmed" fact=$known_fact_33
+@change_162 agent.change iteration=0 kind="confirmed" fact=$known_fact_34
+@change_163 agent.change iteration=0 kind="confirmed" fact=$known_fact_35
+@change_164 agent.change iteration=0 kind="confirmed" fact=$known_fact_36
+@change_165 agent.change iteration=0 kind="confirmed" fact=$known_fact_37
+@change_166 agent.change iteration=0 kind="confirmed" fact=$known_fact_38
+@change_167 agent.change iteration=0 kind="confirmed" fact=$known_fact_39
+@change_168 agent.change iteration=0 kind="confirmed" fact=$known_fact_40
+@change_169 agent.change iteration=0 kind="confirmed" fact=$known_fact_41
+@change_170 agent.change iteration=0 kind="confirmed" fact=$known_fact_42
+@change_171 agent.change iteration=0 kind="confirmed" fact=$known_fact_43
+@change_172 agent.change iteration=0 kind="confirmed" fact=$known_fact_44
+@change_173 agent.change iteration=0 kind="confirmed" fact=$known_fact_45
+@change_174 agent.change iteration=0 kind="confirmed" fact=$known_fact_46
+@change_175 agent.change iteration=0 kind="confirmed" fact=$known_fact_47
+@change_176 agent.change iteration=0 kind="confirmed" fact=$known_fact_48
+@change_177 agent.change iteration=0 kind="confirmed" fact=$known_fact_49
+@change_178 agent.change iteration=0 kind="confirmed" fact=$known_fact_50
+@change_179 agent.change iteration=0 kind="confirmed" fact=$known_fact_51
+@change_180 agent.change iteration=0 kind="confirmed" fact=$known_fact_52
+@change_181 agent.change iteration=0 kind="confirmed" fact=$known_fact_53
+@change_182 agent.change iteration=0 kind="confirmed" fact=$known_fact_54
+@change_183 agent.change iteration=0 kind="confirmed" fact=$known_fact_55
+@change_184 agent.change iteration=0 kind="confirmed" fact=$known_fact_56
+@change_185 agent.change iteration=0 kind="confirmed" fact=$known_fact_57
+@change_186 agent.change iteration=0 kind="confirmed" fact=$known_fact_58
+@change_187 agent.change iteration=0 kind="confirmed" fact=$known_fact_59
+@change_188 agent.change iteration=0 kind="confirmed" fact=$known_fact_60
+@change_189 agent.change iteration=0 kind="confirmed" fact=$known_fact_61
+@change_190 agent.change iteration=0 kind="confirmed" fact=$known_fact_62
+@change_191 agent.change iteration=0 kind="confirmed" fact=$known_fact_63
+@change_192 agent.change iteration=0 kind="confirmed" fact=$known_fact_64
+@change_193 agent.change iteration=0 kind="confirmed" fact=$known_fact_65
+@change_194 agent.change iteration=0 kind="confirmed" fact=$known_fact_66
+@change_195 agent.change iteration=0 kind="confirmed" fact=$known_fact_67
+@change_196 agent.change iteration=0 kind="confirmed" fact=$known_fact_68
+@change_197 agent.change iteration=0 kind="confirmed" fact=$known_fact_69
+@change_198 agent.change iteration=0 kind="confirmed" fact=$known_fact_70
+@change_199 agent.change iteration=0 kind="confirmed" fact=$known_fact_71
+@change_200 agent.change iteration=0 kind="confirmed" fact=$known_fact_72
+@change_201 agent.change iteration=0 kind="confirmed" fact=$known_fact_73
+@change_202 agent.change iteration=0 kind="confirmed" fact=$known_fact_74
+@change_203 agent.change iteration=0 kind="confirmed" fact=$known_fact_75
+@change_204 agent.change iteration=0 kind="confirmed" fact=$known_fact_76
+@change_205 agent.change iteration=0 kind="confirmed" fact=$known_fact_77
+@change_206 agent.change iteration=0 kind="confirmed" fact=$known_fact_78
+@change_207 agent.change iteration=0 kind="confirmed" fact=$known_fact_79
+@change_208 agent.change iteration=0 kind="confirmed" fact=$known_fact_80
+@change_209 agent.change iteration=0 kind="confirmed" fact=$known_fact_81
+@change_210 agent.change iteration=0 kind="confirmed" fact=$known_fact_82
+@change_211 agent.change iteration=0 kind="confirmed" fact=$known_fact_83
+@change_212 agent.change iteration=0 kind="confirmed" fact=$known_fact_84
+@change_213 agent.change iteration=0 kind="confirmed" fact=$known_fact_85
+@change_214 agent.change iteration=0 kind="confirmed" fact=$known_fact_86
+@change_215 agent.change iteration=0 kind="confirmed" fact=$known_fact_87
+@change_216 agent.change iteration=0 kind="confirmed" fact=$known_fact_88
+@change_217 agent.change iteration=0 kind="confirmed" fact=$known_fact_89
+@change_218 agent.change iteration=0 kind="confirmed" fact=$known_fact_90
+@change_219 agent.change iteration=0 kind="confirmed" fact=$known_fact_91
+@change_220 agent.change iteration=0 kind="confirmed" fact=$known_fact_92
+@change_221 agent.change iteration=0 kind="confirmed" fact=$known_fact_93
+@change_222 agent.change iteration=0 kind="confirmed" fact=$known_fact_94
+@change_223 agent.change iteration=0 kind="confirmed" fact=$known_fact_95
+@change_224 agent.change iteration=0 kind="confirmed" fact=$known_fact_96
+@change_225 agent.change iteration=0 kind="confirmed" fact=$known_fact_97
+@change_226 agent.change iteration=0 kind="confirmed" fact=$known_fact_98
+@change_227 agent.change iteration=0 kind="confirmed" fact=$known_fact_99
+@change_228 agent.change iteration=0 kind="confirmed" fact=$known_fact_100
+@change_229 agent.change iteration=0 kind="confirmed" fact=$known_fact_101
+@evidence_230 agent.evidence fact=$known_fact_1 revision=1 iteration=0 source="context"
+@evidence_231 agent.evidence fact=$known_fact_2 revision=1 iteration=0 source="context"
+@evidence_232 agent.evidence fact=$known_fact_3 revision=1 iteration=0 source="context"
+@evidence_233 agent.evidence fact=$known_fact_4 revision=1 iteration=0 source="context"
+@evidence_234 agent.evidence fact=$known_fact_5 revision=1 iteration=0 source="context"
+@evidence_235 agent.evidence fact=$known_fact_6 revision=1 iteration=0 source="context"
+@evidence_236 agent.evidence fact=$known_fact_7 revision=1 iteration=0 source="context"
+@evidence_237 agent.evidence fact=$known_fact_8 revision=1 iteration=0 source="context"
+@evidence_238 agent.evidence fact=$known_fact_9 revision=1 iteration=0 source="context"
+@evidence_239 agent.evidence fact=$known_fact_10 revision=1 iteration=0 source="context"
+@evidence_240 agent.evidence fact=$known_fact_11 revision=1 iteration=0 source="context"
+@evidence_241 agent.evidence fact=$known_fact_12 revision=1 iteration=0 source="context"
+@evidence_242 agent.evidence fact=$known_fact_13 revision=1 iteration=0 source="context"
+@evidence_243 agent.evidence fact=$known_fact_14 revision=1 iteration=0 source="context"
+@evidence_244 agent.evidence fact=$known_fact_15 revision=1 iteration=0 source="context"
+@evidence_245 agent.evidence fact=$known_fact_16 revision=1 iteration=0 source="context"
+@evidence_246 agent.evidence fact=$known_fact_17 revision=1 iteration=0 source="context"
+@evidence_247 agent.evidence fact=$known_fact_18 revision=1 iteration=0 source="context"
+@evidence_248 agent.evidence fact=$known_fact_19 revision=1 iteration=0 source="context"
+@evidence_249 agent.evidence fact=$known_fact_20 revision=1 iteration=0 source="context"
+@evidence_250 agent.evidence fact=$known_fact_21 revision=1 iteration=0 source="context"
+@evidence_251 agent.evidence fact=$known_fact_22 revision=1 iteration=0 source="context"
+@evidence_252 agent.evidence fact=$known_fact_23 revision=1 iteration=0 source="context"
+@evidence_253 agent.evidence fact=$known_fact_24 revision=1 iteration=0 source="context"
+@evidence_254 agent.evidence fact=$known_fact_25 revision=1 iteration=0 source="context"
+@evidence_255 agent.evidence fact=$known_fact_26 revision=1 iteration=0 source="context"
+@evidence_256 agent.evidence fact=$known_fact_27 revision=1 iteration=0 source="context"
+@evidence_257 agent.evidence fact=$known_fact_28 revision=1 iteration=0 source="context"
+@evidence_258 agent.evidence fact=$known_fact_29 revision=1 iteration=0 source="context"
+@evidence_259 agent.evidence fact=$known_fact_30 revision=1 iteration=0 source="context"
+@evidence_260 agent.evidence fact=$known_fact_31 revision=1 iteration=0 source="context"
+@evidence_261 agent.evidence fact=$known_fact_32 revision=1 iteration=0 source="context"
+@evidence_262 agent.evidence fact=$known_fact_33 revision=1 iteration=0 source="context"
+@evidence_263 agent.evidence fact=$known_fact_34 revision=1 iteration=0 source="context"
+@evidence_264 agent.evidence fact=$known_fact_35 revision=1 iteration=0 source="context"
+@evidence_265 agent.evidence fact=$known_fact_36 revision=1 iteration=0 source="context"
+@evidence_266 agent.evidence fact=$known_fact_37 revision=1 iteration=0 source="context"
+@evidence_267 agent.evidence fact=$known_fact_38 revision=1 iteration=0 source="context"
+@evidence_268 agent.evidence fact=$known_fact_39 revision=1 iteration=0 source="context"
+@evidence_269 agent.evidence fact=$known_fact_40 revision=1 iteration=0 source="context"
+@evidence_270 agent.evidence fact=$known_fact_41 revision=1 iteration=0 source="context"
+@evidence_271 agent.evidence fact=$known_fact_42 revision=1 iteration=0 source="context"
+@evidence_272 agent.evidence fact=$known_fact_43 revision=1 iteration=0 source="context"
+@evidence_273 agent.evidence fact=$known_fact_44 revision=1 iteration=0 source="context"
+@evidence_274 agent.evidence fact=$known_fact_45 revision=1 iteration=0 source="context"
+@evidence_275 agent.evidence fact=$known_fact_46 revision=1 iteration=0 source="context"
+@evidence_276 agent.evidence fact=$known_fact_47 revision=1 iteration=0 source="context"
+@evidence_277 agent.evidence fact=$known_fact_48 revision=1 iteration=0 source="context"
+@evidence_278 agent.evidence fact=$known_fact_49 revision=1 iteration=0 source="context"
+@evidence_279 agent.evidence fact=$known_fact_50 revision=1 iteration=0 source="context"
+@evidence_280 agent.evidence fact=$known_fact_51 revision=1 iteration=0 source="context"
+@evidence_281 agent.evidence fact=$known_fact_52 revision=1 iteration=0 source="context"
+@evidence_282 agent.evidence fact=$known_fact_53 revision=1 iteration=0 source="context"
+@evidence_283 agent.evidence fact=$known_fact_54 revision=1 iteration=0 source="context"
+@evidence_284 agent.evidence fact=$known_fact_55 revision=1 iteration=0 source="context"
+@evidence_285 agent.evidence fact=$known_fact_56 revision=1 iteration=0 source="context"
+@evidence_286 agent.evidence fact=$known_fact_57 revision=1 iteration=0 source="context"
+@evidence_287 agent.evidence fact=$known_fact_58 revision=1 iteration=0 source="context"
+@evidence_288 agent.evidence fact=$known_fact_59 revision=1 iteration=0 source="context"
+@evidence_289 agent.evidence fact=$known_fact_60 revision=1 iteration=0 source="context"
+@evidence_290 agent.evidence fact=$known_fact_61 revision=1 iteration=0 source="context"
+@evidence_291 agent.evidence fact=$known_fact_62 revision=1 iteration=0 source="context"
+@evidence_292 agent.evidence fact=$known_fact_63 revision=1 iteration=0 source="context"
+@evidence_293 agent.evidence fact=$known_fact_64 revision=1 iteration=0 source="context"
+@evidence_294 agent.evidence fact=$known_fact_65 revision=1 iteration=0 source="context"
+@evidence_295 agent.evidence fact=$known_fact_66 revision=1 iteration=0 source="context"
+@evidence_296 agent.evidence fact=$known_fact_67 revision=1 iteration=0 source="context"
+@evidence_297 agent.evidence fact=$known_fact_68 revision=1 iteration=0 source="context"
+@evidence_298 agent.evidence fact=$known_fact_69 revision=1 iteration=0 source="context"
+@evidence_299 agent.evidence fact=$known_fact_70 revision=1 iteration=0 source="context"
+@evidence_300 agent.evidence fact=$known_fact_71 revision=1 iteration=0 source="context"
+@evidence_301 agent.evidence fact=$known_fact_72 revision=1 iteration=0 source="context"
+@evidence_302 agent.evidence fact=$known_fact_73 revision=1 iteration=0 source="context"
+@evidence_303 agent.evidence fact=$known_fact_74 revision=1 iteration=0 source="context"
+@evidence_304 agent.evidence fact=$known_fact_75 revision=1 iteration=0 source="context"
+@evidence_305 agent.evidence fact=$known_fact_76 revision=1 iteration=0 source="context"
+@evidence_306 agent.evidence fact=$known_fact_77 revision=1 iteration=0 source="context"
+@evidence_307 agent.evidence fact=$known_fact_78 revision=1 iteration=0 source="context"
+@evidence_308 agent.evidence fact=$known_fact_79 revision=1 iteration=0 source="context"
+@evidence_309 agent.evidence fact=$known_fact_80 revision=1 iteration=0 source="context"
+@evidence_310 agent.evidence fact=$known_fact_81 revision=1 iteration=0 source="context"
+@evidence_311 agent.evidence fact=$known_fact_82 revision=1 iteration=0 source="context"
+@evidence_312 agent.evidence fact=$known_fact_83 revision=1 iteration=0 source="context"
+@evidence_313 agent.evidence fact=$known_fact_84 revision=1 iteration=0 source="context"
+@evidence_314 agent.evidence fact=$known_fact_85 revision=1 iteration=0 source="context"
+@evidence_315 agent.evidence fact=$known_fact_86 revision=1 iteration=0 source="context"
+@evidence_316 agent.evidence fact=$known_fact_87 revision=1 iteration=0 source="context"
+@evidence_317 agent.evidence fact=$known_fact_88 revision=1 iteration=0 source="context"
+@evidence_318 agent.evidence fact=$known_fact_89 revision=1 iteration=0 source="context"
+@evidence_319 agent.evidence fact=$known_fact_90 revision=1 iteration=0 source="context"
+@evidence_320 agent.evidence fact=$known_fact_91 revision=1 iteration=0 source="context"
+@evidence_321 agent.evidence fact=$known_fact_92 revision=1 iteration=0 source="context"
+@evidence_322 agent.evidence fact=$known_fact_93 revision=1 iteration=0 source="context"
+@evidence_323 agent.evidence fact=$known_fact_94 revision=1 iteration=0 source="context"
+@evidence_324 agent.evidence fact=$known_fact_95 revision=1 iteration=0 source="context"
+@evidence_325 agent.evidence fact=$known_fact_96 revision=1 iteration=0 source="context"
+@evidence_326 agent.evidence fact=$known_fact_97 revision=1 iteration=0 source="context"
+@evidence_327 agent.evidence fact=$known_fact_98 revision=1 iteration=0 source="context"
+@evidence_328 agent.evidence fact=$known_fact_99 revision=1 iteration=0 source="context"
+@evidence_329 agent.evidence fact=$known_fact_100 revision=1 iteration=0 source="context"
+@evidence_330 agent.evidence fact=$known_fact_101 revision=1 iteration=0 source="context"
+@change_331 agent.change iteration=0 kind="confirmed" fact=$known_fact_102
+@evidence_332 agent.evidence fact=$known_fact_102 revision=2 iteration=0 source="graph.normalize" observedAt=1796887029439
+@change_333 agent.change iteration=1 kind="confirmed" fact=$known_fact_103
+@evidence_334 agent.evidence fact=$known_fact_103 revision=3 iteration=1 source="graph.bipartite" observedAt=1796887029443
+@completion agent.completion execution="default_030_graph_bipartite" status="solved" detail=""
+@progress_value_1 semantic-goal.info concept="value-record" quantity=1 theme=$progress_value_2
+@progress_value_2 semantic-goal.info concept="value-field" property="graph" theme=$progress_value_3
+@progress_value_3 semantic-goal.info concept="value-record" quantity=3 theme=$progress_value_4 theme=$progress_value_9 theme=$progress_value_19
+@progress_value_4 semantic-goal.info concept="value-field" property="nodes" theme=$progress_value_5
+@progress_value_5 semantic-goal.info concept="value-list" quantity=3 theme=$progress_value_6 theme=$progress_value_7 theme=$progress_value_8
+@progress_value_6 semantic-goal.info concept="value-item" quantity=1 theme="a"
+@progress_value_7 semantic-goal.info concept="value-item" quantity=2 theme="b"
+@progress_value_8 semantic-goal.info concept="value-item" quantity=3 theme="c"
+@progress_value_9 semantic-goal.info concept="value-field" property="edges" theme=$progress_value_10
+@progress_value_10 semantic-goal.info concept="value-list" quantity=2 theme=$progress_value_11 theme=$progress_value_15
+@progress_value_11 semantic-goal.info concept="value-item" quantity=1 theme=$progress_value_12
+@progress_value_12 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_13 theme=$progress_value_14
+@progress_value_13 semantic-goal.info concept="value-field" property="from" theme="a"
+@progress_value_14 semantic-goal.info concept="value-field" property="to" theme="b"
+@progress_value_15 semantic-goal.info concept="value-item" quantity=2 theme=$progress_value_16
+@progress_value_16 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_17 theme=$progress_value_18
+@progress_value_17 semantic-goal.info concept="value-field" property="from" theme="b"
+@progress_value_18 semantic-goal.info concept="value-field" property="to" theme="c"
+@progress_value_19 semantic-goal.info concept="value-field" property="directed" theme=$progress_value_20
+@progress_value_20 semantic-goal.info concept="boolean" property="false"
+@progress_value_21 semantic-goal.info concept="value-record" quantity=3 theme=$progress_value_22 theme=$progress_value_27 theme=$progress_value_41
+@progress_value_22 semantic-goal.info concept="value-field" property="nodes" theme=$progress_value_23
+@progress_value_23 semantic-goal.info concept="value-list" quantity=3 theme=$progress_value_24 theme=$progress_value_25 theme=$progress_value_26
+@progress_value_24 semantic-goal.info concept="value-item" quantity=1 theme="a"
+@progress_value_25 semantic-goal.info concept="value-item" quantity=2 theme="b"
+@progress_value_26 semantic-goal.info concept="value-item" quantity=3 theme="c"
+@progress_value_27 semantic-goal.info concept="value-field" property="edges" theme=$progress_value_28
+@progress_value_28 semantic-goal.info concept="value-list" quantity=2 theme=$progress_value_29 theme=$progress_value_35
+@progress_value_29 semantic-goal.info concept="value-item" quantity=1 theme=$progress_value_30
+@progress_value_30 semantic-goal.info concept="value-record" quantity=4 theme=$progress_value_31 theme=$progress_value_32 theme=$progress_value_33 theme=$progress_value_34
+@progress_value_31 semantic-goal.info concept="value-field" property="id" theme="e0"
+@progress_value_32 semantic-goal.info concept="value-field" property="from" theme="a"
+@progress_value_33 semantic-goal.info concept="value-field" property="to" theme="b"
+@progress_value_34 semantic-goal.info concept="value-field" property="weight" theme=1
+@progress_value_35 semantic-goal.info concept="value-item" quantity=2 theme=$progress_value_36
+@progress_value_36 semantic-goal.info concept="value-record" quantity=4 theme=$progress_value_37 theme=$progress_value_38 theme=$progress_value_39 theme=$progress_value_40
+@progress_value_37 semantic-goal.info concept="value-field" property="id" theme="e1"
+@progress_value_38 semantic-goal.info concept="value-field" property="from" theme="b"
+@progress_value_39 semantic-goal.info concept="value-field" property="to" theme="c"
+@progress_value_40 semantic-goal.info concept="value-field" property="weight" theme=1
+@progress_value_41 semantic-goal.info concept="value-field" property="directed" theme=$progress_value_42
+@progress_value_42 semantic-goal.info concept="boolean" property="false"
+@progress_value_43 semantic-goal.info concept="value-list" quantity=0
+@progress_value_44 semantic-goal.info concept="value-record" quantity=1 theme=$progress_value_45
+@progress_value_45 semantic-goal.info concept="value-field" property="graph" theme=$progress_value_46
+@progress_value_46 semantic-goal.info concept="value-record" quantity=3 theme=$progress_value_47 theme=$progress_value_52 theme=$progress_value_62
+@progress_value_47 semantic-goal.info concept="value-field" property="nodes" theme=$progress_value_48
+@progress_value_48 semantic-goal.info concept="value-list" quantity=3 theme=$progress_value_49 theme=$progress_value_50 theme=$progress_value_51
+@progress_value_49 semantic-goal.info concept="value-item" quantity=1 theme="a"
+@progress_value_50 semantic-goal.info concept="value-item" quantity=2 theme="b"
+@progress_value_51 semantic-goal.info concept="value-item" quantity=3 theme="c"
+@progress_value_52 semantic-goal.info concept="value-field" property="edges" theme=$progress_value_53
+@progress_value_53 semantic-goal.info concept="value-list" quantity=2 theme=$progress_value_54 theme=$progress_value_58
+@progress_value_54 semantic-goal.info concept="value-item" quantity=1 theme=$progress_value_55
+@progress_value_55 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_56 theme=$progress_value_57
+@progress_value_56 semantic-goal.info concept="value-field" property="from" theme="a"
+@progress_value_57 semantic-goal.info concept="value-field" property="to" theme="b"
+@progress_value_58 semantic-goal.info concept="value-item" quantity=2 theme=$progress_value_59
+@progress_value_59 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_60 theme=$progress_value_61
+@progress_value_60 semantic-goal.info concept="value-field" property="from" theme="b"
+@progress_value_61 semantic-goal.info concept="value-field" property="to" theme="c"
+@progress_value_62 semantic-goal.info concept="value-field" property="directed" theme=$progress_value_63
+@progress_value_63 semantic-goal.info concept="boolean" property="false"
+@progress_value_64 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_65 theme=$progress_value_67
+@progress_value_65 semantic-goal.info concept="value-field" property="bipartite" theme=$progress_value_66
+@progress_value_66 semantic-goal.info concept="boolean" property="true"
+@progress_value_67 semantic-goal.info concept="value-field" property="colors" theme=$progress_value_68
+@progress_value_68 semantic-goal.info concept="value-record" quantity=3 theme=$progress_value_69 theme=$progress_value_70 theme=$progress_value_71
+@progress_value_69 semantic-goal.info concept="value-field" property="a" theme=0
+@progress_value_70 semantic-goal.info concept="value-field" property="b" theme=1
+@progress_value_71 semantic-goal.info concept="value-field" property="c" theme=0
+@progress_value_72 semantic-goal.info concept="value-list" quantity=0
+@progress_value_73 semantic-goal.info concept="value-record" quantity=1 theme=$progress_value_74
+@progress_value_74 semantic-goal.info concept="value-field" property="graph" theme=$progress_value_75
+@progress_value_75 semantic-goal.info concept="value-record" quantity=3 theme=$progress_value_76 theme=$progress_value_81 theme=$progress_value_91
+@progress_value_76 semantic-goal.info concept="value-field" property="nodes" theme=$progress_value_77
+@progress_value_77 semantic-goal.info concept="value-list" quantity=3 theme=$progress_value_78 theme=$progress_value_79 theme=$progress_value_80
+@progress_value_78 semantic-goal.info concept="value-item" quantity=1 theme="a"
+@progress_value_79 semantic-goal.info concept="value-item" quantity=2 theme="b"
+@progress_value_80 semantic-goal.info concept="value-item" quantity=3 theme="c"
+@progress_value_81 semantic-goal.info concept="value-field" property="edges" theme=$progress_value_82
+@progress_value_82 semantic-goal.info concept="value-list" quantity=2 theme=$progress_value_83 theme=$progress_value_87
+@progress_value_83 semantic-goal.info concept="value-item" quantity=1 theme=$progress_value_84
+@progress_value_84 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_85 theme=$progress_value_86
+@progress_value_85 semantic-goal.info concept="value-field" property="from" theme="a"
+@progress_value_86 semantic-goal.info concept="value-field" property="to" theme="b"
+@progress_value_87 semantic-goal.info concept="value-item" quantity=2 theme=$progress_value_88
+@progress_value_88 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_89 theme=$progress_value_90
+@progress_value_89 semantic-goal.info concept="value-field" property="from" theme="b"
+@progress_value_90 semantic-goal.info concept="value-field" property="to" theme="c"
+@progress_value_91 semantic-goal.info concept="value-field" property="directed" theme=$progress_value_92
+@progress_value_92 semantic-goal.info concept="boolean" property="false"
+@progress_value_93 semantic-goal.info concept="value-record" quantity=1 theme=$progress_value_94
+@progress_value_94 semantic-goal.info concept="value-field" property="graph" theme=$progress_value_95
+@progress_value_95 semantic-goal.info concept="value-record" quantity=3 theme=$progress_value_96 theme=$progress_value_101 theme=$progress_value_111
+@progress_value_96 semantic-goal.info concept="value-field" property="nodes" theme=$progress_value_97
+@progress_value_97 semantic-goal.info concept="value-list" quantity=3 theme=$progress_value_98 theme=$progress_value_99 theme=$progress_value_100
+@progress_value_98 semantic-goal.info concept="value-item" quantity=1 theme="a"
+@progress_value_99 semantic-goal.info concept="value-item" quantity=2 theme="b"
+@progress_value_100 semantic-goal.info concept="value-item" quantity=3 theme="c"
+@progress_value_101 semantic-goal.info concept="value-field" property="edges" theme=$progress_value_102
+@progress_value_102 semantic-goal.info concept="value-list" quantity=2 theme=$progress_value_103 theme=$progress_value_107
+@progress_value_103 semantic-goal.info concept="value-item" quantity=1 theme=$progress_value_104
+@progress_value_104 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_105 theme=$progress_value_106
+@progress_value_105 semantic-goal.info concept="value-field" property="from" theme="a"
+@progress_value_106 semantic-goal.info concept="value-field" property="to" theme="b"
+@progress_value_107 semantic-goal.info concept="value-item" quantity=2 theme=$progress_value_108
+@progress_value_108 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_109 theme=$progress_value_110
+@progress_value_109 semantic-goal.info concept="value-field" property="from" theme="b"
+@progress_value_110 semantic-goal.info concept="value-field" property="to" theme="c"
+@progress_value_111 semantic-goal.info concept="value-field" property="directed" theme=$progress_value_112
+@progress_value_112 semantic-goal.info concept="boolean" property="false"
+@progress_value_113 semantic-goal.info concept="value-record" quantity=1 theme=$progress_value_114
+@progress_value_114 semantic-goal.info concept="value-field" property="graph" theme=$progress_value_115
+@progress_value_115 semantic-goal.info concept="value-record" quantity=3 theme=$progress_value_116 theme=$progress_value_121 theme=$progress_value_131
+@progress_value_116 semantic-goal.info concept="value-field" property="nodes" theme=$progress_value_117
+@progress_value_117 semantic-goal.info concept="value-list" quantity=3 theme=$progress_value_118 theme=$progress_value_119 theme=$progress_value_120
+@progress_value_118 semantic-goal.info concept="value-item" quantity=1 theme="a"
+@progress_value_119 semantic-goal.info concept="value-item" quantity=2 theme="b"
+@progress_value_120 semantic-goal.info concept="value-item" quantity=3 theme="c"
+@progress_value_121 semantic-goal.info concept="value-field" property="edges" theme=$progress_value_122
+@progress_value_122 semantic-goal.info concept="value-list" quantity=2 theme=$progress_value_123 theme=$progress_value_127
+@progress_value_123 semantic-goal.info concept="value-item" quantity=1 theme=$progress_value_124
+@progress_value_124 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_125 theme=$progress_value_126
+@progress_value_125 semantic-goal.info concept="value-field" property="from" theme="a"
+@progress_value_126 semantic-goal.info concept="value-field" property="to" theme="b"
+@progress_value_127 semantic-goal.info concept="value-item" quantity=2 theme=$progress_value_128
+@progress_value_128 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_129 theme=$progress_value_130
+@progress_value_129 semantic-goal.info concept="value-field" property="from" theme="b"
+@progress_value_130 semantic-goal.info concept="value-field" property="to" theme="c"
+@progress_value_131 semantic-goal.info concept="value-field" property="directed" theme=$progress_value_132
+@progress_value_132 semantic-goal.info concept="boolean" property="false"
+@progress_value_133 semantic-goal.info concept="value-record" quantity=1 theme=$progress_value_134
+@progress_value_134 semantic-goal.info concept="value-field" property="graph" theme=$progress_value_135
+@progress_value_135 semantic-goal.info concept="value-record" quantity=3 theme=$progress_value_136 theme=$progress_value_141 theme=$progress_value_151
+@progress_value_136 semantic-goal.info concept="value-field" property="nodes" theme=$progress_value_137
+@progress_value_137 semantic-goal.info concept="value-list" quantity=3 theme=$progress_value_138 theme=$progress_value_139 theme=$progress_value_140
+@progress_value_138 semantic-goal.info concept="value-item" quantity=1 theme="a"
+@progress_value_139 semantic-goal.info concept="value-item" quantity=2 theme="b"
+@progress_value_140 semantic-goal.info concept="value-item" quantity=3 theme="c"
+@progress_value_141 semantic-goal.info concept="value-field" property="edges" theme=$progress_value_142
+@progress_value_142 semantic-goal.info concept="value-list" quantity=2 theme=$progress_value_143 theme=$progress_value_147
+@progress_value_143 semantic-goal.info concept="value-item" quantity=1 theme=$progress_value_144
+@progress_value_144 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_145 theme=$progress_value_146
+@progress_value_145 semantic-goal.info concept="value-field" property="from" theme="a"
+@progress_value_146 semantic-goal.info concept="value-field" property="to" theme="b"
+@progress_value_147 semantic-goal.info concept="value-item" quantity=2 theme=$progress_value_148
+@progress_value_148 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_149 theme=$progress_value_150
+@progress_value_149 semantic-goal.info concept="value-field" property="from" theme="b"
+@progress_value_150 semantic-goal.info concept="value-field" property="to" theme="c"
+@progress_value_151 semantic-goal.info concept="value-field" property="directed" theme=$progress_value_152
+@progress_value_152 semantic-goal.info concept="boolean" property="false"
+@progress_value_153 semantic-goal.info concept="value-record" quantity=1 theme=$progress_value_154
+@progress_value_154 semantic-goal.info concept="value-field" property="graph" theme=$progress_value_155
+@progress_value_155 semantic-goal.info concept="value-record" quantity=3 theme=$progress_value_156 theme=$progress_value_161 theme=$progress_value_171
+@progress_value_156 semantic-goal.info concept="value-field" property="nodes" theme=$progress_value_157
+@progress_value_157 semantic-goal.info concept="value-list" quantity=3 theme=$progress_value_158 theme=$progress_value_159 theme=$progress_value_160
+@progress_value_158 semantic-goal.info concept="value-item" quantity=1 theme="a"
+@progress_value_159 semantic-goal.info concept="value-item" quantity=2 theme="b"
+@progress_value_160 semantic-goal.info concept="value-item" quantity=3 theme="c"
+@progress_value_161 semantic-goal.info concept="value-field" property="edges" theme=$progress_value_162
+@progress_value_162 semantic-goal.info concept="value-list" quantity=2 theme=$progress_value_163 theme=$progress_value_167
+@progress_value_163 semantic-goal.info concept="value-item" quantity=1 theme=$progress_value_164
+@progress_value_164 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_165 theme=$progress_value_166
+@progress_value_165 semantic-goal.info concept="value-field" property="from" theme="a"
+@progress_value_166 semantic-goal.info concept="value-field" property="to" theme="b"
+@progress_value_167 semantic-goal.info concept="value-item" quantity=2 theme=$progress_value_168
+@progress_value_168 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_169 theme=$progress_value_170
+@progress_value_169 semantic-goal.info concept="value-field" property="from" theme="b"
+@progress_value_170 semantic-goal.info concept="value-field" property="to" theme="c"
+@progress_value_171 semantic-goal.info concept="value-field" property="directed" theme=$progress_value_172
+@progress_value_172 semantic-goal.info concept="boolean" property="false"
+@progress_value_173 semantic-goal.info concept="value-record" quantity=1 theme=$progress_value_174
+@progress_value_174 semantic-goal.info concept="value-field" property="graph" theme=$progress_value_175
+@progress_value_175 semantic-goal.info concept="value-record" quantity=3 theme=$progress_value_176 theme=$progress_value_181 theme=$progress_value_191
+@progress_value_176 semantic-goal.info concept="value-field" property="nodes" theme=$progress_value_177
+@progress_value_177 semantic-goal.info concept="value-list" quantity=3 theme=$progress_value_178 theme=$progress_value_179 theme=$progress_value_180
+@progress_value_178 semantic-goal.info concept="value-item" quantity=1 theme="a"
+@progress_value_179 semantic-goal.info concept="value-item" quantity=2 theme="b"
+@progress_value_180 semantic-goal.info concept="value-item" quantity=3 theme="c"
+@progress_value_181 semantic-goal.info concept="value-field" property="edges" theme=$progress_value_182
+@progress_value_182 semantic-goal.info concept="value-list" quantity=2 theme=$progress_value_183 theme=$progress_value_187
+@progress_value_183 semantic-goal.info concept="value-item" quantity=1 theme=$progress_value_184
+@progress_value_184 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_185 theme=$progress_value_186
+@progress_value_185 semantic-goal.info concept="value-field" property="from" theme="a"
+@progress_value_186 semantic-goal.info concept="value-field" property="to" theme="b"
+@progress_value_187 semantic-goal.info concept="value-item" quantity=2 theme=$progress_value_188
+@progress_value_188 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_189 theme=$progress_value_190
+@progress_value_189 semantic-goal.info concept="value-field" property="from" theme="b"
+@progress_value_190 semantic-goal.info concept="value-field" property="to" theme="c"
+@progress_value_191 semantic-goal.info concept="value-field" property="directed" theme=$progress_value_192
+@progress_value_192 semantic-goal.info concept="boolean" property="false"
+@progress_value_193 semantic-goal.info concept="value-record" quantity=1 theme=$progress_value_194
+@progress_value_194 semantic-goal.info concept="value-field" property="graph" theme=$progress_value_195
+@progress_value_195 semantic-goal.info concept="value-record" quantity=3 theme=$progress_value_196 theme=$progress_value_201 theme=$progress_value_211
+@progress_value_196 semantic-goal.info concept="value-field" property="nodes" theme=$progress_value_197
+@progress_value_197 semantic-goal.info concept="value-list" quantity=3 theme=$progress_value_198 theme=$progress_value_199 theme=$progress_value_200
+@progress_value_198 semantic-goal.info concept="value-item" quantity=1 theme="a"
+@progress_value_199 semantic-goal.info concept="value-item" quantity=2 theme="b"
+@progress_value_200 semantic-goal.info concept="value-item" quantity=3 theme="c"
+@progress_value_201 semantic-goal.info concept="value-field" property="edges" theme=$progress_value_202
+@progress_value_202 semantic-goal.info concept="value-list" quantity=2 theme=$progress_value_203 theme=$progress_value_207
+@progress_value_203 semantic-goal.info concept="value-item" quantity=1 theme=$progress_value_204
+@progress_value_204 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_205 theme=$progress_value_206
+@progress_value_205 semantic-goal.info concept="value-field" property="from" theme="a"
+@progress_value_206 semantic-goal.info concept="value-field" property="to" theme="b"
+@progress_value_207 semantic-goal.info concept="value-item" quantity=2 theme=$progress_value_208
+@progress_value_208 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_209 theme=$progress_value_210
+@progress_value_209 semantic-goal.info concept="value-field" property="from" theme="b"
+@progress_value_210 semantic-goal.info concept="value-field" property="to" theme="c"
+@progress_value_211 semantic-goal.info concept="value-field" property="directed" theme=$progress_value_212
+@progress_value_212 semantic-goal.info concept="boolean" property="false"
+@progress_value_213 semantic-goal.info concept="value-record" quantity=1 theme=$progress_value_214
+@progress_value_214 semantic-goal.info concept="value-field" property="graph" theme=$progress_value_215
+@progress_value_215 semantic-goal.info concept="value-record" quantity=3 theme=$progress_value_216 theme=$progress_value_221 theme=$progress_value_231
+@progress_value_216 semantic-goal.info concept="value-field" property="nodes" theme=$progress_value_217
+@progress_value_217 semantic-goal.info concept="value-list" quantity=3 theme=$progress_value_218 theme=$progress_value_219 theme=$progress_value_220
+@progress_value_218 semantic-goal.info concept="value-item" quantity=1 theme="a"
+@progress_value_219 semantic-goal.info concept="value-item" quantity=2 theme="b"
+@progress_value_220 semantic-goal.info concept="value-item" quantity=3 theme="c"
+@progress_value_221 semantic-goal.info concept="value-field" property="edges" theme=$progress_value_222
+@progress_value_222 semantic-goal.info concept="value-list" quantity=2 theme=$progress_value_223 theme=$progress_value_227
+@progress_value_223 semantic-goal.info concept="value-item" quantity=1 theme=$progress_value_224
+@progress_value_224 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_225 theme=$progress_value_226
+@progress_value_225 semantic-goal.info concept="value-field" property="from" theme="a"
+@progress_value_226 semantic-goal.info concept="value-field" property="to" theme="b"
+@progress_value_227 semantic-goal.info concept="value-item" quantity=2 theme=$progress_value_228
+@progress_value_228 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_229 theme=$progress_value_230
+@progress_value_229 semantic-goal.info concept="value-field" property="from" theme="b"
+@progress_value_230 semantic-goal.info concept="value-field" property="to" theme="c"
+@progress_value_231 semantic-goal.info concept="value-field" property="directed" theme=$progress_value_232
+@progress_value_232 semantic-goal.info concept="boolean" property="false"
+@progress_value_233 semantic-goal.info concept="value-record" quantity=3 theme=$progress_value_234 theme=$progress_value_239 theme=$progress_value_253
+@progress_value_234 semantic-goal.info concept="value-field" property="nodes" theme=$progress_value_235
+@progress_value_235 semantic-goal.info concept="value-list" quantity=3 theme=$progress_value_236 theme=$progress_value_237 theme=$progress_value_238
+@progress_value_236 semantic-goal.info concept="value-item" quantity=1 theme="a"
+@progress_value_237 semantic-goal.info concept="value-item" quantity=2 theme="b"
+@progress_value_238 semantic-goal.info concept="value-item" quantity=3 theme="c"
+@progress_value_239 semantic-goal.info concept="value-field" property="edges" theme=$progress_value_240
+@progress_value_240 semantic-goal.info concept="value-list" quantity=2 theme=$progress_value_241 theme=$progress_value_247
+@progress_value_241 semantic-goal.info concept="value-item" quantity=1 theme=$progress_value_242
+@progress_value_242 semantic-goal.info concept="value-record" quantity=4 theme=$progress_value_243 theme=$progress_value_244 theme=$progress_value_245 theme=$progress_value_246
+@progress_value_243 semantic-goal.info concept="value-field" property="id" theme="e0"
+@progress_value_244 semantic-goal.info concept="value-field" property="from" theme="a"
+@progress_value_245 semantic-goal.info concept="value-field" property="to" theme="b"
+@progress_value_246 semantic-goal.info concept="value-field" property="weight" theme=1
+@progress_value_247 semantic-goal.info concept="value-item" quantity=2 theme=$progress_value_248
+@progress_value_248 semantic-goal.info concept="value-record" quantity=4 theme=$progress_value_249 theme=$progress_value_250 theme=$progress_value_251 theme=$progress_value_252
+@progress_value_249 semantic-goal.info concept="value-field" property="id" theme="e1"
+@progress_value_250 semantic-goal.info concept="value-field" property="from" theme="b"
+@progress_value_251 semantic-goal.info concept="value-field" property="to" theme="c"
+@progress_value_252 semantic-goal.info concept="value-field" property="weight" theme=1
+@progress_value_253 semantic-goal.info concept="value-field" property="directed" theme=$progress_value_254
+@progress_value_254 semantic-goal.info concept="boolean" property="false"
+@progress_value_255 semantic-goal.info concept="value-record" quantity=1 theme=$progress_value_256
+@progress_value_256 semantic-goal.info concept="value-field" property="graph" theme=$progress_value_257
+@progress_value_257 semantic-goal.info concept="value-record" quantity=3 theme=$progress_value_258 theme=$progress_value_263 theme=$progress_value_273
+@progress_value_258 semantic-goal.info concept="value-field" property="nodes" theme=$progress_value_259
+@progress_value_259 semantic-goal.info concept="value-list" quantity=3 theme=$progress_value_260 theme=$progress_value_261 theme=$progress_value_262
+@progress_value_260 semantic-goal.info concept="value-item" quantity=1 theme="a"
+@progress_value_261 semantic-goal.info concept="value-item" quantity=2 theme="b"
+@progress_value_262 semantic-goal.info concept="value-item" quantity=3 theme="c"
+@progress_value_263 semantic-goal.info concept="value-field" property="edges" theme=$progress_value_264
+@progress_value_264 semantic-goal.info concept="value-list" quantity=2 theme=$progress_value_265 theme=$progress_value_269
+@progress_value_265 semantic-goal.info concept="value-item" quantity=1 theme=$progress_value_266
+@progress_value_266 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_267 theme=$progress_value_268
+@progress_value_267 semantic-goal.info concept="value-field" property="from" theme="a"
+@progress_value_268 semantic-goal.info concept="value-field" property="to" theme="b"
+@progress_value_269 semantic-goal.info concept="value-item" quantity=2 theme=$progress_value_270
+@progress_value_270 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_271 theme=$progress_value_272
+@progress_value_271 semantic-goal.info concept="value-field" property="from" theme="b"
+@progress_value_272 semantic-goal.info concept="value-field" property="to" theme="c"
+@progress_value_273 semantic-goal.info concept="value-field" property="directed" theme=$progress_value_274
+@progress_value_274 semantic-goal.info concept="boolean" property="false"

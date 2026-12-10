@@ -1,0 +1,5 @@
+@observation kb.observation operation="knowledge_02-derived-eligibility_final" tool="agent.memory" outcome="solved"
+@fact_1 kb.fact concept="equipment" equipmentId="pump-17" modelId="P-100" condition="service-needed" polarity="positive"
+@fact_2 kb.fact concept="procedure" modelId="P-100" minutes=90 rateCentsPerHour=8000 polarity="positive"
+@fact_3 kb.fact concept="service-eligible" equipmentId="pump-17" modelId="P-100" polarity="positive"
+@fact_4 kb.fact concept="eligibility-report" equipmentId="pump-17" text="pump-17 needs service. A procedure exists for P-100." polarity="positive"

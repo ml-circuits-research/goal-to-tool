@@ -1,0 +1,3 @@
+@observation kb.observation operation="facility_fan-64_final" tool="agent.memory" outcome="blocked"
+@fact_1 kb.fact concept="procedure" modelId="F-300" minutes=75 rateCentsPerHour=11050 polarity="positive"
+@fact_2 kb.fact concept="service-budget" equipmentId="fan-64" maxCents=15000 polarity="positive"

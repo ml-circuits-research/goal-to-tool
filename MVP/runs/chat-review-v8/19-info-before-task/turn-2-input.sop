@@ -1,0 +1,1 @@
+@input semantic-goal.attachment concept="text" text="@task semantic-goal.task concept=\"count-words\" agent=assistant theme=\"notes.txt\"\n"

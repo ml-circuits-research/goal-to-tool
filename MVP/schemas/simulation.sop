@@ -1,4 +1,4 @@
-# simulation-fixtures profile 3.0.0
+# simulation-fixtures profile v8
 @simulation_schema_simulation_directory schema name="simulation.directory" closed=true
 @simulation_schema_simulation_directory_path slot schema=$simulation_schema_simulation_directory name="path" kind="string" required=true order=1
 @simulation_schema_simulation_file schema name="simulation.file" closed=true

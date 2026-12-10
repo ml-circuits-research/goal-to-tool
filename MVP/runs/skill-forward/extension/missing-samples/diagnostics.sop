@@ -1,0 +1,5 @@
+@diagnosis diagnostic.summary status="blocked" complete=true attempted=0 achieved=0 scope="active-evidence-and-attempted-branches" detail="No eligible continuation under current observations"
+@diagnostic_pattern_1 diagnostic.pattern concept="cognition-result" tool="learning.weighted-mean" input=$diagnostic_value_1 status="ok" complete=true polarity="positive"
+@issue_1 diagnostic.issue kind="parameter_type" stage="planning" message="Provider tool_learning_weighted_mean has an incompatible binding for input. The inferred argument does not satisfy datatype Input_learning_weighted_mean" provider="tool_learning_weighted_mean" parameter="input" pattern=$diagnostic_pattern_1
+@diagnostic_cnl diagnostic.cnl language="en" text="No eligible continuation was found under the current facts and policies.\nI attempted 0 tool calls.\nProvider tool_learning_weighted_mean has an incompatible binding for input. The inferred argument does not satisfy datatype Input_learning_weighted_mean"
+@diagnostic_value_1 semantic-goal.info concept="value-record" quantity=0

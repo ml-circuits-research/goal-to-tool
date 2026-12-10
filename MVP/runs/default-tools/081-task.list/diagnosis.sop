@@ -1,0 +1,6 @@
+@diagnosis diagnostic.summary status="solved" complete=true attempted=1 achieved=1 scope="active-evidence-and-attempted-branches" detail=""
+@achievement_1 diagnostic.achievement source="task" state="supported" kind="task" concept="task.list"
+@diagnostic_pattern_1 diagnostic.pattern concept="cognition-result" tool="task.list" input=$diagnostic_value_1 status="ok" complete=true polarity="positive"
+@achievement_2 diagnostic.achievement source="task.want_1" state="supported" kind="want" concept="cognition-result" pattern=$diagnostic_pattern_1
+@diagnostic_cnl diagnostic.cnl language="en" text="The request is satisfied by confirmed evidence.\nI attempted 1 tool call.\nSupported now: cognition-result(tool=\"task.list\", input=[structured value], status=\"ok\", complete=true)."
+@diagnostic_value_1 semantic-goal.info concept="value-record" quantity=0

@@ -1,0 +1,62 @@
+@observation kb.observation operation="default_076_memory_propose_change_operation_1" tool="memory.propose-change" outcome="ok"
+@fact_1 kb.fact concept="cognition-result" polarity="positive" tool="memory.propose-change" input=$native_value_1 status="ok" complete=true usable=true epistemic="observed" value=$native_value_16 evidence=$native_value_59 summary="Applied memory.propose-change at workspace revision 1."
+@fact_2 kb.fact concept="conversation-revision" polarity="positive" scope="main" revision=1
+@native_value_1 semantic-goal.info concept="value-record" quantity=4 theme=$native_value_2 theme=$native_value_3 theme=$native_value_4 theme=$native_value_14
+@native_value_2 semantic-goal.info concept="value-field" property="expectedRevision" theme=0
+@native_value_3 semantic-goal.info concept="value-field" property="action" theme="replace"
+@native_value_4 semantic-goal.info concept="value-field" property="fact" theme=$native_value_5
+@native_value_5 semantic-goal.info concept="value-record" quantity=5 theme=$native_value_6 theme=$native_value_7 theme=$native_value_8 theme=$native_value_9 theme=$native_value_12
+@native_value_6 semantic-goal.info concept="value-field" property="id" theme="f1"
+@native_value_7 semantic-goal.info concept="value-field" property="concept" theme="temperature"
+@native_value_8 semantic-goal.info concept="value-field" property="identity" theme="kitchen"
+@native_value_9 semantic-goal.info concept="value-field" property="value" theme=$native_value_10
+@native_value_10 semantic-goal.info concept="value-record" quantity=1 theme=$native_value_11
+@native_value_11 semantic-goal.info concept="value-field" property="celsius" theme=21
+@native_value_12 semantic-goal.info concept="value-field" property="source" theme=$native_value_13
+@native_value_13 semantic-goal.attachment concept="text" text="user"
+@native_value_14 semantic-goal.info concept="value-field" property="reason" theme=$native_value_15
+@native_value_15 semantic-goal.attachment concept="text" text="The user corrected the measurement."
+@native_value_16 semantic-goal.info concept="value-record" quantity=4 theme=$native_value_17 theme=$native_value_18 theme=$native_value_19 theme=$native_value_58
+@native_value_17 semantic-goal.info concept="value-field" property="proposalId" theme="proposal_1"
+@native_value_18 semantic-goal.info concept="value-field" property="baseRevision" theme=1
+@native_value_19 semantic-goal.info concept="value-field" property="change" theme=$native_value_20
+@native_value_20 semantic-goal.info concept="value-record" quantity=8 theme=$native_value_21 theme=$native_value_22 theme=$native_value_23 theme=$native_value_24 theme=$native_value_25 theme=$native_value_40 theme=$native_value_55 theme=$native_value_57
+@native_value_21 semantic-goal.info concept="value-field" property="id" theme="proposal_1"
+@native_value_22 semantic-goal.info concept="value-field" property="kind" theme="fact"
+@native_value_23 semantic-goal.info concept="value-field" property="action" theme="replace"
+@native_value_24 semantic-goal.info concept="value-field" property="baseRevision" theme=1
+@native_value_25 semantic-goal.info concept="value-field" property="fact" theme=$native_value_26
+@native_value_26 semantic-goal.info concept="value-record" quantity=9 theme=$native_value_27 theme=$native_value_28 theme=$native_value_29 theme=$native_value_30 theme=$native_value_33 theme=$native_value_35 theme=$native_value_36 theme=$native_value_37 theme=$native_value_39
+@native_value_27 semantic-goal.info concept="value-field" property="id" theme="f1"
+@native_value_28 semantic-goal.info concept="value-field" property="concept" theme="temperature"
+@native_value_29 semantic-goal.info concept="value-field" property="identity" theme="kitchen"
+@native_value_30 semantic-goal.info concept="value-field" property="value" theme=$native_value_31
+@native_value_31 semantic-goal.info concept="value-record" quantity=1 theme=$native_value_32
+@native_value_32 semantic-goal.info concept="value-field" property="celsius" theme=21
+@native_value_33 semantic-goal.info concept="value-field" property="source" theme=$native_value_34
+@native_value_34 semantic-goal.attachment concept="text" text="user"
+@native_value_35 semantic-goal.info concept="value-field" property="branch" theme="main"
+@native_value_36 semantic-goal.info concept="value-field" property="status" theme="accepted"
+@native_value_37 semantic-goal.info concept="value-field" property="supports" theme=$native_value_38
+@native_value_38 semantic-goal.info concept="value-list" quantity=0
+@native_value_39 semantic-goal.info concept="value-field" property="revision" theme=0
+@native_value_40 semantic-goal.info concept="value-field" property="previous" theme=$native_value_41
+@native_value_41 semantic-goal.info concept="value-record" quantity=9 theme=$native_value_42 theme=$native_value_43 theme=$native_value_44 theme=$native_value_45 theme=$native_value_48 theme=$native_value_50 theme=$native_value_51 theme=$native_value_52 theme=$native_value_54
+@native_value_42 semantic-goal.info concept="value-field" property="id" theme="f1"
+@native_value_43 semantic-goal.info concept="value-field" property="concept" theme="temperature"
+@native_value_44 semantic-goal.info concept="value-field" property="identity" theme="kitchen"
+@native_value_45 semantic-goal.info concept="value-field" property="value" theme=$native_value_46
+@native_value_46 semantic-goal.info concept="value-record" quantity=1 theme=$native_value_47
+@native_value_47 semantic-goal.info concept="value-field" property="celsius" theme=20
+@native_value_48 semantic-goal.info concept="value-field" property="source" theme=$native_value_49
+@native_value_49 semantic-goal.attachment concept="text" text="user"
+@native_value_50 semantic-goal.info concept="value-field" property="branch" theme="main"
+@native_value_51 semantic-goal.info concept="value-field" property="status" theme="accepted"
+@native_value_52 semantic-goal.info concept="value-field" property="supports" theme=$native_value_53
+@native_value_53 semantic-goal.info concept="value-list" quantity=0
+@native_value_54 semantic-goal.info concept="value-field" property="revision" theme=0
+@native_value_55 semantic-goal.info concept="value-field" property="reason" theme=$native_value_56
+@native_value_56 semantic-goal.attachment concept="text" text="The user corrected the measurement."
+@native_value_57 semantic-goal.info concept="value-field" property="status" theme="pending"
+@native_value_58 semantic-goal.info concept="value-field" property="revision" theme=1
+@native_value_59 semantic-goal.info concept="value-list" quantity=0

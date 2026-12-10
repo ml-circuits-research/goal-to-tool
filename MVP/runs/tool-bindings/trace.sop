@@ -1,0 +1,11 @@
+@event_1 agent.event order=1 kind="inferred" iteration=0 added=1 beliefRevision=2
+@event_2 agent.event order=2 kind="planned" iteration=0 operation="ordinary-tools-quote_operation_1" tool="service.calculate" beliefRevision=2 detail="observation_frontier"
+@event_3 agent.event order=3 kind="invoked" iteration=0 operation="ordinary-tools-quote_operation_1" tool="service.calculate"
+@event_4 agent.event order=4 kind="observed" iteration=0 operation="ordinary-tools-quote_operation_1" tool="service.calculate" outcome="ok" added=1 removed=0 beliefRevision=3
+@event_5 agent.event order=5 kind="planned" iteration=1 operation="ordinary-tools-quote_operation_2" tool="budget.compare" beliefRevision=3 detail="observation_frontier"
+@event_6 agent.event order=6 kind="invoked" iteration=1 operation="ordinary-tools-quote_operation_2" tool="budget.compare"
+@event_7 agent.event order=7 kind="observed" iteration=1 operation="ordinary-tools-quote_operation_2" tool="budget.compare" outcome="ok" added=1 removed=0 beliefRevision=4
+@event_8 agent.event order=8 kind="planned" iteration=2 operation="ordinary-tools-quote_operation_3" tool="quote.render" beliefRevision=4 detail="observation_frontier"
+@event_9 agent.event order=9 kind="invoked" iteration=2 operation="ordinary-tools-quote_operation_3" tool="quote.render"
+@event_10 agent.event order=10 kind="observed" iteration=2 operation="ordinary-tools-quote_operation_3" tool="quote.render" outcome="ok" added=1 removed=0 beliefRevision=5
+@event_11 agent.event order=11 kind="finished" iteration=3 beliefRevision=5

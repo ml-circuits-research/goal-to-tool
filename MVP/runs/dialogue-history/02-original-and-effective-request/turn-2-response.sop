@@ -1,0 +1,1 @@
+@response dialogue.response status="solved" revision=3 turn=2 original="@task semantic-goal.task concept=\"recall-request\" quantity=1 agent=assistant\n" effective="@task semantic-goal.task concept=\"recall-request\" quantity=1 agent=assistant\n" cnl="Completed: Please inspect a previous request with turn 1."

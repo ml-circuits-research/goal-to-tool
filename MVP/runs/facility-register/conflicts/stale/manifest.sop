@@ -1,0 +1,5 @@
+@package knowledge.package name="facility-stale" version="1" catalog="catalog.sop" policy="same-source-newer"
+@source knowledge.source name="facility-register" uri="urn:synthetic:facility-conflict:stale" license="Synthetic regression fixture"
+@data knowledge.dataset source=$source path="change.sop" format="sop" observedAt=1796803199999
+@wanted kb.pattern concept="equipment" equipmentId="fan-63" modelId="F-300" condition="ready"
+@check knowledge.check name="changed-state" pattern=$wanted min=1 max=1

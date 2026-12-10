@@ -1,0 +1,2 @@
+@task semantic-goal.task concept="explain-eligibility" agent=assistant theme="pump-17" given=$external
+@external semantic-goal.preference concept="knowledge" property="store" theme="external"

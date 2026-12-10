@@ -1,0 +1,2 @@
+@activation_0 intuition.activation order=1 model="intuition-relevance-v1" previous="intuition-linear-v1" reason="validated-promotion"
+@activation_1 intuition.activation order=2 model="intuition-linear-v1" previous="intuition-relevance-v1" reason="explicit-rollback"

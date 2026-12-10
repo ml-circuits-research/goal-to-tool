@@ -1,0 +1,24 @@
+# interpretation-evidence profile v8
+@interpretation_reports_schema_interpretation_report schema name="interpretation.report" closed=true
+@interpretation_reports_schema_interpretation_report_complete slot schema=$interpretation_reports_schema_interpretation_report name="complete" kind="boolean" required=true order=1
+@interpretation_reports_schema_interpretation_report_examined slot schema=$interpretation_reports_schema_interpretation_report name="examined" kind="number" required=true order=2
+@interpretation_reports_schema_interpretation_report_probes slot schema=$interpretation_reports_schema_interpretation_report name="probes" kind="number" required=true order=3
+@interpretation_reports_schema_interpretation_report_candidates slot schema=$interpretation_reports_schema_interpretation_report name="candidates" kind="number" required=true order=4
+@interpretation_reports_schema_interpretation_report_reason slot schema=$interpretation_reports_schema_interpretation_report name="reason" kind="string" required=true order=5
+@interpretation_reports_schema_interpretation_candidate schema name="interpretation.candidate" closed=true
+@interpretation_reports_schema_interpretation_candidate_order slot schema=$interpretation_reports_schema_interpretation_candidate name="order" kind="number" required=true order=1
+@interpretation_reports_schema_interpretation_candidate_equivalent slot schema=$interpretation_reports_schema_interpretation_candidate name="equivalent" kind="boolean" required=true order=2
+@interpretation_reports_schema_interpretation_candidate_cost slot schema=$interpretation_reports_schema_interpretation_candidate name="cost" kind="number" required=true order=3
+@interpretation_reports_schema_interpretation_candidate_probe slot schema=$interpretation_reports_schema_interpretation_candidate name="probe" kind="string" required=true order=4
+@interpretation_reports_schema_interpretation_candidate_cnl slot schema=$interpretation_reports_schema_interpretation_candidate name="cnl" kind="string" required=true order=5
+@interpretation_reports_schema_interpretation_candidate_circuit slot schema=$interpretation_reports_schema_interpretation_candidate name="circuit" kind="string" required=true order=6
+@interpretation_reports_schema_interpretation_edit schema name="interpretation.edit" closed=true
+@interpretation_reports_schema_interpretation_edit_candidate slot schema=$interpretation_reports_schema_interpretation_edit name="candidate" kind="ref" required=true order=1
+@interpretation_reports_schema_interpretation_edit_order slot schema=$interpretation_reports_schema_interpretation_edit name="order" kind="number" required=true order=2
+@interpretation_reports_schema_interpretation_edit_kind slot schema=$interpretation_reports_schema_interpretation_edit name="kind" kind="string" required=true order=3
+@interpretation_reports_schema_interpretation_edit_wire slot schema=$interpretation_reports_schema_interpretation_edit name="wire" kind="string" required=true order=4
+@interpretation_reports_schema_interpretation_edit_role slot schema=$interpretation_reports_schema_interpretation_edit name="role" kind="string" required=true order=5
+@interpretation_reports_schema_interpretation_edit_before slot schema=$interpretation_reports_schema_interpretation_edit name="before" kind="string" required=true order=6
+@interpretation_reports_schema_interpretation_edit_after slot schema=$interpretation_reports_schema_interpretation_edit name="after" kind="string" required=true order=7
+@interpretation_reports_schema_interpretation_edit_equivalent slot schema=$interpretation_reports_schema_interpretation_edit name="equivalent" kind="boolean" required=true order=8
+@interpretation_reports_schema_interpretation_edit_reason slot schema=$interpretation_reports_schema_interpretation_edit name="reason" kind="string" required=true order=9

@@ -1,0 +1,5 @@
+@package knowledge.package name="stale-registry-update" version="1" catalog="catalog.sop" policy="same-source-newer"
+@registry knowledge.source name="asset-registry" uri="urn:example:asset-registry:older-export" license="Synthetic demonstration data"
+@rows knowledge.dataset source=$registry path="updates/stale.sop" format="sop" observedAt=1796716800000
+@old_pattern kb.pattern concept="equipment" equipmentId="pump-17" condition="ready"
+@old_check knowledge.check name="proposed-old-value" pattern=$old_pattern min=1 max=1

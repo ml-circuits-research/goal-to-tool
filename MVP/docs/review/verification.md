@@ -1,92 +1,66 @@
-# Verificarea versiunii 3
+# Verificarea livrării v8
 
-Verificare efectuată la 9 decembrie 2026, cu Node **24.22.3**, Linux x64. Rezultatul suitei complete: **181 de teste trecute, 0 eșuate, 0 omise**, în aproximativ 1,52 secunde în acest mediu. [Ieșirea efectivă a runnerului](test-output.txt) este inclusă în pachet.
-
-## 1. Testele automate
+Verificare executată la 10 decembrie 2026, cu Node **v24.22.3**, Linux x64. Suita finală are **650 de teste trecute, zero eșuate și zero omise**, în aproximativ **10,47 s** pe acest mediu. [Ieșirea runnerului](test-output.txt) este păstrată integral. Numerele versiunilor anterioare din `docs/review/version-*.md` sunt istorice.
 
 ```sh
 node --test tests/*.test.mjs
 ```
 
-| Grup | Teste | Proprietatea verificată |
-|---|---:|---|
-| Profilul anterior: contracte, circuite, valori, reguli, politici, simulatoare și progres | 101 | Compatibilitate, compoziție, invalidări, rezultate și opriri explicite |
-| [Preferințe și cunoaștere](../../tests/preferences-knowledge.test.mjs) | 16 | Precedență, tipuri, prospețime, surse, paginare, bugete și depozit extern |
-| [Planificare globală](../../tests/global-planning.test.mjs) | 13 | Conjuncții, costuri, efecte conflictuale, contradicții, modele incomplete și deviere la execuție |
-| [Indexuri și depozit](../../tests/storage.test.mjs) | 9 | Selecție indexată, scanare de referință, SQLite persistent și protocol HTTP real |
-| [Inferență incrementală](../../tests/incremental.test.mjs) | 7 | Adăugări, retrageri, recursie, dovezi alternative și aceeași închidere ca recalcularea completă |
-| [Frontiere relevante](../../tests/retrieval-frontiers.test.mjs) | 4 | Regresie prin reguli și tooluri, legarea selectorilor și limitele explorării |
-| [Consistența acoperirii](../../tests/coverage-consistency.test.mjs) | 4 | Pagini contradictorii, repetări identice, invalidarea certificatelor și verificarea sursei după o modificare |
-| [Codec și jurnale](../../tests/restart-codec.test.mjs) | 8 | SOP fără pierderi, checksum, generații, CAS și integritatea restaurării |
-| [Restart al executivului](../../tests/restart-engine.test.mjs) | 11 | Oprire reală între efect și răspuns, reconciliere, replay limitat, identitate și confirmări pierdute |
-| [Legarea argumentelor](../../tests/task-bindings.test.mjs) | 7 | Ținte stabile, proveniență istorică, query-uri comune și reluare după schimbarea propriei intrări |
-| [Modulul browser](../../tests/browser.test.mjs) | 1 | Același modul al interfeței, executat pe toate cele 38 de scenarii |
-| **Total** | **181** | **Toate trecute** |
+## Dovezi principale
 
-Testele verifică starea efectivă și apelurile, nu doar statusul returnat. În testul pentru `max-replays=1`, prima transmitere și o retransmitere sunt permise; două reluări ulterioare se opresc fără transmitere sau efect suplimentar. Contorul păstrat în checkpoint rămâne `1`.
+V8 adaugă **58 de teste** peste cele 592 din v7. Catalogul complet a fost executat din nou. Modelul neuronal și benchmarkul pe un milion de fapte sunt păstrate din v7; această iterație nu pretinde o nouă antrenare sau o nouă măsurătoare de scalare.
 
-## 2. Cele 41 de execuții livrate
+| Verificare | Rezultat și artefact |
+|---|---|
+| Fluență și input imperfect, v8 | [20/20 scenarii, 38 de mesaje, 20 de apeluri](../../runs/chat-review-v8/summary.sop) |
+| Clarificări tipate, v8 | [11 teste](../../tests/v8-input-clarification.test.mjs) |
+| Reinterpretări și restricții, v8 | [12 teste](../../tests/v8-interpretation.test.mjs) |
+| Protocol conversațional și context, v8 | [17 teste](../../tests/v8-dialogue.test.mjs) |
+| Sesiune și interfață, v8 | [17 teste](../../tests/v8-thinking-chat.test.mjs) |
+| Unități de durată, v8 | [Un test cu toate echivalențele declarate](../../tests/v8-control-units.test.mjs) |
+| Catalogul implicit complet | [100/100 rezultate, 131 apeluri](../../runs/default-tools/summary.sop), cu cereri, planuri, observații și progres |
+| Algoritmi de reasoning | [78 de teste](../../tests/v7-reasoning.test.mjs), cu comparații independente și cazuri negative |
+| Operații conversaționale | [19 teste](../../tests/v7-conversation.test.mjs), cu CAS, replay, proveniență și invalidare |
+| Review independent al buclei | [11 regresii](../../tests/v7-root-review.test.mjs), inclusiv deadline după checkpoint și efect incert |
+| Controlul tranșelor și reluarea | [Ghidare](../../tests/v7-guidance.test.mjs), [timp](../../tests/v7-time-budget.test.mjs), [demo cu șase ture](../../runs/thinking/transcript.sop) |
+| Model antrenat și pipeline offline | [16 teste](../../tests/v7-intuition.test.mjs), splituri, încărcare, etichete, grupuri, promovare și izolarea outputurilor |
+| Retrieval extern | [15 teste](../../tests/v7-relevance-store.test.mjs), SQLite real, protocol remote, limite și continuări |
+| Polaritate între store, model și prover | [Două teste](../../tests/v7-relevance-horn.test.mjs), premise negative și suport verificabil |
+| Browser | [Interfața v7](../../tests/v7-thinking-browser.test.mjs), folosind aceleași module și motor; test DOM funcțional, nu captură vizuală |
+| Extensie creată independent din sursă | [24 de teste](../../tests/v7-extension-skill.test.mjs), 15 scenarii și 16 apeluri; defaultul rămâne 100 |
+| Scalare | [1.000.000 de fapte reale în SQLite](../../runs/review-v7/scaling-1000000.sop), ranking și dovadă independentă |
 
-Comenzile pentru regenerare sunt în [README](../README.md). Rezultatele includ rapoarte, circuite de apel, observații și urme ale obligațiilor.
+Numerele unor rânduri includ subteste și nu trebuie adunate cu totalul bibliotecii istorice fără structura runnerului. Fișierul integral este autoritatea pentru numărul total.
 
-| Familie | Cazuri | Rezultate observate |
-|---|---:|---|
-| [Fișiere și comenzi](../examples/files.md) | 20 | 14 scopuri satisfăcute și 6 opriri deliberate; 64 de apeluri în total |
-| [Workspace și abonamente](../examples/workspace.md) | 5 | Normal: 3 apeluri; deja activ: 0; neeligibil: `blocked` în 2; conflict: 6; efect incert reconciliat: 4 |
-| [Deployment global](../architecture/global-planning.md) | 5 | Global: 2 apeluri; reactiv: buget epuizat după 40; contradicție: 0; lipsa unei căi: 0; mediu schimbat: 4 |
-| [Cunoaștere și acoperire](../guides/freshness-and-coverage.md) | 8 | Răspuns cunoscut, răspuns recent, listă completă, ambiguitate, listă goală, snapshot schimbat și două erori de protocol |
-| [Valori structurate](../guides/structured-values.md) | 2 | Intrare validă: 2 apeluri și 1 efect; invalidă: `invalid_input`, 0 apeluri |
-| [Restart](../architecture/persistence.md) | 1 | Două procese reale, 2 operații logice, exact 1 efect în lumea exemplului |
-| **Total** | **41** | Rezultatele așteptate au fost verificate la regenerare |
+## Corectitudine algoritmică
 
-### Planificarea globală
+Testele Horn compară închiderea cu modelele booleene ale problemelor finite. Testele de graf compară distanțele cu relaxare independentă, componentele cu accesibilitatea reciprocă, articulațiile cu eliminarea nodurilor, iar arborii de acoperire cu enumerarea arborilor mici. CSP și matching sunt comparate cu enumerarea atribuirilor. Soluțiile liniare sunt substituite în ecuațiile inițiale; intervalele sunt comparate cu o grilă temporală independentă.
 
-În cererea „API pornit și baza de date migrată”, pornirea API-ului împiedică migrarea, iar oprirea lui invalidează primul obiectiv. Plannerul global alege **migrare → pornire**, cu două apeluri și două efecte. Varianta reactivă ordonată alternează între pornire și oprire până la cele 40 de operații permise. Două valori incompatibile cerute pentru aceeași identitate produc `inconsistent_goal` înaintea vreunui apel.
+Testele de compunere verifică valorile consumate ale dependențelor, nu doar ordinea numelor. Rezultatele incomplete nu satisfac obiective stricte. Chitanțele citirilor conversaționale sunt invalidate când workspaceul se schimbă. Reviziile păstrează restricțiile și istoricul. Întrebările și răspunsurile citite din arhivă nu sunt executate.
 
-### Prospețime și exhaustivitate
+## Model și date
 
-În inventar, răspunsul cunoscut folosește contextul și nu citește sursa. Cererea recentă face o citire. Lista completă necesită două pagini și un apel de formulare a răspunsului. Schimbarea generației între pagini provoacă reluarea traversării: patru pagini citite și un apel de formulare. O pagină fără certificatul cerut ori un cursor care nu avansează produc `invalid_observation`.
+Prima antrenare folosește 360 de probleme train și 90 de validare. Cele 120 de probleme test nu sunt transmise fitului. Generatorul produce premise și martori verificabili, iar evaluatorul compară șase metode de selecție. MLP-ul și baseline-ul liniar au același rezultat pe testul livrat; gate-ul nu promovează MLP-ul. Cele 120 de variante negative produc zero acceptări false în raportul livrat.
 
-### Persistență
+Aceste teste verifică cele trei fragmente documentate și fluxul de extindere. [Documentația antrenării](../intuition/training.md) explică schimbarea controlată de adâncime/configurație, etichetele și limitările statistice.
 
-Primul proces se închide cu codul `73` după aplicarea efectului ne-idempotent, înaintea răspunsului. Procesul următor restaurează operația `durable_demo_operation_1`, consultă dovada operației originale și confirmă rezultatul. Starea lumii păstrează un singur efect. O nouă reluare a execuției deja încheiate nu repetă acel efect. Aceasta verifică protocolul de identitate și reconciliere al exemplului; jurnalul local și un serviciu exterior nu formează automat o singură tranzacție.
-
-## 3. Măsurarea cunoașterii: 50.000 de fapte
-
-[Raportul SOP efectiv](../../runs/scaling/benchmark.sop) se regenerează prin `node scripts/storage-benchmark.mjs`.
-
-| Operație | Durată măsurată | Lucru observabil |
-|---|---:|---|
-| Import în memorie | 992,027 ms | 50.000 de fapte |
-| Selecție prin cheie | 0,301 ms | 1 candidat examinat, 1 rezultat |
-| Selecție prin rol | 0,046 ms | 1 candidat examinat, 1 rezultat |
-| Inferență inițială | 126,798 ms | 50.000 de potriviri |
-| Inferență incrementală după adăugare | 0,895 ms | 2 potriviri, 2 concluzii |
-| Recalculare completă pentru aceeași modificare | 547,139 ms | 50.002 potriviri; aceeași închidere logică |
-| Import SQLite | 1.895,699 ms | 50.000 de fapte persistate |
-| Selecție indexată SQLite | 12,776 ms | 1 candidat examinat, 1 rezultat |
-| Redeschidere și selecție SQLite | 6,914 ms | Rezultatul este păstrat; fișier de 40.022.016 octeți |
-
-Sunt măsurători ale unei singure rulări locale, cu un catalog și o distribuție de date precise. Ele demonstrează folosirea indexurilor și diferența dintre actualizarea incrementală și recalcularea completă pentru cazul livrat. Nu sunt o extrapolare la milioane de fapte sau la orice structură de reguli. Fișierul SQLite temporar al benchmarkului este eliminat; generatorul permite refacerea lui.
-
-## 4. Ce s-a verificat pentru browser
-
-Testul execută modulul real `browser/app.mjs` într-un harness DOM/fetch, cu elementele identificate din HTML. Verifică **38 de scenarii selectabile**: 20 pentru fișiere, 5 API, 5 globale și 8 pentru cunoaștere. Scenariul implicit este planificarea globală cu două apeluri. Sunt verificate statusurile, circuitele SOP afișate, evaluările, preferințele și editarea cererii.
-
-Aceasta este o verificare funcțională a modulului, fără verificare grafică într-un browser real. Adaptorul IndexedDB este inclus, dar nu a fost executat într-un browser real în această livrare. Persistența pe disc, oprirea procesului, SQLite și schimburile HTTP au fost verificate efectiv.
-
-## 5. Integritatea pachetului
+## Regenerare
 
 ```sh
+node scripts/chat-fluency-demo.mjs
+node scripts/build-default-catalog.mjs
+node scripts/default-tools-demo.mjs
+node scripts/thinking-demo.mjs
+node scripts/intuition-evaluate.mjs
+node scripts/intuition-collect-demo.mjs
+node scripts/benchmark-v7.mjs 1000000
+node scripts/build-schemas.mjs
+node scripts/build-control-options.mjs
 node scripts/verify-package.mjs
 ```
 
-Scriptul compară structural cele **11 profile proprii** cu exporturile implementării, verifică registrul celor **38 de preferințe**, parsează fișierele SOP, validează circuitele de progres și verifică legăturile locale. Toată documentația este în `docs/`. Pachetul nu conține fișiere JSON.
+Pentru refit efectiv, `node scripts/intuition-train.mjs` necesită Python cu NumPy. Inferența și bucla simbolică nu au acea dependență. Un dataset și director de model proprii se furnizează conform [procedurii offline](../intuition/collection.md).
 
-Schema upstream semantic-goal rămâne neschimbată, cu SHA-256:
+Verifierul pachetului compară schemele generate cu modulele sursă, verifică registrul controalelor, parsează SOP, verifică tipurile recunoscute și legăturile locale din documentație și confirmă hashul schemei upstream. Respinge fișiere publice JSON și documentație Markdown în afara `docs/`. Această verificare de consistență completează testele comportamentale.
 
-```text
-91b5e647196354884372a8d6e0511db197c71408f2f1a82d2b6c9653596fc3b2
-```
-
-Cele două livrări `.zip` și `.zipy` conțin aceeași arhivă ZIP, verificată la împachetare. Extensia diferită nu schimbă formatul sau conținutul.
+Numerele finale de consistență sunt în [raportul pachetului](package-check.txt). Acesta verifică 28 de profile generate și 46 de controale, împreună cu toate fișierele SOP și legăturile documentației livrate.

@@ -1,0 +1,7 @@
+@task semantic-goal.task concept="question.resolve" agent=assistant theme=$problem_1
+@problem_1 semantic-goal.info concept="value-record" quantity=3 theme=$problem_2 theme=$problem_3 theme=$problem_4
+@problem_2 semantic-goal.info concept="value-field" property="expectedRevision" theme=0
+@problem_3 semantic-goal.info concept="value-field" property="questionId" theme="q1"
+@problem_4 semantic-goal.info concept="value-field" property="answer" theme=$problem_5
+@problem_5 semantic-goal.info concept="value-record" quantity=1 theme=$problem_6
+@problem_6 semantic-goal.info concept="value-field" property="value" theme="north"

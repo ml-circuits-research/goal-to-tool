@@ -1,0 +1,21 @@
+@task semantic-goal.task concept="order-precedence" agent=assistant theme=$graph_value_1
+@graph_value_1 semantic-goal.info concept="value-record" quantity=2 theme=$graph_value_2 theme=$graph_value_7
+@graph_value_2 semantic-goal.info concept="value-field" property="nodes" theme=$graph_value_3
+@graph_value_3 semantic-goal.info concept="value-list" quantity=3 theme=$graph_value_4 theme=$graph_value_5 theme=$graph_value_6
+@graph_value_4 semantic-goal.info concept="value-item" quantity=1 theme="A"
+@graph_value_5 semantic-goal.info concept="value-item" quantity=2 theme="B"
+@graph_value_6 semantic-goal.info concept="value-item" quantity=3 theme="C"
+@graph_value_7 semantic-goal.info concept="value-field" property="edges" theme=$graph_value_8
+@graph_value_8 semantic-goal.info concept="value-list" quantity=3 theme=$graph_value_9 theme=$graph_value_13 theme=$graph_value_17
+@graph_value_9 semantic-goal.info concept="value-item" quantity=1 theme=$graph_value_10
+@graph_value_10 semantic-goal.info concept="value-record" quantity=2 theme=$graph_value_11 theme=$graph_value_12
+@graph_value_11 semantic-goal.info concept="value-field" property="before" theme="A"
+@graph_value_12 semantic-goal.info concept="value-field" property="after" theme="B"
+@graph_value_13 semantic-goal.info concept="value-item" quantity=2 theme=$graph_value_14
+@graph_value_14 semantic-goal.info concept="value-record" quantity=2 theme=$graph_value_15 theme=$graph_value_16
+@graph_value_15 semantic-goal.info concept="value-field" property="before" theme="B"
+@graph_value_16 semantic-goal.info concept="value-field" property="after" theme="A"
+@graph_value_17 semantic-goal.info concept="value-item" quantity=3 theme=$graph_value_18
+@graph_value_18 semantic-goal.info concept="value-record" quantity=2 theme=$graph_value_19 theme=$graph_value_20
+@graph_value_19 semantic-goal.info concept="value-field" property="before" theme="B"
+@graph_value_20 semantic-goal.info concept="value-field" property="after" theme="C"

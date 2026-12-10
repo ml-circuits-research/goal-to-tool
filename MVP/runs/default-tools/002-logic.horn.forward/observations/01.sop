@@ -1,0 +1,45 @@
+@observation kb.observation operation="default_002_logic_horn_forward_operation_1" tool="logic.horn.normalize" outcome="ok"
+@fact_1 kb.fact concept="cognition-result" polarity="positive" tool="logic.horn.normalize" input=$native_value_1 status="ok" complete=true usable=true epistemic="entailed" value=$native_value_22 evidence=$native_value_43 summary="The ground Horn problem contains 1 facts and 2 rules."
+@native_value_1 semantic-goal.info concept="value-record" quantity=3 theme=$native_value_2 theme=$native_value_5 theme=$native_value_21
+@native_value_2 semantic-goal.info concept="value-field" property="facts" theme=$native_value_3
+@native_value_3 semantic-goal.info concept="value-list" quantity=1 theme=$native_value_4
+@native_value_4 semantic-goal.info concept="value-item" quantity=1 theme="sensor"
+@native_value_5 semantic-goal.info concept="value-field" property="rules" theme=$native_value_6
+@native_value_6 semantic-goal.info concept="value-list" quantity=2 theme=$native_value_7 theme=$native_value_14
+@native_value_7 semantic-goal.info concept="value-item" quantity=1 theme=$native_value_8
+@native_value_8 semantic-goal.info concept="value-record" quantity=3 theme=$native_value_9 theme=$native_value_10 theme=$native_value_13
+@native_value_9 semantic-goal.info concept="value-field" property="id" theme="r1"
+@native_value_10 semantic-goal.info concept="value-field" property="when" theme=$native_value_11
+@native_value_11 semantic-goal.info concept="value-list" quantity=1 theme=$native_value_12
+@native_value_12 semantic-goal.info concept="value-item" quantity=1 theme="sensor"
+@native_value_13 semantic-goal.info concept="value-field" property="then" theme="warm"
+@native_value_14 semantic-goal.info concept="value-item" quantity=2 theme=$native_value_15
+@native_value_15 semantic-goal.info concept="value-record" quantity=3 theme=$native_value_16 theme=$native_value_17 theme=$native_value_20
+@native_value_16 semantic-goal.info concept="value-field" property="id" theme="r2"
+@native_value_17 semantic-goal.info concept="value-field" property="when" theme=$native_value_18
+@native_value_18 semantic-goal.info concept="value-list" quantity=1 theme=$native_value_19
+@native_value_19 semantic-goal.info concept="value-item" quantity=1 theme="warm"
+@native_value_20 semantic-goal.info concept="value-field" property="then" theme="alert"
+@native_value_21 semantic-goal.info concept="value-field" property="query" theme="alert"
+@native_value_22 semantic-goal.info concept="value-record" quantity=3 theme=$native_value_23 theme=$native_value_26 theme=$native_value_42
+@native_value_23 semantic-goal.info concept="value-field" property="facts" theme=$native_value_24
+@native_value_24 semantic-goal.info concept="value-list" quantity=1 theme=$native_value_25
+@native_value_25 semantic-goal.info concept="value-item" quantity=1 theme="sensor"
+@native_value_26 semantic-goal.info concept="value-field" property="rules" theme=$native_value_27
+@native_value_27 semantic-goal.info concept="value-list" quantity=2 theme=$native_value_28 theme=$native_value_35
+@native_value_28 semantic-goal.info concept="value-item" quantity=1 theme=$native_value_29
+@native_value_29 semantic-goal.info concept="value-record" quantity=3 theme=$native_value_30 theme=$native_value_31 theme=$native_value_34
+@native_value_30 semantic-goal.info concept="value-field" property="id" theme="r1"
+@native_value_31 semantic-goal.info concept="value-field" property="when" theme=$native_value_32
+@native_value_32 semantic-goal.info concept="value-list" quantity=1 theme=$native_value_33
+@native_value_33 semantic-goal.info concept="value-item" quantity=1 theme="sensor"
+@native_value_34 semantic-goal.info concept="value-field" property="then" theme="warm"
+@native_value_35 semantic-goal.info concept="value-item" quantity=2 theme=$native_value_36
+@native_value_36 semantic-goal.info concept="value-record" quantity=3 theme=$native_value_37 theme=$native_value_38 theme=$native_value_41
+@native_value_37 semantic-goal.info concept="value-field" property="id" theme="r2"
+@native_value_38 semantic-goal.info concept="value-field" property="when" theme=$native_value_39
+@native_value_39 semantic-goal.info concept="value-list" quantity=1 theme=$native_value_40
+@native_value_40 semantic-goal.info concept="value-item" quantity=1 theme="warm"
+@native_value_41 semantic-goal.info concept="value-field" property="then" theme="alert"
+@native_value_42 semantic-goal.info concept="value-field" property="query" theme="alert"
+@native_value_43 semantic-goal.info concept="value-list" quantity=0

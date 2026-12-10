@@ -355,3 +355,9 @@
 @intent_delete_pattern_1 sg.pattern concept="exists" theme=?theme polarity="negative"
 @intent_delete_want_1 goal.want intent=$intent_delete order=1 pattern=$intent_delete_pattern_1
 @bind_file query.binding concept="file" role="location"
+
+# Default return roles for queries whose upstream property slot is not atom-capable.
+@bind_content query.binding concept="content" role="property"
+@bind_upper query.binding concept="upper" role="property"
+@bind_sorted query.binding concept="sorted" role="property"
+@bind_formatted query.binding concept="formatted" role="property"

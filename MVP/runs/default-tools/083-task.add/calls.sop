@@ -1,0 +1,12 @@
+@call_1 default-demo.call order=1 tool="task.add" operation="default_083_task_add_operation_1" arguments=$call_value_1
+@call_value_1 semantic-goal.info concept="value-record" quantity=1 theme=$call_value_2
+@call_value_2 semantic-goal.info concept="value-field" property="input" theme=$call_value_3
+@call_value_3 semantic-goal.info concept="value-record" quantity=5 theme=$call_value_4 theme=$call_value_5 theme=$call_value_6 theme=$call_value_8 theme=$call_value_11
+@call_value_4 semantic-goal.info concept="value-field" property="expectedRevision" theme=0
+@call_value_5 semantic-goal.info concept="value-field" property="taskId" theme="t2"
+@call_value_6 semantic-goal.info concept="value-field" property="circuit" theme=$call_value_7
+@call_value_7 semantic-goal.attachment concept="text" text="@g semantic-goal.task concept=\"inspect\" agent=assistant theme=\"case-b\"\n"
+@call_value_8 semantic-goal.info concept="value-field" property="expected" theme=$call_value_9
+@call_value_9 semantic-goal.info concept="value-list" quantity=1 theme=$call_value_10
+@call_value_10 semantic-goal.info concept="value-item" quantity=1 theme="case-reviewed"
+@call_value_11 semantic-goal.info concept="value-field" property="parent" theme="t1"

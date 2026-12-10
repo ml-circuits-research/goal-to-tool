@@ -1,2 +1,2 @@
 @task semantic-goal.task concept="write" agent=assistant theme=$sorted destination="/docs/sorted.txt"
-@sorted semantic-goal.query concept="sorted" property="asked" theme="/docs/lines.txt"
+@sorted semantic-goal.query concept="sorted" theme="/docs/lines.txt"

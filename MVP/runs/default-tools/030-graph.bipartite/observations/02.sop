@@ -1,0 +1,31 @@
+@observation kb.observation operation="default_030_graph_bipartite_operation_2" tool="graph.bipartite" outcome="ok"
+@fact_1 kb.fact concept="cognition-result" polarity="positive" tool="graph.bipartite" input=$native_value_1 status="ok" complete=true usable=true epistemic="entailed" value=$native_value_21 evidence=$native_value_29 summary="Every edge joins opposite color classes."
+@native_value_1 semantic-goal.info concept="value-record" quantity=1 theme=$native_value_2
+@native_value_2 semantic-goal.info concept="value-field" property="graph" theme=$native_value_3
+@native_value_3 semantic-goal.info concept="value-record" quantity=3 theme=$native_value_4 theme=$native_value_9 theme=$native_value_19
+@native_value_4 semantic-goal.info concept="value-field" property="nodes" theme=$native_value_5
+@native_value_5 semantic-goal.info concept="value-list" quantity=3 theme=$native_value_6 theme=$native_value_7 theme=$native_value_8
+@native_value_6 semantic-goal.info concept="value-item" quantity=1 theme="a"
+@native_value_7 semantic-goal.info concept="value-item" quantity=2 theme="b"
+@native_value_8 semantic-goal.info concept="value-item" quantity=3 theme="c"
+@native_value_9 semantic-goal.info concept="value-field" property="edges" theme=$native_value_10
+@native_value_10 semantic-goal.info concept="value-list" quantity=2 theme=$native_value_11 theme=$native_value_15
+@native_value_11 semantic-goal.info concept="value-item" quantity=1 theme=$native_value_12
+@native_value_12 semantic-goal.info concept="value-record" quantity=2 theme=$native_value_13 theme=$native_value_14
+@native_value_13 semantic-goal.info concept="value-field" property="from" theme="a"
+@native_value_14 semantic-goal.info concept="value-field" property="to" theme="b"
+@native_value_15 semantic-goal.info concept="value-item" quantity=2 theme=$native_value_16
+@native_value_16 semantic-goal.info concept="value-record" quantity=2 theme=$native_value_17 theme=$native_value_18
+@native_value_17 semantic-goal.info concept="value-field" property="from" theme="b"
+@native_value_18 semantic-goal.info concept="value-field" property="to" theme="c"
+@native_value_19 semantic-goal.info concept="value-field" property="directed" theme=$native_value_20
+@native_value_20 semantic-goal.info concept="boolean" property="false"
+@native_value_21 semantic-goal.info concept="value-record" quantity=2 theme=$native_value_22 theme=$native_value_24
+@native_value_22 semantic-goal.info concept="value-field" property="bipartite" theme=$native_value_23
+@native_value_23 semantic-goal.info concept="boolean" property="true"
+@native_value_24 semantic-goal.info concept="value-field" property="colors" theme=$native_value_25
+@native_value_25 semantic-goal.info concept="value-record" quantity=3 theme=$native_value_26 theme=$native_value_27 theme=$native_value_28
+@native_value_26 semantic-goal.info concept="value-field" property="a" theme=0
+@native_value_27 semantic-goal.info concept="value-field" property="b" theme=1
+@native_value_28 semantic-goal.info concept="value-field" property="c" theme=0
+@native_value_29 semantic-goal.info concept="value-list" quantity=0

@@ -3,15 +3,15 @@
 @pattern_2 agent.pattern concept="directory" location="/docs" polarity="positive"
 @known_fact_2 agent.fact name="fact_2" active=true mode="state" revision=1 pattern=$pattern_2 source="context"
 @pattern_3 agent.pattern concept="exists" theme="/docs/input.txt" polarity="positive"
-@known_fact_3 agent.fact name="fact_3" active=true mode="state" revision=2 pattern=$pattern_3 observedAt=1796801617689 source="fs.stat"
+@known_fact_3 agent.fact name="fact_3" active=true mode="state" revision=2 pattern=$pattern_3 observedAt=1796860933017 source="fs.stat"
 @pattern_4 agent.pattern concept="file" name="input.txt" location="/docs/input.txt" polarity="positive"
-@known_fact_4 agent.fact name="fact_4" active=true mode="state" revision=2 pattern=$pattern_4 observedAt=1796801617689 source="fs.stat"
+@known_fact_4 agent.fact name="fact_4" active=true mode="state" revision=2 pattern=$pattern_4 observedAt=1796860933017 source="fs.stat"
 @pattern_5 agent.pattern concept="content" property="abc" quantity=1 theme="/docs/input.txt" polarity="positive"
-@known_fact_5 agent.fact name="fact_5" active=true mode="state" revision=3 pattern=$pattern_5 observedAt=1796801617690 source="fs.read"
+@known_fact_5 agent.fact name="fact_5" active=true mode="state" revision=3 pattern=$pattern_5 observedAt=1796860933018 source="fs.read"
 @pattern_6 agent.pattern concept="problem" property="unavailable" theme="/docs/input.txt" polarity="positive"
-@known_fact_6 agent.fact name="fact_6" active=true mode="receipt" revision=4 pattern=$pattern_6 observedAt=1796801617691 source="cmd.hash.remote"
+@known_fact_6 agent.fact name="fact_6" active=true mode="receipt" revision=4 pattern=$pattern_6 observedAt=1796860933019 source="cmd.hash.remote"
 @pattern_7 agent.pattern concept="digest" property="ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad" theme="/docs/input.txt" polarity="positive"
-@known_fact_7 agent.fact name="fact_7" active=true mode="derived" revision=5 pattern=$pattern_7 observedAt=1796801617693 source="cmd.hash.local"
+@known_fact_7 agent.fact name="fact_7" active=true mode="derived" revision=5 pattern=$pattern_7 observedAt=1796860933023 source="cmd.hash.local"
 @support_8 agent.support node=$known_fact_7 fact=$known_fact_5
 @pattern_10 agent.pattern concept="digest" theme="/docs/input.txt" polarity="positive"
 @assessment_9 agent.assessment iteration=0 beliefRevision=1 root="task" concept="checksum" status="pending" reason="achieve_task" goal=$pattern_10
@@ -68,12 +68,12 @@
 @evidence_61 agent.evidence fact=$known_fact_2 revision=1 iteration=0 source="context"
 @change_62 agent.change iteration=0 kind="confirmed" fact=$known_fact_3
 @change_63 agent.change iteration=0 kind="confirmed" fact=$known_fact_4
-@evidence_64 agent.evidence fact=$known_fact_3 revision=2 iteration=0 source="fs.stat" observedAt=1796801617689
-@evidence_65 agent.evidence fact=$known_fact_4 revision=2 iteration=0 source="fs.stat" observedAt=1796801617689
+@evidence_64 agent.evidence fact=$known_fact_3 revision=2 iteration=0 source="fs.stat" observedAt=1796860933017
+@evidence_65 agent.evidence fact=$known_fact_4 revision=2 iteration=0 source="fs.stat" observedAt=1796860933017
 @change_66 agent.change iteration=1 kind="confirmed" fact=$known_fact_5
-@evidence_67 agent.evidence fact=$known_fact_5 revision=3 iteration=1 source="fs.read" observedAt=1796801617690
+@evidence_67 agent.evidence fact=$known_fact_5 revision=3 iteration=1 source="fs.read" observedAt=1796860933018
 @change_68 agent.change iteration=2 kind="confirmed" fact=$known_fact_6
-@evidence_69 agent.evidence fact=$known_fact_6 revision=4 iteration=2 source="cmd.hash.remote" observedAt=1796801617691
+@evidence_69 agent.evidence fact=$known_fact_6 revision=4 iteration=2 source="cmd.hash.remote" observedAt=1796860933019
 @change_70 agent.change iteration=3 kind="confirmed" fact=$known_fact_7
-@evidence_71 agent.evidence fact=$known_fact_7 revision=5 iteration=3 source="cmd.hash.local" observedAt=1796801617693
+@evidence_71 agent.evidence fact=$known_fact_7 revision=5 iteration=3 source="cmd.hash.local" observedAt=1796860933023
 @completion agent.completion execution="demo_10_hash_fallback" status="solved" detail=""

@@ -1,0 +1,9 @@
+@plan_0 agent.plan execution="default_089_question_list" revision=0 beliefRevision=1 complete=true cost=1 reason="achieve_task"
+@p0_call_1 agent.call plan=$plan_0 tool="question.list" contract="tool_question_list" ready=true selected=true operation="default_089_question_list_operation_1"
+@p0_call_1_arg_input agent.argument call=$p0_call_1 name="input" value=$p0_value_1
+@p0_call_1_output_epistemic agent.output call=$p0_call_1 name="epistemic" datatype="EpistemicStatus"
+@p0_call_1_output_value agent.output call=$p0_call_1 name="value" datatype="Record"
+@p0_call_1_output_evidence agent.output call=$p0_call_1 name="evidence" datatype="Records"
+@p0_call_1_output_summary agent.output call=$p0_call_1 name="summary" datatype="string"
+@p0_value_1 semantic-goal.info concept="value-record" quantity=1 theme=$p0_value_2
+@p0_value_2 semantic-goal.info concept="value-field" property="status" theme="open"

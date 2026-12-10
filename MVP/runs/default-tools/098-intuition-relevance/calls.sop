@@ -1,0 +1,42 @@
+@call_1 default-demo.call order=1 tool="intuition-relevance" operation="default_098_intuition_relevance_operation_1" arguments=$call_value_1
+@call_value_1 semantic-goal.info concept="value-record" quantity=1 theme=$call_value_2
+@call_value_2 semantic-goal.info concept="value-field" property="input" theme=$call_value_3
+@call_value_3 semantic-goal.info concept="value-record" quantity=3 theme=$call_value_4 theme=$call_value_13 theme=$call_value_41
+@call_value_4 semantic-goal.info concept="value-field" property="goal" theme=$call_value_5
+@call_value_5 semantic-goal.info concept="value-record" quantity=4 theme=$call_value_6 theme=$call_value_7 theme=$call_value_8 theme=$call_value_9
+@call_value_6 semantic-goal.info concept="value-field" property="concept" theme="route"
+@call_value_7 semantic-goal.info concept="value-field" property="start" theme="a"
+@call_value_8 semantic-goal.info concept="value-field" property="target" theme="c"
+@call_value_9 semantic-goal.info concept="value-field" property="entities" theme=$call_value_10
+@call_value_10 semantic-goal.info concept="value-list" quantity=2 theme=$call_value_11 theme=$call_value_12
+@call_value_11 semantic-goal.info concept="value-item" quantity=1 theme="a"
+@call_value_12 semantic-goal.info concept="value-item" quantity=2 theme="c"
+@call_value_13 semantic-goal.info concept="value-field" property="candidates" theme=$call_value_14
+@call_value_14 semantic-goal.info concept="value-list" quantity=3 theme=$call_value_15 theme=$call_value_24 theme=$call_value_33
+@call_value_15 semantic-goal.info concept="value-item" quantity=1 theme=$call_value_16
+@call_value_16 semantic-goal.info concept="value-record" quantity=3 theme=$call_value_17 theme=$call_value_18 theme=$call_value_19
+@call_value_17 semantic-goal.info concept="value-field" property="id" theme="e1"
+@call_value_18 semantic-goal.info concept="value-field" property="concept" theme="edge"
+@call_value_19 semantic-goal.info concept="value-field" property="roles" theme=$call_value_20
+@call_value_20 semantic-goal.info concept="value-record" quantity=3 theme=$call_value_21 theme=$call_value_22 theme=$call_value_23
+@call_value_21 semantic-goal.info concept="value-field" property="from" theme="a"
+@call_value_22 semantic-goal.info concept="value-field" property="to" theme="b"
+@call_value_23 semantic-goal.info concept="value-field" property="cost" theme=1
+@call_value_24 semantic-goal.info concept="value-item" quantity=2 theme=$call_value_25
+@call_value_25 semantic-goal.info concept="value-record" quantity=3 theme=$call_value_26 theme=$call_value_27 theme=$call_value_28
+@call_value_26 semantic-goal.info concept="value-field" property="id" theme="e2"
+@call_value_27 semantic-goal.info concept="value-field" property="concept" theme="edge"
+@call_value_28 semantic-goal.info concept="value-field" property="roles" theme=$call_value_29
+@call_value_29 semantic-goal.info concept="value-record" quantity=3 theme=$call_value_30 theme=$call_value_31 theme=$call_value_32
+@call_value_30 semantic-goal.info concept="value-field" property="from" theme="b"
+@call_value_31 semantic-goal.info concept="value-field" property="to" theme="c"
+@call_value_32 semantic-goal.info concept="value-field" property="cost" theme=1
+@call_value_33 semantic-goal.info concept="value-item" quantity=3 theme=$call_value_34
+@call_value_34 semantic-goal.info concept="value-record" quantity=3 theme=$call_value_35 theme=$call_value_36 theme=$call_value_37
+@call_value_35 semantic-goal.info concept="value-field" property="id" theme="n1"
+@call_value_36 semantic-goal.info concept="value-field" property="concept" theme="color"
+@call_value_37 semantic-goal.info concept="value-field" property="roles" theme=$call_value_38
+@call_value_38 semantic-goal.info concept="value-record" quantity=2 theme=$call_value_39 theme=$call_value_40
+@call_value_39 semantic-goal.info concept="value-field" property="entity" theme="a"
+@call_value_40 semantic-goal.info concept="value-field" property="value" theme="red"
+@call_value_41 semantic-goal.info concept="value-field" property="limit" theme=2

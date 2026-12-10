@@ -1,0 +1,3 @@
+@negative_0 intuition.negative-check split="test" method="lexical" problems=120 falseAccepted=0 construction="remove-one-required-premise-and-verify-full-source-unsolved"
+@negative_1 intuition.negative-check split="test" method="symbolic-local" problems=120 falseAccepted=0 construction="remove-one-required-premise-and-verify-full-source-unsolved"
+@negative_2 intuition.negative-check split="test" method="neural" problems=120 falseAccepted=0 construction="remove-one-required-premise-and-verify-full-source-unsolved"

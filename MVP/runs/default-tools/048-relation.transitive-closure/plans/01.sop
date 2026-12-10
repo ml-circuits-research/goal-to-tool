@@ -1,0 +1,23 @@
+@plan_0 agent.plan execution="default_048_relation_transitive_closure" revision=0 beliefRevision=1 complete=true cost=1 reason="achieve_task"
+@p0_call_1 agent.call plan=$plan_0 tool="relation.transitive-closure" contract="tool_relation_transitive_closure" ready=true selected=true operation="default_048_relation_transitive_closure_operation_1"
+@p0_call_1_arg_input agent.argument call=$p0_call_1 name="input" value=$p0_value_1
+@p0_call_1_output_epistemic agent.output call=$p0_call_1 name="epistemic" datatype="EpistemicStatus"
+@p0_call_1_output_value agent.output call=$p0_call_1 name="value" datatype="Record"
+@p0_call_1_output_evidence agent.output call=$p0_call_1 name="evidence" datatype="Records"
+@p0_call_1_output_summary agent.output call=$p0_call_1 name="summary" datatype="string"
+@p0_value_1 semantic-goal.info concept="value-record" quantity=2 theme=$p0_value_2 theme=$p0_value_7
+@p0_value_2 semantic-goal.info concept="value-field" property="nodes" theme=$p0_value_3
+@p0_value_3 semantic-goal.info concept="value-list" quantity=3 theme=$p0_value_4 theme=$p0_value_5 theme=$p0_value_6
+@p0_value_4 semantic-goal.info concept="value-item" quantity=1 theme="a"
+@p0_value_5 semantic-goal.info concept="value-item" quantity=2 theme="b"
+@p0_value_6 semantic-goal.info concept="value-item" quantity=3 theme="c"
+@p0_value_7 semantic-goal.info concept="value-field" property="pairs" theme=$p0_value_8
+@p0_value_8 semantic-goal.info concept="value-list" quantity=2 theme=$p0_value_9 theme=$p0_value_13
+@p0_value_9 semantic-goal.info concept="value-item" quantity=1 theme=$p0_value_10
+@p0_value_10 semantic-goal.info concept="value-record" quantity=2 theme=$p0_value_11 theme=$p0_value_12
+@p0_value_11 semantic-goal.info concept="value-field" property="from" theme="a"
+@p0_value_12 semantic-goal.info concept="value-field" property="to" theme="b"
+@p0_value_13 semantic-goal.info concept="value-item" quantity=2 theme=$p0_value_14
+@p0_value_14 semantic-goal.info concept="value-record" quantity=2 theme=$p0_value_15 theme=$p0_value_16
+@p0_value_15 semantic-goal.info concept="value-field" property="from" theme="b"
+@p0_value_16 semantic-goal.info concept="value-field" property="to" theme="c"

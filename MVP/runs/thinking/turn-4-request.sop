@@ -1,0 +1,71 @@
+@task semantic-goal.task concept="answer.progress-cnl" agent=assistant theme=$slice_input_1
+@slice_input_1 semantic-goal.info concept="value-record" quantity=7 theme=$slice_input_2 theme=$slice_input_9 theme=$slice_input_31 theme=$slice_input_32 theme=$slice_input_33 theme=$slice_input_34 theme=$slice_input_35
+@slice_input_2 semantic-goal.info concept="value-field" property="nodes" theme=$slice_input_3
+@slice_input_3 semantic-goal.info concept="value-list" quantity=5 theme=$slice_input_4 theme=$slice_input_5 theme=$slice_input_6 theme=$slice_input_7 theme=$slice_input_8
+@slice_input_4 semantic-goal.info concept="value-item" quantity=1 theme="start"
+@slice_input_5 semantic-goal.info concept="value-item" quantity=2 theme="a"
+@slice_input_6 semantic-goal.info concept="value-item" quantity=3 theme="b"
+@slice_input_7 semantic-goal.info concept="value-item" quantity=4 theme="c"
+@slice_input_8 semantic-goal.info concept="value-item" quantity=5 theme="goal"
+@slice_input_9 semantic-goal.info concept="value-field" property="edges" theme=$slice_input_10
+@slice_input_10 semantic-goal.info concept="value-list" quantity=4 theme=$slice_input_11 theme=$slice_input_16 theme=$slice_input_21 theme=$slice_input_26
+@slice_input_11 semantic-goal.info concept="value-item" quantity=1 theme=$slice_input_12
+@slice_input_12 semantic-goal.info concept="value-record" quantity=3 theme=$slice_input_13 theme=$slice_input_14 theme=$slice_input_15
+@slice_input_13 semantic-goal.info concept="value-field" property="from" theme="start"
+@slice_input_14 semantic-goal.info concept="value-field" property="to" theme="a"
+@slice_input_15 semantic-goal.info concept="value-field" property="cost" theme=1
+@slice_input_16 semantic-goal.info concept="value-item" quantity=2 theme=$slice_input_17
+@slice_input_17 semantic-goal.info concept="value-record" quantity=3 theme=$slice_input_18 theme=$slice_input_19 theme=$slice_input_20
+@slice_input_18 semantic-goal.info concept="value-field" property="from" theme="a"
+@slice_input_19 semantic-goal.info concept="value-field" property="to" theme="b"
+@slice_input_20 semantic-goal.info concept="value-field" property="cost" theme=1
+@slice_input_21 semantic-goal.info concept="value-item" quantity=3 theme=$slice_input_22
+@slice_input_22 semantic-goal.info concept="value-record" quantity=3 theme=$slice_input_23 theme=$slice_input_24 theme=$slice_input_25
+@slice_input_23 semantic-goal.info concept="value-field" property="from" theme="b"
+@slice_input_24 semantic-goal.info concept="value-field" property="to" theme="c"
+@slice_input_25 semantic-goal.info concept="value-field" property="cost" theme=1
+@slice_input_26 semantic-goal.info concept="value-item" quantity=4 theme=$slice_input_27
+@slice_input_27 semantic-goal.info concept="value-record" quantity=3 theme=$slice_input_28 theme=$slice_input_29 theme=$slice_input_30
+@slice_input_28 semantic-goal.info concept="value-field" property="from" theme="c"
+@slice_input_29 semantic-goal.info concept="value-field" property="to" theme="goal"
+@slice_input_30 semantic-goal.info concept="value-field" property="cost" theme=1
+@slice_input_31 semantic-goal.info concept="value-field" property="start" theme="start"
+@slice_input_32 semantic-goal.info concept="value-field" property="goal" theme="goal"
+@slice_input_33 semantic-goal.info concept="value-field" property="expansions" theme=1
+@slice_input_34 semantic-goal.info concept="value-field" property="timeMs" theme=50
+@slice_input_35 semantic-goal.info concept="value-field" property="frontier" theme=$slice_input_36
+@slice_input_36 semantic-goal.info concept="value-record" quantity=6 theme=$slice_input_37 theme=$slice_input_38 theme=$slice_input_39 theme=$slice_input_51 theme=$slice_input_69 theme=$slice_input_70
+@slice_input_37 semantic-goal.info concept="value-field" property="format" theme=1
+@slice_input_38 semantic-goal.info concept="value-field" property="signature" theme="[[\"start\",\"a\",\"b\",\"c\",\"goal\"],[{\"cost\":1,\"from\":\"start\",\"to\":\"a\"},{\"cost\":1,\"from\":\"a\",\"to\":\"b\"},{\"cost\":1,\"from\":\"b\",\"to\":\"c\"},{\"cost\":1,\"from\":\"c\",\"to\":\"goal\"}],\"start\",\"goal\"]"
+@slice_input_39 semantic-goal.info concept="value-field" property="open" theme=$slice_input_40
+@slice_input_40 semantic-goal.info concept="value-list" quantity=1 theme=$slice_input_41
+@slice_input_41 semantic-goal.info concept="value-item" quantity=1 theme=$slice_input_42
+@slice_input_42 semantic-goal.info concept="value-record" quantity=3 theme=$slice_input_43 theme=$slice_input_44 theme=$slice_input_45
+@slice_input_43 semantic-goal.info concept="value-field" property="node" theme="c"
+@slice_input_44 semantic-goal.info concept="value-field" property="cost" theme=3
+@slice_input_45 semantic-goal.info concept="value-field" property="path" theme=$slice_input_46
+@slice_input_46 semantic-goal.info concept="value-list" quantity=4 theme=$slice_input_47 theme=$slice_input_48 theme=$slice_input_49 theme=$slice_input_50
+@slice_input_47 semantic-goal.info concept="value-item" quantity=1 theme="start"
+@slice_input_48 semantic-goal.info concept="value-item" quantity=2 theme="a"
+@slice_input_49 semantic-goal.info concept="value-item" quantity=3 theme="b"
+@slice_input_50 semantic-goal.info concept="value-item" quantity=4 theme="c"
+@slice_input_51 semantic-goal.info concept="value-field" property="best" theme=$slice_input_52
+@slice_input_52 semantic-goal.info concept="value-list" quantity=4 theme=$slice_input_53 theme=$slice_input_57 theme=$slice_input_61 theme=$slice_input_65
+@slice_input_53 semantic-goal.info concept="value-item" quantity=1 theme=$slice_input_54
+@slice_input_54 semantic-goal.info concept="value-record" quantity=2 theme=$slice_input_55 theme=$slice_input_56
+@slice_input_55 semantic-goal.info concept="value-field" property="node" theme="start"
+@slice_input_56 semantic-goal.info concept="value-field" property="cost" theme=0
+@slice_input_57 semantic-goal.info concept="value-item" quantity=2 theme=$slice_input_58
+@slice_input_58 semantic-goal.info concept="value-record" quantity=2 theme=$slice_input_59 theme=$slice_input_60
+@slice_input_59 semantic-goal.info concept="value-field" property="node" theme="a"
+@slice_input_60 semantic-goal.info concept="value-field" property="cost" theme=1
+@slice_input_61 semantic-goal.info concept="value-item" quantity=3 theme=$slice_input_62
+@slice_input_62 semantic-goal.info concept="value-record" quantity=2 theme=$slice_input_63 theme=$slice_input_64
+@slice_input_63 semantic-goal.info concept="value-field" property="node" theme="b"
+@slice_input_64 semantic-goal.info concept="value-field" property="cost" theme=2
+@slice_input_65 semantic-goal.info concept="value-item" quantity=4 theme=$slice_input_66
+@slice_input_66 semantic-goal.info concept="value-record" quantity=2 theme=$slice_input_67 theme=$slice_input_68
+@slice_input_67 semantic-goal.info concept="value-field" property="node" theme="c"
+@slice_input_68 semantic-goal.info concept="value-field" property="cost" theme=3
+@slice_input_69 semantic-goal.info concept="value-field" property="expanded" theme=3
+@slice_input_70 semantic-goal.info concept="value-field" property="discarded" theme=0

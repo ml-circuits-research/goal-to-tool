@@ -1,0 +1,14 @@
+@call_1 default-demo.call order=1 tool="math.integer.chinese-remainder" operation="default_042_math_integer_chinese_remainder_operation_1" arguments=$call_value_1
+@call_value_1 semantic-goal.info concept="value-record" quantity=1 theme=$call_value_2
+@call_value_2 semantic-goal.info concept="value-field" property="input" theme=$call_value_3
+@call_value_3 semantic-goal.info concept="value-record" quantity=2 theme=$call_value_4 theme=$call_value_9
+@call_value_4 semantic-goal.info concept="value-field" property="residues" theme=$call_value_5
+@call_value_5 semantic-goal.info concept="value-list" quantity=3 theme=$call_value_6 theme=$call_value_7 theme=$call_value_8
+@call_value_6 semantic-goal.info concept="value-item" quantity=1 theme=2
+@call_value_7 semantic-goal.info concept="value-item" quantity=2 theme=3
+@call_value_8 semantic-goal.info concept="value-item" quantity=3 theme=2
+@call_value_9 semantic-goal.info concept="value-field" property="moduli" theme=$call_value_10
+@call_value_10 semantic-goal.info concept="value-list" quantity=3 theme=$call_value_11 theme=$call_value_12 theme=$call_value_13
+@call_value_11 semantic-goal.info concept="value-item" quantity=1 theme=3
+@call_value_12 semantic-goal.info concept="value-item" quantity=2 theme=5
+@call_value_13 semantic-goal.info concept="value-item" quantity=3 theme=7

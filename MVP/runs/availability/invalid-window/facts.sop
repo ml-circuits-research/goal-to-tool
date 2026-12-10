@@ -1,0 +1,6 @@
+@fact_1 kb.fact concept="availability-problem" polarity="positive" inputWindows=$native_value_1 stage="normalize" reason="invalid-window" text="Each availability window must have integer boundaries within 0 to 1440 and a finish after its begin."
+@native_value_1 semantic-goal.info concept="value-list" quantity=1 theme=$native_value_2
+@native_value_2 semantic-goal.info concept="value-item" quantity=1 theme=$native_value_3
+@native_value_3 semantic-goal.info concept="value-record" quantity=2 theme=$native_value_4 theme=$native_value_5
+@native_value_4 semantic-goal.info concept="value-field" property="begin" theme=700
+@native_value_5 semantic-goal.info concept="value-field" property="finish" theme=690

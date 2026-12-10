@@ -1,0 +1,21 @@
+@summary chat-review.summary cases=20 turns=38 calls=20 passed=20 failed=0
+@case_1 chat-review.case order=1 name="missing-field" turns=2 calls=1 status="solved" passed=true
+@case_2 chat-review.case order=2 name="wrong-number-type" turns=2 calls=1 status="solved" passed=true
+@case_3 chat-review.case order=3 name="typo-then-missing-field" turns=3 calls=1 status="solved" passed=true
+@case_4 chat-review.case order=4 name="role-name-typo" turns=2 calls=1 status="solved" passed=true
+@case_5 chat-review.case order=5 name="clarification-restart" turns=3 calls=1 status="solved" passed=true
+@case_6 chat-review.case order=6 name="typed-list-item" turns=2 calls=1 status="solved" passed=true
+@case_7 chat-review.case order=7 name="invalid-reply-keeps-question" turns=3 calls=1 status="solved" passed=true
+@case_8 chat-review.case order=8 name="declined-interpretation" turns=2 calls=0 status="cancelled" passed=true
+@case_9 chat-review.case order=9 name="answer-without-question" turns=1 calls=0 status="needs_input" passed=true
+@case_10 chat-review.case order=10 name="continue-without-work" turns=1 calls=0 status="needs_input" passed=true
+@case_11 chat-review.case order=11 name="acknowledge-then-answer" turns=3 calls=1 status="solved" passed=true
+@case_12 chat-review.case order=12 name="search-progress-restart" turns=3 calls=6 status="solved" passed=true
+@case_13 chat-review.case order=13 name="budget-is-not-progress" turns=1 calls=0 status="budget" passed=true
+@case_14 chat-review.case order=14 name="invalid-search-is-not-progress" turns=1 calls=1 status="tool_stopped" passed=true
+@case_15 chat-review.case order=15 name="unknown-meaning" turns=1 calls=0 status="no_capability" passed=true
+@case_16 chat-review.case order=16 name="unknown-info-does-not-become-fact" turns=1 calls=0 status="needs_input" passed=true
+@case_17 chat-review.case order=17 name="strict-keeps-translation" turns=1 calls=0 status="invalid_input" passed=true
+@case_18 chat-review.case order=18 name="declared-equivalent-name" turns=1 calls=1 status="solved" passed=true
+@case_19 chat-review.case order=19 name="info-before-task" turns=2 calls=2 status="solved" passed=true
+@case_20 chat-review.case order=20 name="ambiguous-reference" turns=3 calls=2 status="solved" passed=true

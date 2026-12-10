@@ -1,0 +1,41 @@
+# The catalog states meaning. This file states how to call existing implementations.
+@cost binding.spec tool="service.calculate" target="serviceCost" transport="function" result="project"
+@cost_arg_1 binding.arg binding=$cost order=1 source="argument" name="minutes"
+@cost_arg_2 binding.arg binding=$cost order=2 source="argument" name="rateCentsPerHour"
+@cost_ok binding.outcome binding=$cost name="ok" source="return" always=true
+@cost_fact binding.fact outcome=$cost_ok concept="service-estimate"
+@cost_equipment binding.field fact=$cost_fact role="equipmentId" source="argument" name="equipmentId"
+@cost_cents binding.field fact=$cost_fact role="cents" source="result" path="/amountInCents"
+
+@compare binding.spec tool="budget.compare" target="compareCost" transport="function" result="project"
+@compare_arg_1 binding.arg binding=$compare order=1 source="argument" name="cents"
+@compare_arg_2 binding.arg binding=$compare order=2 source="argument" name="maxCents"
+@compare_ok binding.outcome binding=$compare name="ok" source="return" always=true
+@compare_fact binding.fact outcome=$compare_ok concept="service-decision"
+@compare_equipment binding.field fact=$compare_fact role="equipmentId" source="argument" name="equipmentId"
+@compare_boolean binding.field fact=$compare_fact role="withinBudget" source="result" path=""
+
+@quote binding.spec tool="quote.render" target="quote-cli" transport="command" result="project"
+@quote_ok binding.outcome binding=$quote name="ok" source="return" path="/exitCode" equals=0
+@quote_fact binding.fact outcome=$quote_ok concept="quote-report"
+@quote_equipment binding.field fact=$quote_fact role="equipmentId" source="argument" name="equipmentId"
+@quote_cents binding.field fact=$quote_fact role="cents" source="argument" name="cents"
+@quote_within binding.field fact=$quote_fact role="withinBudget" source="argument" name="withinBudget"
+@quote_text binding.field fact=$quote_fact role="text" source="result" path="/stdout" codec="trim"
+
+@answer binding.spec tool="answer.render" target="answerText" transport="function" result="project"
+@answer_arg_1 binding.arg binding=$answer order=1 source="argument" name="topic"
+@answer_arg_2 binding.arg binding=$answer order=2 source="argument" name="value"
+@answer_ok binding.outcome binding=$answer name="ok" source="return" always=true
+@answer_fact binding.fact outcome=$answer_ok concept="simple-answer"
+@answer_topic binding.field fact=$answer_fact role="topic" source="argument" name="topic"
+@answer_value binding.field fact=$answer_fact role="value" source="argument" name="value"
+@answer_text binding.field fact=$answer_fact role="text" source="result"
+
+@eligibility binding.spec tool="eligibility.render" target="eligibilityText" transport="function" result="project"
+@eligibility_arg_1 binding.arg binding=$eligibility order=1 source="argument" name="equipmentId"
+@eligibility_arg_2 binding.arg binding=$eligibility order=2 source="argument" name="modelId"
+@eligibility_ok binding.outcome binding=$eligibility name="ok" source="return" always=true
+@eligibility_fact binding.fact outcome=$eligibility_ok concept="eligibility-report"
+@eligibility_equipment binding.field fact=$eligibility_fact role="equipmentId" source="argument" name="equipmentId"
+@eligibility_text binding.field fact=$eligibility_fact role="text" source="result"

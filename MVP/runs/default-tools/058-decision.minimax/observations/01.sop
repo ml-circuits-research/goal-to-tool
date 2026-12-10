@@ -1,0 +1,34 @@
+@observation kb.observation operation="default_058_decision_minimax_operation_1" tool="decision.minimax" outcome="ok"
+@fact_1 kb.fact concept="cognition-result" polarity="positive" tool="decision.minimax" input=$native_value_1 status="ok" complete=true usable=true epistemic="candidate" value=$native_value_18 evidence=$native_value_32 summary="The maximin rule selects safe."
+@native_value_1 semantic-goal.info concept="value-record" quantity=1 theme=$native_value_2
+@native_value_2 semantic-goal.info concept="value-field" property="actions" theme=$native_value_3
+@native_value_3 semantic-goal.info concept="value-list" quantity=2 theme=$native_value_4 theme=$native_value_11
+@native_value_4 semantic-goal.info concept="value-item" quantity=1 theme=$native_value_5
+@native_value_5 semantic-goal.info concept="value-record" quantity=2 theme=$native_value_6 theme=$native_value_7
+@native_value_6 semantic-goal.info concept="value-field" property="name" theme="safe"
+@native_value_7 semantic-goal.info concept="value-field" property="payoffs" theme=$native_value_8
+@native_value_8 semantic-goal.info concept="value-list" quantity=2 theme=$native_value_9 theme=$native_value_10
+@native_value_9 semantic-goal.info concept="value-item" quantity=1 theme=2
+@native_value_10 semantic-goal.info concept="value-item" quantity=2 theme=3
+@native_value_11 semantic-goal.info concept="value-item" quantity=2 theme=$native_value_12
+@native_value_12 semantic-goal.info concept="value-record" quantity=2 theme=$native_value_13 theme=$native_value_14
+@native_value_13 semantic-goal.info concept="value-field" property="name" theme="risky"
+@native_value_14 semantic-goal.info concept="value-field" property="payoffs" theme=$native_value_15
+@native_value_15 semantic-goal.info concept="value-list" quantity=2 theme=$native_value_16 theme=$native_value_17
+@native_value_16 semantic-goal.info concept="value-item" quantity=1 theme=-5
+@native_value_17 semantic-goal.info concept="value-item" quantity=2 theme=20
+@native_value_18 semantic-goal.info concept="value-record" quantity=2 theme=$native_value_19 theme=$native_value_31
+@native_value_19 semantic-goal.info concept="value-field" property="ranked" theme=$native_value_20
+@native_value_20 semantic-goal.info concept="value-list" quantity=2 theme=$native_value_21 theme=$native_value_26
+@native_value_21 semantic-goal.info concept="value-item" quantity=1 theme=$native_value_22
+@native_value_22 semantic-goal.info concept="value-record" quantity=3 theme=$native_value_23 theme=$native_value_24 theme=$native_value_25
+@native_value_23 semantic-goal.info concept="value-field" property="action" theme="safe"
+@native_value_24 semantic-goal.info concept="value-field" property="worstCase" theme=2
+@native_value_25 semantic-goal.info concept="value-field" property="bestCase" theme=3
+@native_value_26 semantic-goal.info concept="value-item" quantity=2 theme=$native_value_27
+@native_value_27 semantic-goal.info concept="value-record" quantity=3 theme=$native_value_28 theme=$native_value_29 theme=$native_value_30
+@native_value_28 semantic-goal.info concept="value-field" property="action" theme="risky"
+@native_value_29 semantic-goal.info concept="value-field" property="worstCase" theme=-5
+@native_value_30 semantic-goal.info concept="value-field" property="bestCase" theme=20
+@native_value_31 semantic-goal.info concept="value-field" property="selected" theme="safe"
+@native_value_32 semantic-goal.info concept="value-list" quantity=0

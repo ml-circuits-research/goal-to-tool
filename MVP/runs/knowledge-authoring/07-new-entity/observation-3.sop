@@ -1,0 +1,2 @@
+@observation kb.observation operation="knowledge_07-new-entity_operation_3" tool="quote.render" outcome="ok"
+@fact_1 kb.fact concept="quote-report" equipmentId="pump-21" cents=6000 withinBudget=true text="The service estimate for pump-21 is 6000 euro-cents. The estimate is within the declared budget." polarity="positive"

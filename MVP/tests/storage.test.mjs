@@ -20,7 +20,7 @@ test('role and identity indexes select a tiny candidate set from twenty thousand
  state.resetMetrics();const one=state.candidates({concept:'datum',theme:'item-14279'});assert.equal(one.length,1);assert.equal(one[0].fact.quantity,14279);assert.equal(state.metrics().candidateScans,1);assert.equal(state.metrics().fullScans,0);
  state.resetMetrics();assert.equal(state.candidates({concept:'datum',quantity:731}).length,1);assert.equal(state.metrics().candidateScans,1);
  state.integrate([datum('item-14279',500,'even')],{observedAt:10,source:'api'});assert.equal(state.candidates({concept:'datum',quantity:14279}).length,0);assert.equal(state.candidates({concept:'datum',quantity:500}).length,2);
- one[0].fact.quantity=-1;assert.equal(state.candidates({concept:'datum',theme:'item-14279'})[0].fact.quantity,500);
+ assert.throws(()=>{one[0].fact.quantity=-1;},TypeError);assert.equal(state.candidates({concept:'datum',theme:'item-14279'})[0].fact.quantity,500);
 });
 
 test('explicit scan mode preserves query meaning while exposing the full candidate scan',()=>{

@@ -1,0 +1,4 @@
+@conversation_schema_conversation_workspace schema name="conversation.workspace" closed=true
+@conversation_schema_conversation_workspace_format slot schema=$conversation_schema_conversation_workspace name="format" kind="number" required=true order=1
+@conversation_schema_conversation_workspace_revision slot schema=$conversation_schema_conversation_workspace name="revision" kind="number" required=true order=2
+@conversation_schema_conversation_workspace_data slot schema=$conversation_schema_conversation_workspace name="data" kind="ref" required=true order=3

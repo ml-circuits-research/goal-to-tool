@@ -3,11 +3,11 @@
 @pattern_2 agent.pattern concept="database" property="pending" theme="db" polarity="positive"
 @known_fact_2 agent.fact name="fact_2" active=false mode="state" revision=1 pattern=$pattern_2 source="context"
 @pattern_3 agent.pattern concept="database" property="migrated" theme="db" polarity="positive"
-@known_fact_3 agent.fact name="fact_3" active=true mode="state" revision=2 pattern=$pattern_3 observedAt=1796801617342 source="database.migrate"
+@known_fact_3 agent.fact name="fact_3" active=true mode="state" revision=2 pattern=$pattern_3 observedAt=1796834397813 source="database.migrate"
 @pattern_4 agent.pattern concept="service" property="running" theme="api" polarity="positive"
-@known_fact_4 agent.fact name="fact_4" active=true mode="state" revision=3 pattern=$pattern_4 observedAt=1796801617345 source="service.start"
+@known_fact_4 agent.fact name="fact_4" active=true mode="state" revision=3 pattern=$pattern_4 observedAt=1796834397818 source="service.start"
 @pattern_5 agent.pattern concept="deployment-ready" theme="api" instrument="db" polarity="positive"
-@known_fact_5 agent.fact name="fact_5" active=true mode="derived" revision=4 pattern=$pattern_5 observedAt=1796801617342 source="inference"
+@known_fact_5 agent.fact name="fact_5" active=true mode="derived" revision=4 pattern=$pattern_5 observedAt=1796834397813 source="inference"
 @support_6 agent.support node=$known_fact_5 fact=$known_fact_4
 @support_7 agent.support node=$known_fact_5 fact=$known_fact_3
 @pattern_9 agent.pattern concept="service" theme="api" property="running" polarity="positive"
@@ -69,12 +69,12 @@
 @evidence_64 agent.evidence fact=$known_fact_2 revision=1 iteration=0 source="context"
 @change_65 agent.change iteration=0 kind="confirmed" fact=$known_fact_3
 @change_66 agent.change iteration=0 kind="invalidated" fact=$known_fact_2
-@evidence_67 agent.evidence fact=$known_fact_3 revision=2 iteration=0 source="database.migrate" observedAt=1796801617342
+@evidence_67 agent.evidence fact=$known_fact_3 revision=2 iteration=0 source="database.migrate" observedAt=1796834397813
 @change_68 agent.change iteration=1 kind="confirmed" fact=$known_fact_4
 @change_69 agent.change iteration=1 kind="invalidated" fact=$known_fact_1
-@evidence_70 agent.evidence fact=$known_fact_4 revision=3 iteration=1 source="service.start" observedAt=1796801617345
+@evidence_70 agent.evidence fact=$known_fact_4 revision=3 iteration=1 source="service.start" observedAt=1796834397818
 @change_71 agent.change iteration=1 kind="confirmed" fact=$known_fact_5
-@evidence_72 agent.evidence fact=$known_fact_5 revision=4 iteration=1 source="inference" observedAt=1796801617342
+@evidence_72 agent.evidence fact=$known_fact_5 revision=4 iteration=1 source="inference" observedAt=1796834397813
 @inference_73 agent.inference iteration=1 rule="ready_rule" conclusion=$known_fact_5
 @support_74 agent.support node=$inference_73 fact=$known_fact_4
 @support_75 agent.support node=$inference_73 fact=$known_fact_3

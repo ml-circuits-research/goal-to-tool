@@ -1,0 +1,8 @@
+@task semantic-goal.task concept="order-precedence" agent=assistant theme=$graph_value_1
+@graph_value_1 semantic-goal.info concept="value-record" quantity=2 theme=$graph_value_2 theme=$graph_value_6
+@graph_value_2 semantic-goal.info concept="value-field" property="nodes" theme=$graph_value_3
+@graph_value_3 semantic-goal.info concept="value-list" quantity=2 theme=$graph_value_4 theme=$graph_value_5
+@graph_value_4 semantic-goal.info concept="value-item" quantity=1 theme="A"
+@graph_value_5 semantic-goal.info concept="value-item" quantity=2 theme="A"
+@graph_value_6 semantic-goal.info concept="value-field" property="edges" theme=$graph_value_7
+@graph_value_7 semantic-goal.info concept="value-list" quantity=0

@@ -1,0 +1,2 @@
+@fact_1 kb.fact concept="procedure" modelId="F-300" minutes=75 rateCentsPerHour=11050 polarity="positive"
+@evidence_1 kb.evidence fact=$fact_1 observedAt=1796803200000 source="facility-register"

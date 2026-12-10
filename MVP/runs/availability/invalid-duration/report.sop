@@ -1,0 +1,1 @@
+@report agent.report execution="availability-invalid-duration" status="tool_stopped" steps=2 plans=2 observations=2 beliefRevision=2 detail="availability.choose: invalid-duration"

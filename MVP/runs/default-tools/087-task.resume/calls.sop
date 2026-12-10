@@ -1,0 +1,8 @@
+@call_1 default-demo.call order=1 tool="task.resume" operation="default_087_task_resume_operation_1" arguments=$call_value_1
+@call_value_1 semantic-goal.info concept="value-record" quantity=1 theme=$call_value_2
+@call_value_2 semantic-goal.info concept="value-field" property="input" theme=$call_value_3
+@call_value_3 semantic-goal.info concept="value-record" quantity=3 theme=$call_value_4 theme=$call_value_5 theme=$call_value_6
+@call_value_4 semantic-goal.info concept="value-field" property="expectedRevision" theme=0
+@call_value_5 semantic-goal.info concept="value-field" property="taskId" theme="t1"
+@call_value_6 semantic-goal.info concept="value-field" property="reason" theme=$call_value_7
+@call_value_7 semantic-goal.attachment concept="text" text="The requested clarification is available."

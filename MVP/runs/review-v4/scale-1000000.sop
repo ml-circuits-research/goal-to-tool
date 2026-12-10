@@ -1,0 +1,16 @@
+@row_1 benchmark.environment node="v22.16.0" platform="linux" arch="x64" cpu="INTEL(R) XEON(R) PLATINUM 8573C" count=1000000
+@row_2 benchmark.import facts=1000000 milliseconds=51233.936 bytes=457007104 rss=132698112
+@row_3 benchmark.query-plan text="SEARCH r USING COVERING INDEX idx_roles_lookup (role=? AND value=?); SEARCH f USING INTEGER PRIMARY KEY (rowid=?); CORRELATED SCALAR SUBQUERY 1; SEARCH r2 USING INDEX sqlite_autoindex_roles_1 (fact_id=? AND role=?)"
+@row_4 benchmark.agent run=0 milliseconds=137.618 steps=1 retrieved=1 active=2 candidateRows=3 activeRows=2
+@row_5 benchmark.agent run=1 milliseconds=9.667 steps=1 retrieved=1 active=2 candidateRows=3 activeRows=2
+@row_6 benchmark.agent run=2 milliseconds=10.2 steps=1 retrieved=1 active=2 candidateRows=3 activeRows=2
+@row_7 benchmark.agent run=3 milliseconds=8.475 steps=1 retrieved=1 active=2 candidateRows=3 activeRows=2
+@row_8 benchmark.agent run=4 milliseconds=18.324 steps=1 retrieved=1 active=2 candidateRows=3 activeRows=2
+@row_9 benchmark.agent run=5 milliseconds=8.702 steps=1 retrieved=1 active=2 candidateRows=3 activeRows=2
+@row_10 benchmark.agent run=6 milliseconds=5.794 steps=1 retrieved=1 active=2 candidateRows=3 activeRows=2
+@row_11 benchmark.agent run=7 milliseconds=5.278 steps=1 retrieved=1 active=2 candidateRows=3 activeRows=2
+@row_12 benchmark.agent run=8 milliseconds=5.701 steps=1 retrieved=1 active=2 candidateRows=3 activeRows=2
+@row_13 benchmark.agent run=9 milliseconds=5.757 steps=1 retrieved=1 active=2 candidateRows=3 activeRows=2
+@row_14 benchmark.agent run=10 milliseconds=7.301 steps=1 retrieved=1 active=2 candidateRows=3 activeRows=2
+@row_15 benchmark.agent run=11 milliseconds=22.127 steps=1 retrieved=1 active=2 candidateRows=3 activeRows=2
+@row_16 benchmark.summary warmup=2 samples=10 median=7.888 p95=22.127 min=5.278 max=22.127

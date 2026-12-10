@@ -1,0 +1,12 @@
+@observation kb.observation operation="availability-full-day_operation_1" tool="availability.merge" outcome="ok"
+@fact_1 kb.fact concept="normalized-availability" polarity="positive" inputWindows=$native_value_1 windows=$native_value_6 minutesTotal=1440
+@native_value_1 semantic-goal.info concept="value-list" quantity=1 theme=$native_value_2
+@native_value_2 semantic-goal.info concept="value-item" quantity=1 theme=$native_value_3
+@native_value_3 semantic-goal.info concept="value-record" quantity=2 theme=$native_value_4 theme=$native_value_5
+@native_value_4 semantic-goal.info concept="value-field" property="begin" theme=0
+@native_value_5 semantic-goal.info concept="value-field" property="finish" theme=1440
+@native_value_6 semantic-goal.info concept="value-list" quantity=1 theme=$native_value_7
+@native_value_7 semantic-goal.info concept="value-item" quantity=1 theme=$native_value_8
+@native_value_8 semantic-goal.info concept="value-record" quantity=2 theme=$native_value_9 theme=$native_value_10
+@native_value_9 semantic-goal.info concept="value-field" property="begin" theme=0
+@native_value_10 semantic-goal.info concept="value-field" property="finish" theme=1440

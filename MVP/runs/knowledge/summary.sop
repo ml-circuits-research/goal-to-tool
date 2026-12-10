@@ -1,8 +1,8 @@
-@knowledge_known simulation.result folder="known" title="known" expected="solved" status="solved" statusMatches=true calls=1 plans=1 observations=1 mutations=0 milliseconds=24.955
-@knowledge_fresh simulation.result folder="fresh" title="fresh" expected="solved" status="solved" statusMatches=true calls=2 plans=2 observations=2 mutations=0 milliseconds=32.359
-@knowledge_complete simulation.result folder="complete" title="complete" expected="solved" status="solved" statusMatches=true calls=3 plans=3 observations=3 mutations=0 milliseconds=27.61
-@knowledge_unique simulation.result folder="unique" title="unique" expected="needs_input" status="needs_input" statusMatches=true calls=2 plans=2 observations=2 mutations=0 milliseconds=9.553
-@knowledge_empty simulation.result folder="empty" title="empty" expected="solved" status="solved" statusMatches=true calls=2 plans=2 observations=2 mutations=0 milliseconds=5.191
-@knowledge_changed simulation.result folder="changed" title="changed" expected="solved" status="solved" statusMatches=true calls=5 plans=5 observations=5 mutations=0 milliseconds=11.535
-@knowledge_uncertified simulation.result folder="uncertified" title="uncertified" expected="invalid_observation" status="invalid_observation" statusMatches=true calls=1 plans=1 observations=1 mutations=0 milliseconds=2.166
-@knowledge_stuck_cursor simulation.result folder="stuck_cursor" title="stuck_cursor" expected="invalid_observation" status="invalid_observation" statusMatches=true calls=1 plans=1 observations=1 mutations=0 milliseconds=2.413
+@knowledge_known simulation.result folder="known" title="known" expected="solved" status="solved" statusMatches=true calls=1 plans=1 observations=1 mutations=0 milliseconds=31.516
+@knowledge_fresh simulation.result folder="fresh" title="fresh" expected="solved" status="solved" statusMatches=true calls=2 plans=2 observations=2 mutations=0 milliseconds=22.156
+@knowledge_complete simulation.result folder="complete" title="complete" expected="solved" status="solved" statusMatches=true calls=3 plans=3 observations=3 mutations=0 milliseconds=15.342
+@knowledge_unique simulation.result folder="unique" title="unique" expected="needs_input" status="needs_input" statusMatches=true calls=2 plans=2 observations=2 mutations=0 milliseconds=8.269
+@knowledge_empty simulation.result folder="empty" title="empty" expected="solved" status="solved" statusMatches=true calls=2 plans=2 observations=2 mutations=0 milliseconds=8.522
+@knowledge_changed simulation.result folder="changed" title="changed" expected="solved" status="solved" statusMatches=true calls=5 plans=5 observations=5 mutations=0 milliseconds=16.807
+@knowledge_uncertified simulation.result folder="uncertified" title="uncertified" expected="invalid_observation" status="invalid_observation" statusMatches=true calls=1 plans=1 observations=1 mutations=0 milliseconds=5.157
+@knowledge_stuck_cursor simulation.result folder="stuck_cursor" title="stuck_cursor" expected="invalid_observation" status="invalid_observation" statusMatches=true calls=1 plans=1 observations=1 mutations=0 milliseconds=3.125

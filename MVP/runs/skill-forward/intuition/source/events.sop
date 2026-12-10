@@ -1,0 +1,764 @@
+@collection intuition.collection format=1 session="offline_collection_example" sequence=3 episodes=$collection_value_1 events=$collection_value_702
+@collection_value_1 semantic-goal.info concept="value-list" quantity=1 theme=$collection_value_2
+@collection_value_2 semantic-goal.info concept="value-item" quantity=1 theme=$collection_value_3
+@collection_value_3 semantic-goal.info concept="value-record" quantity=9 theme=$collection_value_4 theme=$collection_value_5 theme=$collection_value_6 theme=$collection_value_7 theme=$collection_value_8 theme=$collection_value_9 theme=$collection_value_22 theme=$collection_value_627 theme=$collection_value_701
+@collection_value_4 semantic-goal.info concept="value-field" property="id" theme="unassigned_horn_fork_1"
+@collection_value_5 semantic-goal.info concept="value-field" property="group" theme="unassigned_horn_fork_1"
+@collection_value_6 semantic-goal.info concept="value-field" property="family" theme="horn-fork"
+@collection_value_7 semantic-goal.info concept="value-field" property="seed" theme=0
+@collection_value_8 semantic-goal.info concept="value-field" property="split" theme="unassigned"
+@collection_value_9 semantic-goal.info concept="value-field" property="goal" theme=$collection_value_10
+@collection_value_10 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_11 theme=$collection_value_12 theme=$collection_value_13
+@collection_value_11 semantic-goal.info concept="value-field" property="concept" theme="prove"
+@collection_value_12 semantic-goal.info concept="value-field" property="target" theme="unassigned_horn_fork_1_v25"
+@collection_value_13 semantic-goal.info concept="value-field" property="known" theme=$collection_value_14
+@collection_value_14 semantic-goal.info concept="value-list" quantity=7 theme=$collection_value_15 theme=$collection_value_16 theme=$collection_value_17 theme=$collection_value_18 theme=$collection_value_19 theme=$collection_value_20 theme=$collection_value_21
+@collection_value_15 semantic-goal.info concept="value-item" quantity=1 theme="unassigned_horn_fork_1_v0"
+@collection_value_16 semantic-goal.info concept="value-item" quantity=2 theme="unassigned_horn_fork_1_v1"
+@collection_value_17 semantic-goal.info concept="value-item" quantity=3 theme="unassigned_horn_fork_1_v2"
+@collection_value_18 semantic-goal.info concept="value-item" quantity=4 theme="unassigned_horn_fork_1_v3"
+@collection_value_19 semantic-goal.info concept="value-item" quantity=5 theme="unassigned_horn_fork_1_v4"
+@collection_value_20 semantic-goal.info concept="value-item" quantity=6 theme="unassigned_horn_fork_1_v5"
+@collection_value_21 semantic-goal.info concept="value-item" quantity=7 theme="unassigned_horn_fork_1_v6"
+@collection_value_22 semantic-goal.info concept="value-field" property="candidates" theme=$collection_value_23
+@collection_value_23 semantic-goal.info concept="value-list" quantity=56 theme=$collection_value_24 theme=$collection_value_35 theme=$collection_value_43 theme=$collection_value_51 theme=$collection_value_62 theme=$collection_value_70 theme=$collection_value_81 theme=$collection_value_89 theme=$collection_value_100 theme=$collection_value_111 theme=$collection_value_122 theme=$collection_value_133 theme=$collection_value_144 theme=$collection_value_155 theme=$collection_value_167 theme=$collection_value_175 theme=$collection_value_186 theme=$collection_value_194 theme=$collection_value_202 theme=$collection_value_213 theme=$collection_value_224 theme=$collection_value_235 theme=$collection_value_246 theme=$collection_value_258 theme=$collection_value_269 theme=$collection_value_280 theme=$collection_value_292 theme=$collection_value_303 theme=$collection_value_315 theme=$collection_value_326 theme=$collection_value_337 theme=$collection_value_349 theme=$collection_value_360 theme=$collection_value_372 theme=$collection_value_380 theme=$collection_value_391 theme=$collection_value_402 theme=$collection_value_413 theme=$collection_value_424 theme=$collection_value_435 theme=$collection_value_446 theme=$collection_value_458 theme=$collection_value_470 theme=$collection_value_481 theme=$collection_value_492 theme=$collection_value_503 theme=$collection_value_514 theme=$collection_value_525 theme=$collection_value_537 theme=$collection_value_548 theme=$collection_value_559 theme=$collection_value_570 theme=$collection_value_581 theme=$collection_value_593 theme=$collection_value_604 theme=$collection_value_616
+@collection_value_24 semantic-goal.info concept="value-item" quantity=1 theme=$collection_value_25
+@collection_value_25 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_26 theme=$collection_value_27 theme=$collection_value_28
+@collection_value_26 semantic-goal.info concept="value-field" property="id" theme="unassigned_horn_fork_1_c50"
+@collection_value_27 semantic-goal.info concept="value-field" property="concept" theme="rule"
+@collection_value_28 semantic-goal.info concept="value-field" property="roles" theme=$collection_value_29
+@collection_value_29 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_30 theme=$collection_value_31 theme=$collection_value_34
+@collection_value_30 semantic-goal.info concept="value-field" property="head" theme="unassigned_horn_fork_1_v175"
+@collection_value_31 semantic-goal.info concept="value-field" property="body" theme=$collection_value_32
+@collection_value_32 semantic-goal.info concept="value-list" quantity=1 theme=$collection_value_33
+@collection_value_33 semantic-goal.info concept="value-item" quantity=1 theme="unassigned_horn_fork_1_v205"
+@collection_value_34 semantic-goal.info concept="value-field" property="polarity" theme="positive"
+@collection_value_35 semantic-goal.info concept="value-item" quantity=2 theme=$collection_value_36
+@collection_value_36 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_37 theme=$collection_value_38 theme=$collection_value_39
+@collection_value_37 semantic-goal.info concept="value-field" property="id" theme="unassigned_horn_fork_1_c5"
+@collection_value_38 semantic-goal.info concept="value-field" property="concept" theme="assertion"
+@collection_value_39 semantic-goal.info concept="value-field" property="roles" theme=$collection_value_40
+@collection_value_40 semantic-goal.info concept="value-record" quantity=2 theme=$collection_value_41 theme=$collection_value_42
+@collection_value_41 semantic-goal.info concept="value-field" property="atom" theme="unassigned_horn_fork_1_v4"
+@collection_value_42 semantic-goal.info concept="value-field" property="polarity" theme="positive"
+@collection_value_43 semantic-goal.info concept="value-item" quantity=3 theme=$collection_value_44
+@collection_value_44 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_45 theme=$collection_value_46 theme=$collection_value_47
+@collection_value_45 semantic-goal.info concept="value-field" property="id" theme="unassigned_horn_fork_1_c2"
+@collection_value_46 semantic-goal.info concept="value-field" property="concept" theme="assertion"
+@collection_value_47 semantic-goal.info concept="value-field" property="roles" theme=$collection_value_48
+@collection_value_48 semantic-goal.info concept="value-record" quantity=2 theme=$collection_value_49 theme=$collection_value_50
+@collection_value_49 semantic-goal.info concept="value-field" property="atom" theme="unassigned_horn_fork_1_v1"
+@collection_value_50 semantic-goal.info concept="value-field" property="polarity" theme="positive"
+@collection_value_51 semantic-goal.info concept="value-item" quantity=4 theme=$collection_value_52
+@collection_value_52 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_53 theme=$collection_value_54 theme=$collection_value_55
+@collection_value_53 semantic-goal.info concept="value-field" property="id" theme="unassigned_horn_fork_1_c29"
+@collection_value_54 semantic-goal.info concept="value-field" property="concept" theme="rule"
+@collection_value_55 semantic-goal.info concept="value-field" property="roles" theme=$collection_value_56
+@collection_value_56 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_57 theme=$collection_value_58 theme=$collection_value_61
+@collection_value_57 semantic-goal.info concept="value-field" property="head" theme="unassigned_horn_fork_1_v154"
+@collection_value_58 semantic-goal.info concept="value-field" property="body" theme=$collection_value_59
+@collection_value_59 semantic-goal.info concept="value-list" quantity=1 theme=$collection_value_60
+@collection_value_60 semantic-goal.info concept="value-item" quantity=1 theme="unassigned_horn_fork_1_v184"
+@collection_value_61 semantic-goal.info concept="value-field" property="polarity" theme="positive"
+@collection_value_62 semantic-goal.info concept="value-item" quantity=5 theme=$collection_value_63
+@collection_value_63 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_64 theme=$collection_value_65 theme=$collection_value_66
+@collection_value_64 semantic-goal.info concept="value-field" property="id" theme="unassigned_horn_fork_1_c1"
+@collection_value_65 semantic-goal.info concept="value-field" property="concept" theme="assertion"
+@collection_value_66 semantic-goal.info concept="value-field" property="roles" theme=$collection_value_67
+@collection_value_67 semantic-goal.info concept="value-record" quantity=2 theme=$collection_value_68 theme=$collection_value_69
+@collection_value_68 semantic-goal.info concept="value-field" property="atom" theme="unassigned_horn_fork_1_v0"
+@collection_value_69 semantic-goal.info concept="value-field" property="polarity" theme="positive"
+@collection_value_70 semantic-goal.info concept="value-item" quantity=6 theme=$collection_value_71
+@collection_value_71 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_72 theme=$collection_value_73 theme=$collection_value_74
+@collection_value_72 semantic-goal.info concept="value-field" property="id" theme="unassigned_horn_fork_1_c39"
+@collection_value_73 semantic-goal.info concept="value-field" property="concept" theme="rule"
+@collection_value_74 semantic-goal.info concept="value-field" property="roles" theme=$collection_value_75
+@collection_value_75 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_76 theme=$collection_value_77 theme=$collection_value_80
+@collection_value_76 semantic-goal.info concept="value-field" property="head" theme="unassigned_horn_fork_1_v164"
+@collection_value_77 semantic-goal.info concept="value-field" property="body" theme=$collection_value_78
+@collection_value_78 semantic-goal.info concept="value-list" quantity=1 theme=$collection_value_79
+@collection_value_79 semantic-goal.info concept="value-item" quantity=1 theme="unassigned_horn_fork_1_v194"
+@collection_value_80 semantic-goal.info concept="value-field" property="polarity" theme="positive"
+@collection_value_81 semantic-goal.info concept="value-item" quantity=7 theme=$collection_value_82
+@collection_value_82 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_83 theme=$collection_value_84 theme=$collection_value_85
+@collection_value_83 semantic-goal.info concept="value-field" property="id" theme="unassigned_horn_fork_1_c6"
+@collection_value_84 semantic-goal.info concept="value-field" property="concept" theme="assertion"
+@collection_value_85 semantic-goal.info concept="value-field" property="roles" theme=$collection_value_86
+@collection_value_86 semantic-goal.info concept="value-record" quantity=2 theme=$collection_value_87 theme=$collection_value_88
+@collection_value_87 semantic-goal.info concept="value-field" property="atom" theme="unassigned_horn_fork_1_v5"
+@collection_value_88 semantic-goal.info concept="value-field" property="polarity" theme="positive"
+@collection_value_89 semantic-goal.info concept="value-item" quantity=8 theme=$collection_value_90
+@collection_value_90 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_91 theme=$collection_value_92 theme=$collection_value_93
+@collection_value_91 semantic-goal.info concept="value-field" property="id" theme="unassigned_horn_fork_1_c26"
+@collection_value_92 semantic-goal.info concept="value-field" property="concept" theme="rule"
+@collection_value_93 semantic-goal.info concept="value-field" property="roles" theme=$collection_value_94
+@collection_value_94 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_95 theme=$collection_value_96 theme=$collection_value_99
+@collection_value_95 semantic-goal.info concept="value-field" property="head" theme="unassigned_horn_fork_1_v151"
+@collection_value_96 semantic-goal.info concept="value-field" property="body" theme=$collection_value_97
+@collection_value_97 semantic-goal.info concept="value-list" quantity=1 theme=$collection_value_98
+@collection_value_98 semantic-goal.info concept="value-item" quantity=1 theme="unassigned_horn_fork_1_v181"
+@collection_value_99 semantic-goal.info concept="value-field" property="polarity" theme="positive"
+@collection_value_100 semantic-goal.info concept="value-item" quantity=9 theme=$collection_value_101
+@collection_value_101 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_102 theme=$collection_value_103 theme=$collection_value_104
+@collection_value_102 semantic-goal.info concept="value-field" property="id" theme="unassigned_horn_fork_1_c52"
+@collection_value_103 semantic-goal.info concept="value-field" property="concept" theme="rule"
+@collection_value_104 semantic-goal.info concept="value-field" property="roles" theme=$collection_value_105
+@collection_value_105 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_106 theme=$collection_value_107 theme=$collection_value_110
+@collection_value_106 semantic-goal.info concept="value-field" property="head" theme="unassigned_horn_fork_1_v21"
+@collection_value_107 semantic-goal.info concept="value-field" property="body" theme=$collection_value_108
+@collection_value_108 semantic-goal.info concept="value-list" quantity=1 theme=$collection_value_109
+@collection_value_109 semantic-goal.info concept="value-item" quantity=1 theme="unassigned_horn_fork_1_v301"
+@collection_value_110 semantic-goal.info concept="value-field" property="polarity" theme="positive"
+@collection_value_111 semantic-goal.info concept="value-item" quantity=10 theme=$collection_value_112
+@collection_value_112 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_113 theme=$collection_value_114 theme=$collection_value_115
+@collection_value_113 semantic-goal.info concept="value-field" property="id" theme="unassigned_horn_fork_1_c42"
+@collection_value_114 semantic-goal.info concept="value-field" property="concept" theme="rule"
+@collection_value_115 semantic-goal.info concept="value-field" property="roles" theme=$collection_value_116
+@collection_value_116 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_117 theme=$collection_value_118 theme=$collection_value_121
+@collection_value_117 semantic-goal.info concept="value-field" property="head" theme="unassigned_horn_fork_1_v167"
+@collection_value_118 semantic-goal.info concept="value-field" property="body" theme=$collection_value_119
+@collection_value_119 semantic-goal.info concept="value-list" quantity=1 theme=$collection_value_120
+@collection_value_120 semantic-goal.info concept="value-item" quantity=1 theme="unassigned_horn_fork_1_v197"
+@collection_value_121 semantic-goal.info concept="value-field" property="polarity" theme="positive"
+@collection_value_122 semantic-goal.info concept="value-item" quantity=11 theme=$collection_value_123
+@collection_value_123 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_124 theme=$collection_value_125 theme=$collection_value_126
+@collection_value_124 semantic-goal.info concept="value-field" property="id" theme="unassigned_horn_fork_1_c38"
+@collection_value_125 semantic-goal.info concept="value-field" property="concept" theme="rule"
+@collection_value_126 semantic-goal.info concept="value-field" property="roles" theme=$collection_value_127
+@collection_value_127 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_128 theme=$collection_value_129 theme=$collection_value_132
+@collection_value_128 semantic-goal.info concept="value-field" property="head" theme="unassigned_horn_fork_1_v163"
+@collection_value_129 semantic-goal.info concept="value-field" property="body" theme=$collection_value_130
+@collection_value_130 semantic-goal.info concept="value-list" quantity=1 theme=$collection_value_131
+@collection_value_131 semantic-goal.info concept="value-item" quantity=1 theme="unassigned_horn_fork_1_v193"
+@collection_value_132 semantic-goal.info concept="value-field" property="polarity" theme="positive"
+@collection_value_133 semantic-goal.info concept="value-item" quantity=12 theme=$collection_value_134
+@collection_value_134 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_135 theme=$collection_value_136 theme=$collection_value_137
+@collection_value_135 semantic-goal.info concept="value-field" property="id" theme="unassigned_horn_fork_1_c44"
+@collection_value_136 semantic-goal.info concept="value-field" property="concept" theme="rule"
+@collection_value_137 semantic-goal.info concept="value-field" property="roles" theme=$collection_value_138
+@collection_value_138 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_139 theme=$collection_value_140 theme=$collection_value_143
+@collection_value_139 semantic-goal.info concept="value-field" property="head" theme="unassigned_horn_fork_1_v169"
+@collection_value_140 semantic-goal.info concept="value-field" property="body" theme=$collection_value_141
+@collection_value_141 semantic-goal.info concept="value-list" quantity=1 theme=$collection_value_142
+@collection_value_142 semantic-goal.info concept="value-item" quantity=1 theme="unassigned_horn_fork_1_v199"
+@collection_value_143 semantic-goal.info concept="value-field" property="polarity" theme="positive"
+@collection_value_144 semantic-goal.info concept="value-item" quantity=13 theme=$collection_value_145
+@collection_value_145 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_146 theme=$collection_value_147 theme=$collection_value_148
+@collection_value_146 semantic-goal.info concept="value-field" property="id" theme="unassigned_horn_fork_1_c53"
+@collection_value_147 semantic-goal.info concept="value-field" property="concept" theme="rule"
+@collection_value_148 semantic-goal.info concept="value-field" property="roles" theme=$collection_value_149
+@collection_value_149 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_150 theme=$collection_value_151 theme=$collection_value_154
+@collection_value_150 semantic-goal.info concept="value-field" property="head" theme="unassigned_horn_fork_1_v22"
+@collection_value_151 semantic-goal.info concept="value-field" property="body" theme=$collection_value_152
+@collection_value_152 semantic-goal.info concept="value-list" quantity=1 theme=$collection_value_153
+@collection_value_153 semantic-goal.info concept="value-item" quantity=1 theme="unassigned_horn_fork_1_v302"
+@collection_value_154 semantic-goal.info concept="value-field" property="polarity" theme="positive"
+@collection_value_155 semantic-goal.info concept="value-item" quantity=14 theme=$collection_value_156
+@collection_value_156 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_157 theme=$collection_value_158 theme=$collection_value_159
+@collection_value_157 semantic-goal.info concept="value-field" property="id" theme="unassigned_horn_fork_1_c17"
+@collection_value_158 semantic-goal.info concept="value-field" property="concept" theme="rule"
+@collection_value_159 semantic-goal.info concept="value-field" property="roles" theme=$collection_value_160
+@collection_value_160 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_161 theme=$collection_value_162 theme=$collection_value_166
+@collection_value_161 semantic-goal.info concept="value-field" property="head" theme="unassigned_horn_fork_1_v25"
+@collection_value_162 semantic-goal.info concept="value-field" property="body" theme=$collection_value_163
+@collection_value_163 semantic-goal.info concept="value-list" quantity=2 theme=$collection_value_164 theme=$collection_value_165
+@collection_value_164 semantic-goal.info concept="value-item" quantity=1 theme="unassigned_horn_fork_1_v103"
+@collection_value_165 semantic-goal.info concept="value-item" quantity=2 theme="unassigned_horn_fork_1_v3"
+@collection_value_166 semantic-goal.info concept="value-field" property="polarity" theme="positive"
+@collection_value_167 semantic-goal.info concept="value-item" quantity=15 theme=$collection_value_168
+@collection_value_168 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_169 theme=$collection_value_170 theme=$collection_value_171
+@collection_value_169 semantic-goal.info concept="value-field" property="id" theme="unassigned_horn_fork_1_c24"
+@collection_value_170 semantic-goal.info concept="value-field" property="concept" theme="assertion"
+@collection_value_171 semantic-goal.info concept="value-field" property="roles" theme=$collection_value_172
+@collection_value_172 semantic-goal.info concept="value-record" quantity=2 theme=$collection_value_173 theme=$collection_value_174
+@collection_value_173 semantic-goal.info concept="value-field" property="atom" theme="unassigned_horn_fork_1_v25"
+@collection_value_174 semantic-goal.info concept="value-field" property="polarity" theme="negative"
+@collection_value_175 semantic-goal.info concept="value-item" quantity=16 theme=$collection_value_176
+@collection_value_176 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_177 theme=$collection_value_178 theme=$collection_value_179
+@collection_value_177 semantic-goal.info concept="value-field" property="id" theme="unassigned_horn_fork_1_c47"
+@collection_value_178 semantic-goal.info concept="value-field" property="concept" theme="rule"
+@collection_value_179 semantic-goal.info concept="value-field" property="roles" theme=$collection_value_180
+@collection_value_180 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_181 theme=$collection_value_182 theme=$collection_value_185
+@collection_value_181 semantic-goal.info concept="value-field" property="head" theme="unassigned_horn_fork_1_v172"
+@collection_value_182 semantic-goal.info concept="value-field" property="body" theme=$collection_value_183
+@collection_value_183 semantic-goal.info concept="value-list" quantity=1 theme=$collection_value_184
+@collection_value_184 semantic-goal.info concept="value-item" quantity=1 theme="unassigned_horn_fork_1_v202"
+@collection_value_185 semantic-goal.info concept="value-field" property="polarity" theme="positive"
+@collection_value_186 semantic-goal.info concept="value-item" quantity=17 theme=$collection_value_187
+@collection_value_187 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_188 theme=$collection_value_189 theme=$collection_value_190
+@collection_value_188 semantic-goal.info concept="value-field" property="id" theme="unassigned_horn_fork_1_c4"
+@collection_value_189 semantic-goal.info concept="value-field" property="concept" theme="assertion"
+@collection_value_190 semantic-goal.info concept="value-field" property="roles" theme=$collection_value_191
+@collection_value_191 semantic-goal.info concept="value-record" quantity=2 theme=$collection_value_192 theme=$collection_value_193
+@collection_value_192 semantic-goal.info concept="value-field" property="atom" theme="unassigned_horn_fork_1_v3"
+@collection_value_193 semantic-goal.info concept="value-field" property="polarity" theme="positive"
+@collection_value_194 semantic-goal.info concept="value-item" quantity=18 theme=$collection_value_195
+@collection_value_195 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_196 theme=$collection_value_197 theme=$collection_value_198
+@collection_value_196 semantic-goal.info concept="value-field" property="id" theme="unassigned_horn_fork_1_c3"
+@collection_value_197 semantic-goal.info concept="value-field" property="concept" theme="assertion"
+@collection_value_198 semantic-goal.info concept="value-field" property="roles" theme=$collection_value_199
+@collection_value_199 semantic-goal.info concept="value-record" quantity=2 theme=$collection_value_200 theme=$collection_value_201
+@collection_value_200 semantic-goal.info concept="value-field" property="atom" theme="unassigned_horn_fork_1_v2"
+@collection_value_201 semantic-goal.info concept="value-field" property="polarity" theme="positive"
+@collection_value_202 semantic-goal.info concept="value-item" quantity=19 theme=$collection_value_203
+@collection_value_203 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_204 theme=$collection_value_205 theme=$collection_value_206
+@collection_value_204 semantic-goal.info concept="value-field" property="id" theme="unassigned_horn_fork_1_c20"
+@collection_value_205 semantic-goal.info concept="value-field" property="concept" theme="rule"
+@collection_value_206 semantic-goal.info concept="value-field" property="roles" theme=$collection_value_207
+@collection_value_207 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_208 theme=$collection_value_209 theme=$collection_value_212
+@collection_value_208 semantic-goal.info concept="value-field" property="head" theme="unassigned_horn_fork_1_v25"
+@collection_value_209 semantic-goal.info concept="value-field" property="body" theme=$collection_value_210
+@collection_value_210 semantic-goal.info concept="value-list" quantity=1 theme=$collection_value_211
+@collection_value_211 semantic-goal.info concept="value-item" quantity=1 theme="unassigned_horn_fork_1_v106"
+@collection_value_212 semantic-goal.info concept="value-field" property="polarity" theme="positive"
+@collection_value_213 semantic-goal.info concept="value-item" quantity=20 theme=$collection_value_214
+@collection_value_214 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_215 theme=$collection_value_216 theme=$collection_value_217
+@collection_value_215 semantic-goal.info concept="value-field" property="id" theme="unassigned_horn_fork_1_c28"
+@collection_value_216 semantic-goal.info concept="value-field" property="concept" theme="rule"
+@collection_value_217 semantic-goal.info concept="value-field" property="roles" theme=$collection_value_218
+@collection_value_218 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_219 theme=$collection_value_220 theme=$collection_value_223
+@collection_value_219 semantic-goal.info concept="value-field" property="head" theme="unassigned_horn_fork_1_v153"
+@collection_value_220 semantic-goal.info concept="value-field" property="body" theme=$collection_value_221
+@collection_value_221 semantic-goal.info concept="value-list" quantity=1 theme=$collection_value_222
+@collection_value_222 semantic-goal.info concept="value-item" quantity=1 theme="unassigned_horn_fork_1_v3"
+@collection_value_223 semantic-goal.info concept="value-field" property="polarity" theme="positive"
+@collection_value_224 semantic-goal.info concept="value-item" quantity=21 theme=$collection_value_225
+@collection_value_225 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_226 theme=$collection_value_227 theme=$collection_value_228
+@collection_value_226 semantic-goal.info concept="value-field" property="id" theme="unassigned_horn_fork_1_c37"
+@collection_value_227 semantic-goal.info concept="value-field" property="concept" theme="rule"
+@collection_value_228 semantic-goal.info concept="value-field" property="roles" theme=$collection_value_229
+@collection_value_229 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_230 theme=$collection_value_231 theme=$collection_value_234
+@collection_value_230 semantic-goal.info concept="value-field" property="head" theme="unassigned_horn_fork_1_v162"
+@collection_value_231 semantic-goal.info concept="value-field" property="body" theme=$collection_value_232
+@collection_value_232 semantic-goal.info concept="value-list" quantity=1 theme=$collection_value_233
+@collection_value_233 semantic-goal.info concept="value-item" quantity=1 theme="unassigned_horn_fork_1_v5"
+@collection_value_234 semantic-goal.info concept="value-field" property="polarity" theme="positive"
+@collection_value_235 semantic-goal.info concept="value-item" quantity=22 theme=$collection_value_236
+@collection_value_236 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_237 theme=$collection_value_238 theme=$collection_value_239
+@collection_value_237 semantic-goal.info concept="value-field" property="id" theme="unassigned_horn_fork_1_c35"
+@collection_value_238 semantic-goal.info concept="value-field" property="concept" theme="rule"
+@collection_value_239 semantic-goal.info concept="value-field" property="roles" theme=$collection_value_240
+@collection_value_240 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_241 theme=$collection_value_242 theme=$collection_value_245
+@collection_value_241 semantic-goal.info concept="value-field" property="head" theme="unassigned_horn_fork_1_v160"
+@collection_value_242 semantic-goal.info concept="value-field" property="body" theme=$collection_value_243
+@collection_value_243 semantic-goal.info concept="value-list" quantity=1 theme=$collection_value_244
+@collection_value_244 semantic-goal.info concept="value-item" quantity=1 theme="unassigned_horn_fork_1_v190"
+@collection_value_245 semantic-goal.info concept="value-field" property="polarity" theme="positive"
+@collection_value_246 semantic-goal.info concept="value-item" quantity=23 theme=$collection_value_247
+@collection_value_247 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_248 theme=$collection_value_249 theme=$collection_value_250
+@collection_value_248 semantic-goal.info concept="value-field" property="id" theme="unassigned_horn_fork_1_c9"
+@collection_value_249 semantic-goal.info concept="value-field" property="concept" theme="rule"
+@collection_value_250 semantic-goal.info concept="value-field" property="roles" theme=$collection_value_251
+@collection_value_251 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_252 theme=$collection_value_253 theme=$collection_value_257
+@collection_value_252 semantic-goal.info concept="value-field" property="head" theme="unassigned_horn_fork_1_v21"
+@collection_value_253 semantic-goal.info concept="value-field" property="body" theme=$collection_value_254
+@collection_value_254 semantic-goal.info concept="value-list" quantity=2 theme=$collection_value_255 theme=$collection_value_256
+@collection_value_255 semantic-goal.info concept="value-item" quantity=1 theme="unassigned_horn_fork_1_v20"
+@collection_value_256 semantic-goal.info concept="value-item" quantity=2 theme="unassigned_horn_fork_1_v2"
+@collection_value_257 semantic-goal.info concept="value-field" property="polarity" theme="positive"
+@collection_value_258 semantic-goal.info concept="value-item" quantity=24 theme=$collection_value_259
+@collection_value_259 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_260 theme=$collection_value_261 theme=$collection_value_262
+@collection_value_260 semantic-goal.info concept="value-field" property="id" theme="unassigned_horn_fork_1_c40"
+@collection_value_261 semantic-goal.info concept="value-field" property="concept" theme="rule"
+@collection_value_262 semantic-goal.info concept="value-field" property="roles" theme=$collection_value_263
+@collection_value_263 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_264 theme=$collection_value_265 theme=$collection_value_268
+@collection_value_264 semantic-goal.info concept="value-field" property="head" theme="unassigned_horn_fork_1_v165"
+@collection_value_265 semantic-goal.info concept="value-field" property="body" theme=$collection_value_266
+@collection_value_266 semantic-goal.info concept="value-list" quantity=1 theme=$collection_value_267
+@collection_value_267 semantic-goal.info concept="value-item" quantity=1 theme="unassigned_horn_fork_1_v1"
+@collection_value_268 semantic-goal.info concept="value-field" property="polarity" theme="positive"
+@collection_value_269 semantic-goal.info concept="value-item" quantity=25 theme=$collection_value_270
+@collection_value_270 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_271 theme=$collection_value_272 theme=$collection_value_273
+@collection_value_271 semantic-goal.info concept="value-field" property="id" theme="unassigned_horn_fork_1_c14"
+@collection_value_272 semantic-goal.info concept="value-field" property="concept" theme="rule"
+@collection_value_273 semantic-goal.info concept="value-field" property="roles" theme=$collection_value_274
+@collection_value_274 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_275 theme=$collection_value_276 theme=$collection_value_279
+@collection_value_275 semantic-goal.info concept="value-field" property="head" theme="unassigned_horn_fork_1_v25"
+@collection_value_276 semantic-goal.info concept="value-field" property="body" theme=$collection_value_277
+@collection_value_277 semantic-goal.info concept="value-list" quantity=1 theme=$collection_value_278
+@collection_value_278 semantic-goal.info concept="value-item" quantity=1 theme="unassigned_horn_fork_1_v100"
+@collection_value_279 semantic-goal.info concept="value-field" property="polarity" theme="positive"
+@collection_value_280 semantic-goal.info concept="value-item" quantity=26 theme=$collection_value_281
+@collection_value_281 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_282 theme=$collection_value_283 theme=$collection_value_284
+@collection_value_282 semantic-goal.info concept="value-field" property="id" theme="unassigned_horn_fork_1_c23"
+@collection_value_283 semantic-goal.info concept="value-field" property="concept" theme="rule"
+@collection_value_284 semantic-goal.info concept="value-field" property="roles" theme=$collection_value_285
+@collection_value_285 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_286 theme=$collection_value_287 theme=$collection_value_291
+@collection_value_286 semantic-goal.info concept="value-field" property="head" theme="unassigned_horn_fork_1_v25"
+@collection_value_287 semantic-goal.info concept="value-field" property="body" theme=$collection_value_288
+@collection_value_288 semantic-goal.info concept="value-list" quantity=2 theme=$collection_value_289 theme=$collection_value_290
+@collection_value_289 semantic-goal.info concept="value-item" quantity=1 theme="unassigned_horn_fork_1_v109"
+@collection_value_290 semantic-goal.info concept="value-item" quantity=2 theme="unassigned_horn_fork_1_v2"
+@collection_value_291 semantic-goal.info concept="value-field" property="polarity" theme="positive"
+@collection_value_292 semantic-goal.info concept="value-item" quantity=27 theme=$collection_value_293
+@collection_value_293 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_294 theme=$collection_value_295 theme=$collection_value_296
+@collection_value_294 semantic-goal.info concept="value-field" property="id" theme="unassigned_horn_fork_1_c22"
+@collection_value_295 semantic-goal.info concept="value-field" property="concept" theme="rule"
+@collection_value_296 semantic-goal.info concept="value-field" property="roles" theme=$collection_value_297
+@collection_value_297 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_298 theme=$collection_value_299 theme=$collection_value_302
+@collection_value_298 semantic-goal.info concept="value-field" property="head" theme="unassigned_horn_fork_1_v25"
+@collection_value_299 semantic-goal.info concept="value-field" property="body" theme=$collection_value_300
+@collection_value_300 semantic-goal.info concept="value-list" quantity=1 theme=$collection_value_301
+@collection_value_301 semantic-goal.info concept="value-item" quantity=1 theme="unassigned_horn_fork_1_v108"
+@collection_value_302 semantic-goal.info concept="value-field" property="polarity" theme="positive"
+@collection_value_303 semantic-goal.info concept="value-item" quantity=28 theme=$collection_value_304
+@collection_value_304 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_305 theme=$collection_value_306 theme=$collection_value_307
+@collection_value_305 semantic-goal.info concept="value-field" property="id" theme="unassigned_horn_fork_1_c15"
+@collection_value_306 semantic-goal.info concept="value-field" property="concept" theme="rule"
+@collection_value_307 semantic-goal.info concept="value-field" property="roles" theme=$collection_value_308
+@collection_value_308 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_309 theme=$collection_value_310 theme=$collection_value_314
+@collection_value_309 semantic-goal.info concept="value-field" property="head" theme="unassigned_horn_fork_1_v25"
+@collection_value_310 semantic-goal.info concept="value-field" property="body" theme=$collection_value_311
+@collection_value_311 semantic-goal.info concept="value-list" quantity=2 theme=$collection_value_312 theme=$collection_value_313
+@collection_value_312 semantic-goal.info concept="value-item" quantity=1 theme="unassigned_horn_fork_1_v101"
+@collection_value_313 semantic-goal.info concept="value-item" quantity=2 theme="unassigned_horn_fork_1_v1"
+@collection_value_314 semantic-goal.info concept="value-field" property="polarity" theme="positive"
+@collection_value_315 semantic-goal.info concept="value-item" quantity=29 theme=$collection_value_316
+@collection_value_316 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_317 theme=$collection_value_318 theme=$collection_value_319
+@collection_value_317 semantic-goal.info concept="value-field" property="id" theme="unassigned_horn_fork_1_c46"
+@collection_value_318 semantic-goal.info concept="value-field" property="concept" theme="rule"
+@collection_value_319 semantic-goal.info concept="value-field" property="roles" theme=$collection_value_320
+@collection_value_320 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_321 theme=$collection_value_322 theme=$collection_value_325
+@collection_value_321 semantic-goal.info concept="value-field" property="head" theme="unassigned_horn_fork_1_v171"
+@collection_value_322 semantic-goal.info concept="value-field" property="body" theme=$collection_value_323
+@collection_value_323 semantic-goal.info concept="value-list" quantity=1 theme=$collection_value_324
+@collection_value_324 semantic-goal.info concept="value-item" quantity=1 theme="unassigned_horn_fork_1_v0"
+@collection_value_325 semantic-goal.info concept="value-field" property="polarity" theme="positive"
+@collection_value_326 semantic-goal.info concept="value-item" quantity=30 theme=$collection_value_327
+@collection_value_327 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_328 theme=$collection_value_329 theme=$collection_value_330
+@collection_value_328 semantic-goal.info concept="value-field" property="id" theme="unassigned_horn_fork_1_c51"
+@collection_value_329 semantic-goal.info concept="value-field" property="concept" theme="rule"
+@collection_value_330 semantic-goal.info concept="value-field" property="roles" theme=$collection_value_331
+@collection_value_331 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_332 theme=$collection_value_333 theme=$collection_value_336
+@collection_value_332 semantic-goal.info concept="value-field" property="head" theme="unassigned_horn_fork_1_v20"
+@collection_value_333 semantic-goal.info concept="value-field" property="body" theme=$collection_value_334
+@collection_value_334 semantic-goal.info concept="value-list" quantity=1 theme=$collection_value_335
+@collection_value_335 semantic-goal.info concept="value-item" quantity=1 theme="unassigned_horn_fork_1_v300"
+@collection_value_336 semantic-goal.info concept="value-field" property="polarity" theme="positive"
+@collection_value_337 semantic-goal.info concept="value-item" quantity=31 theme=$collection_value_338
+@collection_value_338 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_339 theme=$collection_value_340 theme=$collection_value_341
+@collection_value_339 semantic-goal.info concept="value-field" property="id" theme="unassigned_horn_fork_1_c13"
+@collection_value_340 semantic-goal.info concept="value-field" property="concept" theme="rule"
+@collection_value_341 semantic-goal.info concept="value-field" property="roles" theme=$collection_value_342
+@collection_value_342 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_343 theme=$collection_value_344 theme=$collection_value_348
+@collection_value_343 semantic-goal.info concept="value-field" property="head" theme="unassigned_horn_fork_1_v25"
+@collection_value_344 semantic-goal.info concept="value-field" property="body" theme=$collection_value_345
+@collection_value_345 semantic-goal.info concept="value-list" quantity=2 theme=$collection_value_346 theme=$collection_value_347
+@collection_value_346 semantic-goal.info concept="value-item" quantity=1 theme="unassigned_horn_fork_1_v24"
+@collection_value_347 semantic-goal.info concept="value-item" quantity=2 theme="unassigned_horn_fork_1_v1"
+@collection_value_348 semantic-goal.info concept="value-field" property="polarity" theme="positive"
+@collection_value_349 semantic-goal.info concept="value-item" quantity=32 theme=$collection_value_350
+@collection_value_350 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_351 theme=$collection_value_352 theme=$collection_value_353
+@collection_value_351 semantic-goal.info concept="value-field" property="id" theme="unassigned_horn_fork_1_c41"
+@collection_value_352 semantic-goal.info concept="value-field" property="concept" theme="rule"
+@collection_value_353 semantic-goal.info concept="value-field" property="roles" theme=$collection_value_354
+@collection_value_354 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_355 theme=$collection_value_356 theme=$collection_value_359
+@collection_value_355 semantic-goal.info concept="value-field" property="head" theme="unassigned_horn_fork_1_v166"
+@collection_value_356 semantic-goal.info concept="value-field" property="body" theme=$collection_value_357
+@collection_value_357 semantic-goal.info concept="value-list" quantity=1 theme=$collection_value_358
+@collection_value_358 semantic-goal.info concept="value-item" quantity=1 theme="unassigned_horn_fork_1_v196"
+@collection_value_359 semantic-goal.info concept="value-field" property="polarity" theme="positive"
+@collection_value_360 semantic-goal.info concept="value-item" quantity=33 theme=$collection_value_361
+@collection_value_361 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_362 theme=$collection_value_363 theme=$collection_value_364
+@collection_value_362 semantic-goal.info concept="value-field" property="id" theme="unassigned_horn_fork_1_c8"
+@collection_value_363 semantic-goal.info concept="value-field" property="concept" theme="rule"
+@collection_value_364 semantic-goal.info concept="value-field" property="roles" theme=$collection_value_365
+@collection_value_365 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_366 theme=$collection_value_367 theme=$collection_value_371
+@collection_value_366 semantic-goal.info concept="value-field" property="head" theme="unassigned_horn_fork_1_v20"
+@collection_value_367 semantic-goal.info concept="value-field" property="body" theme=$collection_value_368
+@collection_value_368 semantic-goal.info concept="value-list" quantity=2 theme=$collection_value_369 theme=$collection_value_370
+@collection_value_369 semantic-goal.info concept="value-item" quantity=1 theme="unassigned_horn_fork_1_v0"
+@collection_value_370 semantic-goal.info concept="value-item" quantity=2 theme="unassigned_horn_fork_1_v1"
+@collection_value_371 semantic-goal.info concept="value-field" property="polarity" theme="positive"
+@collection_value_372 semantic-goal.info concept="value-item" quantity=34 theme=$collection_value_373
+@collection_value_373 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_374 theme=$collection_value_375 theme=$collection_value_376
+@collection_value_374 semantic-goal.info concept="value-field" property="id" theme="unassigned_horn_fork_1_c7"
+@collection_value_375 semantic-goal.info concept="value-field" property="concept" theme="assertion"
+@collection_value_376 semantic-goal.info concept="value-field" property="roles" theme=$collection_value_377
+@collection_value_377 semantic-goal.info concept="value-record" quantity=2 theme=$collection_value_378 theme=$collection_value_379
+@collection_value_378 semantic-goal.info concept="value-field" property="atom" theme="unassigned_horn_fork_1_v6"
+@collection_value_379 semantic-goal.info concept="value-field" property="polarity" theme="positive"
+@collection_value_380 semantic-goal.info concept="value-item" quantity=35 theme=$collection_value_381
+@collection_value_381 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_382 theme=$collection_value_383 theme=$collection_value_384
+@collection_value_382 semantic-goal.info concept="value-field" property="id" theme="unassigned_horn_fork_1_c16"
+@collection_value_383 semantic-goal.info concept="value-field" property="concept" theme="rule"
+@collection_value_384 semantic-goal.info concept="value-field" property="roles" theme=$collection_value_385
+@collection_value_385 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_386 theme=$collection_value_387 theme=$collection_value_390
+@collection_value_386 semantic-goal.info concept="value-field" property="head" theme="unassigned_horn_fork_1_v25"
+@collection_value_387 semantic-goal.info concept="value-field" property="body" theme=$collection_value_388
+@collection_value_388 semantic-goal.info concept="value-list" quantity=1 theme=$collection_value_389
+@collection_value_389 semantic-goal.info concept="value-item" quantity=1 theme="unassigned_horn_fork_1_v102"
+@collection_value_390 semantic-goal.info concept="value-field" property="polarity" theme="positive"
+@collection_value_391 semantic-goal.info concept="value-item" quantity=36 theme=$collection_value_392
+@collection_value_392 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_393 theme=$collection_value_394 theme=$collection_value_395
+@collection_value_393 semantic-goal.info concept="value-field" property="id" theme="unassigned_horn_fork_1_c55"
+@collection_value_394 semantic-goal.info concept="value-field" property="concept" theme="rule"
+@collection_value_395 semantic-goal.info concept="value-field" property="roles" theme=$collection_value_396
+@collection_value_396 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_397 theme=$collection_value_398 theme=$collection_value_401
+@collection_value_397 semantic-goal.info concept="value-field" property="head" theme="unassigned_horn_fork_1_v24"
+@collection_value_398 semantic-goal.info concept="value-field" property="body" theme=$collection_value_399
+@collection_value_399 semantic-goal.info concept="value-list" quantity=1 theme=$collection_value_400
+@collection_value_400 semantic-goal.info concept="value-item" quantity=1 theme="unassigned_horn_fork_1_v304"
+@collection_value_401 semantic-goal.info concept="value-field" property="polarity" theme="positive"
+@collection_value_402 semantic-goal.info concept="value-item" quantity=37 theme=$collection_value_403
+@collection_value_403 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_404 theme=$collection_value_405 theme=$collection_value_406
+@collection_value_404 semantic-goal.info concept="value-field" property="id" theme="unassigned_horn_fork_1_c18"
+@collection_value_405 semantic-goal.info concept="value-field" property="concept" theme="rule"
+@collection_value_406 semantic-goal.info concept="value-field" property="roles" theme=$collection_value_407
+@collection_value_407 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_408 theme=$collection_value_409 theme=$collection_value_412
+@collection_value_408 semantic-goal.info concept="value-field" property="head" theme="unassigned_horn_fork_1_v25"
+@collection_value_409 semantic-goal.info concept="value-field" property="body" theme=$collection_value_410
+@collection_value_410 semantic-goal.info concept="value-list" quantity=1 theme=$collection_value_411
+@collection_value_411 semantic-goal.info concept="value-item" quantity=1 theme="unassigned_horn_fork_1_v104"
+@collection_value_412 semantic-goal.info concept="value-field" property="polarity" theme="positive"
+@collection_value_413 semantic-goal.info concept="value-item" quantity=38 theme=$collection_value_414
+@collection_value_414 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_415 theme=$collection_value_416 theme=$collection_value_417
+@collection_value_415 semantic-goal.info concept="value-field" property="id" theme="unassigned_horn_fork_1_c49"
+@collection_value_416 semantic-goal.info concept="value-field" property="concept" theme="rule"
+@collection_value_417 semantic-goal.info concept="value-field" property="roles" theme=$collection_value_418
+@collection_value_418 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_419 theme=$collection_value_420 theme=$collection_value_423
+@collection_value_419 semantic-goal.info concept="value-field" property="head" theme="unassigned_horn_fork_1_v174"
+@collection_value_420 semantic-goal.info concept="value-field" property="body" theme=$collection_value_421
+@collection_value_421 semantic-goal.info concept="value-list" quantity=1 theme=$collection_value_422
+@collection_value_422 semantic-goal.info concept="value-item" quantity=1 theme="unassigned_horn_fork_1_v3"
+@collection_value_423 semantic-goal.info concept="value-field" property="polarity" theme="positive"
+@collection_value_424 semantic-goal.info concept="value-item" quantity=39 theme=$collection_value_425
+@collection_value_425 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_426 theme=$collection_value_427 theme=$collection_value_428
+@collection_value_426 semantic-goal.info concept="value-field" property="id" theme="unassigned_horn_fork_1_c54"
+@collection_value_427 semantic-goal.info concept="value-field" property="concept" theme="rule"
+@collection_value_428 semantic-goal.info concept="value-field" property="roles" theme=$collection_value_429
+@collection_value_429 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_430 theme=$collection_value_431 theme=$collection_value_434
+@collection_value_430 semantic-goal.info concept="value-field" property="head" theme="unassigned_horn_fork_1_v23"
+@collection_value_431 semantic-goal.info concept="value-field" property="body" theme=$collection_value_432
+@collection_value_432 semantic-goal.info concept="value-list" quantity=1 theme=$collection_value_433
+@collection_value_433 semantic-goal.info concept="value-item" quantity=1 theme="unassigned_horn_fork_1_v303"
+@collection_value_434 semantic-goal.info concept="value-field" property="polarity" theme="positive"
+@collection_value_435 semantic-goal.info concept="value-item" quantity=40 theme=$collection_value_436
+@collection_value_436 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_437 theme=$collection_value_438 theme=$collection_value_439
+@collection_value_437 semantic-goal.info concept="value-field" property="id" theme="unassigned_horn_fork_1_c31"
+@collection_value_438 semantic-goal.info concept="value-field" property="concept" theme="rule"
+@collection_value_439 semantic-goal.info concept="value-field" property="roles" theme=$collection_value_440
+@collection_value_440 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_441 theme=$collection_value_442 theme=$collection_value_445
+@collection_value_441 semantic-goal.info concept="value-field" property="head" theme="unassigned_horn_fork_1_v156"
+@collection_value_442 semantic-goal.info concept="value-field" property="body" theme=$collection_value_443
+@collection_value_443 semantic-goal.info concept="value-list" quantity=1 theme=$collection_value_444
+@collection_value_444 semantic-goal.info concept="value-item" quantity=1 theme="unassigned_horn_fork_1_v6"
+@collection_value_445 semantic-goal.info concept="value-field" property="polarity" theme="positive"
+@collection_value_446 semantic-goal.info concept="value-item" quantity=41 theme=$collection_value_447
+@collection_value_447 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_448 theme=$collection_value_449 theme=$collection_value_450
+@collection_value_448 semantic-goal.info concept="value-field" property="id" theme="unassigned_horn_fork_1_c19"
+@collection_value_449 semantic-goal.info concept="value-field" property="concept" theme="rule"
+@collection_value_450 semantic-goal.info concept="value-field" property="roles" theme=$collection_value_451
+@collection_value_451 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_452 theme=$collection_value_453 theme=$collection_value_457
+@collection_value_452 semantic-goal.info concept="value-field" property="head" theme="unassigned_horn_fork_1_v25"
+@collection_value_453 semantic-goal.info concept="value-field" property="body" theme=$collection_value_454
+@collection_value_454 semantic-goal.info concept="value-list" quantity=2 theme=$collection_value_455 theme=$collection_value_456
+@collection_value_455 semantic-goal.info concept="value-item" quantity=1 theme="unassigned_horn_fork_1_v105"
+@collection_value_456 semantic-goal.info concept="value-item" quantity=2 theme="unassigned_horn_fork_1_v5"
+@collection_value_457 semantic-goal.info concept="value-field" property="polarity" theme="positive"
+@collection_value_458 semantic-goal.info concept="value-item" quantity=42 theme=$collection_value_459
+@collection_value_459 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_460 theme=$collection_value_461 theme=$collection_value_462
+@collection_value_460 semantic-goal.info concept="value-field" property="id" theme="unassigned_horn_fork_1_c21"
+@collection_value_461 semantic-goal.info concept="value-field" property="concept" theme="rule"
+@collection_value_462 semantic-goal.info concept="value-field" property="roles" theme=$collection_value_463
+@collection_value_463 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_464 theme=$collection_value_465 theme=$collection_value_469
+@collection_value_464 semantic-goal.info concept="value-field" property="head" theme="unassigned_horn_fork_1_v25"
+@collection_value_465 semantic-goal.info concept="value-field" property="body" theme=$collection_value_466
+@collection_value_466 semantic-goal.info concept="value-list" quantity=2 theme=$collection_value_467 theme=$collection_value_468
+@collection_value_467 semantic-goal.info concept="value-item" quantity=1 theme="unassigned_horn_fork_1_v107"
+@collection_value_468 semantic-goal.info concept="value-item" quantity=2 theme="unassigned_horn_fork_1_v0"
+@collection_value_469 semantic-goal.info concept="value-field" property="polarity" theme="positive"
+@collection_value_470 semantic-goal.info concept="value-item" quantity=43 theme=$collection_value_471
+@collection_value_471 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_472 theme=$collection_value_473 theme=$collection_value_474
+@collection_value_472 semantic-goal.info concept="value-field" property="id" theme="unassigned_horn_fork_1_c34"
+@collection_value_473 semantic-goal.info concept="value-field" property="concept" theme="rule"
+@collection_value_474 semantic-goal.info concept="value-field" property="roles" theme=$collection_value_475
+@collection_value_475 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_476 theme=$collection_value_477 theme=$collection_value_480
+@collection_value_476 semantic-goal.info concept="value-field" property="head" theme="unassigned_horn_fork_1_v159"
+@collection_value_477 semantic-goal.info concept="value-field" property="body" theme=$collection_value_478
+@collection_value_478 semantic-goal.info concept="value-list" quantity=1 theme=$collection_value_479
+@collection_value_479 semantic-goal.info concept="value-item" quantity=1 theme="unassigned_horn_fork_1_v2"
+@collection_value_480 semantic-goal.info concept="value-field" property="polarity" theme="positive"
+@collection_value_481 semantic-goal.info concept="value-item" quantity=44 theme=$collection_value_482
+@collection_value_482 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_483 theme=$collection_value_484 theme=$collection_value_485
+@collection_value_483 semantic-goal.info concept="value-field" property="id" theme="unassigned_horn_fork_1_c56"
+@collection_value_484 semantic-goal.info concept="value-field" property="concept" theme="rule"
+@collection_value_485 semantic-goal.info concept="value-field" property="roles" theme=$collection_value_486
+@collection_value_486 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_487 theme=$collection_value_488 theme=$collection_value_491
+@collection_value_487 semantic-goal.info concept="value-field" property="head" theme="unassigned_horn_fork_1_v25"
+@collection_value_488 semantic-goal.info concept="value-field" property="body" theme=$collection_value_489
+@collection_value_489 semantic-goal.info concept="value-list" quantity=1 theme=$collection_value_490
+@collection_value_490 semantic-goal.info concept="value-item" quantity=1 theme="unassigned_horn_fork_1_v305"
+@collection_value_491 semantic-goal.info concept="value-field" property="polarity" theme="positive"
+@collection_value_492 semantic-goal.info concept="value-item" quantity=45 theme=$collection_value_493
+@collection_value_493 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_494 theme=$collection_value_495 theme=$collection_value_496
+@collection_value_494 semantic-goal.info concept="value-field" property="id" theme="unassigned_horn_fork_1_c45"
+@collection_value_495 semantic-goal.info concept="value-field" property="concept" theme="rule"
+@collection_value_496 semantic-goal.info concept="value-field" property="roles" theme=$collection_value_497
+@collection_value_497 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_498 theme=$collection_value_499 theme=$collection_value_502
+@collection_value_498 semantic-goal.info concept="value-field" property="head" theme="unassigned_horn_fork_1_v170"
+@collection_value_499 semantic-goal.info concept="value-field" property="body" theme=$collection_value_500
+@collection_value_500 semantic-goal.info concept="value-list" quantity=1 theme=$collection_value_501
+@collection_value_501 semantic-goal.info concept="value-item" quantity=1 theme="unassigned_horn_fork_1_v200"
+@collection_value_502 semantic-goal.info concept="value-field" property="polarity" theme="positive"
+@collection_value_503 semantic-goal.info concept="value-item" quantity=46 theme=$collection_value_504
+@collection_value_504 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_505 theme=$collection_value_506 theme=$collection_value_507
+@collection_value_505 semantic-goal.info concept="value-field" property="id" theme="unassigned_horn_fork_1_c32"
+@collection_value_506 semantic-goal.info concept="value-field" property="concept" theme="rule"
+@collection_value_507 semantic-goal.info concept="value-field" property="roles" theme=$collection_value_508
+@collection_value_508 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_509 theme=$collection_value_510 theme=$collection_value_513
+@collection_value_509 semantic-goal.info concept="value-field" property="head" theme="unassigned_horn_fork_1_v157"
+@collection_value_510 semantic-goal.info concept="value-field" property="body" theme=$collection_value_511
+@collection_value_511 semantic-goal.info concept="value-list" quantity=1 theme=$collection_value_512
+@collection_value_512 semantic-goal.info concept="value-item" quantity=1 theme="unassigned_horn_fork_1_v187"
+@collection_value_513 semantic-goal.info concept="value-field" property="polarity" theme="positive"
+@collection_value_514 semantic-goal.info concept="value-item" quantity=47 theme=$collection_value_515
+@collection_value_515 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_516 theme=$collection_value_517 theme=$collection_value_518
+@collection_value_516 semantic-goal.info concept="value-field" property="id" theme="unassigned_horn_fork_1_c33"
+@collection_value_517 semantic-goal.info concept="value-field" property="concept" theme="rule"
+@collection_value_518 semantic-goal.info concept="value-field" property="roles" theme=$collection_value_519
+@collection_value_519 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_520 theme=$collection_value_521 theme=$collection_value_524
+@collection_value_520 semantic-goal.info concept="value-field" property="head" theme="unassigned_horn_fork_1_v158"
+@collection_value_521 semantic-goal.info concept="value-field" property="body" theme=$collection_value_522
+@collection_value_522 semantic-goal.info concept="value-list" quantity=1 theme=$collection_value_523
+@collection_value_523 semantic-goal.info concept="value-item" quantity=1 theme="unassigned_horn_fork_1_v188"
+@collection_value_524 semantic-goal.info concept="value-field" property="polarity" theme="positive"
+@collection_value_525 semantic-goal.info concept="value-item" quantity=48 theme=$collection_value_526
+@collection_value_526 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_527 theme=$collection_value_528 theme=$collection_value_529
+@collection_value_527 semantic-goal.info concept="value-field" property="id" theme="unassigned_horn_fork_1_c10"
+@collection_value_528 semantic-goal.info concept="value-field" property="concept" theme="rule"
+@collection_value_529 semantic-goal.info concept="value-field" property="roles" theme=$collection_value_530
+@collection_value_530 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_531 theme=$collection_value_532 theme=$collection_value_536
+@collection_value_531 semantic-goal.info concept="value-field" property="head" theme="unassigned_horn_fork_1_v22"
+@collection_value_532 semantic-goal.info concept="value-field" property="body" theme=$collection_value_533
+@collection_value_533 semantic-goal.info concept="value-list" quantity=2 theme=$collection_value_534 theme=$collection_value_535
+@collection_value_534 semantic-goal.info concept="value-item" quantity=1 theme="unassigned_horn_fork_1_v21"
+@collection_value_535 semantic-goal.info concept="value-item" quantity=2 theme="unassigned_horn_fork_1_v3"
+@collection_value_536 semantic-goal.info concept="value-field" property="polarity" theme="positive"
+@collection_value_537 semantic-goal.info concept="value-item" quantity=49 theme=$collection_value_538
+@collection_value_538 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_539 theme=$collection_value_540 theme=$collection_value_541
+@collection_value_539 semantic-goal.info concept="value-field" property="id" theme="unassigned_horn_fork_1_c27"
+@collection_value_540 semantic-goal.info concept="value-field" property="concept" theme="rule"
+@collection_value_541 semantic-goal.info concept="value-field" property="roles" theme=$collection_value_542
+@collection_value_542 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_543 theme=$collection_value_544 theme=$collection_value_547
+@collection_value_543 semantic-goal.info concept="value-field" property="head" theme="unassigned_horn_fork_1_v152"
+@collection_value_544 semantic-goal.info concept="value-field" property="body" theme=$collection_value_545
+@collection_value_545 semantic-goal.info concept="value-list" quantity=1 theme=$collection_value_546
+@collection_value_546 semantic-goal.info concept="value-item" quantity=1 theme="unassigned_horn_fork_1_v182"
+@collection_value_547 semantic-goal.info concept="value-field" property="polarity" theme="positive"
+@collection_value_548 semantic-goal.info concept="value-item" quantity=50 theme=$collection_value_549
+@collection_value_549 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_550 theme=$collection_value_551 theme=$collection_value_552
+@collection_value_550 semantic-goal.info concept="value-field" property="id" theme="unassigned_horn_fork_1_c48"
+@collection_value_551 semantic-goal.info concept="value-field" property="concept" theme="rule"
+@collection_value_552 semantic-goal.info concept="value-field" property="roles" theme=$collection_value_553
+@collection_value_553 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_554 theme=$collection_value_555 theme=$collection_value_558
+@collection_value_554 semantic-goal.info concept="value-field" property="head" theme="unassigned_horn_fork_1_v173"
+@collection_value_555 semantic-goal.info concept="value-field" property="body" theme=$collection_value_556
+@collection_value_556 semantic-goal.info concept="value-list" quantity=1 theme=$collection_value_557
+@collection_value_557 semantic-goal.info concept="value-item" quantity=1 theme="unassigned_horn_fork_1_v203"
+@collection_value_558 semantic-goal.info concept="value-field" property="polarity" theme="positive"
+@collection_value_559 semantic-goal.info concept="value-item" quantity=51 theme=$collection_value_560
+@collection_value_560 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_561 theme=$collection_value_562 theme=$collection_value_563
+@collection_value_561 semantic-goal.info concept="value-field" property="id" theme="unassigned_horn_fork_1_c43"
+@collection_value_562 semantic-goal.info concept="value-field" property="concept" theme="rule"
+@collection_value_563 semantic-goal.info concept="value-field" property="roles" theme=$collection_value_564
+@collection_value_564 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_565 theme=$collection_value_566 theme=$collection_value_569
+@collection_value_565 semantic-goal.info concept="value-field" property="head" theme="unassigned_horn_fork_1_v168"
+@collection_value_566 semantic-goal.info concept="value-field" property="body" theme=$collection_value_567
+@collection_value_567 semantic-goal.info concept="value-list" quantity=1 theme=$collection_value_568
+@collection_value_568 semantic-goal.info concept="value-item" quantity=1 theme="unassigned_horn_fork_1_v4"
+@collection_value_569 semantic-goal.info concept="value-field" property="polarity" theme="positive"
+@collection_value_570 semantic-goal.info concept="value-item" quantity=52 theme=$collection_value_571
+@collection_value_571 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_572 theme=$collection_value_573 theme=$collection_value_574
+@collection_value_572 semantic-goal.info concept="value-field" property="id" theme="unassigned_horn_fork_1_c30"
+@collection_value_573 semantic-goal.info concept="value-field" property="concept" theme="rule"
+@collection_value_574 semantic-goal.info concept="value-field" property="roles" theme=$collection_value_575
+@collection_value_575 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_576 theme=$collection_value_577 theme=$collection_value_580
+@collection_value_576 semantic-goal.info concept="value-field" property="head" theme="unassigned_horn_fork_1_v155"
+@collection_value_577 semantic-goal.info concept="value-field" property="body" theme=$collection_value_578
+@collection_value_578 semantic-goal.info concept="value-list" quantity=1 theme=$collection_value_579
+@collection_value_579 semantic-goal.info concept="value-item" quantity=1 theme="unassigned_horn_fork_1_v185"
+@collection_value_580 semantic-goal.info concept="value-field" property="polarity" theme="positive"
+@collection_value_581 semantic-goal.info concept="value-item" quantity=53 theme=$collection_value_582
+@collection_value_582 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_583 theme=$collection_value_584 theme=$collection_value_585
+@collection_value_583 semantic-goal.info concept="value-field" property="id" theme="unassigned_horn_fork_1_c12"
+@collection_value_584 semantic-goal.info concept="value-field" property="concept" theme="rule"
+@collection_value_585 semantic-goal.info concept="value-field" property="roles" theme=$collection_value_586
+@collection_value_586 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_587 theme=$collection_value_588 theme=$collection_value_592
+@collection_value_587 semantic-goal.info concept="value-field" property="head" theme="unassigned_horn_fork_1_v24"
+@collection_value_588 semantic-goal.info concept="value-field" property="body" theme=$collection_value_589
+@collection_value_589 semantic-goal.info concept="value-list" quantity=2 theme=$collection_value_590 theme=$collection_value_591
+@collection_value_590 semantic-goal.info concept="value-item" quantity=1 theme="unassigned_horn_fork_1_v23"
+@collection_value_591 semantic-goal.info concept="value-item" quantity=2 theme="unassigned_horn_fork_1_v5"
+@collection_value_592 semantic-goal.info concept="value-field" property="polarity" theme="positive"
+@collection_value_593 semantic-goal.info concept="value-item" quantity=54 theme=$collection_value_594
+@collection_value_594 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_595 theme=$collection_value_596 theme=$collection_value_597
+@collection_value_595 semantic-goal.info concept="value-field" property="id" theme="unassigned_horn_fork_1_c25"
+@collection_value_596 semantic-goal.info concept="value-field" property="concept" theme="rule"
+@collection_value_597 semantic-goal.info concept="value-field" property="roles" theme=$collection_value_598
+@collection_value_598 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_599 theme=$collection_value_600 theme=$collection_value_603
+@collection_value_599 semantic-goal.info concept="value-field" property="head" theme="unassigned_horn_fork_1_v150"
+@collection_value_600 semantic-goal.info concept="value-field" property="body" theme=$collection_value_601
+@collection_value_601 semantic-goal.info concept="value-list" quantity=1 theme=$collection_value_602
+@collection_value_602 semantic-goal.info concept="value-item" quantity=1 theme="unassigned_horn_fork_1_v0"
+@collection_value_603 semantic-goal.info concept="value-field" property="polarity" theme="positive"
+@collection_value_604 semantic-goal.info concept="value-item" quantity=55 theme=$collection_value_605
+@collection_value_605 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_606 theme=$collection_value_607 theme=$collection_value_608
+@collection_value_606 semantic-goal.info concept="value-field" property="id" theme="unassigned_horn_fork_1_c11"
+@collection_value_607 semantic-goal.info concept="value-field" property="concept" theme="rule"
+@collection_value_608 semantic-goal.info concept="value-field" property="roles" theme=$collection_value_609
+@collection_value_609 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_610 theme=$collection_value_611 theme=$collection_value_615
+@collection_value_610 semantic-goal.info concept="value-field" property="head" theme="unassigned_horn_fork_1_v23"
+@collection_value_611 semantic-goal.info concept="value-field" property="body" theme=$collection_value_612
+@collection_value_612 semantic-goal.info concept="value-list" quantity=2 theme=$collection_value_613 theme=$collection_value_614
+@collection_value_613 semantic-goal.info concept="value-item" quantity=1 theme="unassigned_horn_fork_1_v22"
+@collection_value_614 semantic-goal.info concept="value-item" quantity=2 theme="unassigned_horn_fork_1_v4"
+@collection_value_615 semantic-goal.info concept="value-field" property="polarity" theme="positive"
+@collection_value_616 semantic-goal.info concept="value-item" quantity=56 theme=$collection_value_617
+@collection_value_617 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_618 theme=$collection_value_619 theme=$collection_value_620
+@collection_value_618 semantic-goal.info concept="value-field" property="id" theme="unassigned_horn_fork_1_c36"
+@collection_value_619 semantic-goal.info concept="value-field" property="concept" theme="rule"
+@collection_value_620 semantic-goal.info concept="value-field" property="roles" theme=$collection_value_621
+@collection_value_621 semantic-goal.info concept="value-record" quantity=3 theme=$collection_value_622 theme=$collection_value_623 theme=$collection_value_626
+@collection_value_622 semantic-goal.info concept="value-field" property="head" theme="unassigned_horn_fork_1_v161"
+@collection_value_623 semantic-goal.info concept="value-field" property="body" theme=$collection_value_624
+@collection_value_624 semantic-goal.info concept="value-list" quantity=1 theme=$collection_value_625
+@collection_value_625 semantic-goal.info concept="value-item" quantity=1 theme="unassigned_horn_fork_1_v191"
+@collection_value_626 semantic-goal.info concept="value-field" property="polarity" theme="positive"
+@collection_value_627 semantic-goal.info concept="value-field" property="labels" theme=$collection_value_628
+@collection_value_628 semantic-goal.info concept="value-list" quantity=12 theme=$collection_value_629 theme=$collection_value_635 theme=$collection_value_641 theme=$collection_value_647 theme=$collection_value_653 theme=$collection_value_659 theme=$collection_value_665 theme=$collection_value_671 theme=$collection_value_677 theme=$collection_value_683 theme=$collection_value_689 theme=$collection_value_695
+@collection_value_629 semantic-goal.info concept="value-item" quantity=1 theme=$collection_value_630
+@collection_value_630 semantic-goal.info concept="value-record" quantity=4 theme=$collection_value_631 theme=$collection_value_632 theme=$collection_value_633 theme=$collection_value_634
+@collection_value_631 semantic-goal.info concept="value-field" property="candidate" theme="unassigned_horn_fork_1_c1"
+@collection_value_632 semantic-goal.info concept="value-field" property="relevance" theme=1
+@collection_value_633 semantic-goal.info concept="value-field" property="basis" theme="verified-proof-support"
+@collection_value_634 semantic-goal.info concept="value-field" property="verifier" theme="finite-positive-horn-v1"
+@collection_value_635 semantic-goal.info concept="value-item" quantity=2 theme=$collection_value_636
+@collection_value_636 semantic-goal.info concept="value-record" quantity=4 theme=$collection_value_637 theme=$collection_value_638 theme=$collection_value_639 theme=$collection_value_640
+@collection_value_637 semantic-goal.info concept="value-field" property="candidate" theme="unassigned_horn_fork_1_c10"
+@collection_value_638 semantic-goal.info concept="value-field" property="relevance" theme=1
+@collection_value_639 semantic-goal.info concept="value-field" property="basis" theme="verified-proof-support"
+@collection_value_640 semantic-goal.info concept="value-field" property="verifier" theme="finite-positive-horn-v1"
+@collection_value_641 semantic-goal.info concept="value-item" quantity=3 theme=$collection_value_642
+@collection_value_642 semantic-goal.info concept="value-record" quantity=4 theme=$collection_value_643 theme=$collection_value_644 theme=$collection_value_645 theme=$collection_value_646
+@collection_value_643 semantic-goal.info concept="value-field" property="candidate" theme="unassigned_horn_fork_1_c11"
+@collection_value_644 semantic-goal.info concept="value-field" property="relevance" theme=1
+@collection_value_645 semantic-goal.info concept="value-field" property="basis" theme="verified-proof-support"
+@collection_value_646 semantic-goal.info concept="value-field" property="verifier" theme="finite-positive-horn-v1"
+@collection_value_647 semantic-goal.info concept="value-item" quantity=4 theme=$collection_value_648
+@collection_value_648 semantic-goal.info concept="value-record" quantity=4 theme=$collection_value_649 theme=$collection_value_650 theme=$collection_value_651 theme=$collection_value_652
+@collection_value_649 semantic-goal.info concept="value-field" property="candidate" theme="unassigned_horn_fork_1_c12"
+@collection_value_650 semantic-goal.info concept="value-field" property="relevance" theme=1
+@collection_value_651 semantic-goal.info concept="value-field" property="basis" theme="verified-proof-support"
+@collection_value_652 semantic-goal.info concept="value-field" property="verifier" theme="finite-positive-horn-v1"
+@collection_value_653 semantic-goal.info concept="value-item" quantity=5 theme=$collection_value_654
+@collection_value_654 semantic-goal.info concept="value-record" quantity=4 theme=$collection_value_655 theme=$collection_value_656 theme=$collection_value_657 theme=$collection_value_658
+@collection_value_655 semantic-goal.info concept="value-field" property="candidate" theme="unassigned_horn_fork_1_c13"
+@collection_value_656 semantic-goal.info concept="value-field" property="relevance" theme=1
+@collection_value_657 semantic-goal.info concept="value-field" property="basis" theme="verified-proof-support"
+@collection_value_658 semantic-goal.info concept="value-field" property="verifier" theme="finite-positive-horn-v1"
+@collection_value_659 semantic-goal.info concept="value-item" quantity=6 theme=$collection_value_660
+@collection_value_660 semantic-goal.info concept="value-record" quantity=4 theme=$collection_value_661 theme=$collection_value_662 theme=$collection_value_663 theme=$collection_value_664
+@collection_value_661 semantic-goal.info concept="value-field" property="candidate" theme="unassigned_horn_fork_1_c2"
+@collection_value_662 semantic-goal.info concept="value-field" property="relevance" theme=1
+@collection_value_663 semantic-goal.info concept="value-field" property="basis" theme="verified-proof-support"
+@collection_value_664 semantic-goal.info concept="value-field" property="verifier" theme="finite-positive-horn-v1"
+@collection_value_665 semantic-goal.info concept="value-item" quantity=7 theme=$collection_value_666
+@collection_value_666 semantic-goal.info concept="value-record" quantity=4 theme=$collection_value_667 theme=$collection_value_668 theme=$collection_value_669 theme=$collection_value_670
+@collection_value_667 semantic-goal.info concept="value-field" property="candidate" theme="unassigned_horn_fork_1_c3"
+@collection_value_668 semantic-goal.info concept="value-field" property="relevance" theme=1
+@collection_value_669 semantic-goal.info concept="value-field" property="basis" theme="verified-proof-support"
+@collection_value_670 semantic-goal.info concept="value-field" property="verifier" theme="finite-positive-horn-v1"
+@collection_value_671 semantic-goal.info concept="value-item" quantity=8 theme=$collection_value_672
+@collection_value_672 semantic-goal.info concept="value-record" quantity=4 theme=$collection_value_673 theme=$collection_value_674 theme=$collection_value_675 theme=$collection_value_676
+@collection_value_673 semantic-goal.info concept="value-field" property="candidate" theme="unassigned_horn_fork_1_c4"
+@collection_value_674 semantic-goal.info concept="value-field" property="relevance" theme=1
+@collection_value_675 semantic-goal.info concept="value-field" property="basis" theme="verified-proof-support"
+@collection_value_676 semantic-goal.info concept="value-field" property="verifier" theme="finite-positive-horn-v1"
+@collection_value_677 semantic-goal.info concept="value-item" quantity=9 theme=$collection_value_678
+@collection_value_678 semantic-goal.info concept="value-record" quantity=4 theme=$collection_value_679 theme=$collection_value_680 theme=$collection_value_681 theme=$collection_value_682
+@collection_value_679 semantic-goal.info concept="value-field" property="candidate" theme="unassigned_horn_fork_1_c5"
+@collection_value_680 semantic-goal.info concept="value-field" property="relevance" theme=1
+@collection_value_681 semantic-goal.info concept="value-field" property="basis" theme="verified-proof-support"
+@collection_value_682 semantic-goal.info concept="value-field" property="verifier" theme="finite-positive-horn-v1"
+@collection_value_683 semantic-goal.info concept="value-item" quantity=10 theme=$collection_value_684
+@collection_value_684 semantic-goal.info concept="value-record" quantity=4 theme=$collection_value_685 theme=$collection_value_686 theme=$collection_value_687 theme=$collection_value_688
+@collection_value_685 semantic-goal.info concept="value-field" property="candidate" theme="unassigned_horn_fork_1_c6"
+@collection_value_686 semantic-goal.info concept="value-field" property="relevance" theme=1
+@collection_value_687 semantic-goal.info concept="value-field" property="basis" theme="verified-proof-support"
+@collection_value_688 semantic-goal.info concept="value-field" property="verifier" theme="finite-positive-horn-v1"
+@collection_value_689 semantic-goal.info concept="value-item" quantity=11 theme=$collection_value_690
+@collection_value_690 semantic-goal.info concept="value-record" quantity=4 theme=$collection_value_691 theme=$collection_value_692 theme=$collection_value_693 theme=$collection_value_694
+@collection_value_691 semantic-goal.info concept="value-field" property="candidate" theme="unassigned_horn_fork_1_c8"
+@collection_value_692 semantic-goal.info concept="value-field" property="relevance" theme=1
+@collection_value_693 semantic-goal.info concept="value-field" property="basis" theme="verified-proof-support"
+@collection_value_694 semantic-goal.info concept="value-field" property="verifier" theme="finite-positive-horn-v1"
+@collection_value_695 semantic-goal.info concept="value-item" quantity=12 theme=$collection_value_696
+@collection_value_696 semantic-goal.info concept="value-record" quantity=4 theme=$collection_value_697 theme=$collection_value_698 theme=$collection_value_699 theme=$collection_value_700
+@collection_value_697 semantic-goal.info concept="value-field" property="candidate" theme="unassigned_horn_fork_1_c9"
+@collection_value_698 semantic-goal.info concept="value-field" property="relevance" theme=1
+@collection_value_699 semantic-goal.info concept="value-field" property="basis" theme="verified-proof-support"
+@collection_value_700 semantic-goal.info concept="value-field" property="verifier" theme="finite-positive-horn-v1"
+@collection_value_701 semantic-goal.info concept="value-field" property="status" theme="verified"
+@collection_value_702 semantic-goal.info concept="value-list" quantity=3 theme=$collection_value_703 theme=$collection_value_709 theme=$collection_value_742
+@collection_value_703 semantic-goal.info concept="value-item" quantity=1 theme=$collection_value_704
+@collection_value_704 semantic-goal.info concept="value-record" quantity=4 theme=$collection_value_705 theme=$collection_value_706 theme=$collection_value_707 theme=$collection_value_708
+@collection_value_705 semantic-goal.info concept="value-field" property="order" theme=1
+@collection_value_706 semantic-goal.info concept="value-field" property="kind" theme="opened"
+@collection_value_707 semantic-goal.info concept="value-field" property="episode" theme="unassigned_horn_fork_1"
+@collection_value_708 semantic-goal.info concept="value-field" property="candidates" theme=56
+@collection_value_709 semantic-goal.info concept="value-item" quantity=2 theme=$collection_value_710
+@collection_value_710 semantic-goal.info concept="value-record" quantity=6 theme=$collection_value_711 theme=$collection_value_712 theme=$collection_value_713 theme=$collection_value_714 theme=$collection_value_740 theme=$collection_value_741
+@collection_value_711 semantic-goal.info concept="value-field" property="order" theme=2
+@collection_value_712 semantic-goal.info concept="value-field" property="kind" theme="selected"
+@collection_value_713 semantic-goal.info concept="value-field" property="episode" theme="unassigned_horn_fork_1"
+@collection_value_714 semantic-goal.info concept="value-field" property="candidateIds" theme=$collection_value_715
+@collection_value_715 semantic-goal.info concept="value-list" quantity=24 theme=$collection_value_716 theme=$collection_value_717 theme=$collection_value_718 theme=$collection_value_719 theme=$collection_value_720 theme=$collection_value_721 theme=$collection_value_722 theme=$collection_value_723 theme=$collection_value_724 theme=$collection_value_725 theme=$collection_value_726 theme=$collection_value_727 theme=$collection_value_728 theme=$collection_value_729 theme=$collection_value_730 theme=$collection_value_731 theme=$collection_value_732 theme=$collection_value_733 theme=$collection_value_734 theme=$collection_value_735 theme=$collection_value_736 theme=$collection_value_737 theme=$collection_value_738 theme=$collection_value_739
+@collection_value_716 semantic-goal.info concept="value-item" quantity=1 theme="unassigned_horn_fork_1_c1"
+@collection_value_717 semantic-goal.info concept="value-item" quantity=2 theme="unassigned_horn_fork_1_c4"
+@collection_value_718 semantic-goal.info concept="value-item" quantity=3 theme="unassigned_horn_fork_1_c13"
+@collection_value_719 semantic-goal.info concept="value-item" quantity=4 theme="unassigned_horn_fork_1_c12"
+@collection_value_720 semantic-goal.info concept="value-item" quantity=5 theme="unassigned_horn_fork_1_c2"
+@collection_value_721 semantic-goal.info concept="value-item" quantity=6 theme="unassigned_horn_fork_1_c6"
+@collection_value_722 semantic-goal.info concept="value-item" quantity=7 theme="unassigned_horn_fork_1_c3"
+@collection_value_723 semantic-goal.info concept="value-item" quantity=8 theme="unassigned_horn_fork_1_c17"
+@collection_value_724 semantic-goal.info concept="value-item" quantity=9 theme="unassigned_horn_fork_1_c23"
+@collection_value_725 semantic-goal.info concept="value-item" quantity=10 theme="unassigned_horn_fork_1_c15"
+@collection_value_726 semantic-goal.info concept="value-item" quantity=11 theme="unassigned_horn_fork_1_c19"
+@collection_value_727 semantic-goal.info concept="value-item" quantity=12 theme="unassigned_horn_fork_1_c21"
+@collection_value_728 semantic-goal.info concept="value-item" quantity=13 theme="unassigned_horn_fork_1_c11"
+@collection_value_729 semantic-goal.info concept="value-item" quantity=14 theme="unassigned_horn_fork_1_c10"
+@collection_value_730 semantic-goal.info concept="value-item" quantity=15 theme="unassigned_horn_fork_1_c5"
+@collection_value_731 semantic-goal.info concept="value-item" quantity=16 theme="unassigned_horn_fork_1_c9"
+@collection_value_732 semantic-goal.info concept="value-item" quantity=17 theme="unassigned_horn_fork_1_c28"
+@collection_value_733 semantic-goal.info concept="value-item" quantity=18 theme="unassigned_horn_fork_1_c37"
+@collection_value_734 semantic-goal.info concept="value-item" quantity=19 theme="unassigned_horn_fork_1_c40"
+@collection_value_735 semantic-goal.info concept="value-item" quantity=20 theme="unassigned_horn_fork_1_c46"
+@collection_value_736 semantic-goal.info concept="value-item" quantity=21 theme="unassigned_horn_fork_1_c49"
+@collection_value_737 semantic-goal.info concept="value-item" quantity=22 theme="unassigned_horn_fork_1_c34"
+@collection_value_738 semantic-goal.info concept="value-item" quantity=23 theme="unassigned_horn_fork_1_c25"
+@collection_value_739 semantic-goal.info concept="value-item" quantity=24 theme="unassigned_horn_fork_1_c8"
+@collection_value_740 semantic-goal.info concept="value-field" property="modelId" theme="intuition-relevance-v1"
+@collection_value_741 semantic-goal.info concept="value-field" property="policy" theme="ranked"
+@collection_value_742 semantic-goal.info concept="value-item" quantity=3 theme=$collection_value_743
+@collection_value_743 semantic-goal.info concept="value-record" quantity=6 theme=$collection_value_744 theme=$collection_value_745 theme=$collection_value_746 theme=$collection_value_747 theme=$collection_value_748 theme=$collection_value_762
+@collection_value_744 semantic-goal.info concept="value-field" property="order" theme=3
+@collection_value_745 semantic-goal.info concept="value-field" property="kind" theme="verified"
+@collection_value_746 semantic-goal.info concept="value-field" property="episode" theme="unassigned_horn_fork_1"
+@collection_value_747 semantic-goal.info concept="value-field" property="verifier" theme="finite-positive-horn-v1"
+@collection_value_748 semantic-goal.info concept="value-field" property="supportIds" theme=$collection_value_749
+@collection_value_749 semantic-goal.info concept="value-list" quantity=12 theme=$collection_value_750 theme=$collection_value_751 theme=$collection_value_752 theme=$collection_value_753 theme=$collection_value_754 theme=$collection_value_755 theme=$collection_value_756 theme=$collection_value_757 theme=$collection_value_758 theme=$collection_value_759 theme=$collection_value_760 theme=$collection_value_761
+@collection_value_750 semantic-goal.info concept="value-item" quantity=1 theme="unassigned_horn_fork_1_c1"
+@collection_value_751 semantic-goal.info concept="value-item" quantity=2 theme="unassigned_horn_fork_1_c10"
+@collection_value_752 semantic-goal.info concept="value-item" quantity=3 theme="unassigned_horn_fork_1_c11"
+@collection_value_753 semantic-goal.info concept="value-item" quantity=4 theme="unassigned_horn_fork_1_c12"
+@collection_value_754 semantic-goal.info concept="value-item" quantity=5 theme="unassigned_horn_fork_1_c13"
+@collection_value_755 semantic-goal.info concept="value-item" quantity=6 theme="unassigned_horn_fork_1_c2"
+@collection_value_756 semantic-goal.info concept="value-item" quantity=7 theme="unassigned_horn_fork_1_c3"
+@collection_value_757 semantic-goal.info concept="value-item" quantity=8 theme="unassigned_horn_fork_1_c4"
+@collection_value_758 semantic-goal.info concept="value-item" quantity=9 theme="unassigned_horn_fork_1_c5"
+@collection_value_759 semantic-goal.info concept="value-item" quantity=10 theme="unassigned_horn_fork_1_c6"
+@collection_value_760 semantic-goal.info concept="value-item" quantity=11 theme="unassigned_horn_fork_1_c8"
+@collection_value_761 semantic-goal.info concept="value-item" quantity=12 theme="unassigned_horn_fork_1_c9"
+@collection_value_762 semantic-goal.info concept="value-field" property="negativeIds" theme=$collection_value_763
+@collection_value_763 semantic-goal.info concept="value-list" quantity=0

@@ -1,0 +1,1 @@
+@report agent.report execution="history_rejected_turn_2_attempt_1" status="tool_stopped" steps=1 plans=1 observations=1 beliefRevision=1 detail="history.lookup-count: not-found"

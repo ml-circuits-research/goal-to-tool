@@ -1,0 +1,60 @@
+@default_demo_schema_default_capability schema name="default.capability" closed=true
+@default_demo_schema_default_capability_name slot schema=$default_demo_schema_default_capability name="name" kind="string" required=true order=1
+@default_demo_schema_default_capability_family slot schema=$default_demo_schema_default_capability name="family" kind="string" required=true order=2
+@default_demo_schema_default_capability_kind slot schema=$default_demo_schema_default_capability name="kind" kind="string" required=true order=3
+@default_demo_schema_default_capability_description slot schema=$default_demo_schema_default_capability name="description" kind="string" required=true order=4
+@default_demo_schema_default_capability_semantics slot schema=$default_demo_schema_default_capability name="semantics" kind="string" required=true order=5
+@default_demo_schema_default_capability_limits slot schema=$default_demo_schema_default_capability name="limits" kind="string" required=true order=6
+@default_demo_schema_default_capability_prerequisites slot schema=$default_demo_schema_default_capability name="prerequisites" kind="number" required=true order=7
+@default_demo_schema_default_capability_inputType slot schema=$default_demo_schema_default_capability name="inputType" kind="string" required=true order=8
+@default_demo_schema_default_dependency schema name="default.dependency" closed=true
+@default_demo_schema_default_dependency_tool slot schema=$default_demo_schema_default_dependency name="tool" kind="string" required=true order=1
+@default_demo_schema_default_dependency_provider slot schema=$default_demo_schema_default_dependency name="provider" kind="string" required=true order=2
+@default_demo_schema_default_dependency_as slot schema=$default_demo_schema_default_dependency name="as" kind="string" required=true order=3
+@default_demo_schema_default_dependency_allowPartial slot schema=$default_demo_schema_default_dependency name="allowPartial" kind="boolean" required=true order=4
+@default_demo_schema_default_verification schema name="default.verification" closed=true
+@default_demo_schema_default_verification_name slot schema=$default_demo_schema_default_verification name="name" kind="string" required=true order=1
+@default_demo_schema_default_verification_status slot schema=$default_demo_schema_default_verification name="status" kind="string" required=true order=2
+@default_demo_schema_default_verification_calls slot schema=$default_demo_schema_default_verification name="calls" kind="number" required=true order=3
+@default_demo_schema_default_verification_expected slot schema=$default_demo_schema_default_verification name="expected" kind="string" required=true order=4
+@default_demo_schema_default_verification_detail slot schema=$default_demo_schema_default_verification name="detail" kind="string" required=true order=5
+@default_demo_schema_default_summary schema name="default.summary" closed=true
+@default_demo_schema_default_summary_tools slot schema=$default_demo_schema_default_summary name="tools" kind="number" required=true order=1
+@default_demo_schema_default_summary_passed slot schema=$default_demo_schema_default_summary name="passed" kind="number" required=true order=2
+@default_demo_schema_default_summary_failed slot schema=$default_demo_schema_default_summary name="failed" kind="number" required=true order=3
+@default_demo_schema_default_summary_calls slot schema=$default_demo_schema_default_summary name="calls" kind="number" required=true order=4
+@default_demo_schema_thinking_session schema name="thinking.session" closed=true
+@default_demo_schema_thinking_session_format slot schema=$default_demo_schema_thinking_session name="format" kind="number" required=true order=1
+@default_demo_schema_thinking_session_name slot schema=$default_demo_schema_thinking_session name="name" kind="string" required=true order=2
+@default_demo_schema_thinking_session_sequence slot schema=$default_demo_schema_thinking_session name="sequence" kind="number" required=true order=3
+@default_demo_schema_thinking_session_dialogue slot schema=$default_demo_schema_thinking_session name="dialogue" kind="string" required=true order=4
+@default_demo_schema_thinking_session_workspace slot schema=$default_demo_schema_thinking_session name="workspace" kind="string" required=true order=5
+@default_demo_schema_thinking_session_jobs slot schema=$default_demo_schema_thinking_session name="jobs" kind="ref" required=true order=6
+@default_demo_schema_thinking_session_lastJob slot schema=$default_demo_schema_thinking_session name="lastJob" kind="string" required=false order=7
+@default_demo_schema_thinking_slice schema name="thinking.slice" closed=true
+@default_demo_schema_thinking_slice_task slot schema=$default_demo_schema_thinking_slice name="task" kind="string" required=true order=1
+@default_demo_schema_thinking_slice_order slot schema=$default_demo_schema_thinking_slice name="order" kind="number" required=true order=2
+@default_demo_schema_thinking_slice_status slot schema=$default_demo_schema_thinking_slice name="status" kind="string" required=true order=3
+@default_demo_schema_thinking_slice_goalEstablished slot schema=$default_demo_schema_thinking_slice name="goalEstablished" kind="boolean" required=true order=4
+@default_demo_schema_thinking_slice_elapsedMs slot schema=$default_demo_schema_thinking_slice name="elapsedMs" kind="number" required=true order=5
+@default_demo_schema_thinking_slice_calls slot schema=$default_demo_schema_thinking_slice name="calls" kind="number" required=true order=6
+@default_demo_schema_thinking_slice_detail slot schema=$default_demo_schema_thinking_slice name="detail" kind="string" required=true order=7
+@default_demo_schema_default-demo_execution schema name="default-demo.execution" closed=true
+@default_demo_schema_default-demo_execution_name slot schema=$default_demo_schema_default-demo_execution name="name" kind="string" required=true order=1
+@default_demo_schema_default-demo_execution_engineStatus slot schema=$default_demo_schema_default-demo_execution name="engineStatus" kind="string" required=true order=2
+@default_demo_schema_default-demo_execution_resultStatus slot schema=$default_demo_schema_default-demo_execution name="resultStatus" kind="string" required=true order=3
+@default_demo_schema_default-demo_execution_complete slot schema=$default_demo_schema_default-demo_execution name="complete" kind="boolean" required=true order=4
+@default_demo_schema_default-demo_execution_passed slot schema=$default_demo_schema_default-demo_execution name="passed" kind="boolean" required=true order=5
+@default_demo_schema_default-demo_execution_epistemic slot schema=$default_demo_schema_default-demo_execution name="epistemic" kind="string" required=true order=6
+@default_demo_schema_default-demo_execution_calls slot schema=$default_demo_schema_default-demo_execution name="calls" kind="number" required=true order=7
+@default_demo_schema_default-demo_execution_elapsedMs slot schema=$default_demo_schema_default-demo_execution name="elapsedMs" kind="number" required=true order=8
+@default_demo_schema_default-demo_execution_summary slot schema=$default_demo_schema_default-demo_execution name="summary" kind="string" required=true order=9
+@default_demo_schema_default-demo_call schema name="default-demo.call" closed=true
+@default_demo_schema_default-demo_call_order slot schema=$default_demo_schema_default-demo_call name="order" kind="number" required=true order=1
+@default_demo_schema_default-demo_call_tool slot schema=$default_demo_schema_default-demo_call name="tool" kind="string" required=true order=2
+@default_demo_schema_default-demo_call_operation slot schema=$default_demo_schema_default-demo_call name="operation" kind="string" required=true order=3
+@default_demo_schema_default-demo_call_arguments slot schema=$default_demo_schema_default-demo_call name="arguments" kind="ref" required=true order=4
+@default_demo_schema_default-demo_invariant schema name="default-demo.invariant" closed=true
+@default_demo_schema_default-demo_invariant_name slot schema=$default_demo_schema_default-demo_invariant name="name" kind="string" required=true order=1
+@default_demo_schema_default-demo_invariant_passed slot schema=$default_demo_schema_default-demo_invariant name="passed" kind="boolean" required=true order=2
+@default_demo_schema_default-demo_invariant_detail slot schema=$default_demo_schema_default-demo_invariant name="detail" kind="string" required=true order=3

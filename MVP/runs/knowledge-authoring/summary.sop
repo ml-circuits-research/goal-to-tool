@@ -1,0 +1,11 @@
+@case_1 knowledge-demo.case name="01-known-condition" expected="solved" status="solved" calls=1 retrieved=1 answer="The condition is service-needed."
+@case_2 knowledge-demo.case name="02-derived-eligibility" expected="solved" status="solved" calls=1 retrieved=2 answer="pump-17 needs service. A procedure exists for P-100."
+@case_3 knowledge-demo.case name="03-composed-quote" expected="solved" status="solved" calls=3 retrieved=3 answer="The service estimate for pump-17 is 12000 euro-cents. The estimate is within the declared budget." cents=12000 withinBudget=true
+@case_4 knowledge-demo.case name="04-over-budget" expected="solved" status="solved" calls=3 retrieved=3 answer="The service estimate for pump-18 is 12000 euro-cents. The estimate exceeds the declared budget." cents=12000 withinBudget=false
+@case_5 knowledge-demo.case name="05-not-service-needed" expected="blocked" status="blocked" calls=0 retrieved=2
+@case_6 knowledge-demo.case name="06-missing-procedure" expected="blocked" status="blocked" calls=0 retrieved=1
+@case_7 knowledge-demo.case name="07-new-entity" expected="solved" status="solved" calls=3 retrieved=3 answer="The service estimate for pump-21 is 6000 euro-cents. The estimate is within the declared budget." cents=6000 withinBudget=true
+@invariant_1 knowledge-demo.invariant name="idempotent-import" passed=true detail="The repeated package changes no facts and does not advance the generation."
+@invariant_2 knowledge-demo.invariant name="reject-stale" passed=true detail="Rejected atomically; stored fact, provenance and generation are unchanged."
+@invariant_3 knowledge-demo.invariant name="reject-cross-source" passed=true detail="Rejected atomically; stored fact, provenance and generation are unchanged."
+@invariant_4 knowledge-demo.invariant name="new-entity-same-catalogue" passed=true detail="Only equipment and budget facts are added; rules, intents, tool contracts and handlers remain identical."

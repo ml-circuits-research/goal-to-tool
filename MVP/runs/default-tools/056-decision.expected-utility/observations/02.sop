@@ -1,0 +1,46 @@
+@observation kb.observation operation="default_056_decision_expected_utility_operation_2" tool="decision.expected-utility" outcome="ok"
+@fact_1 kb.fact concept="cognition-result" polarity="positive" tool="decision.expected-utility" input=$native_value_1 status="ok" complete=true usable=true epistemic="candidate" value=$native_value_30 evidence=$native_value_44 summary="The highest expected utility is achieved by umbrella under the supplied model."
+@native_value_1 semantic-goal.info concept="value-record" quantity=3 theme=$native_value_2 theme=$native_value_8 theme=$native_value_14
+@native_value_2 semantic-goal.info concept="value-field" property="prior" theme=$native_value_3
+@native_value_3 semantic-goal.info concept="value-record" quantity=2 theme=$native_value_4 theme=$native_value_6
+@native_value_4 semantic-goal.info concept="value-field" property="rain" theme=$native_value_5
+@native_value_5 semantic-goal.info concept="number" property="0.3"
+@native_value_6 semantic-goal.info concept="value-field" property="sprinkler" theme=$native_value_7
+@native_value_7 semantic-goal.info concept="number" property="0.7"
+@native_value_8 semantic-goal.info concept="value-field" property="likelihood" theme=$native_value_9
+@native_value_9 semantic-goal.info concept="value-record" quantity=2 theme=$native_value_10 theme=$native_value_12
+@native_value_10 semantic-goal.info concept="value-field" property="rain" theme=$native_value_11
+@native_value_11 semantic-goal.info concept="number" property="0.9"
+@native_value_12 semantic-goal.info concept="value-field" property="sprinkler" theme=$native_value_13
+@native_value_13 semantic-goal.info concept="number" property="0.2"
+@native_value_14 semantic-goal.info concept="value-field" property="actions" theme=$native_value_15
+@native_value_15 semantic-goal.info concept="value-list" quantity=2 theme=$native_value_16 theme=$native_value_23
+@native_value_16 semantic-goal.info concept="value-item" quantity=1 theme=$native_value_17
+@native_value_17 semantic-goal.info concept="value-record" quantity=2 theme=$native_value_18 theme=$native_value_19
+@native_value_18 semantic-goal.info concept="value-field" property="name" theme="umbrella"
+@native_value_19 semantic-goal.info concept="value-field" property="utilities" theme=$native_value_20
+@native_value_20 semantic-goal.info concept="value-record" quantity=2 theme=$native_value_21 theme=$native_value_22
+@native_value_21 semantic-goal.info concept="value-field" property="rain" theme=8
+@native_value_22 semantic-goal.info concept="value-field" property="sprinkler" theme=1
+@native_value_23 semantic-goal.info concept="value-item" quantity=2 theme=$native_value_24
+@native_value_24 semantic-goal.info concept="value-record" quantity=2 theme=$native_value_25 theme=$native_value_26
+@native_value_25 semantic-goal.info concept="value-field" property="name" theme="none"
+@native_value_26 semantic-goal.info concept="value-field" property="utilities" theme=$native_value_27
+@native_value_27 semantic-goal.info concept="value-record" quantity=2 theme=$native_value_28 theme=$native_value_29
+@native_value_28 semantic-goal.info concept="value-field" property="rain" theme=-10
+@native_value_29 semantic-goal.info concept="value-field" property="sprinkler" theme=5
+@native_value_30 semantic-goal.info concept="value-record" quantity=2 theme=$native_value_31 theme=$native_value_43
+@native_value_31 semantic-goal.info concept="value-field" property="ranked" theme=$native_value_32
+@native_value_32 semantic-goal.info concept="value-list" quantity=2 theme=$native_value_33 theme=$native_value_38
+@native_value_33 semantic-goal.info concept="value-item" quantity=1 theme=$native_value_34
+@native_value_34 semantic-goal.info concept="value-record" quantity=2 theme=$native_value_35 theme=$native_value_36
+@native_value_35 semantic-goal.info concept="value-field" property="action" theme="umbrella"
+@native_value_36 semantic-goal.info concept="value-field" property="expectedUtility" theme=$native_value_37
+@native_value_37 semantic-goal.info concept="number" property="5.609756097560976"
+@native_value_38 semantic-goal.info concept="value-item" quantity=2 theme=$native_value_39
+@native_value_39 semantic-goal.info concept="value-record" quantity=2 theme=$native_value_40 theme=$native_value_41
+@native_value_40 semantic-goal.info concept="value-field" property="action" theme="none"
+@native_value_41 semantic-goal.info concept="value-field" property="expectedUtility" theme=$native_value_42
+@native_value_42 semantic-goal.info concept="number" property="-4.878048780487806"
+@native_value_43 semantic-goal.info concept="value-field" property="best" theme="umbrella"
+@native_value_44 semantic-goal.info concept="value-list" quantity=0

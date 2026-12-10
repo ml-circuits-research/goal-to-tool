@@ -1,0 +1,2 @@
+@observation kb.observation operation="knowledge_03-composed-quote_operation_2" tool="budget.compare" outcome="ok"
+@fact_1 kb.fact concept="service-decision" equipmentId="pump-17" withinBudget=true polarity="positive"

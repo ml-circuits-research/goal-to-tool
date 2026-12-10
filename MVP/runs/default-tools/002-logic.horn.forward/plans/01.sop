@@ -1,0 +1,57 @@
+@plan_0 agent.plan execution="default_002_logic_horn_forward" revision=0 beliefRevision=1 complete=true cost=2 reason="achieve_task"
+@p0_call_1 agent.call plan=$plan_0 tool="logic.horn.normalize" contract="tool_logic_horn_normalize" ready=true selected=true operation="default_002_logic_horn_forward_operation_1"
+@p0_call_1_arg_input agent.argument call=$p0_call_1 name="input" value=$p0_value_1
+@p0_call_1_output_epistemic agent.output call=$p0_call_1 name="epistemic" datatype="EpistemicStatus"
+@p0_call_1_output_value agent.output call=$p0_call_1 name="value" datatype="Record"
+@p0_call_1_output_evidence agent.output call=$p0_call_1 name="evidence" datatype="Records"
+@p0_call_1_output_summary agent.output call=$p0_call_1 name="summary" datatype="string"
+@p0_call_2 agent.call plan=$plan_0 tool="logic.horn.forward" contract="tool_logic_horn_forward" ready=false selected=false
+@p0_call_2_arg_input agent.argument call=$p0_call_2 name="input" value=$p0_value_22
+@p0_call_2_arg_evidence_normalized agent.argument call=$p0_call_2 name="evidence_normalized" value=$p0_call_1_output_value
+@p0_call_2_output_epistemic agent.output call=$p0_call_2 name="epistemic" datatype="EpistemicStatus"
+@p0_call_2_output_value agent.output call=$p0_call_2 name="value" datatype="Record"
+@p0_call_2_output_evidence agent.output call=$p0_call_2 name="evidence" datatype="Records"
+@p0_call_2_output_summary agent.output call=$p0_call_2 name="summary" datatype="string"
+@p0_call_2_depends_0 agent.dependency before=$p0_call_1 after=$p0_call_2
+@p0_value_1 semantic-goal.info concept="value-record" quantity=3 theme=$p0_value_2 theme=$p0_value_5 theme=$p0_value_21
+@p0_value_2 semantic-goal.info concept="value-field" property="facts" theme=$p0_value_3
+@p0_value_3 semantic-goal.info concept="value-list" quantity=1 theme=$p0_value_4
+@p0_value_4 semantic-goal.info concept="value-item" quantity=1 theme="sensor"
+@p0_value_5 semantic-goal.info concept="value-field" property="rules" theme=$p0_value_6
+@p0_value_6 semantic-goal.info concept="value-list" quantity=2 theme=$p0_value_7 theme=$p0_value_14
+@p0_value_7 semantic-goal.info concept="value-item" quantity=1 theme=$p0_value_8
+@p0_value_8 semantic-goal.info concept="value-record" quantity=3 theme=$p0_value_9 theme=$p0_value_10 theme=$p0_value_13
+@p0_value_9 semantic-goal.info concept="value-field" property="id" theme="r1"
+@p0_value_10 semantic-goal.info concept="value-field" property="when" theme=$p0_value_11
+@p0_value_11 semantic-goal.info concept="value-list" quantity=1 theme=$p0_value_12
+@p0_value_12 semantic-goal.info concept="value-item" quantity=1 theme="sensor"
+@p0_value_13 semantic-goal.info concept="value-field" property="then" theme="warm"
+@p0_value_14 semantic-goal.info concept="value-item" quantity=2 theme=$p0_value_15
+@p0_value_15 semantic-goal.info concept="value-record" quantity=3 theme=$p0_value_16 theme=$p0_value_17 theme=$p0_value_20
+@p0_value_16 semantic-goal.info concept="value-field" property="id" theme="r2"
+@p0_value_17 semantic-goal.info concept="value-field" property="when" theme=$p0_value_18
+@p0_value_18 semantic-goal.info concept="value-list" quantity=1 theme=$p0_value_19
+@p0_value_19 semantic-goal.info concept="value-item" quantity=1 theme="warm"
+@p0_value_20 semantic-goal.info concept="value-field" property="then" theme="alert"
+@p0_value_21 semantic-goal.info concept="value-field" property="query" theme="alert"
+@p0_value_22 semantic-goal.info concept="value-record" quantity=3 theme=$p0_value_23 theme=$p0_value_26 theme=$p0_value_42
+@p0_value_23 semantic-goal.info concept="value-field" property="facts" theme=$p0_value_24
+@p0_value_24 semantic-goal.info concept="value-list" quantity=1 theme=$p0_value_25
+@p0_value_25 semantic-goal.info concept="value-item" quantity=1 theme="sensor"
+@p0_value_26 semantic-goal.info concept="value-field" property="rules" theme=$p0_value_27
+@p0_value_27 semantic-goal.info concept="value-list" quantity=2 theme=$p0_value_28 theme=$p0_value_35
+@p0_value_28 semantic-goal.info concept="value-item" quantity=1 theme=$p0_value_29
+@p0_value_29 semantic-goal.info concept="value-record" quantity=3 theme=$p0_value_30 theme=$p0_value_31 theme=$p0_value_34
+@p0_value_30 semantic-goal.info concept="value-field" property="id" theme="r1"
+@p0_value_31 semantic-goal.info concept="value-field" property="when" theme=$p0_value_32
+@p0_value_32 semantic-goal.info concept="value-list" quantity=1 theme=$p0_value_33
+@p0_value_33 semantic-goal.info concept="value-item" quantity=1 theme="sensor"
+@p0_value_34 semantic-goal.info concept="value-field" property="then" theme="warm"
+@p0_value_35 semantic-goal.info concept="value-item" quantity=2 theme=$p0_value_36
+@p0_value_36 semantic-goal.info concept="value-record" quantity=3 theme=$p0_value_37 theme=$p0_value_38 theme=$p0_value_41
+@p0_value_37 semantic-goal.info concept="value-field" property="id" theme="r2"
+@p0_value_38 semantic-goal.info concept="value-field" property="when" theme=$p0_value_39
+@p0_value_39 semantic-goal.info concept="value-list" quantity=1 theme=$p0_value_40
+@p0_value_40 semantic-goal.info concept="value-item" quantity=1 theme="warm"
+@p0_value_41 semantic-goal.info concept="value-field" property="then" theme="alert"
+@p0_value_42 semantic-goal.info concept="value-field" property="query" theme="alert"

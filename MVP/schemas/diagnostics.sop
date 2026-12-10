@@ -1,0 +1,37 @@
+# compilation-diagnostics profile v8
+@diagnostics_schema_diagnostic_summary schema name="diagnostic.summary" closed=true
+@diagnostics_schema_diagnostic_summary_status slot schema=$diagnostics_schema_diagnostic_summary name="status" kind="string" required=true order=1
+@diagnostics_schema_diagnostic_summary_complete slot schema=$diagnostics_schema_diagnostic_summary name="complete" kind="boolean" required=true order=2
+@diagnostics_schema_diagnostic_summary_attempted slot schema=$diagnostics_schema_diagnostic_summary name="attempted" kind="number" required=true order=3
+@diagnostics_schema_diagnostic_summary_achieved slot schema=$diagnostics_schema_diagnostic_summary name="achieved" kind="number" required=true order=4
+@diagnostics_schema_diagnostic_summary_scope slot schema=$diagnostics_schema_diagnostic_summary name="scope" kind="string" required=true order=5
+@diagnostics_schema_diagnostic_summary_detail slot schema=$diagnostics_schema_diagnostic_summary name="detail" kind="string" required=true order=6
+@diagnostics_schema_diagnostic_issue schema name="diagnostic.issue" closed=true
+@diagnostics_schema_diagnostic_issue_kind slot schema=$diagnostics_schema_diagnostic_issue name="kind" kind="string" required=true order=1
+@diagnostics_schema_diagnostic_issue_stage slot schema=$diagnostics_schema_diagnostic_issue name="stage" kind="string" required=true order=2
+@diagnostics_schema_diagnostic_issue_message slot schema=$diagnostics_schema_diagnostic_issue name="message" kind="string" required=true order=3
+@diagnostics_schema_diagnostic_issue_wire slot schema=$diagnostics_schema_diagnostic_issue name="wire" kind="string" required=false order=4
+@diagnostics_schema_diagnostic_issue_concept slot schema=$diagnostics_schema_diagnostic_issue name="concept" kind="string" required=false order=5
+@diagnostics_schema_diagnostic_issue_role slot schema=$diagnostics_schema_diagnostic_issue name="role" kind="string" required=false order=6
+@diagnostics_schema_diagnostic_issue_provider slot schema=$diagnostics_schema_diagnostic_issue name="provider" kind="string" required=false order=7
+@diagnostics_schema_diagnostic_issue_parameter slot schema=$diagnostics_schema_diagnostic_issue name="parameter" kind="string" required=false order=8
+@diagnostics_schema_diagnostic_issue_pattern slot schema=$diagnostics_schema_diagnostic_issue name="pattern" kind="ref" required=false order=9
+@diagnostics_schema_diagnostic_achievement schema name="diagnostic.achievement" closed=true
+@diagnostics_schema_diagnostic_achievement_source slot schema=$diagnostics_schema_diagnostic_achievement name="source" kind="string" required=true order=1
+@diagnostics_schema_diagnostic_achievement_state slot schema=$diagnostics_schema_diagnostic_achievement name="state" kind="string" required=true order=2
+@diagnostics_schema_diagnostic_achievement_kind slot schema=$diagnostics_schema_diagnostic_achievement name="kind" kind="string" required=true order=3
+@diagnostics_schema_diagnostic_achievement_concept slot schema=$diagnostics_schema_diagnostic_achievement name="concept" kind="string" required=true order=4
+@diagnostics_schema_diagnostic_achievement_pattern slot schema=$diagnostics_schema_diagnostic_achievement name="pattern" kind="ref" required=false order=5
+@diagnostics_schema_diagnostic_pattern schema name="diagnostic.pattern" closed=false
+@diagnostics_schema_diagnostic_pattern_concept slot schema=$diagnostics_schema_diagnostic_pattern name="concept" kind="term" required=true order=1
+@diagnostics_schema_diagnostic_pattern_polarity slot schema=$diagnostics_schema_diagnostic_pattern name="polarity" kind="term" required=false order=2
+@diagnostics_schema_diagnostic_option schema name="diagnostic.option" closed=true
+@diagnostics_schema_diagnostic_option_issue slot schema=$diagnostics_schema_diagnostic_option name="issue" kind="ref" required=true order=1
+@diagnostics_schema_diagnostic_option_order slot schema=$diagnostics_schema_diagnostic_option name="order" kind="number" required=true order=2
+@diagnostics_schema_diagnostic_option_value slot schema=$diagnostics_schema_diagnostic_option name="value" kind="term" required=true order=3
+@diagnostics_schema_diagnostic_policy schema name="diagnostic.policy" closed=true
+@diagnostics_schema_diagnostic_policy_issue slot schema=$diagnostics_schema_diagnostic_policy name="issue" kind="ref" required=true order=1
+@diagnostics_schema_diagnostic_policy_name slot schema=$diagnostics_schema_diagnostic_policy name="name" kind="string" required=true order=2
+@diagnostics_schema_diagnostic_cnl schema name="diagnostic.cnl" closed=true
+@diagnostics_schema_diagnostic_cnl_language slot schema=$diagnostics_schema_diagnostic_cnl name="language" kind="string" required=true order=1
+@diagnostics_schema_diagnostic_cnl_text slot schema=$diagnostics_schema_diagnostic_cnl name="text" kind="string" required=true order=2

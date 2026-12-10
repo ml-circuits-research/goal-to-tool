@@ -1,10 +1,10 @@
-@environment store.environment node="v24.22.3" platform="linux" arch="x64" facts=50000
-@benchmark_1 store.benchmark name="memory-import" facts=50000 milliseconds=992.027
-@benchmark_2 store.benchmark name="memory-key-query" facts=50000 milliseconds=0.301 returned=1 examined=1
-@benchmark_3 store.benchmark name="memory-role-query" facts=50000 milliseconds=0.046 returned=1 examined=1
-@benchmark_4 store.benchmark name="inference-initial" facts=50000 milliseconds=126.798 matches=50000
-@benchmark_5 store.benchmark name="inference-incremental-add" facts=50000 milliseconds=0.895 matches=2 returned=2
-@benchmark_6 store.benchmark name="inference-full-recompute" facts=50000 milliseconds=547.139 matches=50002 returned=2 equal=true
-@benchmark_7 store.benchmark name="sqlite-import" facts=50000 milliseconds=1895.699
-@benchmark_8 store.benchmark name="sqlite-indexed-query" facts=50000 milliseconds=12.776 returned=1 examined=1
-@benchmark_9 store.benchmark name="sqlite-reopen-and-query" facts=50000 milliseconds=6.914 returned=1 examined=1 bytes=40022016
+@environment store.environment node="v22.16.0" platform="linux" arch="x64" facts=50000
+@benchmark_1 store.benchmark name="memory-import" facts=50000 milliseconds=1987.688
+@benchmark_2 store.benchmark name="memory-key-query" facts=50000 milliseconds=0.331 returned=1 examined=1
+@benchmark_3 store.benchmark name="memory-role-query" facts=50000 milliseconds=0.029 returned=1 examined=1
+@benchmark_4 store.benchmark name="inference-initial" facts=50000 milliseconds=103.738 matches=50000
+@benchmark_5 store.benchmark name="inference-incremental-add" facts=50000 milliseconds=1.851 matches=2 returned=2
+@benchmark_6 store.benchmark name="inference-full-recompute" facts=50000 milliseconds=564.57 matches=50002 returned=2 equal=true
+@benchmark_7 store.benchmark name="sqlite-import" facts=50000 milliseconds=2307.191
+@benchmark_8 store.benchmark name="sqlite-indexed-query" facts=50000 milliseconds=3.045 returned=1 examined=1
+@benchmark_9 store.benchmark name="sqlite-reopen-and-query" facts=50000 milliseconds=1.549 returned=1 examined=1 bytes=28012544

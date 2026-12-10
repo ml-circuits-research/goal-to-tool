@@ -1,0 +1,14 @@
+@report knowledge.report command="import" status="ok" name="maintenance-knowledge" version="1" facts=8 datasets=3 warnings=0 policy="reject-conflict" snapshot="86994f4d-e936-4b2f-8c78-ec9d446f3306:1" previousSnapshot="86994f4d-e936-4b2f-8c78-ec9d446f3306:0" generation=1 imported=8 digest="0c3d487c1c051c20d4d596dc3319c0d3c1e3d46f06deadcd6fd91ef732dc0125"
+@count_1 knowledge.count report=$report kind="insert" count=8
+@count_2 knowledge.count report=$report kind="update" count=0
+@count_3 knowledge.count report=$report kind="refresh" count=0
+@count_4 knowledge.count report=$report kind="unchanged" count=0
+@count_5 knowledge.count report=$report kind="reject" count=0
+@decision_6 knowledge.decision report=$report index=0 identity="[\"equipment\",\"pump-17\"]" kind="insert" reason="new_identity"
+@decision_7 knowledge.decision report=$report index=1 identity="[\"equipment\",\"pump-18\"]" kind="insert" reason="new_identity"
+@decision_8 knowledge.decision report=$report index=2 identity="[\"equipment\",\"pump-19\"]" kind="insert" reason="new_identity"
+@decision_9 knowledge.decision report=$report index=3 identity="[\"equipment\",\"pump-20\"]" kind="insert" reason="new_identity"
+@decision_10 knowledge.decision report=$report index=4 identity="[\"procedure\",\"P-100\"]" kind="insert" reason="new_identity"
+@decision_11 knowledge.decision report=$report index=5 identity="[\"procedure\",\"P-200\"]" kind="insert" reason="new_identity"
+@decision_12 knowledge.decision report=$report index=6 identity="[\"service-budget\",\"pump-17\"]" kind="insert" reason="new_identity"
+@decision_13 knowledge.decision report=$report index=7 identity="[\"service-budget\",\"pump-18\"]" kind="insert" reason="new_identity"

@@ -1,0 +1,8 @@
+@report knowledge.report command="import" status="ok" name="maintenance-new-entity" version="1" facts=2 datasets=2 warnings=0 policy="reject-conflict" snapshot="86994f4d-e936-4b2f-8c78-ec9d446f3306:2" previousSnapshot="86994f4d-e936-4b2f-8c78-ec9d446f3306:1" generation=2 imported=2 digest="957534efcee7bb5ba1d29f66ea63a48b81849869094b16a93cee914888febe57"
+@count_1 knowledge.count report=$report kind="insert" count=2
+@count_2 knowledge.count report=$report kind="update" count=0
+@count_3 knowledge.count report=$report kind="refresh" count=0
+@count_4 knowledge.count report=$report kind="unchanged" count=0
+@count_5 knowledge.count report=$report kind="reject" count=0
+@decision_6 knowledge.decision report=$report index=0 identity="[\"equipment\",\"pump-21\"]" kind="insert" reason="new_identity"
+@decision_7 knowledge.decision report=$report index=1 identity="[\"service-budget\",\"pump-21\"]" kind="insert" reason="new_identity"

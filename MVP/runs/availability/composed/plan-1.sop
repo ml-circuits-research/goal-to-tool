@@ -1,0 +1,70 @@
+@plan_4 agent.plan execution="availability-composed" revision=4 beliefRevision=1 complete=true cost=3 reason="achieve_task"
+@p4_call_1 agent.call plan=$plan_4 tool="availability.merge" contract="merge" ready=true selected=true operation="availability-composed_operation_1"
+@p4_call_1_arg_inputWindows agent.argument call=$p4_call_1 name="inputWindows" value=$p4_value_1
+@p4_call_1_output_windows agent.output call=$p4_call_1 name="windows" datatype="DayWindows"
+@p4_call_1_output_minutesTotal agent.output call=$p4_call_1 name="minutesTotal" datatype="DayMinute"
+@p4_call_2 agent.call plan=$plan_4 tool="availability.choose" contract="choose" ready=false selected=false
+@p4_call_2_arg_inputWindows agent.argument call=$p4_call_2 name="inputWindows" value=$p4_value_18
+@p4_call_2_arg_windows agent.argument call=$p4_call_2 name="windows" value=$p4_call_1_output_windows
+@p4_call_2_arg_duration agent.argument call=$p4_call_2 name="duration" value=90
+@p4_call_2_output_begin agent.output call=$p4_call_2 name="begin" datatype="DayMinute"
+@p4_call_2_output_finish agent.output call=$p4_call_2 name="finish" datatype="DayMinute"
+@p4_call_2_depends_0 agent.dependency before=$p4_call_1 after=$p4_call_2
+@p4_call_3 agent.call plan=$plan_4 tool="availability.render" contract="render" ready=false selected=false
+@p4_call_3_arg_inputWindows agent.argument call=$p4_call_3 name="inputWindows" value=$p4_value_35
+@p4_call_3_arg_duration agent.argument call=$p4_call_3 name="duration" value=90
+@p4_call_3_arg_begin agent.argument call=$p4_call_3 name="begin" value=$p4_call_2_output_begin
+@p4_call_3_arg_finish agent.argument call=$p4_call_3 name="finish" value=$p4_call_2_output_finish
+@p4_call_3_output_text agent.output call=$p4_call_3 name="text" datatype="string"
+@p4_call_3_depends_0 agent.dependency before=$p4_call_2 after=$p4_call_3
+@p4_value_1 semantic-goal.info concept="value-list" quantity=4 theme=$p4_value_2 theme=$p4_value_6 theme=$p4_value_10 theme=$p4_value_14
+@p4_value_2 semantic-goal.info concept="value-item" quantity=1 theme=$p4_value_3
+@p4_value_3 semantic-goal.info concept="value-record" quantity=2 theme=$p4_value_4 theme=$p4_value_5
+@p4_value_4 semantic-goal.info concept="value-field" property="begin" theme=600
+@p4_value_5 semantic-goal.info concept="value-field" property="finish" theme=645
+@p4_value_6 semantic-goal.info concept="value-item" quantity=2 theme=$p4_value_7
+@p4_value_7 semantic-goal.info concept="value-record" quantity=2 theme=$p4_value_8 theme=$p4_value_9
+@p4_value_8 semantic-goal.info concept="value-field" property="begin" theme=540
+@p4_value_9 semantic-goal.info concept="value-field" property="finish" theme=580
+@p4_value_10 semantic-goal.info concept="value-item" quantity=3 theme=$p4_value_11
+@p4_value_11 semantic-goal.info concept="value-record" quantity=2 theme=$p4_value_12 theme=$p4_value_13
+@p4_value_12 semantic-goal.info concept="value-field" property="begin" theme=570
+@p4_value_13 semantic-goal.info concept="value-field" property="finish" theme=610
+@p4_value_14 semantic-goal.info concept="value-item" quantity=4 theme=$p4_value_15
+@p4_value_15 semantic-goal.info concept="value-record" quantity=2 theme=$p4_value_16 theme=$p4_value_17
+@p4_value_16 semantic-goal.info concept="value-field" property="begin" theme=780
+@p4_value_17 semantic-goal.info concept="value-field" property="finish" theme=840
+@p4_value_18 semantic-goal.info concept="value-list" quantity=4 theme=$p4_value_19 theme=$p4_value_23 theme=$p4_value_27 theme=$p4_value_31
+@p4_value_19 semantic-goal.info concept="value-item" quantity=1 theme=$p4_value_20
+@p4_value_20 semantic-goal.info concept="value-record" quantity=2 theme=$p4_value_21 theme=$p4_value_22
+@p4_value_21 semantic-goal.info concept="value-field" property="begin" theme=600
+@p4_value_22 semantic-goal.info concept="value-field" property="finish" theme=645
+@p4_value_23 semantic-goal.info concept="value-item" quantity=2 theme=$p4_value_24
+@p4_value_24 semantic-goal.info concept="value-record" quantity=2 theme=$p4_value_25 theme=$p4_value_26
+@p4_value_25 semantic-goal.info concept="value-field" property="begin" theme=540
+@p4_value_26 semantic-goal.info concept="value-field" property="finish" theme=580
+@p4_value_27 semantic-goal.info concept="value-item" quantity=3 theme=$p4_value_28
+@p4_value_28 semantic-goal.info concept="value-record" quantity=2 theme=$p4_value_29 theme=$p4_value_30
+@p4_value_29 semantic-goal.info concept="value-field" property="begin" theme=570
+@p4_value_30 semantic-goal.info concept="value-field" property="finish" theme=610
+@p4_value_31 semantic-goal.info concept="value-item" quantity=4 theme=$p4_value_32
+@p4_value_32 semantic-goal.info concept="value-record" quantity=2 theme=$p4_value_33 theme=$p4_value_34
+@p4_value_33 semantic-goal.info concept="value-field" property="begin" theme=780
+@p4_value_34 semantic-goal.info concept="value-field" property="finish" theme=840
+@p4_value_35 semantic-goal.info concept="value-list" quantity=4 theme=$p4_value_36 theme=$p4_value_40 theme=$p4_value_44 theme=$p4_value_48
+@p4_value_36 semantic-goal.info concept="value-item" quantity=1 theme=$p4_value_37
+@p4_value_37 semantic-goal.info concept="value-record" quantity=2 theme=$p4_value_38 theme=$p4_value_39
+@p4_value_38 semantic-goal.info concept="value-field" property="begin" theme=600
+@p4_value_39 semantic-goal.info concept="value-field" property="finish" theme=645
+@p4_value_40 semantic-goal.info concept="value-item" quantity=2 theme=$p4_value_41
+@p4_value_41 semantic-goal.info concept="value-record" quantity=2 theme=$p4_value_42 theme=$p4_value_43
+@p4_value_42 semantic-goal.info concept="value-field" property="begin" theme=540
+@p4_value_43 semantic-goal.info concept="value-field" property="finish" theme=580
+@p4_value_44 semantic-goal.info concept="value-item" quantity=3 theme=$p4_value_45
+@p4_value_45 semantic-goal.info concept="value-record" quantity=2 theme=$p4_value_46 theme=$p4_value_47
+@p4_value_46 semantic-goal.info concept="value-field" property="begin" theme=570
+@p4_value_47 semantic-goal.info concept="value-field" property="finish" theme=610
+@p4_value_48 semantic-goal.info concept="value-item" quantity=4 theme=$p4_value_49
+@p4_value_49 semantic-goal.info concept="value-record" quantity=2 theme=$p4_value_50 theme=$p4_value_51
+@p4_value_50 semantic-goal.info concept="value-field" property="begin" theme=780
+@p4_value_51 semantic-goal.info concept="value-field" property="finish" theme=840

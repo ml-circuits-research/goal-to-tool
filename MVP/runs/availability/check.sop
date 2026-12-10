@@ -1,0 +1,4 @@
+@report knowledge.report command="check" status="ok" name="abstract-day-availability" version="1" facts=2 datasets=1 warnings=1 policy="reject-conflict" snapshot="7e3ef748-e8f5-48cb-84d3-70c9d4cfcd8b:1" digest="25f407dacea02b33fbb06cfb6633f406ef94c571e17e2a3d2498bace633dbdd5"
+@notice_1 knowledge.notice report=$report code="unknown_observation_time" message="2 assertions have unknown observation time; recent-data requests may reject them."
+@check_2 knowledge.check-result report=$report name="imported-meeting-input" status="passed" min=1 max=1 count=1 complete=true examined=1 pages=1 snapshot="7e3ef748-e8f5-48cb-84d3-70c9d4cfcd8b:1" detail="Bounds hold in the complete queried scope"
+@check_3 knowledge.check-result report=$report name="imported-unseen-input" status="passed" min=1 max=1 count=1 complete=true examined=1 pages=1 snapshot="7e3ef748-e8f5-48cb-84d3-70c9d4cfcd8b:1" detail="Bounds hold in the complete queried scope"

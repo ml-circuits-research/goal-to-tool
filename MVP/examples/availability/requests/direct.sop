@@ -1,0 +1,18 @@
+@answer semantic-goal.task concept="answer-earliest-slot" quantity=90 agent=assistant theme=$windows_1
+@windows_1 semantic-goal.info concept="value-list" quantity=4 theme=$windows_2 theme=$windows_6 theme=$windows_10 theme=$windows_14
+@windows_2 semantic-goal.info concept="value-item" quantity=1 theme=$windows_3
+@windows_3 semantic-goal.info concept="value-record" quantity=2 theme=$windows_4 theme=$windows_5
+@windows_4 semantic-goal.info concept="value-field" property="begin" theme=600
+@windows_5 semantic-goal.info concept="value-field" property="finish" theme=645
+@windows_6 semantic-goal.info concept="value-item" quantity=2 theme=$windows_7
+@windows_7 semantic-goal.info concept="value-record" quantity=2 theme=$windows_8 theme=$windows_9
+@windows_8 semantic-goal.info concept="value-field" property="begin" theme=540
+@windows_9 semantic-goal.info concept="value-field" property="finish" theme=580
+@windows_10 semantic-goal.info concept="value-item" quantity=3 theme=$windows_11
+@windows_11 semantic-goal.info concept="value-record" quantity=2 theme=$windows_12 theme=$windows_13
+@windows_12 semantic-goal.info concept="value-field" property="begin" theme=570
+@windows_13 semantic-goal.info concept="value-field" property="finish" theme=610
+@windows_14 semantic-goal.info concept="value-item" quantity=4 theme=$windows_15
+@windows_15 semantic-goal.info concept="value-record" quantity=2 theme=$windows_16 theme=$windows_17
+@windows_16 semantic-goal.info concept="value-field" property="begin" theme=780
+@windows_17 semantic-goal.info concept="value-field" property="finish" theme=840

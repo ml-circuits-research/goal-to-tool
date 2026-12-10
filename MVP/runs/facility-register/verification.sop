@@ -1,0 +1,8 @@
+@report knowledge.report command="focused-tests" status="ok" detail="Executed on Node v24.22.3 Linux x64: TMPDIR=/workspace/scratch/c08d14f46367/v5-skill-trial/tmp node --test tests/facility-register.test.mjs tests/v5-knowledge-demo.test.mjs tests/v5-knowledge.test.mjs tests/v5-store.test.mjs. Exit 0; 1760.294642 ms."
+@count_1 knowledge.count report=$report kind="tests" count=25
+@count_2 knowledge.count report=$report kind="passed" count=25
+@count_3 knowledge.count report=$report kind="failed" count=0
+@count_4 knowledge.count report=$report kind="skipped" count=0
+
+@initial_gate knowledge.report command="verify-package-initial" status="failed" error="ENOENT" detail="Initial execution of node scripts/verify-package.mjs exited 1 on the missing baseline docs/knowledge/semantics.md. Baseline documentation was subsequently completed by the parent task; this source integration did not modify it."
+@package_gate knowledge.report command="verify-package" status="ok" detail="Reexecuted node scripts/verify-package.mjs after baseline documentation became available; exit 0. Verified 14 generated schema profiles, 41 controls, 835 SOP files, 51 progress circuits, 32 documents and 595 local links. Upstream semantic-goal schema hash unchanged; no public JSON or documentation outside docs."

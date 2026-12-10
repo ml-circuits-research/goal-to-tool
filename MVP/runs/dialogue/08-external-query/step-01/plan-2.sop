@@ -1,0 +1,10 @@
+@plan_1 agent.plan execution="demo_external_query_turn_1_attempt_1" revision=1 beliefRevision=1 complete=true cost=2 reason="achieve_task"
+@p1_call_1 agent.call plan=$plan_1 tool="words.count" contract="count" ready=true selected=true operation="demo_external_query_turn_1_attempt_1_operation_2"
+@p1_call_1_arg_path agent.argument call=$p1_call_1 name="path" value="archive.txt"
+@p1_call_1_arg_content agent.argument call=$p1_call_1 name="content" value="the external source contains five words"
+@p1_call_1_output_total agent.output call=$p1_call_1 name="total" datatype="integer"
+@p1_call_2 agent.call plan=$plan_1 tool="answer.count" contract="render" ready=false selected=false
+@p1_call_2_arg_path agent.argument call=$p1_call_2 name="path" value="archive.txt"
+@p1_call_2_arg_total agent.argument call=$p1_call_2 name="total" value=$p1_call_1_output_total
+@p1_call_2_output_text agent.output call=$p1_call_2 name="text" datatype="string"
+@p1_call_2_depends_0 agent.dependency before=$p1_call_1 after=$p1_call_2

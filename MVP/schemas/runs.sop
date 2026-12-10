@@ -1,4 +1,4 @@
-# run-report profile 3.0.0
+# run-report profile v8
 @runs_schema_simulation_result schema name="simulation.result" closed=true
 @runs_schema_simulation_result_folder slot schema=$runs_schema_simulation_result name="folder" kind="string" required=true order=1
 @runs_schema_simulation_result_title slot schema=$runs_schema_simulation_result name="title" kind="string" required=true order=2

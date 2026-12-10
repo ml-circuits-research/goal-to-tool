@@ -1,0 +1,58 @@
+@intuition_eval_schema_intuition_training schema name="intuition.training" closed=true
+@intuition_eval_schema_intuition_training_seed slot schema=$intuition_eval_schema_intuition_training name="seed" kind="number" required=true order=1
+@intuition_eval_schema_intuition_training_trainGroups slot schema=$intuition_eval_schema_intuition_training name="trainGroups" kind="number" required=true order=2
+@intuition_eval_schema_intuition_training_validationGroups slot schema=$intuition_eval_schema_intuition_training name="validationGroups" kind="number" required=true order=3
+@intuition_eval_schema_intuition_training_testGroups slot schema=$intuition_eval_schema_intuition_training name="testGroups" kind="number" required=true order=4
+@intuition_eval_schema_intuition_training_trainDigest slot schema=$intuition_eval_schema_intuition_training name="trainDigest" kind="string" required=true order=5
+@intuition_eval_schema_intuition_training_testDigest slot schema=$intuition_eval_schema_intuition_training name="testDigest" kind="string" required=true order=6
+@intuition_eval_schema_intuition_training_seconds slot schema=$intuition_eval_schema_intuition_training name="seconds" kind="number" required=true order=7
+@intuition_eval_schema_intuition_training_pythonOnlyTraining slot schema=$intuition_eval_schema_intuition_training name="pythonOnlyTraining" kind="boolean" required=true order=8
+@intuition_eval_schema_intuition_training_runtimeDependencies slot schema=$intuition_eval_schema_intuition_training name="runtimeDependencies" kind="number" required=true order=9
+@intuition_eval_schema_intuition_training_selection slot schema=$intuition_eval_schema_intuition_training name="selection" kind="string" required=true order=10
+@intuition_eval_schema_intuition_training_testUsedForTraining slot schema=$intuition_eval_schema_intuition_training name="testUsedForTraining" kind="boolean" required=true order=11
+@intuition_eval_schema_intuition_metric schema name="intuition.metric" closed=true
+@intuition_eval_schema_intuition_metric_split slot schema=$intuition_eval_schema_intuition_metric name="split" kind="string" required=true order=1
+@intuition_eval_schema_intuition_metric_family slot schema=$intuition_eval_schema_intuition_metric name="family" kind="string" required=true order=2
+@intuition_eval_schema_intuition_metric_method slot schema=$intuition_eval_schema_intuition_metric name="method" kind="string" required=true order=3
+@intuition_eval_schema_intuition_metric_k slot schema=$intuition_eval_schema_intuition_metric name="k" kind="number" required=true order=4
+@intuition_eval_schema_intuition_metric_problems slot schema=$intuition_eval_schema_intuition_metric name="problems" kind="number" required=true order=5
+@intuition_eval_schema_intuition_metric_groups slot schema=$intuition_eval_schema_intuition_metric name="groups" kind="number" required=true order=6
+@intuition_eval_schema_intuition_metric_candidates slot schema=$intuition_eval_schema_intuition_metric name="candidates" kind="number" required=true order=7
+@intuition_eval_schema_intuition_metric_recall slot schema=$intuition_eval_schema_intuition_metric name="recall" kind="number" required=true order=8
+@intuition_eval_schema_intuition_metric_precision slot schema=$intuition_eval_schema_intuition_metric name="precision" kind="number" required=true order=9
+@intuition_eval_schema_intuition_metric_proofCoverage slot schema=$intuition_eval_schema_intuition_metric name="proofCoverage" kind="number" required=true order=10
+@intuition_eval_schema_intuition_metric_solved slot schema=$intuition_eval_schema_intuition_metric name="solved" kind="number" required=true order=11
+@intuition_eval_schema_intuition_metric_meanVerifierOperations slot schema=$intuition_eval_schema_intuition_metric name="meanVerifierOperations" kind="number" required=true order=12
+@intuition_eval_schema_intuition_metric_falseAccepted slot schema=$intuition_eval_schema_intuition_metric name="falseAccepted" kind="number" required=true order=13
+@intuition_eval_schema_intuition_latency schema name="intuition.latency" closed=true
+@intuition_eval_schema_intuition_latency_candidates slot schema=$intuition_eval_schema_intuition_latency name="candidates" kind="number" required=true order=1
+@intuition_eval_schema_intuition_latency_samples slot schema=$intuition_eval_schema_intuition_latency name="samples" kind="number" required=true order=2
+@intuition_eval_schema_intuition_latency_medianMs slot schema=$intuition_eval_schema_intuition_latency name="medianMs" kind="number" required=true order=3
+@intuition_eval_schema_intuition_latency_p95Ms slot schema=$intuition_eval_schema_intuition_latency name="p95Ms" kind="number" required=true order=4
+@intuition_eval_schema_intuition_latency_featureCount slot schema=$intuition_eval_schema_intuition_latency name="featureCount" kind="number" required=true order=5
+@intuition_eval_schema_intuition_latency_parameterCount slot schema=$intuition_eval_schema_intuition_latency name="parameterCount" kind="number" required=true order=6
+@intuition_eval_schema_intuition_latency_node slot schema=$intuition_eval_schema_intuition_latency name="node" kind="string" required=true order=7
+@intuition_eval_schema_intuition_latency_scope slot schema=$intuition_eval_schema_intuition_latency name="scope" kind="string" required=true order=8
+@intuition_eval_schema_intuition_demo schema name="intuition.demo" closed=true
+@intuition_eval_schema_intuition_demo_problem slot schema=$intuition_eval_schema_intuition_demo name="problem" kind="string" required=true order=1
+@intuition_eval_schema_intuition_demo_family slot schema=$intuition_eval_schema_intuition_demo name="family" kind="string" required=true order=2
+@intuition_eval_schema_intuition_demo_method slot schema=$intuition_eval_schema_intuition_demo name="method" kind="string" required=true order=3
+@intuition_eval_schema_intuition_demo_k slot schema=$intuition_eval_schema_intuition_demo name="k" kind="number" required=true order=4
+@intuition_eval_schema_intuition_demo_solved slot schema=$intuition_eval_schema_intuition_demo name="solved" kind="boolean" required=true order=5
+@intuition_eval_schema_intuition_demo_support slot schema=$intuition_eval_schema_intuition_demo name="support" kind="term" required=false order=6
+@intuition_eval_schema_intuition_demo_selected slot schema=$intuition_eval_schema_intuition_demo name="selected" kind="term" required=false order=7
+@intuition_eval_schema_intuition_demo_operations slot schema=$intuition_eval_schema_intuition_demo name="operations" kind="number" required=true order=8
+@intuition_eval_schema_intuition_demo_status slot schema=$intuition_eval_schema_intuition_demo name="status" kind="string" required=true order=9
+@intuition_eval_schema_intuition_split schema name="intuition.split" closed=true
+@intuition_eval_schema_intuition_split_split slot schema=$intuition_eval_schema_intuition_split name="split" kind="string" required=true order=1
+@intuition_eval_schema_intuition_split_groups slot schema=$intuition_eval_schema_intuition_split name="groups" kind="number" required=true order=2
+@intuition_eval_schema_intuition_split_families slot schema=$intuition_eval_schema_intuition_split name="families" kind="term" required=true order=3
+@intuition_eval_schema_intuition_split_digest slot schema=$intuition_eval_schema_intuition_split name="digest" kind="string" required=true order=4
+@intuition_eval_schema_intuition_split_sharedGroups slot schema=$intuition_eval_schema_intuition_split name="sharedGroups" kind="number" required=true order=5
+@intuition_eval_schema_intuition_split_sharedCandidateIds slot schema=$intuition_eval_schema_intuition_split name="sharedCandidateIds" kind="number" required=true order=6
+@intuition_eval_schema_intuition_negative-check schema name="intuition.negative-check" closed=true
+@intuition_eval_schema_intuition_negative-check_split slot schema=$intuition_eval_schema_intuition_negative-check name="split" kind="string" required=true order=1
+@intuition_eval_schema_intuition_negative-check_method slot schema=$intuition_eval_schema_intuition_negative-check name="method" kind="string" required=true order=2
+@intuition_eval_schema_intuition_negative-check_problems slot schema=$intuition_eval_schema_intuition_negative-check name="problems" kind="number" required=true order=3
+@intuition_eval_schema_intuition_negative-check_falseAccepted slot schema=$intuition_eval_schema_intuition_negative-check name="falseAccepted" kind="number" required=true order=4
+@intuition_eval_schema_intuition_negative-check_construction slot schema=$intuition_eval_schema_intuition_negative-check name="construction" kind="string" required=true order=5

@@ -1,0 +1,43 @@
+@observation kb.observation operation="default_094_guidance_information_gain_operation_1" tool="guidance.information-gain" outcome="ok"
+@fact_1 kb.fact concept="cognition-result" polarity="positive" tool="guidance.information-gain" input=$native_value_1 status="ok" complete=true usable=true epistemic="entailed" value=$native_value_31 evidence=$native_value_41 summary="The highest expected information gain per cost is question check-a."
+@native_value_1 semantic-goal.info concept="value-record" quantity=2 theme=$native_value_2 theme=$native_value_12
+@native_value_2 semantic-goal.info concept="value-field" property="hypotheses" theme=$native_value_3
+@native_value_3 semantic-goal.info concept="value-list" quantity=2 theme=$native_value_4 theme=$native_value_8
+@native_value_4 semantic-goal.info concept="value-item" quantity=1 theme=$native_value_5
+@native_value_5 semantic-goal.info concept="value-record" quantity=2 theme=$native_value_6 theme=$native_value_7
+@native_value_6 semantic-goal.info concept="value-field" property="id" theme="h1"
+@native_value_7 semantic-goal.info concept="value-field" property="weight" theme=1
+@native_value_8 semantic-goal.info concept="value-item" quantity=2 theme=$native_value_9
+@native_value_9 semantic-goal.info concept="value-record" quantity=2 theme=$native_value_10 theme=$native_value_11
+@native_value_10 semantic-goal.info concept="value-field" property="id" theme="h2"
+@native_value_11 semantic-goal.info concept="value-field" property="weight" theme=1
+@native_value_12 semantic-goal.info concept="value-field" property="questions" theme=$native_value_13
+@native_value_13 semantic-goal.info concept="value-list" quantity=1 theme=$native_value_14
+@native_value_14 semantic-goal.info concept="value-item" quantity=1 theme=$native_value_15
+@native_value_15 semantic-goal.info concept="value-record" quantity=2 theme=$native_value_16 theme=$native_value_17
+@native_value_16 semantic-goal.info concept="value-field" property="id" theme="check-a"
+@native_value_17 semantic-goal.info concept="value-field" property="answers" theme=$native_value_18
+@native_value_18 semantic-goal.info concept="value-list" quantity=2 theme=$native_value_19 theme=$native_value_25
+@native_value_19 semantic-goal.info concept="value-item" quantity=1 theme=$native_value_20
+@native_value_20 semantic-goal.info concept="value-record" quantity=2 theme=$native_value_21 theme=$native_value_22
+@native_value_21 semantic-goal.info concept="value-field" property="value" theme="yes"
+@native_value_22 semantic-goal.info concept="value-field" property="ids" theme=$native_value_23
+@native_value_23 semantic-goal.info concept="value-list" quantity=1 theme=$native_value_24
+@native_value_24 semantic-goal.info concept="value-item" quantity=1 theme="h1"
+@native_value_25 semantic-goal.info concept="value-item" quantity=2 theme=$native_value_26
+@native_value_26 semantic-goal.info concept="value-record" quantity=2 theme=$native_value_27 theme=$native_value_28
+@native_value_27 semantic-goal.info concept="value-field" property="value" theme="no"
+@native_value_28 semantic-goal.info concept="value-field" property="ids" theme=$native_value_29
+@native_value_29 semantic-goal.info concept="value-list" quantity=1 theme=$native_value_30
+@native_value_30 semantic-goal.info concept="value-item" quantity=1 theme="h2"
+@native_value_31 semantic-goal.info concept="value-record" quantity=2 theme=$native_value_32 theme=$native_value_33
+@native_value_32 semantic-goal.info concept="value-field" property="beforeBits" theme=1
+@native_value_33 semantic-goal.info concept="value-field" property="ranked" theme=$native_value_34
+@native_value_34 semantic-goal.info concept="value-list" quantity=1 theme=$native_value_35
+@native_value_35 semantic-goal.info concept="value-item" quantity=1 theme=$native_value_36
+@native_value_36 semantic-goal.info concept="value-record" quantity=4 theme=$native_value_37 theme=$native_value_38 theme=$native_value_39 theme=$native_value_40
+@native_value_37 semantic-goal.info concept="value-field" property="id" theme="check-a"
+@native_value_38 semantic-goal.info concept="value-field" property="gainBits" theme=1
+@native_value_39 semantic-goal.info concept="value-field" property="cost" theme=1
+@native_value_40 semantic-goal.info concept="value-field" property="score" theme=1
+@native_value_41 semantic-goal.info concept="value-list" quantity=0

@@ -1,0 +1,2 @@
+@observation kb.observation operation="history_counts_turn_4_attempt_1_operation_2" tool="history.render-count" outcome="ok"
+@fact_1 kb.fact concept="history-report" polarity="positive" turn=2 kind="count" topic="count-report" entity="notes.txt" text="The accepted count-report in turn 2 recorded 4 words for notes.txt."

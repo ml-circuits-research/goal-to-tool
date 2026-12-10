@@ -1,0 +1,3 @@
+@event_1 agent.event order=1 kind="planned" iteration=0 operation="availability-outside-day_operation_1" tool="availability.merge" beliefRevision=0 detail="observation_frontier"
+@event_2 agent.event order=2 kind="invoked" iteration=0 operation="availability-outside-day_operation_1" tool="availability.merge"
+@event_3 agent.event order=3 kind="observed" iteration=0 operation="availability-outside-day_operation_1" tool="availability.merge" outcome="invalid-window" added=1 removed=0 beliefRevision=1

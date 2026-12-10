@@ -1,0 +1,2 @@
+@observation kb.observation operation="history_counts_turn_3_attempt_1_operation_1" tool="history.lookup-count" outcome="found"
+@fact_1 kb.fact concept="historical-count" polarity="positive" turn=1 observedConcept="count-report" path="notes.txt" total=3 sourceOperation="history_counts_turn_1_attempt_1_operation_2"

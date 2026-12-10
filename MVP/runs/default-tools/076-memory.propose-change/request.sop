@@ -1,0 +1,16 @@
+@task semantic-goal.task concept="memory.propose-change" agent=assistant theme=$problem_1
+@problem_1 semantic-goal.info concept="value-record" quantity=4 theme=$problem_2 theme=$problem_3 theme=$problem_4 theme=$problem_14
+@problem_2 semantic-goal.info concept="value-field" property="expectedRevision" theme=0
+@problem_3 semantic-goal.info concept="value-field" property="action" theme="replace"
+@problem_4 semantic-goal.info concept="value-field" property="fact" theme=$problem_5
+@problem_5 semantic-goal.info concept="value-record" quantity=5 theme=$problem_6 theme=$problem_7 theme=$problem_8 theme=$problem_9 theme=$problem_12
+@problem_6 semantic-goal.info concept="value-field" property="id" theme="f1"
+@problem_7 semantic-goal.info concept="value-field" property="concept" theme="temperature"
+@problem_8 semantic-goal.info concept="value-field" property="identity" theme="kitchen"
+@problem_9 semantic-goal.info concept="value-field" property="value" theme=$problem_10
+@problem_10 semantic-goal.info concept="value-record" quantity=1 theme=$problem_11
+@problem_11 semantic-goal.info concept="value-field" property="celsius" theme=21
+@problem_12 semantic-goal.info concept="value-field" property="source" theme=$problem_13
+@problem_13 semantic-goal.attachment concept="text" text="user"
+@problem_14 semantic-goal.info concept="value-field" property="reason" theme=$problem_15
+@problem_15 semantic-goal.attachment concept="text" text="The user corrected the measurement."

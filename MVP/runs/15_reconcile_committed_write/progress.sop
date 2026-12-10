@@ -3,15 +3,15 @@
 @pattern_2 agent.pattern concept="directory" location="/docs" polarity="positive"
 @known_fact_2 agent.fact name="fact_2" active=true mode="state" revision=1 pattern=$pattern_2 source="context"
 @pattern_3 agent.pattern concept="parent" theme="/docs/result.txt" location="/docs" polarity="positive"
-@known_fact_3 agent.fact name="fact_3" active=true mode="derived" revision=2 pattern=$pattern_3 observedAt=1796801617780 source="path.parent"
+@known_fact_3 agent.fact name="fact_3" active=true mode="derived" revision=2 pattern=$pattern_3 observedAt=1796860933137 source="path.parent"
 @pattern_4 agent.pattern concept="operation" property="confirmed" theme="demo_15_reconcile_committed_write_operation_2" polarity="positive"
-@known_fact_4 agent.fact name="fact_4" active=true mode="receipt" revision=3 pattern=$pattern_4 observedAt=1796801617782 source="operation.status"
+@known_fact_4 agent.fact name="fact_4" active=true mode="receipt" revision=3 pattern=$pattern_4 observedAt=1796860933139 source="operation.status"
 @pattern_5 agent.pattern concept="content" property="committed exactly once\n" quantity=1 theme="/docs/result.txt" polarity="positive"
-@known_fact_5 agent.fact name="fact_5" active=true mode="state" revision=3 pattern=$pattern_5 observedAt=1796801617782 source="operation.status"
+@known_fact_5 agent.fact name="fact_5" active=true mode="state" revision=3 pattern=$pattern_5 observedAt=1796860933139 source="operation.status"
 @pattern_6 agent.pattern concept="exists" theme="/docs/result.txt" polarity="positive"
-@known_fact_6 agent.fact name="fact_6" active=true mode="state" revision=3 pattern=$pattern_6 observedAt=1796801617782 source="operation.status"
+@known_fact_6 agent.fact name="fact_6" active=true mode="state" revision=3 pattern=$pattern_6 observedAt=1796860933139 source="operation.status"
 @pattern_7 agent.pattern concept="file" name="result.txt" location="/docs/result.txt" polarity="positive"
-@known_fact_7 agent.fact name="fact_7" active=true mode="state" revision=3 pattern=$pattern_7 observedAt=1796801617782 source="operation.status"
+@known_fact_7 agent.fact name="fact_7" active=true mode="state" revision=3 pattern=$pattern_7 observedAt=1796860933139 source="operation.status"
 @pattern_9 agent.pattern concept="content" theme="/docs/result.txt" property="committed exactly once\n" polarity="positive"
 @assessment_8 agent.assessment iteration=0 beliefRevision=1 root="task" concept="write" status="pending" reason="achieve_task" goal=$pattern_9
 @obligation_10 agent.obligation assessment=$assessment_8 source="task" kind="task" concept="write" state="missing"
@@ -49,13 +49,13 @@
 @evidence_42 agent.evidence fact=$known_fact_1 revision=1 iteration=0 source="context"
 @evidence_43 agent.evidence fact=$known_fact_2 revision=1 iteration=0 source="context"
 @change_44 agent.change iteration=0 kind="confirmed" fact=$known_fact_3
-@evidence_45 agent.evidence fact=$known_fact_3 revision=2 iteration=0 source="path.parent" observedAt=1796801617780
+@evidence_45 agent.evidence fact=$known_fact_3 revision=2 iteration=0 source="path.parent" observedAt=1796860933137
 @change_46 agent.change iteration=2 kind="confirmed" fact=$known_fact_4
 @change_47 agent.change iteration=2 kind="confirmed" fact=$known_fact_5
 @change_48 agent.change iteration=2 kind="confirmed" fact=$known_fact_6
 @change_49 agent.change iteration=2 kind="confirmed" fact=$known_fact_7
-@evidence_50 agent.evidence fact=$known_fact_4 revision=3 iteration=2 source="operation.status" observedAt=1796801617782
-@evidence_51 agent.evidence fact=$known_fact_5 revision=3 iteration=2 source="operation.status" observedAt=1796801617782
-@evidence_52 agent.evidence fact=$known_fact_6 revision=3 iteration=2 source="operation.status" observedAt=1796801617782
-@evidence_53 agent.evidence fact=$known_fact_7 revision=3 iteration=2 source="operation.status" observedAt=1796801617782
+@evidence_50 agent.evidence fact=$known_fact_4 revision=3 iteration=2 source="operation.status" observedAt=1796860933139
+@evidence_51 agent.evidence fact=$known_fact_5 revision=3 iteration=2 source="operation.status" observedAt=1796860933139
+@evidence_52 agent.evidence fact=$known_fact_6 revision=3 iteration=2 source="operation.status" observedAt=1796860933139
+@evidence_53 agent.evidence fact=$known_fact_7 revision=3 iteration=2 source="operation.status" observedAt=1796860933139
 @completion agent.completion execution="demo_15_reconcile_committed_write" status="solved" detail=""

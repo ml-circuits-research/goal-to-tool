@@ -1,0 +1,7 @@
+@event_1 agent.event order=1 kind="retrieved" iteration=0 added=0 removed=0 beliefRevision=0 detail="knowledge; 0 records; complete"
+@event_2 agent.event order=2 kind="retrieved" iteration=1 added=0 removed=0 beliefRevision=0 detail="knowledge; 0 records; complete"
+@event_3 agent.event order=3 kind="retrieved" iteration=2 added=0 removed=0 beliefRevision=0 detail="knowledge; 0 records; complete"
+@event_4 agent.event order=4 kind="retrieved" iteration=3 added=0 removed=0 beliefRevision=0 detail="knowledge; 0 records; complete"
+@event_5 agent.event order=5 kind="retrieved" iteration=4 added=1 removed=0 beliefRevision=1 detail="knowledge; 1 records; complete"
+@event_6 agent.event order=6 kind="retrieved" iteration=5 added=0 removed=0 beliefRevision=1 detail="knowledge; 0 records; complete"
+@event_7 agent.event order=7 kind="retrieved" iteration=6 added=0 removed=0 beliefRevision=1 detail="knowledge; 0 records; complete"

@@ -1,4 +1,4 @@
-# agent-progress profile 3.0.0
+# agent-progress profile v8
 @progress_schema_agent_assessment schema name="agent.assessment" closed=true
 @progress_schema_agent_assessment_iteration slot schema=$progress_schema_agent_assessment name="iteration" kind="number" required=true order=1
 @progress_schema_agent_assessment_beliefRevision slot schema=$progress_schema_agent_assessment name="beliefRevision" kind="number" required=true order=2
@@ -64,51 +64,6 @@
 @progress_schema_agent_completion_execution slot schema=$progress_schema_agent_completion name="execution" kind="string" required=true order=1
 @progress_schema_agent_completion_status slot schema=$progress_schema_agent_completion name="status" kind="string" required=true order=2
 @progress_schema_agent_completion_detail slot schema=$progress_schema_agent_completion name="detail" kind="string" required=true order=3
-@progress_schema_agent_pattern schema name="agent.pattern" closed=true
+@progress_schema_agent_pattern schema name="agent.pattern" closed=false
 @progress_schema_agent_pattern_concept slot schema=$progress_schema_agent_pattern name="concept" kind="term" required=true order=1
-@progress_schema_agent_pattern_name slot schema=$progress_schema_agent_pattern name="name" kind="term" required=false order=2
-@progress_schema_agent_pattern_property slot schema=$progress_schema_agent_pattern name="property" kind="term" required=false order=3
-@progress_schema_agent_pattern_most slot schema=$progress_schema_agent_pattern name="most" kind="term" required=false order=4
-@progress_schema_agent_pattern_more slot schema=$progress_schema_agent_pattern name="more" kind="term" required=false order=5
-@progress_schema_agent_pattern_less slot schema=$progress_schema_agent_pattern name="less" kind="term" required=false order=6
-@progress_schema_agent_pattern_least slot schema=$progress_schema_agent_pattern name="least" kind="term" required=false order=7
-@progress_schema_agent_pattern_quantity slot schema=$progress_schema_agent_pattern name="quantity" kind="term" required=false order=8
-@progress_schema_agent_pattern_minimum slot schema=$progress_schema_agent_pattern name="minimum" kind="term" required=false order=9
-@progress_schema_agent_pattern_maximum slot schema=$progress_schema_agent_pattern name="maximum" kind="term" required=false order=10
-@progress_schema_agent_pattern_unit slot schema=$progress_schema_agent_pattern name="unit" kind="term" required=false order=11
-@progress_schema_agent_pattern_rate slot schema=$progress_schema_agent_pattern name="rate" kind="term" required=false order=12
-@progress_schema_agent_pattern_either slot schema=$progress_schema_agent_pattern name="either" kind="term" required=false order=13
-@progress_schema_agent_pattern_relation slot schema=$progress_schema_agent_pattern name="relation" kind="term" required=false order=14
-@progress_schema_agent_pattern_tense slot schema=$progress_schema_agent_pattern name="tense" kind="term" required=false order=15
-@progress_schema_agent_pattern_aspect slot schema=$progress_schema_agent_pattern name="aspect" kind="term" required=false order=16
-@progress_schema_agent_pattern_modality slot schema=$progress_schema_agent_pattern name="modality" kind="term" required=false order=17
-@progress_schema_agent_pattern_polarity slot schema=$progress_schema_agent_pattern name="polarity" kind="term" required=false order=18
-@progress_schema_agent_pattern_focus slot schema=$progress_schema_agent_pattern name="focus" kind="term" required=false order=19
-@progress_schema_agent_pattern_certainty slot schema=$progress_schema_agent_pattern name="certainty" kind="term" required=false order=20
-@progress_schema_agent_pattern_emphasis slot schema=$progress_schema_agent_pattern name="emphasis" kind="term" required=false order=21
-@progress_schema_agent_pattern_attitude slot schema=$progress_schema_agent_pattern name="attitude" kind="term" required=false order=22
-@progress_schema_agent_pattern_degree slot schema=$progress_schema_agent_pattern name="degree" kind="term" required=false order=23
-@progress_schema_agent_pattern_speaker slot schema=$progress_schema_agent_pattern name="speaker" kind="term" required=false order=24
-@progress_schema_agent_pattern_mood slot schema=$progress_schema_agent_pattern name="mood" kind="term" required=false order=25
-@progress_schema_agent_pattern_agent slot schema=$progress_schema_agent_pattern name="agent" kind="term" required=false order=26
-@progress_schema_agent_pattern_theme slot schema=$progress_schema_agent_pattern name="theme" kind="term" required=false order=27
-@progress_schema_agent_pattern_recipient slot schema=$progress_schema_agent_pattern name="recipient" kind="term" required=false order=28
-@progress_schema_agent_pattern_possessor slot schema=$progress_schema_agent_pattern name="possessor" kind="term" required=false order=29
-@progress_schema_agent_pattern_whole slot schema=$progress_schema_agent_pattern name="whole" kind="term" required=false order=30
-@progress_schema_agent_pattern_location slot schema=$progress_schema_agent_pattern name="location" kind="term" required=false order=31
-@progress_schema_agent_pattern_time slot schema=$progress_schema_agent_pattern name="time" kind="term" required=false order=32
-@progress_schema_agent_pattern_source slot schema=$progress_schema_agent_pattern name="source" kind="term" required=false order=33
-@progress_schema_agent_pattern_destination slot schema=$progress_schema_agent_pattern name="destination" kind="term" required=false order=34
-@progress_schema_agent_pattern_beneficiary slot schema=$progress_schema_agent_pattern name="beneficiary" kind="term" required=false order=35
-@progress_schema_agent_pattern_instrument slot schema=$progress_schema_agent_pattern name="instrument" kind="term" required=false order=36
-@progress_schema_agent_pattern_manner slot schema=$progress_schema_agent_pattern name="manner" kind="term" required=false order=37
-@progress_schema_agent_pattern_cause slot schema=$progress_schema_agent_pattern name="cause" kind="term" required=false order=38
-@progress_schema_agent_pattern_concession slot schema=$progress_schema_agent_pattern name="concession" kind="term" required=false order=39
-@progress_schema_agent_pattern_purpose slot schema=$progress_schema_agent_pattern name="purpose" kind="term" required=false order=40
-@progress_schema_agent_pattern_condition slot schema=$progress_schema_agent_pattern name="condition" kind="term" required=false order=41
-@progress_schema_agent_pattern_topic slot schema=$progress_schema_agent_pattern name="topic" kind="term" required=false order=42
-@progress_schema_agent_pattern_duration slot schema=$progress_schema_agent_pattern name="duration" kind="term" required=false order=43
-@progress_schema_agent_pattern_frequency slot schema=$progress_schema_agent_pattern name="frequency" kind="term" required=false order=44
-@progress_schema_agent_pattern_accompanier slot schema=$progress_schema_agent_pattern name="accompanier" kind="term" required=false order=45
-@progress_schema_agent_pattern_standard slot schema=$progress_schema_agent_pattern name="standard" kind="term" required=false order=46
-@progress_schema_agent_pattern_exception slot schema=$progress_schema_agent_pattern name="exception" kind="term" required=false order=47
+@progress_schema_agent_pattern_polarity slot schema=$progress_schema_agent_pattern name="polarity" kind="term" required=false order=2

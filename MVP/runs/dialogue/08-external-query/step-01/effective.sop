@@ -1,0 +1,2 @@
+@g semantic-goal.task concept="count-words" agent=assistant theme=$f
+@f semantic-goal.query concept="file" name="archive" theme=asked

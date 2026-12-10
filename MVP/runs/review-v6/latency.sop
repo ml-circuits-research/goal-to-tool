@@ -1,0 +1,6 @@
+@latency_environment latency.environment node="v24.22.3" platform="linux" arch="x64" cpu="AMD EPYC 9V74 80-Core Processor" warmup=3 unit="millisecond" scope="local-small-fixtures-including-construction-and-public-reports"
+@latency_1 latency.case name="exact-dialogue" samples=40 calls=2 median=4.593 p95=7.615 minimum=3.601 maximum=12.124
+@latency_2 latency.case name="typo-question-and-confirmation" samples=40 calls=2 median=7.236 p95=12.376 minimum=5.895 maximum=27.136
+@latency_3 latency.case name="ambiguous-query-and-choice" samples=40 calls=2 median=9.214 p95=29.466 minimum=7.625 maximum=31.147
+@latency_4 latency.case name="two-functions-and-real-cli" samples=20 calls=3 median=68.938 p95=94.085 minimum=59.223 maximum=102.417
+@latency_5 latency.case name="missing-premise-diagnostic" samples=40 calls=0 median=1.574 p95=2.9 minimum=1.39 maximum=3.787

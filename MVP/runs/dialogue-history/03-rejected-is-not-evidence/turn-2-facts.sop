@@ -1,0 +1,1 @@
+@fact_1 kb.fact concept="file" label="notes" path="notes.txt" content="one two three" polarity="positive"

@@ -1,0 +1,17 @@
+@observation kb.observation operation="chat_review_4_turn_1_attempt_2_operation_1" tool="math.integer.gcd" outcome="ok"
+@fact_1 kb.fact concept="cognition-result" polarity="positive" tool="math.integer.gcd" input=$native_value_1 status="ok" complete=true usable=true epistemic="entailed" value=$native_value_4 evidence=$native_value_10 summary="The greatest common divisor is 6, with an exact Bezout certificate."
+@native_value_1 semantic-goal.info concept="value-record" quantity=2 theme=$native_value_2 theme=$native_value_3
+@native_value_2 semantic-goal.info concept="value-field" property="a" theme=84
+@native_value_3 semantic-goal.info concept="value-field" property="b" theme=30
+@native_value_4 semantic-goal.info concept="value-record" quantity=5 theme=$native_value_5 theme=$native_value_6 theme=$native_value_7 theme=$native_value_8 theme=$native_value_9
+@native_value_5 semantic-goal.info concept="value-field" property="gcd" theme="6"
+@native_value_6 semantic-goal.info concept="value-field" property="x" theme="-1"
+@native_value_7 semantic-goal.info concept="value-field" property="y" theme="3"
+@native_value_8 semantic-goal.info concept="value-field" property="a" theme="84"
+@native_value_9 semantic-goal.info concept="value-field" property="b" theme="30"
+@native_value_10 semantic-goal.info concept="value-list" quantity=1 theme=$native_value_11
+@native_value_11 semantic-goal.info concept="value-item" quantity=1 theme=$native_value_12
+@native_value_12 semantic-goal.info concept="value-record" quantity=3 theme=$native_value_13 theme=$native_value_14 theme=$native_value_15
+@native_value_13 semantic-goal.info concept="value-field" property="identity" theme="a*x+b*y=gcd"
+@native_value_14 semantic-goal.info concept="value-field" property="left" theme="6"
+@native_value_15 semantic-goal.info concept="value-field" property="right" theme="6"

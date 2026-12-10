@@ -1,0 +1,2 @@
+@observation kb.observation operation="demo_external_query_turn_1_attempt_1_operation_1" tool="file.lookup" outcome="ok"
+@fact_1 kb.fact concept="file" path="archive.txt" label="archive" content="the external source contains five words" polarity="positive"

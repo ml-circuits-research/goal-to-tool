@@ -1,0 +1,14 @@
+@call_0 extension.call order=1 tool="learning.weighted-mean" operation="skill_forward_zero_weight_row_operation_1" arguments=$extension_call_value_1
+@extension_call_value_1 semantic-goal.info concept="value-record" quantity=1 theme=$extension_call_value_2
+@extension_call_value_2 semantic-goal.info concept="value-field" property="input" theme=$extension_call_value_3
+@extension_call_value_3 semantic-goal.info concept="value-record" quantity=1 theme=$extension_call_value_4
+@extension_call_value_4 semantic-goal.info concept="value-field" property="samples" theme=$extension_call_value_5
+@extension_call_value_5 semantic-goal.info concept="value-list" quantity=2 theme=$extension_call_value_6 theme=$extension_call_value_10
+@extension_call_value_6 semantic-goal.info concept="value-item" quantity=1 theme=$extension_call_value_7
+@extension_call_value_7 semantic-goal.info concept="value-record" quantity=2 theme=$extension_call_value_8 theme=$extension_call_value_9
+@extension_call_value_8 semantic-goal.info concept="value-field" property="value" theme=-999
+@extension_call_value_9 semantic-goal.info concept="value-field" property="weight" theme=0
+@extension_call_value_10 semantic-goal.info concept="value-item" quantity=2 theme=$extension_call_value_11
+@extension_call_value_11 semantic-goal.info concept="value-record" quantity=2 theme=$extension_call_value_12 theme=$extension_call_value_13
+@extension_call_value_12 semantic-goal.info concept="value-field" property="value" theme=8
+@extension_call_value_13 semantic-goal.info concept="value-field" property="weight" theme=2

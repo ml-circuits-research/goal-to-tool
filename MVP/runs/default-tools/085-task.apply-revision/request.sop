@@ -1,0 +1,4 @@
+@task semantic-goal.task concept="task.apply-revision" agent=assistant theme=$problem_1
+@problem_1 semantic-goal.info concept="value-record" quantity=2 theme=$problem_2 theme=$problem_3
+@problem_2 semantic-goal.info concept="value-field" property="expectedRevision" theme=1
+@problem_3 semantic-goal.info concept="value-field" property="proposalId" theme="proposal_1"

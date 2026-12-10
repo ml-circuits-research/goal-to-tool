@@ -1,0 +1,36 @@
+@v7bench_schema_v7bench_environment schema name="v7bench.environment" closed=true
+@v7bench_schema_v7bench_environment_node slot schema=$v7bench_schema_v7bench_environment name="node" kind="string" required=true order=1
+@v7bench_schema_v7bench_environment_cpu slot schema=$v7bench_schema_v7bench_environment name="cpu" kind="string" required=true order=2
+@v7bench_schema_v7bench_environment_platform slot schema=$v7bench_schema_v7bench_environment name="platform" kind="string" required=true order=3
+@v7bench_schema_v7bench_environment_facts slot schema=$v7bench_schema_v7bench_environment name="facts" kind="number" required=true order=4
+@v7bench_schema_v7bench_environment_catalogTools slot schema=$v7bench_schema_v7bench_environment name="catalogTools" kind="number" required=true order=5
+@v7bench_schema_v7bench_environment_problem slot schema=$v7bench_schema_v7bench_environment name="problem" kind="string" required=true order=6
+@v7bench_schema_v7bench_environment_problemCandidates slot schema=$v7bench_schema_v7bench_environment name="problemCandidates" kind="number" required=true order=7
+@v7bench_schema_v7bench_environment_model slot schema=$v7bench_schema_v7bench_environment name="model" kind="string" required=true order=8
+@v7bench_schema_v7bench_import schema name="v7bench.import" closed=true
+@v7bench_schema_v7bench_import_facts slot schema=$v7bench_schema_v7bench_import name="facts" kind="number" required=true order=1
+@v7bench_schema_v7bench_import_milliseconds slot schema=$v7bench_schema_v7bench_import name="milliseconds" kind="number" required=true order=2
+@v7bench_schema_v7bench_import_databaseBytes slot schema=$v7bench_schema_v7bench_import name="databaseBytes" kind="number" required=true order=3
+@v7bench_schema_v7bench_import_peakRssBytes slot schema=$v7bench_schema_v7bench_import name="peakRssBytes" kind="number" required=true order=4
+@v7bench_schema_v7bench_import_batchSize slot schema=$v7bench_schema_v7bench_import name="batchSize" kind="number" required=true order=5
+@v7bench_schema_v7bench_query-plan schema name="v7bench.query-plan" closed=true
+@v7bench_schema_v7bench_query-plan_text slot schema=$v7bench_schema_v7bench_query-plan name="text" kind="string" required=true order=1
+@v7bench_schema_v7bench_sample schema name="v7bench.sample" closed=true
+@v7bench_schema_v7bench_sample_order slot schema=$v7bench_schema_v7bench_sample name="order" kind="number" required=true order=1
+@v7bench_schema_v7bench_sample_milliseconds slot schema=$v7bench_schema_v7bench_sample name="milliseconds" kind="number" required=true order=2
+@v7bench_schema_v7bench_sample_retrievalMs slot schema=$v7bench_schema_v7bench_sample name="retrievalMs" kind="number" required=true order=3
+@v7bench_schema_v7bench_sample_agentMs slot schema=$v7bench_schema_v7bench_sample name="agentMs" kind="number" required=true order=4
+@v7bench_schema_v7bench_sample_pages slot schema=$v7bench_schema_v7bench_sample name="pages" kind="number" required=true order=5
+@v7bench_schema_v7bench_sample_examined slot schema=$v7bench_schema_v7bench_sample name="examined" kind="number" required=true order=6
+@v7bench_schema_v7bench_sample_retained slot schema=$v7bench_schema_v7bench_sample name="retained" kind="number" required=true order=7
+@v7bench_schema_v7bench_sample_selected slot schema=$v7bench_schema_v7bench_sample name="selected" kind="number" required=true order=8
+@v7bench_schema_v7bench_sample_calls slot schema=$v7bench_schema_v7bench_sample name="calls" kind="number" required=true order=9
+@v7bench_schema_v7bench_sample_verified slot schema=$v7bench_schema_v7bench_sample name="verified" kind="boolean" required=true order=10
+@v7bench_schema_v7bench_latency schema name="v7bench.latency" closed=true
+@v7bench_schema_v7bench_latency_name slot schema=$v7bench_schema_v7bench_latency name="name" kind="string" required=true order=1
+@v7bench_schema_v7bench_latency_samples slot schema=$v7bench_schema_v7bench_latency name="samples" kind="number" required=true order=2
+@v7bench_schema_v7bench_latency_warmup slot schema=$v7bench_schema_v7bench_latency name="warmup" kind="number" required=true order=3
+@v7bench_schema_v7bench_latency_medianMs slot schema=$v7bench_schema_v7bench_latency name="medianMs" kind="number" required=true order=4
+@v7bench_schema_v7bench_latency_p95Ms slot schema=$v7bench_schema_v7bench_latency name="p95Ms" kind="number" required=true order=5
+@v7bench_schema_v7bench_latency_minimumMs slot schema=$v7bench_schema_v7bench_latency name="minimumMs" kind="number" required=true order=6
+@v7bench_schema_v7bench_latency_maximumMs slot schema=$v7bench_schema_v7bench_latency name="maximumMs" kind="number" required=true order=7

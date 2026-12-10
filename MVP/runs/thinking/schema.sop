@@ -1,0 +1,53 @@
+@thinking_schema_default_capability schema name="default.capability" closed=true
+@thinking_schema_default_capability_name slot schema=$thinking_schema_default_capability name="name" kind="string" required=true order=1
+@thinking_schema_default_capability_family slot schema=$thinking_schema_default_capability name="family" kind="string" required=true order=2
+@thinking_schema_default_capability_kind slot schema=$thinking_schema_default_capability name="kind" kind="string" required=true order=3
+@thinking_schema_default_capability_description slot schema=$thinking_schema_default_capability name="description" kind="string" required=true order=4
+@thinking_schema_default_capability_semantics slot schema=$thinking_schema_default_capability name="semantics" kind="string" required=true order=5
+@thinking_schema_default_capability_limits slot schema=$thinking_schema_default_capability name="limits" kind="string" required=true order=6
+@thinking_schema_default_capability_prerequisites slot schema=$thinking_schema_default_capability name="prerequisites" kind="number" required=true order=7
+@thinking_schema_default_capability_inputType slot schema=$thinking_schema_default_capability name="inputType" kind="string" required=true order=8
+@thinking_schema_default_dependency schema name="default.dependency" closed=true
+@thinking_schema_default_dependency_tool slot schema=$thinking_schema_default_dependency name="tool" kind="string" required=true order=1
+@thinking_schema_default_dependency_provider slot schema=$thinking_schema_default_dependency name="provider" kind="string" required=true order=2
+@thinking_schema_default_dependency_as slot schema=$thinking_schema_default_dependency name="as" kind="string" required=true order=3
+@thinking_schema_default_dependency_allowPartial slot schema=$thinking_schema_default_dependency name="allowPartial" kind="boolean" required=true order=4
+@thinking_schema_default_verification schema name="default.verification" closed=true
+@thinking_schema_default_verification_name slot schema=$thinking_schema_default_verification name="name" kind="string" required=true order=1
+@thinking_schema_default_verification_status slot schema=$thinking_schema_default_verification name="status" kind="string" required=true order=2
+@thinking_schema_default_verification_calls slot schema=$thinking_schema_default_verification name="calls" kind="number" required=true order=3
+@thinking_schema_default_verification_expected slot schema=$thinking_schema_default_verification name="expected" kind="string" required=true order=4
+@thinking_schema_default_verification_detail slot schema=$thinking_schema_default_verification name="detail" kind="string" required=true order=5
+@thinking_schema_default_summary schema name="default.summary" closed=true
+@thinking_schema_default_summary_tools slot schema=$thinking_schema_default_summary name="tools" kind="number" required=true order=1
+@thinking_schema_default_summary_passed slot schema=$thinking_schema_default_summary name="passed" kind="number" required=true order=2
+@thinking_schema_default_summary_failed slot schema=$thinking_schema_default_summary name="failed" kind="number" required=true order=3
+@thinking_schema_default_summary_calls slot schema=$thinking_schema_default_summary name="calls" kind="number" required=true order=4
+@thinking_schema_thinking_session schema name="thinking.session" closed=true
+@thinking_schema_thinking_session_format slot schema=$thinking_schema_thinking_session name="format" kind="number" required=true order=1
+@thinking_schema_thinking_session_name slot schema=$thinking_schema_thinking_session name="name" kind="string" required=true order=2
+@thinking_schema_thinking_session_sequence slot schema=$thinking_schema_thinking_session name="sequence" kind="number" required=true order=3
+@thinking_schema_thinking_session_dialogue slot schema=$thinking_schema_thinking_session name="dialogue" kind="string" required=true order=4
+@thinking_schema_thinking_session_workspace slot schema=$thinking_schema_thinking_session name="workspace" kind="string" required=true order=5
+@thinking_schema_thinking_session_jobs slot schema=$thinking_schema_thinking_session name="jobs" kind="ref" required=true order=6
+@thinking_schema_thinking_session_lastJob slot schema=$thinking_schema_thinking_session name="lastJob" kind="string" required=false order=7
+@thinking_schema_thinking_slice schema name="thinking.slice" closed=true
+@thinking_schema_thinking_slice_task slot schema=$thinking_schema_thinking_slice name="task" kind="string" required=true order=1
+@thinking_schema_thinking_slice_order slot schema=$thinking_schema_thinking_slice name="order" kind="number" required=true order=2
+@thinking_schema_thinking_slice_status slot schema=$thinking_schema_thinking_slice name="status" kind="string" required=true order=3
+@thinking_schema_thinking_slice_goalEstablished slot schema=$thinking_schema_thinking_slice name="goalEstablished" kind="boolean" required=true order=4
+@thinking_schema_thinking_slice_elapsedMs slot schema=$thinking_schema_thinking_slice name="elapsedMs" kind="number" required=true order=5
+@thinking_schema_thinking_slice_calls slot schema=$thinking_schema_thinking_slice name="calls" kind="number" required=true order=6
+@thinking_schema_thinking_slice_detail slot schema=$thinking_schema_thinking_slice name="detail" kind="string" required=true order=7
+@thinking_schema_thinking_feedback schema name="thinking.feedback" closed=true
+@thinking_schema_thinking_feedback_text slot schema=$thinking_schema_thinking_feedback name="text" kind="string" required=true order=1
+@thinking_schema_thinking_response schema name="thinking.response" closed=true
+@thinking_schema_thinking_response_status slot schema=$thinking_schema_thinking_response name="status" kind="string" required=true order=1
+@thinking_schema_thinking_response_task slot schema=$thinking_schema_thinking_response name="task" kind="string" required=true order=2
+@thinking_schema_thinking_response_goalEstablished slot schema=$thinking_schema_thinking_response name="goalEstablished" kind="boolean" required=true order=3
+@thinking_schema_thinking_response_continuationAvailable slot schema=$thinking_schema_thinking_response name="continuationAvailable" kind="boolean" required=true order=4
+@thinking_schema_thinking_response_cnl slot schema=$thinking_schema_thinking_response name="cnl" kind="string" required=true order=5
+@thinking_schema_thinking_response_original slot schema=$thinking_schema_thinking_response name="original" kind="string" required=true order=6
+@thinking_schema_thinking_response_effective slot schema=$thinking_schema_thinking_response name="effective" kind="string" required=true order=7
+@thinking_schema_thinking_response_elapsedMs slot schema=$thinking_schema_thinking_response name="elapsedMs" kind="number" required=true order=8
+@thinking_schema_thinking_response_innerStatus slot schema=$thinking_schema_thinking_response name="innerStatus" kind="string" required=true order=9

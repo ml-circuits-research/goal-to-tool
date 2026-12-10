@@ -1,0 +1,25 @@
+@observation kb.observation operation="default_089_question_list_operation_1" tool="question.list" outcome="ok"
+@fact_1 kb.fact concept="cognition-result" polarity="positive" tool="question.list" input=$native_value_1 status="ok" complete=true usable=true epistemic="observed" value=$native_value_3 evidence=$native_value_23 summary="Returned 1 questions from 1 matching records."
+@native_value_1 semantic-goal.info concept="value-record" quantity=1 theme=$native_value_2
+@native_value_2 semantic-goal.info concept="value-field" property="status" theme="open"
+@native_value_3 semantic-goal.info concept="value-record" quantity=4 theme=$native_value_4 theme=$native_value_20 theme=$native_value_21 theme=$native_value_22
+@native_value_4 semantic-goal.info concept="value-field" property="rows" theme=$native_value_5
+@native_value_5 semantic-goal.info concept="value-list" quantity=1 theme=$native_value_6
+@native_value_6 semantic-goal.info concept="value-item" quantity=1 theme=$native_value_7
+@native_value_7 semantic-goal.info concept="value-record" quantity=7 theme=$native_value_8 theme=$native_value_9 theme=$native_value_11 theme=$native_value_12 theme=$native_value_16 theme=$native_value_17 theme=$native_value_18
+@native_value_8 semantic-goal.info concept="value-field" property="id" theme="q1"
+@native_value_9 semantic-goal.info concept="value-field" property="text" theme=$native_value_10
+@native_value_10 semantic-goal.attachment concept="text" text="Which destination should I use?"
+@native_value_11 semantic-goal.info concept="value-field" property="datatype" theme="string"
+@native_value_12 semantic-goal.info concept="value-field" property="options" theme=$native_value_13
+@native_value_13 semantic-goal.info concept="value-list" quantity=2 theme=$native_value_14 theme=$native_value_15
+@native_value_14 semantic-goal.info concept="value-item" quantity=1 theme="north"
+@native_value_15 semantic-goal.info concept="value-item" quantity=2 theme="south"
+@native_value_16 semantic-goal.info concept="value-field" property="task" theme="t1"
+@native_value_17 semantic-goal.info concept="value-field" property="status" theme="open"
+@native_value_18 semantic-goal.info concept="value-field" property="answer" theme=$native_value_19
+@native_value_19 semantic-goal.info concept="value-null"
+@native_value_20 semantic-goal.info concept="value-field" property="total" theme=1
+@native_value_21 semantic-goal.info concept="value-field" property="offset" theme=0
+@native_value_22 semantic-goal.info concept="value-field" property="nextOffset" theme=-1
+@native_value_23 semantic-goal.info concept="value-list" quantity=0

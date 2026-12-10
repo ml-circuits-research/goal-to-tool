@@ -1,0 +1,91 @@
+@pattern_1 agent.pattern concept="precedence-order" polarity="positive" graph=$progress_value_1 order=$progress_value_6
+@known_fact_1 agent.fact name="fact_1" active=true mode="derived" revision=1 pattern=$pattern_1 observedAt=1796860934287 source="precedence.analyze"
+@pattern_2 agent.pattern concept="precedence-report" polarity="positive" graph=$progress_value_7 sentence="There are no tasks."
+@known_fact_2 agent.fact name="fact_2" active=true mode="receipt" revision=2 pattern=$pattern_2 observedAt=1796860934288 source="precedence.render"
+@pattern_4 agent.pattern concept="precedence-report" graph=$progress_value_12 polarity="positive"
+@assessment_3 agent.assessment iteration=0 beliefRevision=0 root="task" concept="order-precedence" status="pending" reason="achieve_task" goal=$pattern_4
+@obligation_5 agent.obligation assessment=$assessment_3 source="task" kind="task" concept="order-precedence" state="missing"
+@pattern_7 agent.pattern concept="precedence-report" graph=$progress_value_17 polarity="positive"
+@obligation_6 agent.obligation assessment=$assessment_3 source="task.want_1" kind="want" concept="precedence-report" state="missing" parent=$obligation_5 relation="want" pattern=$pattern_7
+@pattern_9 agent.pattern concept="precedence-report" graph=$progress_value_22 polarity="positive"
+@proof_8 agent.proof assessment=$assessment_3 kind="tool" pattern=$pattern_9 provider="render" call="p0_call_2" selected=false cost=1
+@pattern_11 agent.pattern concept="precedence-order" graph=$progress_value_27 order=?v_1 polarity="positive"
+@proof_10 agent.proof assessment=$assessment_3 kind="tool" pattern=$pattern_11 parent=$proof_8 provider="analyze" call="p0_call_1" selected=true cost=1
+@pattern_13 agent.pattern concept="precedence-report" graph=$progress_value_32 polarity="positive"
+@assessment_12 agent.assessment iteration=1 beliefRevision=1 root="task" concept="order-precedence" status="pending" reason="achieve_task" goal=$pattern_13
+@obligation_14 agent.obligation assessment=$assessment_12 source="task" kind="task" concept="order-precedence" state="missing"
+@pattern_16 agent.pattern concept="precedence-report" graph=$progress_value_37 polarity="positive"
+@obligation_15 agent.obligation assessment=$assessment_12 source="task.want_1" kind="want" concept="precedence-report" state="missing" parent=$obligation_14 relation="want" pattern=$pattern_16
+@pattern_18 agent.pattern concept="precedence-report" graph=$progress_value_42 polarity="positive"
+@proof_17 agent.proof assessment=$assessment_12 kind="tool" pattern=$pattern_18 provider="render" call="p1_call_1" selected=true cost=1
+@pattern_20 agent.pattern concept="precedence-order" graph=$progress_value_47 order=$progress_value_52 polarity="positive"
+@proof_19 agent.proof assessment=$assessment_12 kind="fact" pattern=$pattern_20 parent=$proof_17
+@support_21 agent.support node=$proof_19 fact=$known_fact_1
+@assessment_22 agent.assessment iteration=2 beliefRevision=2 root="task" concept="order-precedence" status="solved"
+@obligation_23 agent.obligation assessment=$assessment_22 source="task" kind="task" concept="order-precedence" state="supported"
+@support_25 agent.support node=$obligation_23 fact=$known_fact_2
+@pattern_26 agent.pattern concept="precedence-report" graph=$progress_value_53 polarity="positive"
+@obligation_24 agent.obligation assessment=$assessment_22 source="task.want_1" kind="want" concept="precedence-report" state="supported" parent=$obligation_23 relation="want" pattern=$pattern_26
+@support_27 agent.support node=$obligation_24 fact=$known_fact_2
+@change_28 agent.change iteration=0 kind="confirmed" fact=$known_fact_1
+@evidence_29 agent.evidence fact=$known_fact_1 revision=1 iteration=0 source="precedence.analyze" observedAt=1796860934287
+@change_30 agent.change iteration=1 kind="confirmed" fact=$known_fact_2
+@evidence_31 agent.evidence fact=$known_fact_2 revision=2 iteration=1 source="precedence.render" observedAt=1796860934288
+@completion agent.completion execution="precedence_empty" status="solved" detail=""
+@progress_value_1 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_2 theme=$progress_value_4
+@progress_value_2 semantic-goal.info concept="value-field" property="nodes" theme=$progress_value_3
+@progress_value_3 semantic-goal.info concept="value-list" quantity=0
+@progress_value_4 semantic-goal.info concept="value-field" property="edges" theme=$progress_value_5
+@progress_value_5 semantic-goal.info concept="value-list" quantity=0
+@progress_value_6 semantic-goal.info concept="value-list" quantity=0
+@progress_value_7 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_8 theme=$progress_value_10
+@progress_value_8 semantic-goal.info concept="value-field" property="nodes" theme=$progress_value_9
+@progress_value_9 semantic-goal.info concept="value-list" quantity=0
+@progress_value_10 semantic-goal.info concept="value-field" property="edges" theme=$progress_value_11
+@progress_value_11 semantic-goal.info concept="value-list" quantity=0
+@progress_value_12 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_13 theme=$progress_value_15
+@progress_value_13 semantic-goal.info concept="value-field" property="nodes" theme=$progress_value_14
+@progress_value_14 semantic-goal.info concept="value-list" quantity=0
+@progress_value_15 semantic-goal.info concept="value-field" property="edges" theme=$progress_value_16
+@progress_value_16 semantic-goal.info concept="value-list" quantity=0
+@progress_value_17 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_18 theme=$progress_value_20
+@progress_value_18 semantic-goal.info concept="value-field" property="nodes" theme=$progress_value_19
+@progress_value_19 semantic-goal.info concept="value-list" quantity=0
+@progress_value_20 semantic-goal.info concept="value-field" property="edges" theme=$progress_value_21
+@progress_value_21 semantic-goal.info concept="value-list" quantity=0
+@progress_value_22 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_23 theme=$progress_value_25
+@progress_value_23 semantic-goal.info concept="value-field" property="nodes" theme=$progress_value_24
+@progress_value_24 semantic-goal.info concept="value-list" quantity=0
+@progress_value_25 semantic-goal.info concept="value-field" property="edges" theme=$progress_value_26
+@progress_value_26 semantic-goal.info concept="value-list" quantity=0
+@progress_value_27 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_28 theme=$progress_value_30
+@progress_value_28 semantic-goal.info concept="value-field" property="nodes" theme=$progress_value_29
+@progress_value_29 semantic-goal.info concept="value-list" quantity=0
+@progress_value_30 semantic-goal.info concept="value-field" property="edges" theme=$progress_value_31
+@progress_value_31 semantic-goal.info concept="value-list" quantity=0
+@progress_value_32 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_33 theme=$progress_value_35
+@progress_value_33 semantic-goal.info concept="value-field" property="nodes" theme=$progress_value_34
+@progress_value_34 semantic-goal.info concept="value-list" quantity=0
+@progress_value_35 semantic-goal.info concept="value-field" property="edges" theme=$progress_value_36
+@progress_value_36 semantic-goal.info concept="value-list" quantity=0
+@progress_value_37 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_38 theme=$progress_value_40
+@progress_value_38 semantic-goal.info concept="value-field" property="nodes" theme=$progress_value_39
+@progress_value_39 semantic-goal.info concept="value-list" quantity=0
+@progress_value_40 semantic-goal.info concept="value-field" property="edges" theme=$progress_value_41
+@progress_value_41 semantic-goal.info concept="value-list" quantity=0
+@progress_value_42 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_43 theme=$progress_value_45
+@progress_value_43 semantic-goal.info concept="value-field" property="nodes" theme=$progress_value_44
+@progress_value_44 semantic-goal.info concept="value-list" quantity=0
+@progress_value_45 semantic-goal.info concept="value-field" property="edges" theme=$progress_value_46
+@progress_value_46 semantic-goal.info concept="value-list" quantity=0
+@progress_value_47 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_48 theme=$progress_value_50
+@progress_value_48 semantic-goal.info concept="value-field" property="nodes" theme=$progress_value_49
+@progress_value_49 semantic-goal.info concept="value-list" quantity=0
+@progress_value_50 semantic-goal.info concept="value-field" property="edges" theme=$progress_value_51
+@progress_value_51 semantic-goal.info concept="value-list" quantity=0
+@progress_value_52 semantic-goal.info concept="value-list" quantity=0
+@progress_value_53 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_54 theme=$progress_value_56
+@progress_value_54 semantic-goal.info concept="value-field" property="nodes" theme=$progress_value_55
+@progress_value_55 semantic-goal.info concept="value-list" quantity=0
+@progress_value_56 semantic-goal.info concept="value-field" property="edges" theme=$progress_value_57
+@progress_value_57 semantic-goal.info concept="value-list" quantity=0

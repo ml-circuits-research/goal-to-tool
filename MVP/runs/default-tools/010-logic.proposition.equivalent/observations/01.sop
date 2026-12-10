@@ -1,0 +1,41 @@
+@observation kb.observation operation="default_010_logic_proposition_equivalent_operation_1" tool="logic.proposition.equivalent" outcome="ok"
+@fact_1 kb.fact concept="cognition-result" polarity="positive" tool="logic.proposition.equivalent" input=$native_value_1 status="ok" complete=true usable=true epistemic="entailed" value=$native_value_33 evidence=$native_value_39 summary="The formulas are propositionally equivalent."
+@native_value_1 semantic-goal.info concept="value-record" quantity=2 theme=$native_value_2 theme=$native_value_15
+@native_value_2 semantic-goal.info concept="value-field" property="left" theme=$native_value_3
+@native_value_3 semantic-goal.info concept="value-record" quantity=2 theme=$native_value_4 theme=$native_value_5
+@native_value_4 semantic-goal.info concept="value-field" property="op" theme="implies"
+@native_value_5 semantic-goal.info concept="value-field" property="args" theme=$native_value_6
+@native_value_6 semantic-goal.info concept="value-list" quantity=2 theme=$native_value_7 theme=$native_value_11
+@native_value_7 semantic-goal.info concept="value-item" quantity=1 theme=$native_value_8
+@native_value_8 semantic-goal.info concept="value-record" quantity=2 theme=$native_value_9 theme=$native_value_10
+@native_value_9 semantic-goal.info concept="value-field" property="op" theme="atom"
+@native_value_10 semantic-goal.info concept="value-field" property="name" theme="a"
+@native_value_11 semantic-goal.info concept="value-item" quantity=2 theme=$native_value_12
+@native_value_12 semantic-goal.info concept="value-record" quantity=2 theme=$native_value_13 theme=$native_value_14
+@native_value_13 semantic-goal.info concept="value-field" property="op" theme="atom"
+@native_value_14 semantic-goal.info concept="value-field" property="name" theme="b"
+@native_value_15 semantic-goal.info concept="value-field" property="right" theme=$native_value_16
+@native_value_16 semantic-goal.info concept="value-record" quantity=2 theme=$native_value_17 theme=$native_value_18
+@native_value_17 semantic-goal.info concept="value-field" property="op" theme="or"
+@native_value_18 semantic-goal.info concept="value-field" property="args" theme=$native_value_19
+@native_value_19 semantic-goal.info concept="value-list" quantity=2 theme=$native_value_20 theme=$native_value_29
+@native_value_20 semantic-goal.info concept="value-item" quantity=1 theme=$native_value_21
+@native_value_21 semantic-goal.info concept="value-record" quantity=2 theme=$native_value_22 theme=$native_value_23
+@native_value_22 semantic-goal.info concept="value-field" property="op" theme="not"
+@native_value_23 semantic-goal.info concept="value-field" property="args" theme=$native_value_24
+@native_value_24 semantic-goal.info concept="value-list" quantity=1 theme=$native_value_25
+@native_value_25 semantic-goal.info concept="value-item" quantity=1 theme=$native_value_26
+@native_value_26 semantic-goal.info concept="value-record" quantity=2 theme=$native_value_27 theme=$native_value_28
+@native_value_27 semantic-goal.info concept="value-field" property="op" theme="atom"
+@native_value_28 semantic-goal.info concept="value-field" property="name" theme="a"
+@native_value_29 semantic-goal.info concept="value-item" quantity=2 theme=$native_value_30
+@native_value_30 semantic-goal.info concept="value-record" quantity=2 theme=$native_value_31 theme=$native_value_32
+@native_value_31 semantic-goal.info concept="value-field" property="op" theme="atom"
+@native_value_32 semantic-goal.info concept="value-field" property="name" theme="b"
+@native_value_33 semantic-goal.info concept="value-record" quantity=3 theme=$native_value_34 theme=$native_value_36 theme=$native_value_38
+@native_value_34 semantic-goal.info concept="value-field" property="equivalent" theme=$native_value_35
+@native_value_35 semantic-goal.info concept="boolean" property="true"
+@native_value_36 semantic-goal.info concept="value-field" property="countermodel" theme=$native_value_37
+@native_value_37 semantic-goal.info concept="value-record" quantity=0
+@native_value_38 semantic-goal.info concept="value-field" property="examined" theme=4
+@native_value_39 semantic-goal.info concept="value-list" quantity=0

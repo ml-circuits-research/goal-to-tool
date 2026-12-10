@@ -1,0 +1,2 @@
+@observation kb.observation operation="knowledge_06-missing-procedure_final" tool="agent.memory" outcome="blocked"
+@fact_1 kb.fact concept="equipment" equipmentId="pump-20" modelId="P-999" condition="service-needed" polarity="positive"

@@ -1,4 +1,4 @@
-# Operational control registry schema 3.0.0
+# Operational control registry schema v5
 @controls_schema_control_option schema name="control.option" closed=true
 @controls_schema_control_option_concept slot schema=$controls_schema_control_option name="concept" kind="string" required=true order=1
 @controls_schema_control_option_property slot schema=$controls_schema_control_option name="property" kind="string" required=true order=2

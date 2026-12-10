@@ -1,0 +1,1 @@
+@promotion intuition.promotion candidate="intuition-relevance-v1" current="intuition-linear-v1" accepted=false samples=90 reason="recall-regression" reason="proof-coverage-regression"

@@ -1,0 +1,10 @@
+@observation kb.observation operation="default_070_history_summarize_operation_2" tool="history.summarize" outcome="ok"
+@fact_1 kb.fact concept="cognition-result" polarity="positive" tool="history.summarize" input=$native_value_1 status="ok" complete=true usable=true epistemic="summary" value=$native_value_2 evidence=$native_value_8 summary="The conversation contains 2 turns: 1 solved, 1 blocked."
+@native_value_1 semantic-goal.info concept="value-record" quantity=0
+@native_value_2 semantic-goal.info concept="value-record" quantity=2 theme=$native_value_3 theme=$native_value_4
+@native_value_3 semantic-goal.info concept="value-field" property="turns" theme=2
+@native_value_4 semantic-goal.info concept="value-field" property="statusCounts" theme=$native_value_5
+@native_value_5 semantic-goal.info concept="value-record" quantity=2 theme=$native_value_6 theme=$native_value_7
+@native_value_6 semantic-goal.info concept="value-field" property="solved" theme=1
+@native_value_7 semantic-goal.info concept="value-field" property="blocked" theme=1
+@native_value_8 semantic-goal.info concept="value-list" quantity=0

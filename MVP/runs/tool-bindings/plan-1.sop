@@ -1,0 +1,22 @@
+@plan_0 agent.plan execution="ordinary-tools-quote" revision=0 beliefRevision=2 complete=true cost=3 reason="achieve_task"
+@p0_call_1 agent.call plan=$plan_0 tool="service.calculate" contract="calculate" ready=true selected=true operation="ordinary-tools-quote_operation_1"
+@p0_call_1_arg_equipmentId agent.argument call=$p0_call_1 name="equipmentId" value="FAN-63"
+@p0_call_1_arg_minutes agent.argument call=$p0_call_1 name="minutes" value=75
+@p0_call_1_arg_rateCentsPerHour agent.argument call=$p0_call_1 name="rateCentsPerHour" value=11050
+@p0_call_1_output_cents agent.output call=$p0_call_1 name="cents" datatype="integer"
+@p0_call_2 agent.call plan=$plan_0 tool="budget.compare" contract="compare" ready=false selected=false
+@p0_call_2_arg_equipmentId agent.argument call=$p0_call_2 name="equipmentId" value="FAN-63"
+@p0_call_2_arg_cents agent.argument call=$p0_call_2 name="cents" value=$p0_call_1_output_cents
+@p0_call_2_arg_maxCents agent.argument call=$p0_call_2 name="maxCents" value=15000
+@p0_call_2_output_withinBudget agent.output call=$p0_call_2 name="withinBudget" datatype="boolean"
+@p0_call_2_depends_0 agent.dependency before=$p0_call_1 after=$p0_call_2
+@p0_call_3 agent.call plan=$plan_0 tool="quote.render" contract="render_quote" ready=false selected=false executable="quote-cli"
+@p0_call_3_arg_equipmentId agent.argument call=$p0_call_3 name="equipmentId" value="FAN-63"
+@p0_call_3_arg_cents agent.argument call=$p0_call_3 name="cents" value=$p0_call_1_output_cents
+@p0_call_3_arg_withinBudget agent.argument call=$p0_call_3 name="withinBudget" value=$p0_call_2_output_withinBudget
+@p0_call_3_output_text agent.output call=$p0_call_3 name="text" datatype="string"
+@p0_call_3_depends_0 agent.dependency before=$p0_call_2 after=$p0_call_3
+@p0_call_3_depends_1 agent.dependency before=$p0_call_1 after=$p0_call_3
+@p0_call_3_argv_0 agent.argv call=$p0_call_3 order=1 value="FAN-63"
+@p0_call_3_argv_1 agent.argv call=$p0_call_3 order=2 value=$p0_call_1_output_cents
+@p0_call_3_argv_2 agent.argv call=$p0_call_3 order=3 value=$p0_call_2_output_withinBudget

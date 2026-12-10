@@ -1,0 +1,18 @@
+@task semantic-goal.task concept="math.linear.solve" agent=assistant theme=$problem_1
+@problem_1 semantic-goal.info concept="value-record" quantity=1 theme=$problem_2
+@problem_2 semantic-goal.info concept="value-field" property="system" theme=$problem_3
+@problem_3 semantic-goal.info concept="value-record" quantity=2 theme=$problem_4 theme=$problem_14
+@problem_4 semantic-goal.info concept="value-field" property="rows" theme=$problem_5
+@problem_5 semantic-goal.info concept="value-list" quantity=2 theme=$problem_6 theme=$problem_10
+@problem_6 semantic-goal.info concept="value-item" quantity=1 theme=$problem_7
+@problem_7 semantic-goal.info concept="value-list" quantity=2 theme=$problem_8 theme=$problem_9
+@problem_8 semantic-goal.info concept="value-item" quantity=1 theme=2
+@problem_9 semantic-goal.info concept="value-item" quantity=2 theme=1
+@problem_10 semantic-goal.info concept="value-item" quantity=2 theme=$problem_11
+@problem_11 semantic-goal.info concept="value-list" quantity=2 theme=$problem_12 theme=$problem_13
+@problem_12 semantic-goal.info concept="value-item" quantity=1 theme=1
+@problem_13 semantic-goal.info concept="value-item" quantity=2 theme=-1
+@problem_14 semantic-goal.info concept="value-field" property="right" theme=$problem_15
+@problem_15 semantic-goal.info concept="value-list" quantity=2 theme=$problem_16 theme=$problem_17
+@problem_16 semantic-goal.info concept="value-item" quantity=1 theme=5
+@problem_17 semantic-goal.info concept="value-item" quantity=2 theme=1

@@ -1,0 +1,51 @@
+@plan_0 agent.plan execution="precedence_cycle" revision=0 beliefRevision=0 complete=true cost=2 reason="achieve_task"
+@p0_call_1 agent.call plan=$plan_0 tool="precedence.analyze" contract="analyze" ready=true selected=true operation="precedence_cycle_operation_1"
+@p0_call_1_arg_graph agent.argument call=$p0_call_1 name="graph" value=$p0_value_1
+@p0_call_1_output_order agent.output call=$p0_call_1 name="order" datatype="TaskNames"
+@p0_call_1_output_remaining agent.output call=$p0_call_1 name="remaining" datatype="TaskNames"
+@p0_call_1_output_message agent.output call=$p0_call_1 name="message" datatype="text"
+@p0_call_2 agent.call plan=$plan_0 tool="precedence.render" contract="render" ready=false selected=false
+@p0_call_2_arg_graph agent.argument call=$p0_call_2 name="graph" value=$p0_value_21
+@p0_call_2_arg_order agent.argument call=$p0_call_2 name="order" value=$p0_call_1_output_order
+@p0_call_2_output_sentence agent.output call=$p0_call_2 name="sentence" datatype="text"
+@p0_call_2_depends_0 agent.dependency before=$p0_call_1 after=$p0_call_2
+@p0_value_1 semantic-goal.info concept="value-record" quantity=2 theme=$p0_value_2 theme=$p0_value_7
+@p0_value_2 semantic-goal.info concept="value-field" property="nodes" theme=$p0_value_3
+@p0_value_3 semantic-goal.info concept="value-list" quantity=3 theme=$p0_value_4 theme=$p0_value_5 theme=$p0_value_6
+@p0_value_4 semantic-goal.info concept="value-item" quantity=1 theme="A"
+@p0_value_5 semantic-goal.info concept="value-item" quantity=2 theme="B"
+@p0_value_6 semantic-goal.info concept="value-item" quantity=3 theme="C"
+@p0_value_7 semantic-goal.info concept="value-field" property="edges" theme=$p0_value_8
+@p0_value_8 semantic-goal.info concept="value-list" quantity=3 theme=$p0_value_9 theme=$p0_value_13 theme=$p0_value_17
+@p0_value_9 semantic-goal.info concept="value-item" quantity=1 theme=$p0_value_10
+@p0_value_10 semantic-goal.info concept="value-record" quantity=2 theme=$p0_value_11 theme=$p0_value_12
+@p0_value_11 semantic-goal.info concept="value-field" property="before" theme="A"
+@p0_value_12 semantic-goal.info concept="value-field" property="after" theme="B"
+@p0_value_13 semantic-goal.info concept="value-item" quantity=2 theme=$p0_value_14
+@p0_value_14 semantic-goal.info concept="value-record" quantity=2 theme=$p0_value_15 theme=$p0_value_16
+@p0_value_15 semantic-goal.info concept="value-field" property="before" theme="B"
+@p0_value_16 semantic-goal.info concept="value-field" property="after" theme="A"
+@p0_value_17 semantic-goal.info concept="value-item" quantity=3 theme=$p0_value_18
+@p0_value_18 semantic-goal.info concept="value-record" quantity=2 theme=$p0_value_19 theme=$p0_value_20
+@p0_value_19 semantic-goal.info concept="value-field" property="before" theme="B"
+@p0_value_20 semantic-goal.info concept="value-field" property="after" theme="C"
+@p0_value_21 semantic-goal.info concept="value-record" quantity=2 theme=$p0_value_22 theme=$p0_value_27
+@p0_value_22 semantic-goal.info concept="value-field" property="nodes" theme=$p0_value_23
+@p0_value_23 semantic-goal.info concept="value-list" quantity=3 theme=$p0_value_24 theme=$p0_value_25 theme=$p0_value_26
+@p0_value_24 semantic-goal.info concept="value-item" quantity=1 theme="A"
+@p0_value_25 semantic-goal.info concept="value-item" quantity=2 theme="B"
+@p0_value_26 semantic-goal.info concept="value-item" quantity=3 theme="C"
+@p0_value_27 semantic-goal.info concept="value-field" property="edges" theme=$p0_value_28
+@p0_value_28 semantic-goal.info concept="value-list" quantity=3 theme=$p0_value_29 theme=$p0_value_33 theme=$p0_value_37
+@p0_value_29 semantic-goal.info concept="value-item" quantity=1 theme=$p0_value_30
+@p0_value_30 semantic-goal.info concept="value-record" quantity=2 theme=$p0_value_31 theme=$p0_value_32
+@p0_value_31 semantic-goal.info concept="value-field" property="before" theme="A"
+@p0_value_32 semantic-goal.info concept="value-field" property="after" theme="B"
+@p0_value_33 semantic-goal.info concept="value-item" quantity=2 theme=$p0_value_34
+@p0_value_34 semantic-goal.info concept="value-record" quantity=2 theme=$p0_value_35 theme=$p0_value_36
+@p0_value_35 semantic-goal.info concept="value-field" property="before" theme="B"
+@p0_value_36 semantic-goal.info concept="value-field" property="after" theme="A"
+@p0_value_37 semantic-goal.info concept="value-item" quantity=3 theme=$p0_value_38
+@p0_value_38 semantic-goal.info concept="value-record" quantity=2 theme=$p0_value_39 theme=$p0_value_40
+@p0_value_39 semantic-goal.info concept="value-field" property="before" theme="B"
+@p0_value_40 semantic-goal.info concept="value-field" property="after" theme="C"

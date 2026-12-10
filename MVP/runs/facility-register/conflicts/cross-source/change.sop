@@ -1,0 +1,2 @@
+@fact_1 kb.fact concept="equipment" equipmentId="fan-63" modelId="F-300" condition="ready" polarity="positive"
+@evidence_1 kb.evidence fact=$fact_1 observedAt=1796803200001 source="other-facility-register"

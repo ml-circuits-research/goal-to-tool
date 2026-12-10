@@ -1,0 +1,46 @@
+@plan_0 agent.plan execution="default_060_decision_information_gain" revision=0 beliefRevision=1 complete=true cost=1 reason="achieve_task"
+@p0_call_1 agent.call plan=$plan_0 tool="decision.information-gain" contract="tool_decision_information_gain" ready=true selected=true operation="default_060_decision_information_gain_operation_1"
+@p0_call_1_arg_input agent.argument call=$p0_call_1 name="input" value=$p0_value_1
+@p0_call_1_output_epistemic agent.output call=$p0_call_1 name="epistemic" datatype="EpistemicStatus"
+@p0_call_1_output_value agent.output call=$p0_call_1 name="value" datatype="Record"
+@p0_call_1_output_evidence agent.output call=$p0_call_1 name="evidence" datatype="Records"
+@p0_call_1_output_summary agent.output call=$p0_call_1 name="summary" datatype="string"
+@p0_value_1 semantic-goal.info concept="value-record" quantity=2 theme=$p0_value_2 theme=$p0_value_8
+@p0_value_2 semantic-goal.info concept="value-field" property="prior" theme=$p0_value_3
+@p0_value_3 semantic-goal.info concept="value-record" quantity=2 theme=$p0_value_4 theme=$p0_value_6
+@p0_value_4 semantic-goal.info concept="value-field" property="rain" theme=$p0_value_5
+@p0_value_5 semantic-goal.info concept="number" property="0.5"
+@p0_value_6 semantic-goal.info concept="value-field" property="sprinkler" theme=$p0_value_7
+@p0_value_7 semantic-goal.info concept="number" property="0.5"
+@p0_value_8 semantic-goal.info concept="value-field" property="tests" theme=$p0_value_9
+@p0_value_9 semantic-goal.info concept="value-list" quantity=2 theme=$p0_value_10 theme=$p0_value_23
+@p0_value_10 semantic-goal.info concept="value-item" quantity=1 theme=$p0_value_11
+@p0_value_11 semantic-goal.info concept="value-record" quantity=2 theme=$p0_value_12 theme=$p0_value_13
+@p0_value_12 semantic-goal.info concept="value-field" property="name" theme="check-rain"
+@p0_value_13 semantic-goal.info concept="value-field" property="likelihoods" theme=$p0_value_14
+@p0_value_14 semantic-goal.info concept="value-record" quantity=2 theme=$p0_value_15 theme=$p0_value_19
+@p0_value_15 semantic-goal.info concept="value-field" property="yes" theme=$p0_value_16
+@p0_value_16 semantic-goal.info concept="value-record" quantity=2 theme=$p0_value_17 theme=$p0_value_18
+@p0_value_17 semantic-goal.info concept="value-field" property="rain" theme=1
+@p0_value_18 semantic-goal.info concept="value-field" property="sprinkler" theme=0
+@p0_value_19 semantic-goal.info concept="value-field" property="no" theme=$p0_value_20
+@p0_value_20 semantic-goal.info concept="value-record" quantity=2 theme=$p0_value_21 theme=$p0_value_22
+@p0_value_21 semantic-goal.info concept="value-field" property="rain" theme=0
+@p0_value_22 semantic-goal.info concept="value-field" property="sprinkler" theme=1
+@p0_value_23 semantic-goal.info concept="value-item" quantity=2 theme=$p0_value_24
+@p0_value_24 semantic-goal.info concept="value-record" quantity=2 theme=$p0_value_25 theme=$p0_value_26
+@p0_value_25 semantic-goal.info concept="value-field" property="name" theme="coin"
+@p0_value_26 semantic-goal.info concept="value-field" property="likelihoods" theme=$p0_value_27
+@p0_value_27 semantic-goal.info concept="value-record" quantity=2 theme=$p0_value_28 theme=$p0_value_34
+@p0_value_28 semantic-goal.info concept="value-field" property="yes" theme=$p0_value_29
+@p0_value_29 semantic-goal.info concept="value-record" quantity=2 theme=$p0_value_30 theme=$p0_value_32
+@p0_value_30 semantic-goal.info concept="value-field" property="rain" theme=$p0_value_31
+@p0_value_31 semantic-goal.info concept="number" property="0.5"
+@p0_value_32 semantic-goal.info concept="value-field" property="sprinkler" theme=$p0_value_33
+@p0_value_33 semantic-goal.info concept="number" property="0.5"
+@p0_value_34 semantic-goal.info concept="value-field" property="no" theme=$p0_value_35
+@p0_value_35 semantic-goal.info concept="value-record" quantity=2 theme=$p0_value_36 theme=$p0_value_38
+@p0_value_36 semantic-goal.info concept="value-field" property="rain" theme=$p0_value_37
+@p0_value_37 semantic-goal.info concept="number" property="0.5"
+@p0_value_38 semantic-goal.info concept="value-field" property="sprinkler" theme=$p0_value_39
+@p0_value_39 semantic-goal.info concept="number" property="0.5"

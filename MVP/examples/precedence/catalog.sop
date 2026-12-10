@@ -1,0 +1,52 @@
+@names type.spec name="TaskNames" kind="list" item="string" minimum=0 maximum=64
+@edge type.spec name="PrecedenceEdge" kind="record" closed=true
+@before type.field of=$edge name="before" datatype="string" required=true
+@after type.field of=$edge name="after" datatype="string" required=true
+@edges type.spec name="PrecedenceEdges" kind="list" item="PrecedenceEdge" minimum=0 maximum=256
+@graph type.spec name="PrecedenceGraph" kind="record" closed=true
+@nodes type.field of=$graph name="nodes" datatype="TaskNames" required=true
+@relations type.field of=$graph name="edges" datatype="PrecedenceEdges" required=true
+
+@order_fact fact.spec concept="precedence-order" mode="derived"
+@order_identity fact.key fact=$order_fact role="graph" order=1
+@order_graph fact.slot fact=$order_fact role="graph" datatype="PrecedenceGraph" required=true
+@order_nodes fact.slot fact=$order_fact role="order" datatype="TaskNames" required=true
+@report_fact fact.spec concept="precedence-report" mode="receipt"
+@report_graph fact.slot fact=$report_fact role="graph" datatype="PrecedenceGraph" required=true
+@report_text fact.slot fact=$report_fact role="sentence" datatype="text" required=true
+@cycle_fact fact.spec concept="precedence-cycle" mode="receipt"
+@cycle_graph fact.slot fact=$cycle_fact role="graph" datatype="PrecedenceGraph" required=true
+@cycle_remaining fact.slot fact=$cycle_fact role="remaining" datatype="TaskNames" required=true
+@invalid_fact fact.spec concept="precedence-invalid" mode="receipt"
+@invalid_graph fact.slot fact=$invalid_fact role="graph" datatype="PrecedenceGraph" required=true
+@invalid_message fact.slot fact=$invalid_fact role="message" datatype="text" required=true
+
+@intent goal.intent concept="order-precedence" description="Produce an English CNL ordering that respects all supplied precedence edges."
+@want goal.want intent=$intent order=1 pattern=$wanted
+@wanted kb.pattern concept="precedence-report" graph=?theme
+
+@analyze tool.spec name="precedence.analyze" handler="native.precedence" kind="pure" cost=1 retries=0 idempotent=true description="Compute deterministic topological order or report nodes blocked by a cycle."
+@analyze_graph tool.param tool=$analyze name="graph" variable=?graph datatype="PrecedenceGraph" required=true
+@analyze_order tool.output tool=$analyze name="order" variable=?order datatype="TaskNames"
+@analyze_remaining tool.output tool=$analyze name="remaining" variable=?remaining datatype="TaskNames"
+@analyze_error tool.output tool=$analyze name="message" variable=?message datatype="text"
+@ordered kb.pattern concept="precedence-order" graph=?graph order=?order
+@cyclic kb.pattern concept="precedence-cycle" graph=?graph remaining=?remaining
+@invalid kb.pattern concept="precedence-invalid" graph=?graph message=?message
+@analyze_provide tool.provide tool=$analyze pattern=$ordered
+@analyze_ok tool.outcome tool=$analyze name="ordered" action="continue" applied="none"
+@analyze_ok_fact tool.observe outcome=$analyze_ok pattern=$ordered required=true
+@analyze_cycle tool.outcome tool=$analyze name="cycle" action="stop" applied="none"
+@analyze_cycle_fact tool.observe outcome=$analyze_cycle pattern=$cyclic required=true
+@analyze_invalid tool.outcome tool=$analyze name="invalid" action="stop" applied="none"
+@analyze_invalid_fact tool.observe outcome=$analyze_invalid pattern=$invalid required=true
+
+@render tool.spec name="precedence.render" handler="native.precedence-cnl" kind="pure" cost=1 retries=0 idempotent=true description="Produce English CNL from a confirmed topological order."
+@render_graph tool.param tool=$render name="graph" variable=?graph datatype="PrecedenceGraph" required=true
+@render_order tool.param tool=$render name="order" variable=?order datatype="TaskNames" required=true
+@render_text tool.output tool=$render name="sentence" variable=?sentence datatype="text"
+@render_need tool.need tool=$render order=1 pattern=$ordered
+@reported kb.pattern concept="precedence-report" graph=?graph sentence=?sentence
+@render_provide tool.provide tool=$render pattern=$reported
+@render_ok tool.outcome tool=$render name="ok" action="continue" applied="none"
+@render_fact tool.observe outcome=$render_ok pattern=$reported required=true

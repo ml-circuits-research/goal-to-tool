@@ -1,0 +1,3 @@
+@split_train intuition.split split="train" groups=360 families="horn-chain" families="horn-fork" families="graph-chain" families="graph-detour" families="bound-chain" families="bound-fork" digest="93da4533e46384728e82a02cfe2ad4990c0774a79804b433ad0a7a82fa9c1e2b" sharedGroups=0 sharedCandidateIds=0
+@split_validation intuition.split split="validation" groups=90 families="horn-diamond" families="graph-branch" families="bound-detour" digest="dc02ca3558a81d6a6cbba6270eccccb5f6f1ac2d779b5518615efc01de5aa081" sharedGroups=0 sharedCandidateIds=0
+@split_test intuition.split split="test" groups=120 families="horn-deep-fork" families="graph-diamond" families="bound-long" digest="e7f449e561bfb9333af3a63611a4b593771ff153182066d3d06040c1f417da1d" sharedGroups=0 sharedCandidateIds=0

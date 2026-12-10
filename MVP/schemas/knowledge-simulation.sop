@@ -1,4 +1,4 @@
-# knowledge-fixtures profile 3.0.0
+# knowledge-fixtures profile v8
 @knowledge_simulation_schema_simulation_knowledge-event schema name="simulation.knowledge-event" closed=true
 @knowledge_simulation_schema_simulation_knowledge-event_occurrence slot schema=$knowledge_simulation_schema_simulation_knowledge-event name="occurrence" kind="number" required=true order=1
 @knowledge_simulation_schema_simulation_knowledge-event_kind slot schema=$knowledge_simulation_schema_simulation_knowledge-event name="kind" kind="string" required=true order=2

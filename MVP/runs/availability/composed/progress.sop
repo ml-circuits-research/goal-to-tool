@@ -1,0 +1,687 @@
+@pattern_1 agent.pattern concept="availability-source" sourceId="meeting-windows" windows=$progress_value_1 polarity="positive"
+@known_fact_1 agent.fact name="fact_1" active=true mode="state" revision=1 pattern=$pattern_1 source="availability-fixtures"
+@pattern_2 agent.pattern concept="normalized-availability" polarity="positive" inputWindows=$progress_value_18 windows=$progress_value_35 minutesTotal=165
+@known_fact_2 agent.fact name="fact_2" active=true mode="state" revision=2 pattern=$pattern_2 observedAt=1796860807812 source="availability.merge"
+@pattern_3 agent.pattern concept="availability-slot" polarity="positive" inputWindows=$progress_value_44 windows=$progress_value_61 duration=90 begin=540 finish=630
+@known_fact_3 agent.fact name="fact_3" active=true mode="state" revision=3 pattern=$pattern_3 observedAt=1796860807817 source="availability.choose"
+@pattern_4 agent.pattern concept="availability-answer" polarity="positive" inputWindows=$progress_value_70 duration=90 begin=540 finish=630 text="The earliest available slot is from 09:00 to 10:30."
+@known_fact_4 agent.fact name="fact_4" active=true mode="state" revision=4 pattern=$pattern_4 observedAt=1796860807826 source="availability.render"
+@pattern_6 agent.pattern concept="availability-source" polarity="positive" sourceId="meeting-windows" windows=?v_1
+@assessment_5 agent.assessment iteration=0 beliefRevision=0 root="answer" concept="answer-earliest-slot" status="pending" reason="resolve_query" goal=$pattern_6
+@obligation_7 agent.obligation assessment=$assessment_5 source="answer" kind="task" concept="answer-earliest-slot" state="unbound"
+@pattern_10 agent.pattern concept="availability-source" polarity="positive" sourceId="meeting-windows" windows=?v_1
+@obligation_8 agent.obligation assessment=$assessment_5 source="available" kind="query" concept="availability-source" state="missing" parent=$obligation_7 relation="theme" pattern=$pattern_10 candidates=0
+@obligation_9 agent.obligation assessment=$assessment_5 source="answer.want_1" kind="want" concept="availability-answer" state="unbound" parent=$obligation_7 relation="want"
+@pattern_12 agent.pattern concept="availability-answer" inputWindows=$progress_value_87 duration=90 polarity="positive"
+@assessment_11 agent.assessment iteration=1 beliefRevision=1 root="answer" concept="answer-earliest-slot" status="pending" reason="achieve_task" goal=$pattern_12
+@obligation_13 agent.obligation assessment=$assessment_11 source="answer" kind="task" concept="answer-earliest-slot" state="missing"
+@pattern_16 agent.pattern concept="availability-source" polarity="positive" sourceId="meeting-windows"
+@obligation_14 agent.obligation assessment=$assessment_11 source="available" kind="query" concept="availability-source" state="bound" parent=$obligation_13 relation="theme" pattern=$pattern_16 value=$progress_value_104 candidates=1
+@support_17 agent.support node=$obligation_14 fact=$known_fact_1
+@pattern_18 agent.pattern concept="availability-answer" inputWindows=$progress_value_121 duration=90 polarity="positive"
+@obligation_15 agent.obligation assessment=$assessment_11 source="answer.want_1" kind="want" concept="availability-answer" state="missing" parent=$obligation_13 relation="want" pattern=$pattern_18
+@pattern_20 agent.pattern concept="availability-answer" inputWindows=$progress_value_138 duration=90 polarity="positive"
+@assessment_19 agent.assessment iteration=2 beliefRevision=1 root="answer" concept="answer-earliest-slot" status="pending" reason="achieve_task" goal=$pattern_20
+@obligation_21 agent.obligation assessment=$assessment_19 source="answer" kind="task" concept="answer-earliest-slot" state="missing"
+@pattern_24 agent.pattern concept="availability-source" polarity="positive" sourceId="meeting-windows"
+@obligation_22 agent.obligation assessment=$assessment_19 source="available" kind="query" concept="availability-source" state="bound" parent=$obligation_21 relation="theme" pattern=$pattern_24 value=$progress_value_155 candidates=1
+@support_25 agent.support node=$obligation_22 fact=$known_fact_1
+@pattern_26 agent.pattern concept="availability-answer" inputWindows=$progress_value_172 duration=90 polarity="positive"
+@obligation_23 agent.obligation assessment=$assessment_19 source="answer.want_1" kind="want" concept="availability-answer" state="missing" parent=$obligation_21 relation="want" pattern=$pattern_26
+@pattern_28 agent.pattern concept="availability-answer" inputWindows=$progress_value_189 duration=90 polarity="positive"
+@assessment_27 agent.assessment iteration=3 beliefRevision=1 root="answer" concept="answer-earliest-slot" status="pending" reason="achieve_task" goal=$pattern_28
+@obligation_29 agent.obligation assessment=$assessment_27 source="answer" kind="task" concept="answer-earliest-slot" state="missing"
+@pattern_32 agent.pattern concept="availability-source" polarity="positive" sourceId="meeting-windows"
+@obligation_30 agent.obligation assessment=$assessment_27 source="available" kind="query" concept="availability-source" state="bound" parent=$obligation_29 relation="theme" pattern=$pattern_32 value=$progress_value_206 candidates=1
+@support_33 agent.support node=$obligation_30 fact=$known_fact_1
+@pattern_34 agent.pattern concept="availability-answer" inputWindows=$progress_value_223 duration=90 polarity="positive"
+@obligation_31 agent.obligation assessment=$assessment_27 source="answer.want_1" kind="want" concept="availability-answer" state="missing" parent=$obligation_29 relation="want" pattern=$pattern_34
+@pattern_36 agent.pattern concept="availability-answer" inputWindows=$progress_value_240 duration=90 polarity="positive"
+@assessment_35 agent.assessment iteration=4 beliefRevision=1 root="answer" concept="answer-earliest-slot" status="pending" reason="achieve_task" goal=$pattern_36
+@obligation_37 agent.obligation assessment=$assessment_35 source="answer" kind="task" concept="answer-earliest-slot" state="missing"
+@pattern_40 agent.pattern concept="availability-source" polarity="positive" sourceId="meeting-windows"
+@obligation_38 agent.obligation assessment=$assessment_35 source="available" kind="query" concept="availability-source" state="bound" parent=$obligation_37 relation="theme" pattern=$pattern_40 value=$progress_value_257 candidates=1
+@support_41 agent.support node=$obligation_38 fact=$known_fact_1
+@pattern_42 agent.pattern concept="availability-answer" inputWindows=$progress_value_274 duration=90 polarity="positive"
+@obligation_39 agent.obligation assessment=$assessment_35 source="answer.want_1" kind="want" concept="availability-answer" state="missing" parent=$obligation_37 relation="want" pattern=$pattern_42
+@pattern_44 agent.pattern concept="availability-answer" inputWindows=$progress_value_291 duration=90 polarity="positive"
+@proof_43 agent.proof assessment=$assessment_35 kind="tool" pattern=$pattern_44 provider="render" call="p4_call_3" selected=false cost=1
+@pattern_46 agent.pattern concept="availability-slot" inputWindows=$progress_value_308 windows=?v_2 duration=90 begin=?v_3 finish=?v_4 polarity="positive"
+@proof_45 agent.proof assessment=$assessment_35 kind="tool" pattern=$pattern_46 parent=$proof_43 provider="choose" call="p4_call_2" selected=false cost=1
+@pattern_48 agent.pattern concept="normalized-availability" inputWindows=$progress_value_325 windows=?v_2 polarity="positive"
+@proof_47 agent.proof assessment=$assessment_35 kind="tool" pattern=$pattern_48 parent=$proof_45 provider="merge" call="p4_call_1" selected=true cost=1
+@pattern_50 agent.pattern concept="availability-answer" inputWindows=$progress_value_342 duration=90 polarity="positive"
+@assessment_49 agent.assessment iteration=5 beliefRevision=2 root="answer" concept="answer-earliest-slot" status="pending" reason="achieve_task" goal=$pattern_50
+@obligation_51 agent.obligation assessment=$assessment_49 source="answer" kind="task" concept="answer-earliest-slot" state="missing"
+@pattern_54 agent.pattern concept="availability-source" polarity="positive" sourceId="meeting-windows"
+@obligation_52 agent.obligation assessment=$assessment_49 source="available" kind="query" concept="availability-source" state="bound" parent=$obligation_51 relation="theme" pattern=$pattern_54 value=$progress_value_359 candidates=1
+@support_55 agent.support node=$obligation_52 fact=$known_fact_1
+@pattern_56 agent.pattern concept="availability-answer" inputWindows=$progress_value_376 duration=90 polarity="positive"
+@obligation_53 agent.obligation assessment=$assessment_49 source="answer.want_1" kind="want" concept="availability-answer" state="missing" parent=$obligation_51 relation="want" pattern=$pattern_56
+@pattern_58 agent.pattern concept="availability-answer" inputWindows=$progress_value_393 duration=90 polarity="positive"
+@proof_57 agent.proof assessment=$assessment_49 kind="tool" pattern=$pattern_58 provider="render" call="p5_call_2" selected=false cost=1
+@pattern_60 agent.pattern concept="availability-slot" inputWindows=$progress_value_410 windows=$progress_value_427 duration=90 begin=?v_3 finish=?v_4 polarity="positive"
+@proof_59 agent.proof assessment=$assessment_49 kind="tool" pattern=$pattern_60 parent=$proof_57 provider="choose" call="p5_call_1" selected=true cost=1
+@pattern_62 agent.pattern concept="normalized-availability" inputWindows=$progress_value_436 windows=$progress_value_453 polarity="positive"
+@proof_61 agent.proof assessment=$assessment_49 kind="fact" pattern=$pattern_62 parent=$proof_59
+@support_63 agent.support node=$proof_61 fact=$known_fact_2
+@pattern_65 agent.pattern concept="availability-answer" inputWindows=$progress_value_462 duration=90 polarity="positive"
+@assessment_64 agent.assessment iteration=6 beliefRevision=3 root="answer" concept="answer-earliest-slot" status="pending" reason="achieve_task" goal=$pattern_65
+@obligation_66 agent.obligation assessment=$assessment_64 source="answer" kind="task" concept="answer-earliest-slot" state="missing"
+@pattern_69 agent.pattern concept="availability-source" polarity="positive" sourceId="meeting-windows"
+@obligation_67 agent.obligation assessment=$assessment_64 source="available" kind="query" concept="availability-source" state="bound" parent=$obligation_66 relation="theme" pattern=$pattern_69 value=$progress_value_479 candidates=1
+@support_70 agent.support node=$obligation_67 fact=$known_fact_1
+@pattern_71 agent.pattern concept="availability-answer" inputWindows=$progress_value_496 duration=90 polarity="positive"
+@obligation_68 agent.obligation assessment=$assessment_64 source="answer.want_1" kind="want" concept="availability-answer" state="missing" parent=$obligation_66 relation="want" pattern=$pattern_71
+@pattern_73 agent.pattern concept="availability-answer" inputWindows=$progress_value_513 duration=90 polarity="positive"
+@proof_72 agent.proof assessment=$assessment_64 kind="tool" pattern=$pattern_73 provider="render" call="p6_call_1" selected=true cost=1
+@pattern_75 agent.pattern concept="availability-slot" inputWindows=$progress_value_530 windows=$progress_value_547 duration=90 begin=540 finish=630 polarity="positive"
+@proof_74 agent.proof assessment=$assessment_64 kind="fact" pattern=$pattern_75 parent=$proof_72
+@support_76 agent.support node=$proof_74 fact=$known_fact_3
+@assessment_77 agent.assessment iteration=7 beliefRevision=4 root="answer" concept="answer-earliest-slot" status="solved"
+@obligation_78 agent.obligation assessment=$assessment_77 source="answer" kind="task" concept="answer-earliest-slot" state="supported"
+@support_81 agent.support node=$obligation_78 fact=$known_fact_4
+@pattern_82 agent.pattern concept="availability-source" polarity="positive" sourceId="meeting-windows"
+@obligation_79 agent.obligation assessment=$assessment_77 source="available" kind="query" concept="availability-source" state="bound" parent=$obligation_78 relation="theme" pattern=$pattern_82 value=$progress_value_556 candidates=1
+@support_83 agent.support node=$obligation_79 fact=$known_fact_1
+@pattern_84 agent.pattern concept="availability-answer" inputWindows=$progress_value_573 duration=90 polarity="positive"
+@obligation_80 agent.obligation assessment=$assessment_77 source="answer.want_1" kind="want" concept="availability-answer" state="supported" parent=$obligation_78 relation="want" pattern=$pattern_84
+@support_85 agent.support node=$obligation_80 fact=$known_fact_4
+@change_86 agent.change iteration=0 kind="confirmed" fact=$known_fact_1
+@evidence_87 agent.evidence fact=$known_fact_1 revision=1 iteration=0 source="availability-fixtures"
+@change_88 agent.change iteration=4 kind="confirmed" fact=$known_fact_2
+@evidence_89 agent.evidence fact=$known_fact_2 revision=2 iteration=4 source="availability.merge" observedAt=1796860807812
+@change_90 agent.change iteration=5 kind="confirmed" fact=$known_fact_3
+@evidence_91 agent.evidence fact=$known_fact_3 revision=3 iteration=5 source="availability.choose" observedAt=1796860807817
+@change_92 agent.change iteration=6 kind="confirmed" fact=$known_fact_4
+@evidence_93 agent.evidence fact=$known_fact_4 revision=4 iteration=6 source="availability.render" observedAt=1796860807826
+@completion agent.completion execution="availability-composed" status="solved" detail=""
+@progress_value_1 semantic-goal.info concept="value-list" quantity=4 theme=$progress_value_2 theme=$progress_value_6 theme=$progress_value_10 theme=$progress_value_14
+@progress_value_2 semantic-goal.info concept="value-item" quantity=1 theme=$progress_value_3
+@progress_value_3 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_4 theme=$progress_value_5
+@progress_value_4 semantic-goal.info concept="value-field" property="begin" theme=600
+@progress_value_5 semantic-goal.info concept="value-field" property="finish" theme=645
+@progress_value_6 semantic-goal.info concept="value-item" quantity=2 theme=$progress_value_7
+@progress_value_7 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_8 theme=$progress_value_9
+@progress_value_8 semantic-goal.info concept="value-field" property="begin" theme=540
+@progress_value_9 semantic-goal.info concept="value-field" property="finish" theme=580
+@progress_value_10 semantic-goal.info concept="value-item" quantity=3 theme=$progress_value_11
+@progress_value_11 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_12 theme=$progress_value_13
+@progress_value_12 semantic-goal.info concept="value-field" property="begin" theme=570
+@progress_value_13 semantic-goal.info concept="value-field" property="finish" theme=610
+@progress_value_14 semantic-goal.info concept="value-item" quantity=4 theme=$progress_value_15
+@progress_value_15 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_16 theme=$progress_value_17
+@progress_value_16 semantic-goal.info concept="value-field" property="begin" theme=780
+@progress_value_17 semantic-goal.info concept="value-field" property="finish" theme=840
+@progress_value_18 semantic-goal.info concept="value-list" quantity=4 theme=$progress_value_19 theme=$progress_value_23 theme=$progress_value_27 theme=$progress_value_31
+@progress_value_19 semantic-goal.info concept="value-item" quantity=1 theme=$progress_value_20
+@progress_value_20 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_21 theme=$progress_value_22
+@progress_value_21 semantic-goal.info concept="value-field" property="begin" theme=600
+@progress_value_22 semantic-goal.info concept="value-field" property="finish" theme=645
+@progress_value_23 semantic-goal.info concept="value-item" quantity=2 theme=$progress_value_24
+@progress_value_24 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_25 theme=$progress_value_26
+@progress_value_25 semantic-goal.info concept="value-field" property="begin" theme=540
+@progress_value_26 semantic-goal.info concept="value-field" property="finish" theme=580
+@progress_value_27 semantic-goal.info concept="value-item" quantity=3 theme=$progress_value_28
+@progress_value_28 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_29 theme=$progress_value_30
+@progress_value_29 semantic-goal.info concept="value-field" property="begin" theme=570
+@progress_value_30 semantic-goal.info concept="value-field" property="finish" theme=610
+@progress_value_31 semantic-goal.info concept="value-item" quantity=4 theme=$progress_value_32
+@progress_value_32 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_33 theme=$progress_value_34
+@progress_value_33 semantic-goal.info concept="value-field" property="begin" theme=780
+@progress_value_34 semantic-goal.info concept="value-field" property="finish" theme=840
+@progress_value_35 semantic-goal.info concept="value-list" quantity=2 theme=$progress_value_36 theme=$progress_value_40
+@progress_value_36 semantic-goal.info concept="value-item" quantity=1 theme=$progress_value_37
+@progress_value_37 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_38 theme=$progress_value_39
+@progress_value_38 semantic-goal.info concept="value-field" property="begin" theme=540
+@progress_value_39 semantic-goal.info concept="value-field" property="finish" theme=645
+@progress_value_40 semantic-goal.info concept="value-item" quantity=2 theme=$progress_value_41
+@progress_value_41 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_42 theme=$progress_value_43
+@progress_value_42 semantic-goal.info concept="value-field" property="begin" theme=780
+@progress_value_43 semantic-goal.info concept="value-field" property="finish" theme=840
+@progress_value_44 semantic-goal.info concept="value-list" quantity=4 theme=$progress_value_45 theme=$progress_value_49 theme=$progress_value_53 theme=$progress_value_57
+@progress_value_45 semantic-goal.info concept="value-item" quantity=1 theme=$progress_value_46
+@progress_value_46 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_47 theme=$progress_value_48
+@progress_value_47 semantic-goal.info concept="value-field" property="begin" theme=600
+@progress_value_48 semantic-goal.info concept="value-field" property="finish" theme=645
+@progress_value_49 semantic-goal.info concept="value-item" quantity=2 theme=$progress_value_50
+@progress_value_50 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_51 theme=$progress_value_52
+@progress_value_51 semantic-goal.info concept="value-field" property="begin" theme=540
+@progress_value_52 semantic-goal.info concept="value-field" property="finish" theme=580
+@progress_value_53 semantic-goal.info concept="value-item" quantity=3 theme=$progress_value_54
+@progress_value_54 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_55 theme=$progress_value_56
+@progress_value_55 semantic-goal.info concept="value-field" property="begin" theme=570
+@progress_value_56 semantic-goal.info concept="value-field" property="finish" theme=610
+@progress_value_57 semantic-goal.info concept="value-item" quantity=4 theme=$progress_value_58
+@progress_value_58 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_59 theme=$progress_value_60
+@progress_value_59 semantic-goal.info concept="value-field" property="begin" theme=780
+@progress_value_60 semantic-goal.info concept="value-field" property="finish" theme=840
+@progress_value_61 semantic-goal.info concept="value-list" quantity=2 theme=$progress_value_62 theme=$progress_value_66
+@progress_value_62 semantic-goal.info concept="value-item" quantity=1 theme=$progress_value_63
+@progress_value_63 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_64 theme=$progress_value_65
+@progress_value_64 semantic-goal.info concept="value-field" property="begin" theme=540
+@progress_value_65 semantic-goal.info concept="value-field" property="finish" theme=645
+@progress_value_66 semantic-goal.info concept="value-item" quantity=2 theme=$progress_value_67
+@progress_value_67 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_68 theme=$progress_value_69
+@progress_value_68 semantic-goal.info concept="value-field" property="begin" theme=780
+@progress_value_69 semantic-goal.info concept="value-field" property="finish" theme=840
+@progress_value_70 semantic-goal.info concept="value-list" quantity=4 theme=$progress_value_71 theme=$progress_value_75 theme=$progress_value_79 theme=$progress_value_83
+@progress_value_71 semantic-goal.info concept="value-item" quantity=1 theme=$progress_value_72
+@progress_value_72 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_73 theme=$progress_value_74
+@progress_value_73 semantic-goal.info concept="value-field" property="begin" theme=600
+@progress_value_74 semantic-goal.info concept="value-field" property="finish" theme=645
+@progress_value_75 semantic-goal.info concept="value-item" quantity=2 theme=$progress_value_76
+@progress_value_76 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_77 theme=$progress_value_78
+@progress_value_77 semantic-goal.info concept="value-field" property="begin" theme=540
+@progress_value_78 semantic-goal.info concept="value-field" property="finish" theme=580
+@progress_value_79 semantic-goal.info concept="value-item" quantity=3 theme=$progress_value_80
+@progress_value_80 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_81 theme=$progress_value_82
+@progress_value_81 semantic-goal.info concept="value-field" property="begin" theme=570
+@progress_value_82 semantic-goal.info concept="value-field" property="finish" theme=610
+@progress_value_83 semantic-goal.info concept="value-item" quantity=4 theme=$progress_value_84
+@progress_value_84 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_85 theme=$progress_value_86
+@progress_value_85 semantic-goal.info concept="value-field" property="begin" theme=780
+@progress_value_86 semantic-goal.info concept="value-field" property="finish" theme=840
+@progress_value_87 semantic-goal.info concept="value-list" quantity=4 theme=$progress_value_88 theme=$progress_value_92 theme=$progress_value_96 theme=$progress_value_100
+@progress_value_88 semantic-goal.info concept="value-item" quantity=1 theme=$progress_value_89
+@progress_value_89 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_90 theme=$progress_value_91
+@progress_value_90 semantic-goal.info concept="value-field" property="begin" theme=600
+@progress_value_91 semantic-goal.info concept="value-field" property="finish" theme=645
+@progress_value_92 semantic-goal.info concept="value-item" quantity=2 theme=$progress_value_93
+@progress_value_93 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_94 theme=$progress_value_95
+@progress_value_94 semantic-goal.info concept="value-field" property="begin" theme=540
+@progress_value_95 semantic-goal.info concept="value-field" property="finish" theme=580
+@progress_value_96 semantic-goal.info concept="value-item" quantity=3 theme=$progress_value_97
+@progress_value_97 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_98 theme=$progress_value_99
+@progress_value_98 semantic-goal.info concept="value-field" property="begin" theme=570
+@progress_value_99 semantic-goal.info concept="value-field" property="finish" theme=610
+@progress_value_100 semantic-goal.info concept="value-item" quantity=4 theme=$progress_value_101
+@progress_value_101 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_102 theme=$progress_value_103
+@progress_value_102 semantic-goal.info concept="value-field" property="begin" theme=780
+@progress_value_103 semantic-goal.info concept="value-field" property="finish" theme=840
+@progress_value_104 semantic-goal.info concept="value-list" quantity=4 theme=$progress_value_105 theme=$progress_value_109 theme=$progress_value_113 theme=$progress_value_117
+@progress_value_105 semantic-goal.info concept="value-item" quantity=1 theme=$progress_value_106
+@progress_value_106 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_107 theme=$progress_value_108
+@progress_value_107 semantic-goal.info concept="value-field" property="begin" theme=600
+@progress_value_108 semantic-goal.info concept="value-field" property="finish" theme=645
+@progress_value_109 semantic-goal.info concept="value-item" quantity=2 theme=$progress_value_110
+@progress_value_110 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_111 theme=$progress_value_112
+@progress_value_111 semantic-goal.info concept="value-field" property="begin" theme=540
+@progress_value_112 semantic-goal.info concept="value-field" property="finish" theme=580
+@progress_value_113 semantic-goal.info concept="value-item" quantity=3 theme=$progress_value_114
+@progress_value_114 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_115 theme=$progress_value_116
+@progress_value_115 semantic-goal.info concept="value-field" property="begin" theme=570
+@progress_value_116 semantic-goal.info concept="value-field" property="finish" theme=610
+@progress_value_117 semantic-goal.info concept="value-item" quantity=4 theme=$progress_value_118
+@progress_value_118 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_119 theme=$progress_value_120
+@progress_value_119 semantic-goal.info concept="value-field" property="begin" theme=780
+@progress_value_120 semantic-goal.info concept="value-field" property="finish" theme=840
+@progress_value_121 semantic-goal.info concept="value-list" quantity=4 theme=$progress_value_122 theme=$progress_value_126 theme=$progress_value_130 theme=$progress_value_134
+@progress_value_122 semantic-goal.info concept="value-item" quantity=1 theme=$progress_value_123
+@progress_value_123 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_124 theme=$progress_value_125
+@progress_value_124 semantic-goal.info concept="value-field" property="begin" theme=600
+@progress_value_125 semantic-goal.info concept="value-field" property="finish" theme=645
+@progress_value_126 semantic-goal.info concept="value-item" quantity=2 theme=$progress_value_127
+@progress_value_127 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_128 theme=$progress_value_129
+@progress_value_128 semantic-goal.info concept="value-field" property="begin" theme=540
+@progress_value_129 semantic-goal.info concept="value-field" property="finish" theme=580
+@progress_value_130 semantic-goal.info concept="value-item" quantity=3 theme=$progress_value_131
+@progress_value_131 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_132 theme=$progress_value_133
+@progress_value_132 semantic-goal.info concept="value-field" property="begin" theme=570
+@progress_value_133 semantic-goal.info concept="value-field" property="finish" theme=610
+@progress_value_134 semantic-goal.info concept="value-item" quantity=4 theme=$progress_value_135
+@progress_value_135 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_136 theme=$progress_value_137
+@progress_value_136 semantic-goal.info concept="value-field" property="begin" theme=780
+@progress_value_137 semantic-goal.info concept="value-field" property="finish" theme=840
+@progress_value_138 semantic-goal.info concept="value-list" quantity=4 theme=$progress_value_139 theme=$progress_value_143 theme=$progress_value_147 theme=$progress_value_151
+@progress_value_139 semantic-goal.info concept="value-item" quantity=1 theme=$progress_value_140
+@progress_value_140 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_141 theme=$progress_value_142
+@progress_value_141 semantic-goal.info concept="value-field" property="begin" theme=600
+@progress_value_142 semantic-goal.info concept="value-field" property="finish" theme=645
+@progress_value_143 semantic-goal.info concept="value-item" quantity=2 theme=$progress_value_144
+@progress_value_144 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_145 theme=$progress_value_146
+@progress_value_145 semantic-goal.info concept="value-field" property="begin" theme=540
+@progress_value_146 semantic-goal.info concept="value-field" property="finish" theme=580
+@progress_value_147 semantic-goal.info concept="value-item" quantity=3 theme=$progress_value_148
+@progress_value_148 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_149 theme=$progress_value_150
+@progress_value_149 semantic-goal.info concept="value-field" property="begin" theme=570
+@progress_value_150 semantic-goal.info concept="value-field" property="finish" theme=610
+@progress_value_151 semantic-goal.info concept="value-item" quantity=4 theme=$progress_value_152
+@progress_value_152 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_153 theme=$progress_value_154
+@progress_value_153 semantic-goal.info concept="value-field" property="begin" theme=780
+@progress_value_154 semantic-goal.info concept="value-field" property="finish" theme=840
+@progress_value_155 semantic-goal.info concept="value-list" quantity=4 theme=$progress_value_156 theme=$progress_value_160 theme=$progress_value_164 theme=$progress_value_168
+@progress_value_156 semantic-goal.info concept="value-item" quantity=1 theme=$progress_value_157
+@progress_value_157 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_158 theme=$progress_value_159
+@progress_value_158 semantic-goal.info concept="value-field" property="begin" theme=600
+@progress_value_159 semantic-goal.info concept="value-field" property="finish" theme=645
+@progress_value_160 semantic-goal.info concept="value-item" quantity=2 theme=$progress_value_161
+@progress_value_161 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_162 theme=$progress_value_163
+@progress_value_162 semantic-goal.info concept="value-field" property="begin" theme=540
+@progress_value_163 semantic-goal.info concept="value-field" property="finish" theme=580
+@progress_value_164 semantic-goal.info concept="value-item" quantity=3 theme=$progress_value_165
+@progress_value_165 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_166 theme=$progress_value_167
+@progress_value_166 semantic-goal.info concept="value-field" property="begin" theme=570
+@progress_value_167 semantic-goal.info concept="value-field" property="finish" theme=610
+@progress_value_168 semantic-goal.info concept="value-item" quantity=4 theme=$progress_value_169
+@progress_value_169 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_170 theme=$progress_value_171
+@progress_value_170 semantic-goal.info concept="value-field" property="begin" theme=780
+@progress_value_171 semantic-goal.info concept="value-field" property="finish" theme=840
+@progress_value_172 semantic-goal.info concept="value-list" quantity=4 theme=$progress_value_173 theme=$progress_value_177 theme=$progress_value_181 theme=$progress_value_185
+@progress_value_173 semantic-goal.info concept="value-item" quantity=1 theme=$progress_value_174
+@progress_value_174 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_175 theme=$progress_value_176
+@progress_value_175 semantic-goal.info concept="value-field" property="begin" theme=600
+@progress_value_176 semantic-goal.info concept="value-field" property="finish" theme=645
+@progress_value_177 semantic-goal.info concept="value-item" quantity=2 theme=$progress_value_178
+@progress_value_178 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_179 theme=$progress_value_180
+@progress_value_179 semantic-goal.info concept="value-field" property="begin" theme=540
+@progress_value_180 semantic-goal.info concept="value-field" property="finish" theme=580
+@progress_value_181 semantic-goal.info concept="value-item" quantity=3 theme=$progress_value_182
+@progress_value_182 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_183 theme=$progress_value_184
+@progress_value_183 semantic-goal.info concept="value-field" property="begin" theme=570
+@progress_value_184 semantic-goal.info concept="value-field" property="finish" theme=610
+@progress_value_185 semantic-goal.info concept="value-item" quantity=4 theme=$progress_value_186
+@progress_value_186 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_187 theme=$progress_value_188
+@progress_value_187 semantic-goal.info concept="value-field" property="begin" theme=780
+@progress_value_188 semantic-goal.info concept="value-field" property="finish" theme=840
+@progress_value_189 semantic-goal.info concept="value-list" quantity=4 theme=$progress_value_190 theme=$progress_value_194 theme=$progress_value_198 theme=$progress_value_202
+@progress_value_190 semantic-goal.info concept="value-item" quantity=1 theme=$progress_value_191
+@progress_value_191 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_192 theme=$progress_value_193
+@progress_value_192 semantic-goal.info concept="value-field" property="begin" theme=600
+@progress_value_193 semantic-goal.info concept="value-field" property="finish" theme=645
+@progress_value_194 semantic-goal.info concept="value-item" quantity=2 theme=$progress_value_195
+@progress_value_195 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_196 theme=$progress_value_197
+@progress_value_196 semantic-goal.info concept="value-field" property="begin" theme=540
+@progress_value_197 semantic-goal.info concept="value-field" property="finish" theme=580
+@progress_value_198 semantic-goal.info concept="value-item" quantity=3 theme=$progress_value_199
+@progress_value_199 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_200 theme=$progress_value_201
+@progress_value_200 semantic-goal.info concept="value-field" property="begin" theme=570
+@progress_value_201 semantic-goal.info concept="value-field" property="finish" theme=610
+@progress_value_202 semantic-goal.info concept="value-item" quantity=4 theme=$progress_value_203
+@progress_value_203 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_204 theme=$progress_value_205
+@progress_value_204 semantic-goal.info concept="value-field" property="begin" theme=780
+@progress_value_205 semantic-goal.info concept="value-field" property="finish" theme=840
+@progress_value_206 semantic-goal.info concept="value-list" quantity=4 theme=$progress_value_207 theme=$progress_value_211 theme=$progress_value_215 theme=$progress_value_219
+@progress_value_207 semantic-goal.info concept="value-item" quantity=1 theme=$progress_value_208
+@progress_value_208 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_209 theme=$progress_value_210
+@progress_value_209 semantic-goal.info concept="value-field" property="begin" theme=600
+@progress_value_210 semantic-goal.info concept="value-field" property="finish" theme=645
+@progress_value_211 semantic-goal.info concept="value-item" quantity=2 theme=$progress_value_212
+@progress_value_212 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_213 theme=$progress_value_214
+@progress_value_213 semantic-goal.info concept="value-field" property="begin" theme=540
+@progress_value_214 semantic-goal.info concept="value-field" property="finish" theme=580
+@progress_value_215 semantic-goal.info concept="value-item" quantity=3 theme=$progress_value_216
+@progress_value_216 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_217 theme=$progress_value_218
+@progress_value_217 semantic-goal.info concept="value-field" property="begin" theme=570
+@progress_value_218 semantic-goal.info concept="value-field" property="finish" theme=610
+@progress_value_219 semantic-goal.info concept="value-item" quantity=4 theme=$progress_value_220
+@progress_value_220 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_221 theme=$progress_value_222
+@progress_value_221 semantic-goal.info concept="value-field" property="begin" theme=780
+@progress_value_222 semantic-goal.info concept="value-field" property="finish" theme=840
+@progress_value_223 semantic-goal.info concept="value-list" quantity=4 theme=$progress_value_224 theme=$progress_value_228 theme=$progress_value_232 theme=$progress_value_236
+@progress_value_224 semantic-goal.info concept="value-item" quantity=1 theme=$progress_value_225
+@progress_value_225 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_226 theme=$progress_value_227
+@progress_value_226 semantic-goal.info concept="value-field" property="begin" theme=600
+@progress_value_227 semantic-goal.info concept="value-field" property="finish" theme=645
+@progress_value_228 semantic-goal.info concept="value-item" quantity=2 theme=$progress_value_229
+@progress_value_229 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_230 theme=$progress_value_231
+@progress_value_230 semantic-goal.info concept="value-field" property="begin" theme=540
+@progress_value_231 semantic-goal.info concept="value-field" property="finish" theme=580
+@progress_value_232 semantic-goal.info concept="value-item" quantity=3 theme=$progress_value_233
+@progress_value_233 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_234 theme=$progress_value_235
+@progress_value_234 semantic-goal.info concept="value-field" property="begin" theme=570
+@progress_value_235 semantic-goal.info concept="value-field" property="finish" theme=610
+@progress_value_236 semantic-goal.info concept="value-item" quantity=4 theme=$progress_value_237
+@progress_value_237 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_238 theme=$progress_value_239
+@progress_value_238 semantic-goal.info concept="value-field" property="begin" theme=780
+@progress_value_239 semantic-goal.info concept="value-field" property="finish" theme=840
+@progress_value_240 semantic-goal.info concept="value-list" quantity=4 theme=$progress_value_241 theme=$progress_value_245 theme=$progress_value_249 theme=$progress_value_253
+@progress_value_241 semantic-goal.info concept="value-item" quantity=1 theme=$progress_value_242
+@progress_value_242 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_243 theme=$progress_value_244
+@progress_value_243 semantic-goal.info concept="value-field" property="begin" theme=600
+@progress_value_244 semantic-goal.info concept="value-field" property="finish" theme=645
+@progress_value_245 semantic-goal.info concept="value-item" quantity=2 theme=$progress_value_246
+@progress_value_246 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_247 theme=$progress_value_248
+@progress_value_247 semantic-goal.info concept="value-field" property="begin" theme=540
+@progress_value_248 semantic-goal.info concept="value-field" property="finish" theme=580
+@progress_value_249 semantic-goal.info concept="value-item" quantity=3 theme=$progress_value_250
+@progress_value_250 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_251 theme=$progress_value_252
+@progress_value_251 semantic-goal.info concept="value-field" property="begin" theme=570
+@progress_value_252 semantic-goal.info concept="value-field" property="finish" theme=610
+@progress_value_253 semantic-goal.info concept="value-item" quantity=4 theme=$progress_value_254
+@progress_value_254 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_255 theme=$progress_value_256
+@progress_value_255 semantic-goal.info concept="value-field" property="begin" theme=780
+@progress_value_256 semantic-goal.info concept="value-field" property="finish" theme=840
+@progress_value_257 semantic-goal.info concept="value-list" quantity=4 theme=$progress_value_258 theme=$progress_value_262 theme=$progress_value_266 theme=$progress_value_270
+@progress_value_258 semantic-goal.info concept="value-item" quantity=1 theme=$progress_value_259
+@progress_value_259 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_260 theme=$progress_value_261
+@progress_value_260 semantic-goal.info concept="value-field" property="begin" theme=600
+@progress_value_261 semantic-goal.info concept="value-field" property="finish" theme=645
+@progress_value_262 semantic-goal.info concept="value-item" quantity=2 theme=$progress_value_263
+@progress_value_263 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_264 theme=$progress_value_265
+@progress_value_264 semantic-goal.info concept="value-field" property="begin" theme=540
+@progress_value_265 semantic-goal.info concept="value-field" property="finish" theme=580
+@progress_value_266 semantic-goal.info concept="value-item" quantity=3 theme=$progress_value_267
+@progress_value_267 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_268 theme=$progress_value_269
+@progress_value_268 semantic-goal.info concept="value-field" property="begin" theme=570
+@progress_value_269 semantic-goal.info concept="value-field" property="finish" theme=610
+@progress_value_270 semantic-goal.info concept="value-item" quantity=4 theme=$progress_value_271
+@progress_value_271 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_272 theme=$progress_value_273
+@progress_value_272 semantic-goal.info concept="value-field" property="begin" theme=780
+@progress_value_273 semantic-goal.info concept="value-field" property="finish" theme=840
+@progress_value_274 semantic-goal.info concept="value-list" quantity=4 theme=$progress_value_275 theme=$progress_value_279 theme=$progress_value_283 theme=$progress_value_287
+@progress_value_275 semantic-goal.info concept="value-item" quantity=1 theme=$progress_value_276
+@progress_value_276 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_277 theme=$progress_value_278
+@progress_value_277 semantic-goal.info concept="value-field" property="begin" theme=600
+@progress_value_278 semantic-goal.info concept="value-field" property="finish" theme=645
+@progress_value_279 semantic-goal.info concept="value-item" quantity=2 theme=$progress_value_280
+@progress_value_280 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_281 theme=$progress_value_282
+@progress_value_281 semantic-goal.info concept="value-field" property="begin" theme=540
+@progress_value_282 semantic-goal.info concept="value-field" property="finish" theme=580
+@progress_value_283 semantic-goal.info concept="value-item" quantity=3 theme=$progress_value_284
+@progress_value_284 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_285 theme=$progress_value_286
+@progress_value_285 semantic-goal.info concept="value-field" property="begin" theme=570
+@progress_value_286 semantic-goal.info concept="value-field" property="finish" theme=610
+@progress_value_287 semantic-goal.info concept="value-item" quantity=4 theme=$progress_value_288
+@progress_value_288 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_289 theme=$progress_value_290
+@progress_value_289 semantic-goal.info concept="value-field" property="begin" theme=780
+@progress_value_290 semantic-goal.info concept="value-field" property="finish" theme=840
+@progress_value_291 semantic-goal.info concept="value-list" quantity=4 theme=$progress_value_292 theme=$progress_value_296 theme=$progress_value_300 theme=$progress_value_304
+@progress_value_292 semantic-goal.info concept="value-item" quantity=1 theme=$progress_value_293
+@progress_value_293 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_294 theme=$progress_value_295
+@progress_value_294 semantic-goal.info concept="value-field" property="begin" theme=600
+@progress_value_295 semantic-goal.info concept="value-field" property="finish" theme=645
+@progress_value_296 semantic-goal.info concept="value-item" quantity=2 theme=$progress_value_297
+@progress_value_297 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_298 theme=$progress_value_299
+@progress_value_298 semantic-goal.info concept="value-field" property="begin" theme=540
+@progress_value_299 semantic-goal.info concept="value-field" property="finish" theme=580
+@progress_value_300 semantic-goal.info concept="value-item" quantity=3 theme=$progress_value_301
+@progress_value_301 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_302 theme=$progress_value_303
+@progress_value_302 semantic-goal.info concept="value-field" property="begin" theme=570
+@progress_value_303 semantic-goal.info concept="value-field" property="finish" theme=610
+@progress_value_304 semantic-goal.info concept="value-item" quantity=4 theme=$progress_value_305
+@progress_value_305 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_306 theme=$progress_value_307
+@progress_value_306 semantic-goal.info concept="value-field" property="begin" theme=780
+@progress_value_307 semantic-goal.info concept="value-field" property="finish" theme=840
+@progress_value_308 semantic-goal.info concept="value-list" quantity=4 theme=$progress_value_309 theme=$progress_value_313 theme=$progress_value_317 theme=$progress_value_321
+@progress_value_309 semantic-goal.info concept="value-item" quantity=1 theme=$progress_value_310
+@progress_value_310 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_311 theme=$progress_value_312
+@progress_value_311 semantic-goal.info concept="value-field" property="begin" theme=600
+@progress_value_312 semantic-goal.info concept="value-field" property="finish" theme=645
+@progress_value_313 semantic-goal.info concept="value-item" quantity=2 theme=$progress_value_314
+@progress_value_314 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_315 theme=$progress_value_316
+@progress_value_315 semantic-goal.info concept="value-field" property="begin" theme=540
+@progress_value_316 semantic-goal.info concept="value-field" property="finish" theme=580
+@progress_value_317 semantic-goal.info concept="value-item" quantity=3 theme=$progress_value_318
+@progress_value_318 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_319 theme=$progress_value_320
+@progress_value_319 semantic-goal.info concept="value-field" property="begin" theme=570
+@progress_value_320 semantic-goal.info concept="value-field" property="finish" theme=610
+@progress_value_321 semantic-goal.info concept="value-item" quantity=4 theme=$progress_value_322
+@progress_value_322 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_323 theme=$progress_value_324
+@progress_value_323 semantic-goal.info concept="value-field" property="begin" theme=780
+@progress_value_324 semantic-goal.info concept="value-field" property="finish" theme=840
+@progress_value_325 semantic-goal.info concept="value-list" quantity=4 theme=$progress_value_326 theme=$progress_value_330 theme=$progress_value_334 theme=$progress_value_338
+@progress_value_326 semantic-goal.info concept="value-item" quantity=1 theme=$progress_value_327
+@progress_value_327 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_328 theme=$progress_value_329
+@progress_value_328 semantic-goal.info concept="value-field" property="begin" theme=600
+@progress_value_329 semantic-goal.info concept="value-field" property="finish" theme=645
+@progress_value_330 semantic-goal.info concept="value-item" quantity=2 theme=$progress_value_331
+@progress_value_331 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_332 theme=$progress_value_333
+@progress_value_332 semantic-goal.info concept="value-field" property="begin" theme=540
+@progress_value_333 semantic-goal.info concept="value-field" property="finish" theme=580
+@progress_value_334 semantic-goal.info concept="value-item" quantity=3 theme=$progress_value_335
+@progress_value_335 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_336 theme=$progress_value_337
+@progress_value_336 semantic-goal.info concept="value-field" property="begin" theme=570
+@progress_value_337 semantic-goal.info concept="value-field" property="finish" theme=610
+@progress_value_338 semantic-goal.info concept="value-item" quantity=4 theme=$progress_value_339
+@progress_value_339 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_340 theme=$progress_value_341
+@progress_value_340 semantic-goal.info concept="value-field" property="begin" theme=780
+@progress_value_341 semantic-goal.info concept="value-field" property="finish" theme=840
+@progress_value_342 semantic-goal.info concept="value-list" quantity=4 theme=$progress_value_343 theme=$progress_value_347 theme=$progress_value_351 theme=$progress_value_355
+@progress_value_343 semantic-goal.info concept="value-item" quantity=1 theme=$progress_value_344
+@progress_value_344 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_345 theme=$progress_value_346
+@progress_value_345 semantic-goal.info concept="value-field" property="begin" theme=600
+@progress_value_346 semantic-goal.info concept="value-field" property="finish" theme=645
+@progress_value_347 semantic-goal.info concept="value-item" quantity=2 theme=$progress_value_348
+@progress_value_348 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_349 theme=$progress_value_350
+@progress_value_349 semantic-goal.info concept="value-field" property="begin" theme=540
+@progress_value_350 semantic-goal.info concept="value-field" property="finish" theme=580
+@progress_value_351 semantic-goal.info concept="value-item" quantity=3 theme=$progress_value_352
+@progress_value_352 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_353 theme=$progress_value_354
+@progress_value_353 semantic-goal.info concept="value-field" property="begin" theme=570
+@progress_value_354 semantic-goal.info concept="value-field" property="finish" theme=610
+@progress_value_355 semantic-goal.info concept="value-item" quantity=4 theme=$progress_value_356
+@progress_value_356 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_357 theme=$progress_value_358
+@progress_value_357 semantic-goal.info concept="value-field" property="begin" theme=780
+@progress_value_358 semantic-goal.info concept="value-field" property="finish" theme=840
+@progress_value_359 semantic-goal.info concept="value-list" quantity=4 theme=$progress_value_360 theme=$progress_value_364 theme=$progress_value_368 theme=$progress_value_372
+@progress_value_360 semantic-goal.info concept="value-item" quantity=1 theme=$progress_value_361
+@progress_value_361 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_362 theme=$progress_value_363
+@progress_value_362 semantic-goal.info concept="value-field" property="begin" theme=600
+@progress_value_363 semantic-goal.info concept="value-field" property="finish" theme=645
+@progress_value_364 semantic-goal.info concept="value-item" quantity=2 theme=$progress_value_365
+@progress_value_365 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_366 theme=$progress_value_367
+@progress_value_366 semantic-goal.info concept="value-field" property="begin" theme=540
+@progress_value_367 semantic-goal.info concept="value-field" property="finish" theme=580
+@progress_value_368 semantic-goal.info concept="value-item" quantity=3 theme=$progress_value_369
+@progress_value_369 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_370 theme=$progress_value_371
+@progress_value_370 semantic-goal.info concept="value-field" property="begin" theme=570
+@progress_value_371 semantic-goal.info concept="value-field" property="finish" theme=610
+@progress_value_372 semantic-goal.info concept="value-item" quantity=4 theme=$progress_value_373
+@progress_value_373 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_374 theme=$progress_value_375
+@progress_value_374 semantic-goal.info concept="value-field" property="begin" theme=780
+@progress_value_375 semantic-goal.info concept="value-field" property="finish" theme=840
+@progress_value_376 semantic-goal.info concept="value-list" quantity=4 theme=$progress_value_377 theme=$progress_value_381 theme=$progress_value_385 theme=$progress_value_389
+@progress_value_377 semantic-goal.info concept="value-item" quantity=1 theme=$progress_value_378
+@progress_value_378 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_379 theme=$progress_value_380
+@progress_value_379 semantic-goal.info concept="value-field" property="begin" theme=600
+@progress_value_380 semantic-goal.info concept="value-field" property="finish" theme=645
+@progress_value_381 semantic-goal.info concept="value-item" quantity=2 theme=$progress_value_382
+@progress_value_382 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_383 theme=$progress_value_384
+@progress_value_383 semantic-goal.info concept="value-field" property="begin" theme=540
+@progress_value_384 semantic-goal.info concept="value-field" property="finish" theme=580
+@progress_value_385 semantic-goal.info concept="value-item" quantity=3 theme=$progress_value_386
+@progress_value_386 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_387 theme=$progress_value_388
+@progress_value_387 semantic-goal.info concept="value-field" property="begin" theme=570
+@progress_value_388 semantic-goal.info concept="value-field" property="finish" theme=610
+@progress_value_389 semantic-goal.info concept="value-item" quantity=4 theme=$progress_value_390
+@progress_value_390 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_391 theme=$progress_value_392
+@progress_value_391 semantic-goal.info concept="value-field" property="begin" theme=780
+@progress_value_392 semantic-goal.info concept="value-field" property="finish" theme=840
+@progress_value_393 semantic-goal.info concept="value-list" quantity=4 theme=$progress_value_394 theme=$progress_value_398 theme=$progress_value_402 theme=$progress_value_406
+@progress_value_394 semantic-goal.info concept="value-item" quantity=1 theme=$progress_value_395
+@progress_value_395 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_396 theme=$progress_value_397
+@progress_value_396 semantic-goal.info concept="value-field" property="begin" theme=600
+@progress_value_397 semantic-goal.info concept="value-field" property="finish" theme=645
+@progress_value_398 semantic-goal.info concept="value-item" quantity=2 theme=$progress_value_399
+@progress_value_399 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_400 theme=$progress_value_401
+@progress_value_400 semantic-goal.info concept="value-field" property="begin" theme=540
+@progress_value_401 semantic-goal.info concept="value-field" property="finish" theme=580
+@progress_value_402 semantic-goal.info concept="value-item" quantity=3 theme=$progress_value_403
+@progress_value_403 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_404 theme=$progress_value_405
+@progress_value_404 semantic-goal.info concept="value-field" property="begin" theme=570
+@progress_value_405 semantic-goal.info concept="value-field" property="finish" theme=610
+@progress_value_406 semantic-goal.info concept="value-item" quantity=4 theme=$progress_value_407
+@progress_value_407 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_408 theme=$progress_value_409
+@progress_value_408 semantic-goal.info concept="value-field" property="begin" theme=780
+@progress_value_409 semantic-goal.info concept="value-field" property="finish" theme=840
+@progress_value_410 semantic-goal.info concept="value-list" quantity=4 theme=$progress_value_411 theme=$progress_value_415 theme=$progress_value_419 theme=$progress_value_423
+@progress_value_411 semantic-goal.info concept="value-item" quantity=1 theme=$progress_value_412
+@progress_value_412 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_413 theme=$progress_value_414
+@progress_value_413 semantic-goal.info concept="value-field" property="begin" theme=600
+@progress_value_414 semantic-goal.info concept="value-field" property="finish" theme=645
+@progress_value_415 semantic-goal.info concept="value-item" quantity=2 theme=$progress_value_416
+@progress_value_416 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_417 theme=$progress_value_418
+@progress_value_417 semantic-goal.info concept="value-field" property="begin" theme=540
+@progress_value_418 semantic-goal.info concept="value-field" property="finish" theme=580
+@progress_value_419 semantic-goal.info concept="value-item" quantity=3 theme=$progress_value_420
+@progress_value_420 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_421 theme=$progress_value_422
+@progress_value_421 semantic-goal.info concept="value-field" property="begin" theme=570
+@progress_value_422 semantic-goal.info concept="value-field" property="finish" theme=610
+@progress_value_423 semantic-goal.info concept="value-item" quantity=4 theme=$progress_value_424
+@progress_value_424 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_425 theme=$progress_value_426
+@progress_value_425 semantic-goal.info concept="value-field" property="begin" theme=780
+@progress_value_426 semantic-goal.info concept="value-field" property="finish" theme=840
+@progress_value_427 semantic-goal.info concept="value-list" quantity=2 theme=$progress_value_428 theme=$progress_value_432
+@progress_value_428 semantic-goal.info concept="value-item" quantity=1 theme=$progress_value_429
+@progress_value_429 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_430 theme=$progress_value_431
+@progress_value_430 semantic-goal.info concept="value-field" property="begin" theme=540
+@progress_value_431 semantic-goal.info concept="value-field" property="finish" theme=645
+@progress_value_432 semantic-goal.info concept="value-item" quantity=2 theme=$progress_value_433
+@progress_value_433 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_434 theme=$progress_value_435
+@progress_value_434 semantic-goal.info concept="value-field" property="begin" theme=780
+@progress_value_435 semantic-goal.info concept="value-field" property="finish" theme=840
+@progress_value_436 semantic-goal.info concept="value-list" quantity=4 theme=$progress_value_437 theme=$progress_value_441 theme=$progress_value_445 theme=$progress_value_449
+@progress_value_437 semantic-goal.info concept="value-item" quantity=1 theme=$progress_value_438
+@progress_value_438 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_439 theme=$progress_value_440
+@progress_value_439 semantic-goal.info concept="value-field" property="begin" theme=600
+@progress_value_440 semantic-goal.info concept="value-field" property="finish" theme=645
+@progress_value_441 semantic-goal.info concept="value-item" quantity=2 theme=$progress_value_442
+@progress_value_442 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_443 theme=$progress_value_444
+@progress_value_443 semantic-goal.info concept="value-field" property="begin" theme=540
+@progress_value_444 semantic-goal.info concept="value-field" property="finish" theme=580
+@progress_value_445 semantic-goal.info concept="value-item" quantity=3 theme=$progress_value_446
+@progress_value_446 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_447 theme=$progress_value_448
+@progress_value_447 semantic-goal.info concept="value-field" property="begin" theme=570
+@progress_value_448 semantic-goal.info concept="value-field" property="finish" theme=610
+@progress_value_449 semantic-goal.info concept="value-item" quantity=4 theme=$progress_value_450
+@progress_value_450 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_451 theme=$progress_value_452
+@progress_value_451 semantic-goal.info concept="value-field" property="begin" theme=780
+@progress_value_452 semantic-goal.info concept="value-field" property="finish" theme=840
+@progress_value_453 semantic-goal.info concept="value-list" quantity=2 theme=$progress_value_454 theme=$progress_value_458
+@progress_value_454 semantic-goal.info concept="value-item" quantity=1 theme=$progress_value_455
+@progress_value_455 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_456 theme=$progress_value_457
+@progress_value_456 semantic-goal.info concept="value-field" property="begin" theme=540
+@progress_value_457 semantic-goal.info concept="value-field" property="finish" theme=645
+@progress_value_458 semantic-goal.info concept="value-item" quantity=2 theme=$progress_value_459
+@progress_value_459 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_460 theme=$progress_value_461
+@progress_value_460 semantic-goal.info concept="value-field" property="begin" theme=780
+@progress_value_461 semantic-goal.info concept="value-field" property="finish" theme=840
+@progress_value_462 semantic-goal.info concept="value-list" quantity=4 theme=$progress_value_463 theme=$progress_value_467 theme=$progress_value_471 theme=$progress_value_475
+@progress_value_463 semantic-goal.info concept="value-item" quantity=1 theme=$progress_value_464
+@progress_value_464 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_465 theme=$progress_value_466
+@progress_value_465 semantic-goal.info concept="value-field" property="begin" theme=600
+@progress_value_466 semantic-goal.info concept="value-field" property="finish" theme=645
+@progress_value_467 semantic-goal.info concept="value-item" quantity=2 theme=$progress_value_468
+@progress_value_468 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_469 theme=$progress_value_470
+@progress_value_469 semantic-goal.info concept="value-field" property="begin" theme=540
+@progress_value_470 semantic-goal.info concept="value-field" property="finish" theme=580
+@progress_value_471 semantic-goal.info concept="value-item" quantity=3 theme=$progress_value_472
+@progress_value_472 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_473 theme=$progress_value_474
+@progress_value_473 semantic-goal.info concept="value-field" property="begin" theme=570
+@progress_value_474 semantic-goal.info concept="value-field" property="finish" theme=610
+@progress_value_475 semantic-goal.info concept="value-item" quantity=4 theme=$progress_value_476
+@progress_value_476 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_477 theme=$progress_value_478
+@progress_value_477 semantic-goal.info concept="value-field" property="begin" theme=780
+@progress_value_478 semantic-goal.info concept="value-field" property="finish" theme=840
+@progress_value_479 semantic-goal.info concept="value-list" quantity=4 theme=$progress_value_480 theme=$progress_value_484 theme=$progress_value_488 theme=$progress_value_492
+@progress_value_480 semantic-goal.info concept="value-item" quantity=1 theme=$progress_value_481
+@progress_value_481 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_482 theme=$progress_value_483
+@progress_value_482 semantic-goal.info concept="value-field" property="begin" theme=600
+@progress_value_483 semantic-goal.info concept="value-field" property="finish" theme=645
+@progress_value_484 semantic-goal.info concept="value-item" quantity=2 theme=$progress_value_485
+@progress_value_485 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_486 theme=$progress_value_487
+@progress_value_486 semantic-goal.info concept="value-field" property="begin" theme=540
+@progress_value_487 semantic-goal.info concept="value-field" property="finish" theme=580
+@progress_value_488 semantic-goal.info concept="value-item" quantity=3 theme=$progress_value_489
+@progress_value_489 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_490 theme=$progress_value_491
+@progress_value_490 semantic-goal.info concept="value-field" property="begin" theme=570
+@progress_value_491 semantic-goal.info concept="value-field" property="finish" theme=610
+@progress_value_492 semantic-goal.info concept="value-item" quantity=4 theme=$progress_value_493
+@progress_value_493 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_494 theme=$progress_value_495
+@progress_value_494 semantic-goal.info concept="value-field" property="begin" theme=780
+@progress_value_495 semantic-goal.info concept="value-field" property="finish" theme=840
+@progress_value_496 semantic-goal.info concept="value-list" quantity=4 theme=$progress_value_497 theme=$progress_value_501 theme=$progress_value_505 theme=$progress_value_509
+@progress_value_497 semantic-goal.info concept="value-item" quantity=1 theme=$progress_value_498
+@progress_value_498 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_499 theme=$progress_value_500
+@progress_value_499 semantic-goal.info concept="value-field" property="begin" theme=600
+@progress_value_500 semantic-goal.info concept="value-field" property="finish" theme=645
+@progress_value_501 semantic-goal.info concept="value-item" quantity=2 theme=$progress_value_502
+@progress_value_502 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_503 theme=$progress_value_504
+@progress_value_503 semantic-goal.info concept="value-field" property="begin" theme=540
+@progress_value_504 semantic-goal.info concept="value-field" property="finish" theme=580
+@progress_value_505 semantic-goal.info concept="value-item" quantity=3 theme=$progress_value_506
+@progress_value_506 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_507 theme=$progress_value_508
+@progress_value_507 semantic-goal.info concept="value-field" property="begin" theme=570
+@progress_value_508 semantic-goal.info concept="value-field" property="finish" theme=610
+@progress_value_509 semantic-goal.info concept="value-item" quantity=4 theme=$progress_value_510
+@progress_value_510 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_511 theme=$progress_value_512
+@progress_value_511 semantic-goal.info concept="value-field" property="begin" theme=780
+@progress_value_512 semantic-goal.info concept="value-field" property="finish" theme=840
+@progress_value_513 semantic-goal.info concept="value-list" quantity=4 theme=$progress_value_514 theme=$progress_value_518 theme=$progress_value_522 theme=$progress_value_526
+@progress_value_514 semantic-goal.info concept="value-item" quantity=1 theme=$progress_value_515
+@progress_value_515 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_516 theme=$progress_value_517
+@progress_value_516 semantic-goal.info concept="value-field" property="begin" theme=600
+@progress_value_517 semantic-goal.info concept="value-field" property="finish" theme=645
+@progress_value_518 semantic-goal.info concept="value-item" quantity=2 theme=$progress_value_519
+@progress_value_519 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_520 theme=$progress_value_521
+@progress_value_520 semantic-goal.info concept="value-field" property="begin" theme=540
+@progress_value_521 semantic-goal.info concept="value-field" property="finish" theme=580
+@progress_value_522 semantic-goal.info concept="value-item" quantity=3 theme=$progress_value_523
+@progress_value_523 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_524 theme=$progress_value_525
+@progress_value_524 semantic-goal.info concept="value-field" property="begin" theme=570
+@progress_value_525 semantic-goal.info concept="value-field" property="finish" theme=610
+@progress_value_526 semantic-goal.info concept="value-item" quantity=4 theme=$progress_value_527
+@progress_value_527 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_528 theme=$progress_value_529
+@progress_value_528 semantic-goal.info concept="value-field" property="begin" theme=780
+@progress_value_529 semantic-goal.info concept="value-field" property="finish" theme=840
+@progress_value_530 semantic-goal.info concept="value-list" quantity=4 theme=$progress_value_531 theme=$progress_value_535 theme=$progress_value_539 theme=$progress_value_543
+@progress_value_531 semantic-goal.info concept="value-item" quantity=1 theme=$progress_value_532
+@progress_value_532 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_533 theme=$progress_value_534
+@progress_value_533 semantic-goal.info concept="value-field" property="begin" theme=600
+@progress_value_534 semantic-goal.info concept="value-field" property="finish" theme=645
+@progress_value_535 semantic-goal.info concept="value-item" quantity=2 theme=$progress_value_536
+@progress_value_536 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_537 theme=$progress_value_538
+@progress_value_537 semantic-goal.info concept="value-field" property="begin" theme=540
+@progress_value_538 semantic-goal.info concept="value-field" property="finish" theme=580
+@progress_value_539 semantic-goal.info concept="value-item" quantity=3 theme=$progress_value_540
+@progress_value_540 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_541 theme=$progress_value_542
+@progress_value_541 semantic-goal.info concept="value-field" property="begin" theme=570
+@progress_value_542 semantic-goal.info concept="value-field" property="finish" theme=610
+@progress_value_543 semantic-goal.info concept="value-item" quantity=4 theme=$progress_value_544
+@progress_value_544 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_545 theme=$progress_value_546
+@progress_value_545 semantic-goal.info concept="value-field" property="begin" theme=780
+@progress_value_546 semantic-goal.info concept="value-field" property="finish" theme=840
+@progress_value_547 semantic-goal.info concept="value-list" quantity=2 theme=$progress_value_548 theme=$progress_value_552
+@progress_value_548 semantic-goal.info concept="value-item" quantity=1 theme=$progress_value_549
+@progress_value_549 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_550 theme=$progress_value_551
+@progress_value_550 semantic-goal.info concept="value-field" property="begin" theme=540
+@progress_value_551 semantic-goal.info concept="value-field" property="finish" theme=645
+@progress_value_552 semantic-goal.info concept="value-item" quantity=2 theme=$progress_value_553
+@progress_value_553 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_554 theme=$progress_value_555
+@progress_value_554 semantic-goal.info concept="value-field" property="begin" theme=780
+@progress_value_555 semantic-goal.info concept="value-field" property="finish" theme=840
+@progress_value_556 semantic-goal.info concept="value-list" quantity=4 theme=$progress_value_557 theme=$progress_value_561 theme=$progress_value_565 theme=$progress_value_569
+@progress_value_557 semantic-goal.info concept="value-item" quantity=1 theme=$progress_value_558
+@progress_value_558 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_559 theme=$progress_value_560
+@progress_value_559 semantic-goal.info concept="value-field" property="begin" theme=600
+@progress_value_560 semantic-goal.info concept="value-field" property="finish" theme=645
+@progress_value_561 semantic-goal.info concept="value-item" quantity=2 theme=$progress_value_562
+@progress_value_562 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_563 theme=$progress_value_564
+@progress_value_563 semantic-goal.info concept="value-field" property="begin" theme=540
+@progress_value_564 semantic-goal.info concept="value-field" property="finish" theme=580
+@progress_value_565 semantic-goal.info concept="value-item" quantity=3 theme=$progress_value_566
+@progress_value_566 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_567 theme=$progress_value_568
+@progress_value_567 semantic-goal.info concept="value-field" property="begin" theme=570
+@progress_value_568 semantic-goal.info concept="value-field" property="finish" theme=610
+@progress_value_569 semantic-goal.info concept="value-item" quantity=4 theme=$progress_value_570
+@progress_value_570 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_571 theme=$progress_value_572
+@progress_value_571 semantic-goal.info concept="value-field" property="begin" theme=780
+@progress_value_572 semantic-goal.info concept="value-field" property="finish" theme=840
+@progress_value_573 semantic-goal.info concept="value-list" quantity=4 theme=$progress_value_574 theme=$progress_value_578 theme=$progress_value_582 theme=$progress_value_586
+@progress_value_574 semantic-goal.info concept="value-item" quantity=1 theme=$progress_value_575
+@progress_value_575 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_576 theme=$progress_value_577
+@progress_value_576 semantic-goal.info concept="value-field" property="begin" theme=600
+@progress_value_577 semantic-goal.info concept="value-field" property="finish" theme=645
+@progress_value_578 semantic-goal.info concept="value-item" quantity=2 theme=$progress_value_579
+@progress_value_579 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_580 theme=$progress_value_581
+@progress_value_580 semantic-goal.info concept="value-field" property="begin" theme=540
+@progress_value_581 semantic-goal.info concept="value-field" property="finish" theme=580
+@progress_value_582 semantic-goal.info concept="value-item" quantity=3 theme=$progress_value_583
+@progress_value_583 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_584 theme=$progress_value_585
+@progress_value_584 semantic-goal.info concept="value-field" property="begin" theme=570
+@progress_value_585 semantic-goal.info concept="value-field" property="finish" theme=610
+@progress_value_586 semantic-goal.info concept="value-item" quantity=4 theme=$progress_value_587
+@progress_value_587 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_588 theme=$progress_value_589
+@progress_value_588 semantic-goal.info concept="value-field" property="begin" theme=780
+@progress_value_589 semantic-goal.info concept="value-field" property="finish" theme=840

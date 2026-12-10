@@ -1,0 +1,42 @@
+@diagnosis diagnostic.summary status="solved" complete=true attempted=3 achieved=1 scope="active-evidence-and-attempted-branches" detail=""
+@achievement_1 diagnostic.achievement source="task" state="supported" kind="task" concept="csp.solve"
+@diagnostic_pattern_1 diagnostic.pattern concept="cognition-result" tool="csp.solve" input=$diagnostic_value_1 status="ok" complete=true polarity="positive"
+@achievement_2 diagnostic.achievement source="task.want_1" state="supported" kind="want" concept="cognition-result" pattern=$diagnostic_pattern_1
+@diagnostic_cnl diagnostic.cnl language="en" text="The request is satisfied by confirmed evidence.\nI attempted 3 tool calls.\nSupported now: cognition-result(tool=\"csp.solve\", input=[structured value], status=\"ok\", complete=true)."
+@diagnostic_value_1 semantic-goal.info concept="value-record" quantity=2 theme=$diagnostic_value_2 theme=$diagnostic_value_33
+@diagnostic_value_2 semantic-goal.info concept="value-field" property="problem" theme=$diagnostic_value_3
+@diagnostic_value_3 semantic-goal.info concept="value-record" quantity=2 theme=$diagnostic_value_4 theme=$diagnostic_value_21
+@diagnostic_value_4 semantic-goal.info concept="value-field" property="domains" theme=$diagnostic_value_5
+@diagnostic_value_5 semantic-goal.info concept="value-record" quantity=3 theme=$diagnostic_value_6 theme=$diagnostic_value_11 theme=$diagnostic_value_16
+@diagnostic_value_6 semantic-goal.info concept="value-field" property="a" theme=$diagnostic_value_7
+@diagnostic_value_7 semantic-goal.info concept="value-list" quantity=3 theme=$diagnostic_value_8 theme=$diagnostic_value_9 theme=$diagnostic_value_10
+@diagnostic_value_8 semantic-goal.info concept="value-item" quantity=1 theme=1
+@diagnostic_value_9 semantic-goal.info concept="value-item" quantity=2 theme=2
+@diagnostic_value_10 semantic-goal.info concept="value-item" quantity=3 theme=3
+@diagnostic_value_11 semantic-goal.info concept="value-field" property="b" theme=$diagnostic_value_12
+@diagnostic_value_12 semantic-goal.info concept="value-list" quantity=3 theme=$diagnostic_value_13 theme=$diagnostic_value_14 theme=$diagnostic_value_15
+@diagnostic_value_13 semantic-goal.info concept="value-item" quantity=1 theme=1
+@diagnostic_value_14 semantic-goal.info concept="value-item" quantity=2 theme=2
+@diagnostic_value_15 semantic-goal.info concept="value-item" quantity=3 theme=3
+@diagnostic_value_16 semantic-goal.info concept="value-field" property="c" theme=$diagnostic_value_17
+@diagnostic_value_17 semantic-goal.info concept="value-list" quantity=3 theme=$diagnostic_value_18 theme=$diagnostic_value_19 theme=$diagnostic_value_20
+@diagnostic_value_18 semantic-goal.info concept="value-item" quantity=1 theme=1
+@diagnostic_value_19 semantic-goal.info concept="value-item" quantity=2 theme=2
+@diagnostic_value_20 semantic-goal.info concept="value-item" quantity=3 theme=3
+@diagnostic_value_21 semantic-goal.info concept="value-field" property="constraints" theme=$diagnostic_value_22
+@diagnostic_value_22 semantic-goal.info concept="value-list" quantity=2 theme=$diagnostic_value_23 theme=$diagnostic_value_28
+@diagnostic_value_23 semantic-goal.info concept="value-item" quantity=1 theme=$diagnostic_value_24
+@diagnostic_value_24 semantic-goal.info concept="value-record" quantity=3 theme=$diagnostic_value_25 theme=$diagnostic_value_26 theme=$diagnostic_value_27
+@diagnostic_value_25 semantic-goal.info concept="value-field" property="left" theme="a"
+@diagnostic_value_26 semantic-goal.info concept="value-field" property="right" theme="b"
+@diagnostic_value_27 semantic-goal.info concept="value-field" property="operator" theme="lt"
+@diagnostic_value_28 semantic-goal.info concept="value-item" quantity=2 theme=$diagnostic_value_29
+@diagnostic_value_29 semantic-goal.info concept="value-record" quantity=3 theme=$diagnostic_value_30 theme=$diagnostic_value_31 theme=$diagnostic_value_32
+@diagnostic_value_30 semantic-goal.info concept="value-field" property="left" theme="b"
+@diagnostic_value_31 semantic-goal.info concept="value-field" property="right" theme="c"
+@diagnostic_value_32 semantic-goal.info concept="value-field" property="operator" theme="lt"
+@diagnostic_value_33 semantic-goal.info concept="value-field" property="assignment" theme=$diagnostic_value_34
+@diagnostic_value_34 semantic-goal.info concept="value-record" quantity=3 theme=$diagnostic_value_35 theme=$diagnostic_value_36 theme=$diagnostic_value_37
+@diagnostic_value_35 semantic-goal.info concept="value-field" property="a" theme=1
+@diagnostic_value_36 semantic-goal.info concept="value-field" property="b" theme=2
+@diagnostic_value_37 semantic-goal.info concept="value-field" property="c" theme=3

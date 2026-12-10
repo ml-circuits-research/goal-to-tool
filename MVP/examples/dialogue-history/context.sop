@@ -1,0 +1,2 @@
+@notes semantic-goal.info concept="file" name="notes" theme="notes.txt" topic=$content
+@content semantic-goal.attachment concept="text" text="one two three"

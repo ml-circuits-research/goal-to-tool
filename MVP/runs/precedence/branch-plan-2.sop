@@ -1,0 +1,35 @@
+@plan_1 agent.plan execution="precedence_branch" revision=1 beliefRevision=1 complete=true cost=1 reason="achieve_task"
+@p1_call_1 agent.call plan=$plan_1 tool="precedence.render" contract="render" ready=true selected=true operation="precedence_branch_operation_2"
+@p1_call_1_arg_graph agent.argument call=$p1_call_1 name="graph" value=$p1_value_1
+@p1_call_1_arg_order agent.argument call=$p1_call_1 name="order" value=$p1_value_26
+@p1_call_1_output_sentence agent.output call=$p1_call_1 name="sentence" datatype="text"
+@p1_value_1 semantic-goal.info concept="value-record" quantity=2 theme=$p1_value_2 theme=$p1_value_8
+@p1_value_2 semantic-goal.info concept="value-field" property="nodes" theme=$p1_value_3
+@p1_value_3 semantic-goal.info concept="value-list" quantity=4 theme=$p1_value_4 theme=$p1_value_5 theme=$p1_value_6 theme=$p1_value_7
+@p1_value_4 semantic-goal.info concept="value-item" quantity=1 theme="release"
+@p1_value_5 semantic-goal.info concept="value-item" quantity=2 theme="unit-test"
+@p1_value_6 semantic-goal.info concept="value-item" quantity=3 theme="build"
+@p1_value_7 semantic-goal.info concept="value-item" quantity=4 theme="integration-test"
+@p1_value_8 semantic-goal.info concept="value-field" property="edges" theme=$p1_value_9
+@p1_value_9 semantic-goal.info concept="value-list" quantity=4 theme=$p1_value_10 theme=$p1_value_14 theme=$p1_value_18 theme=$p1_value_22
+@p1_value_10 semantic-goal.info concept="value-item" quantity=1 theme=$p1_value_11
+@p1_value_11 semantic-goal.info concept="value-record" quantity=2 theme=$p1_value_12 theme=$p1_value_13
+@p1_value_12 semantic-goal.info concept="value-field" property="before" theme="build"
+@p1_value_13 semantic-goal.info concept="value-field" property="after" theme="unit-test"
+@p1_value_14 semantic-goal.info concept="value-item" quantity=2 theme=$p1_value_15
+@p1_value_15 semantic-goal.info concept="value-record" quantity=2 theme=$p1_value_16 theme=$p1_value_17
+@p1_value_16 semantic-goal.info concept="value-field" property="before" theme="build"
+@p1_value_17 semantic-goal.info concept="value-field" property="after" theme="integration-test"
+@p1_value_18 semantic-goal.info concept="value-item" quantity=3 theme=$p1_value_19
+@p1_value_19 semantic-goal.info concept="value-record" quantity=2 theme=$p1_value_20 theme=$p1_value_21
+@p1_value_20 semantic-goal.info concept="value-field" property="before" theme="unit-test"
+@p1_value_21 semantic-goal.info concept="value-field" property="after" theme="release"
+@p1_value_22 semantic-goal.info concept="value-item" quantity=4 theme=$p1_value_23
+@p1_value_23 semantic-goal.info concept="value-record" quantity=2 theme=$p1_value_24 theme=$p1_value_25
+@p1_value_24 semantic-goal.info concept="value-field" property="before" theme="integration-test"
+@p1_value_25 semantic-goal.info concept="value-field" property="after" theme="release"
+@p1_value_26 semantic-goal.info concept="value-list" quantity=4 theme=$p1_value_27 theme=$p1_value_28 theme=$p1_value_29 theme=$p1_value_30
+@p1_value_27 semantic-goal.info concept="value-item" quantity=1 theme="build"
+@p1_value_28 semantic-goal.info concept="value-item" quantity=2 theme="integration-test"
+@p1_value_29 semantic-goal.info concept="value-item" quantity=3 theme="unit-test"
+@p1_value_30 semantic-goal.info concept="value-item" quantity=4 theme="release"

@@ -1,0 +1,3 @@
+@fact_1 kb.fact concept="file" label="notes" path="notes.txt" content="now there are four" polarity="positive"
+@fact_2 kb.fact concept="historical-count" polarity="positive" turn=2 observedConcept="count-report" path="notes.txt" total=4 sourceOperation="history_counts_turn_2_attempt_1_operation_2"
+@fact_3 kb.fact concept="history-report" polarity="positive" turn=2 kind="count" topic="count-report" entity="notes.txt" text="The accepted count-report in turn 2 recorded 4 words for notes.txt."

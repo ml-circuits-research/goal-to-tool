@@ -1,0 +1,1 @@
+@report agent.report execution="skill_forward_overflow" status="tool_stopped" steps=1 plans=1 observations=1 beliefRevision=2 detail="learning.weighted-mean: invalid"

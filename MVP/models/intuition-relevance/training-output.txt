@@ -1,0 +1,3 @@
+intuition-relevance-v1: epoch=2; validationLoss=0.474445; trainingRows=16260; validationRows=4680
+intuition-linear-v1: epoch=37; validationLoss=0.428426; trainingRows=16260; validationRows=4680
+CPU training seconds=1.142672

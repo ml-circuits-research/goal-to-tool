@@ -1,0 +1,19 @@
+@observation kb.observation operation="default_064_history_get_observations_operation_1" tool="history.get-observations" outcome="ok"
+@fact_1 kb.fact concept="cognition-result" polarity="positive" tool="history.get-observations" input=$native_value_1 status="ok" complete=true usable=true epistemic="observed" value=$native_value_3 evidence=$native_value_17 summary="Returned 1 observations from 1 matching records."
+@native_value_1 semantic-goal.info concept="value-record" quantity=1 theme=$native_value_2
+@native_value_2 semantic-goal.info concept="value-field" property="turn" theme=1
+@native_value_3 semantic-goal.info concept="value-record" quantity=4 theme=$native_value_4 theme=$native_value_14 theme=$native_value_15 theme=$native_value_16
+@native_value_4 semantic-goal.info concept="value-field" property="rows" theme=$native_value_5
+@native_value_5 semantic-goal.info concept="value-list" quantity=1 theme=$native_value_6
+@native_value_6 semantic-goal.info concept="value-item" quantity=1 theme=$native_value_7
+@native_value_7 semantic-goal.info concept="value-record" quantity=4 theme=$native_value_8 theme=$native_value_9 theme=$native_value_10 theme=$native_value_12
+@native_value_8 semantic-goal.info concept="value-field" property="operation" theme="accepted_count_1"
+@native_value_9 semantic-goal.info concept="value-field" property="tool" theme="words.count"
+@native_value_10 semantic-goal.info concept="value-field" property="accepted" theme=$native_value_11
+@native_value_11 semantic-goal.info concept="boolean" property="true"
+@native_value_12 semantic-goal.info concept="value-field" property="circuit" theme=$native_value_13
+@native_value_13 semantic-goal.attachment concept="text" text="@count semantic-goal.info concept=\"word-count\" quantity=3 theme=\"notes.txt\"\n"
+@native_value_14 semantic-goal.info concept="value-field" property="total" theme=1
+@native_value_15 semantic-goal.info concept="value-field" property="offset" theme=0
+@native_value_16 semantic-goal.info concept="value-field" property="nextOffset" theme=-1
+@native_value_17 semantic-goal.info concept="value-list" quantity=0

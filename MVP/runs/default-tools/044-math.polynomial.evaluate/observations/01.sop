@@ -1,0 +1,14 @@
+@observation kb.observation operation="default_044_math_polynomial_evaluate_operation_1" tool="math.polynomial.evaluate" outcome="ok"
+@fact_1 kb.fact concept="cognition-result" polarity="positive" tool="math.polynomial.evaluate" input=$native_value_1 status="ok" complete=true usable=true epistemic="entailed" value=$native_value_8 evidence=$native_value_12 summary="The polynomial evaluates to 21 and its derivative to 13."
+@native_value_1 semantic-goal.info concept="value-record" quantity=2 theme=$native_value_2 theme=$native_value_7
+@native_value_2 semantic-goal.info concept="value-field" property="coefficients" theme=$native_value_3
+@native_value_3 semantic-goal.info concept="value-list" quantity=3 theme=$native_value_4 theme=$native_value_5 theme=$native_value_6
+@native_value_4 semantic-goal.info concept="value-item" quantity=1 theme=2
+@native_value_5 semantic-goal.info concept="value-item" quantity=2 theme=-3
+@native_value_6 semantic-goal.info concept="value-item" quantity=3 theme=1
+@native_value_7 semantic-goal.info concept="value-field" property="x" theme=4
+@native_value_8 semantic-goal.info concept="value-record" quantity=3 theme=$native_value_9 theme=$native_value_10 theme=$native_value_11
+@native_value_9 semantic-goal.info concept="value-field" property="value" theme=21
+@native_value_10 semantic-goal.info concept="value-field" property="derivative" theme=13
+@native_value_11 semantic-goal.info concept="value-field" property="degree" theme=2
+@native_value_12 semantic-goal.info concept="value-list" quantity=0

@@ -1,0 +1,17 @@
+@task semantic-goal.task concept="math.unit.convert" agent=assistant theme=$problem_1
+@problem_1 semantic-goal.info concept="value-record" quantity=4 theme=$problem_2 theme=$problem_3 theme=$problem_4 theme=$problem_5
+@problem_2 semantic-goal.info concept="value-field" property="value" theme=1500
+@problem_3 semantic-goal.info concept="value-field" property="from" theme="m"
+@problem_4 semantic-goal.info concept="value-field" property="to" theme="km"
+@problem_5 semantic-goal.info concept="value-field" property="units" theme=$problem_6
+@problem_6 semantic-goal.info concept="value-list" quantity=2 theme=$problem_7 theme=$problem_12
+@problem_7 semantic-goal.info concept="value-item" quantity=1 theme=$problem_8
+@problem_8 semantic-goal.info concept="value-record" quantity=3 theme=$problem_9 theme=$problem_10 theme=$problem_11
+@problem_9 semantic-goal.info concept="value-field" property="name" theme="m"
+@problem_10 semantic-goal.info concept="value-field" property="dimension" theme="length"
+@problem_11 semantic-goal.info concept="value-field" property="scale" theme=1
+@problem_12 semantic-goal.info concept="value-item" quantity=2 theme=$problem_13
+@problem_13 semantic-goal.info concept="value-record" quantity=3 theme=$problem_14 theme=$problem_15 theme=$problem_16
+@problem_14 semantic-goal.info concept="value-field" property="name" theme="km"
+@problem_15 semantic-goal.info concept="value-field" property="dimension" theme="length"
+@problem_16 semantic-goal.info concept="value-field" property="scale" theme=1000

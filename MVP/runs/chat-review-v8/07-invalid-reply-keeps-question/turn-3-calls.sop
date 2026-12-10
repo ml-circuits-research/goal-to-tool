@@ -1,0 +1,6 @@
+@call_1 default-demo.call order=1 tool="math.integer.gcd" operation="chat_review_7_turn_1_attempt_2_operation_1" arguments=$call_value_1
+@call_value_1 semantic-goal.info concept="value-record" quantity=1 theme=$call_value_2
+@call_value_2 semantic-goal.info concept="value-field" property="input" theme=$call_value_3
+@call_value_3 semantic-goal.info concept="value-record" quantity=2 theme=$call_value_4 theme=$call_value_5
+@call_value_4 semantic-goal.info concept="value-field" property="a" theme=84
+@call_value_5 semantic-goal.info concept="value-field" property="b" theme=30

@@ -1,0 +1,1 @@
+@response dialogue.response status="acknowledged" revision=3 turn=2 original="@thanks semantic-goal.expressive concept=\"thank\"\n" effective="@thanks semantic-goal.expressive concept=\"thank\"\n" cnl="Acknowledged."

@@ -1,0 +1,49 @@
+@pattern_1 agent.pattern concept="procedure" modelId="F-300" minutes=75 rateCentsPerHour=11050 polarity="positive"
+@known_fact_1 agent.fact name="fact_1" active=true mode="state" revision=1 pattern=$pattern_1 observedAt=1796803200000 source="facility-register"
+@pattern_2 agent.pattern concept="service-budget" equipmentId="fan-64" maxCents=15000 polarity="positive"
+@known_fact_2 agent.fact name="fact_2" active=true mode="state" revision=2 pattern=$pattern_2 observedAt=1796803200000 source="facility-register"
+@pattern_4 agent.pattern concept="quote-report" equipmentId="fan-64" polarity="positive"
+@assessment_3 agent.assessment iteration=0 beliefRevision=0 root="task" concept="quote-service" status="pending" reason="achieve_task" goal=$pattern_4
+@obligation_5 agent.obligation assessment=$assessment_3 source="task" kind="task" concept="quote-service" state="missing"
+@pattern_7 agent.pattern concept="quote-report" equipmentId="fan-64" polarity="positive"
+@obligation_6 agent.obligation assessment=$assessment_3 source="task.want_1" kind="want" concept="quote-report" state="missing" parent=$obligation_5 relation="want" pattern=$pattern_7
+@pattern_9 agent.pattern concept="quote-report" equipmentId="fan-64" polarity="positive"
+@assessment_8 agent.assessment iteration=1 beliefRevision=0 root="task" concept="quote-service" status="pending" reason="achieve_task" goal=$pattern_9
+@obligation_10 agent.obligation assessment=$assessment_8 source="task" kind="task" concept="quote-service" state="missing"
+@pattern_12 agent.pattern concept="quote-report" equipmentId="fan-64" polarity="positive"
+@obligation_11 agent.obligation assessment=$assessment_8 source="task.want_1" kind="want" concept="quote-report" state="missing" parent=$obligation_10 relation="want" pattern=$pattern_12
+@pattern_14 agent.pattern concept="quote-report" equipmentId="fan-64" polarity="positive"
+@assessment_13 agent.assessment iteration=2 beliefRevision=0 root="task" concept="quote-service" status="pending" reason="achieve_task" goal=$pattern_14
+@obligation_15 agent.obligation assessment=$assessment_13 source="task" kind="task" concept="quote-service" state="missing"
+@pattern_17 agent.pattern concept="quote-report" equipmentId="fan-64" polarity="positive"
+@obligation_16 agent.obligation assessment=$assessment_13 source="task.want_1" kind="want" concept="quote-report" state="missing" parent=$obligation_15 relation="want" pattern=$pattern_17
+@pattern_19 agent.pattern concept="quote-report" equipmentId="fan-64" polarity="positive"
+@assessment_18 agent.assessment iteration=3 beliefRevision=0 root="task" concept="quote-service" status="pending" reason="achieve_task" goal=$pattern_19
+@obligation_20 agent.obligation assessment=$assessment_18 source="task" kind="task" concept="quote-service" state="missing"
+@pattern_22 agent.pattern concept="quote-report" equipmentId="fan-64" polarity="positive"
+@obligation_21 agent.obligation assessment=$assessment_18 source="task.want_1" kind="want" concept="quote-report" state="missing" parent=$obligation_20 relation="want" pattern=$pattern_22
+@pattern_24 agent.pattern concept="quote-report" equipmentId="fan-64" polarity="positive"
+@assessment_23 agent.assessment iteration=4 beliefRevision=0 root="task" concept="quote-service" status="pending" reason="achieve_task" goal=$pattern_24
+@obligation_25 agent.obligation assessment=$assessment_23 source="task" kind="task" concept="quote-service" state="missing"
+@pattern_27 agent.pattern concept="quote-report" equipmentId="fan-64" polarity="positive"
+@obligation_26 agent.obligation assessment=$assessment_23 source="task.want_1" kind="want" concept="quote-report" state="missing" parent=$obligation_25 relation="want" pattern=$pattern_27
+@pattern_29 agent.pattern concept="quote-report" equipmentId="fan-64" polarity="positive"
+@assessment_28 agent.assessment iteration=5 beliefRevision=0 root="task" concept="quote-service" status="pending" reason="achieve_task" goal=$pattern_29
+@obligation_30 agent.obligation assessment=$assessment_28 source="task" kind="task" concept="quote-service" state="missing"
+@pattern_32 agent.pattern concept="quote-report" equipmentId="fan-64" polarity="positive"
+@obligation_31 agent.obligation assessment=$assessment_28 source="task.want_1" kind="want" concept="quote-report" state="missing" parent=$obligation_30 relation="want" pattern=$pattern_32
+@pattern_34 agent.pattern concept="quote-report" equipmentId="fan-64" polarity="positive"
+@assessment_33 agent.assessment iteration=6 beliefRevision=1 root="task" concept="quote-service" status="pending" reason="achieve_task" goal=$pattern_34
+@obligation_35 agent.obligation assessment=$assessment_33 source="task" kind="task" concept="quote-service" state="missing"
+@pattern_37 agent.pattern concept="quote-report" equipmentId="fan-64" polarity="positive"
+@obligation_36 agent.obligation assessment=$assessment_33 source="task.want_1" kind="want" concept="quote-report" state="missing" parent=$obligation_35 relation="want" pattern=$pattern_37
+@pattern_39 agent.pattern concept="quote-report" equipmentId="fan-64" polarity="positive"
+@assessment_38 agent.assessment iteration=7 beliefRevision=2 root="task" concept="quote-service" status="pending" reason="achieve_task" goal=$pattern_39
+@obligation_40 agent.obligation assessment=$assessment_38 source="task" kind="task" concept="quote-service" state="missing"
+@pattern_42 agent.pattern concept="quote-report" equipmentId="fan-64" polarity="positive"
+@obligation_41 agent.obligation assessment=$assessment_38 source="task.want_1" kind="want" concept="quote-report" state="missing" parent=$obligation_40 relation="want" pattern=$pattern_42
+@change_43 agent.change iteration=5 kind="confirmed" fact=$known_fact_1
+@evidence_44 agent.evidence fact=$known_fact_1 revision=1 iteration=5 source="facility-register" observedAt=1796803200000
+@change_45 agent.change iteration=6 kind="confirmed" fact=$known_fact_2
+@evidence_46 agent.evidence fact=$known_fact_2 revision=2 iteration=6 source="facility-register" observedAt=1796803200000
+@completion agent.completion execution="facility_fan-64" status="blocked" detail="No eligible continuation under current observations"

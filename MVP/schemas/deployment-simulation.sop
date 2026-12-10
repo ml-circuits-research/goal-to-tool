@@ -1,4 +1,4 @@
-# deployment-fixtures profile 3.0.0
+# deployment-fixtures profile v8
 @deployment_simulation_schema_deployment_service schema name="deployment.service" closed=true
 @deployment_simulation_schema_deployment_service_name slot schema=$deployment_simulation_schema_deployment_service name="name" kind="string" required=true order=1
 @deployment_simulation_schema_deployment_service_status slot schema=$deployment_simulation_schema_deployment_service name="status" kind="string" required=true order=2

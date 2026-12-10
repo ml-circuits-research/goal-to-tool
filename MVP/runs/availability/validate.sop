@@ -1,0 +1,2 @@
+@report knowledge.report command="validate" status="ok" name="abstract-day-availability" version="1" facts=2 datasets=1 warnings=1 policy="reject-conflict"
+@notice_1 knowledge.notice report=$report code="unknown_observation_time" message="2 assertions have unknown observation time; recent-data requests may reject them."

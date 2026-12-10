@@ -1,0 +1,1 @@
+@g semantic-goal.task concept="copy-file" agent=assistant theme="notes.txt" destination="draft.txt"

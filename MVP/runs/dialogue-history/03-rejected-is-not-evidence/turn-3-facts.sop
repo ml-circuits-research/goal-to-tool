@@ -1,0 +1,3 @@
+@fact_1 kb.fact concept="file" label="notes" path="notes.txt" content="one two three" polarity="positive"
+@fact_2 kb.fact concept="word-count" path="notes.txt" total=3 polarity="positive"
+@fact_3 kb.fact concept="count-report" path="notes.txt" total=3 text="notes.txt contains 3 words." polarity="positive"

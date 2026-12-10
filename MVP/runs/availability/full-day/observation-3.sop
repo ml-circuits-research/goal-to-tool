@@ -1,0 +1,7 @@
+@observation kb.observation operation="availability-full-day_operation_3" tool="availability.render" outcome="ok"
+@fact_1 kb.fact concept="availability-answer" polarity="positive" inputWindows=$native_value_1 duration=1440 begin=0 finish=1440 text="The earliest available slot is from 00:00 to 24:00."
+@native_value_1 semantic-goal.info concept="value-list" quantity=1 theme=$native_value_2
+@native_value_2 semantic-goal.info concept="value-item" quantity=1 theme=$native_value_3
+@native_value_3 semantic-goal.info concept="value-record" quantity=2 theme=$native_value_4 theme=$native_value_5
+@native_value_4 semantic-goal.info concept="value-field" property="begin" theme=0
+@native_value_5 semantic-goal.info concept="value-field" property="finish" theme=1440

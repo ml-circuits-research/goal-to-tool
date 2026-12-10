@@ -1,0 +1,1 @@
+@completion agent.completion execution="chat_review_4_turn_1_attempt_1" status="invalid_input" detail="Invalid preference circuit: unknown-key"

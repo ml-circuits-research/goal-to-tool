@@ -1,0 +1,12 @@
+# Evidence directory: /workspace/scratch/c08d14f46367/v6-facility-xhyb334r
+@case_1 knowledge-demo.case name="fan-63" expected="solved" status="solved" calls=3 retrieved=3 answer="The service estimate for fan-63 is 13813 euro-cents. The estimate is within the declared budget." cents=13813 withinBudget=true
+@case_2 knowledge-demo.case name="fan-64" expected="blocked" status="blocked" calls=0 retrieved=2
+@invariant_1 knowledge-demo.invariant name="reviewed-cli-import" passed=true detail="Five insert decisions; exact preview digest and database snapshot passed to import; five exhaustive stored-query checks passed."
+@invariant_2 knowledge-demo.invariant name="persistent-source-evidence" passed=true detail="Reopened SQLite: all five exact facts retain facility-register and observedAt=1796803200000."
+@invariant_3 knowledge-demo.invariant name="catalogue-and-handler-reuse" passed=true detail="Catalog is byte-identical to the existing maintenance catalog; invocations use createMaintenanceInvoker without case-specific code."
+@invariant_4 knowledge-demo.invariant name="unchanged-replay" passed=true detail="Repeated import changes zero facts and leaves generation 1 unchanged."
+@invariant_5 knowledge-demo.invariant name="content-and-snapshot-guards" passed=true detail="Wrong digest and obsolete preview snapshot both reject without changing stored knowledge."
+@invariant_6 knowledge-demo.invariant name="reject-stale" passed=true detail="Counterfactual update rejected atomically: not_strictly_newer; generation and source facts unchanged."
+@invariant_7 knowledge-demo.invariant name="reject-cross-source" passed=true detail="Counterfactual update rejected atomically: different_source; generation and source facts unchanged."
+@invariant_8 knowledge-demo.invariant name="behavior-and-purity" passed=true detail="fan-63 produces 13813 cents within its 15000-cent budget; fan-64 lacks the service-needed premise and executes no tools. Quotation leaves the source store unchanged."
+@invariant_9 knowledge-demo.invariant name="runtime" passed=true detail="v24.22.3; linux/x64; isolated SQLite; five input assertions; deterministic engine clock=1796889600000."

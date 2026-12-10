@@ -1,0 +1,20 @@
+@chat_review_schema_chat-review_summary schema name="chat-review.summary" closed=true
+@chat_review_schema_chat-review_summary_cases slot schema=$chat_review_schema_chat-review_summary name="cases" kind="number" required=true order=1
+@chat_review_schema_chat-review_summary_turns slot schema=$chat_review_schema_chat-review_summary name="turns" kind="number" required=true order=2
+@chat_review_schema_chat-review_summary_calls slot schema=$chat_review_schema_chat-review_summary name="calls" kind="number" required=true order=3
+@chat_review_schema_chat-review_summary_passed slot schema=$chat_review_schema_chat-review_summary name="passed" kind="number" required=true order=4
+@chat_review_schema_chat-review_summary_failed slot schema=$chat_review_schema_chat-review_summary name="failed" kind="number" required=true order=5
+@chat_review_schema_chat-review_case schema name="chat-review.case" closed=true
+@chat_review_schema_chat-review_case_order slot schema=$chat_review_schema_chat-review_case name="order" kind="number" required=true order=1
+@chat_review_schema_chat-review_case_name slot schema=$chat_review_schema_chat-review_case name="name" kind="string" required=true order=2
+@chat_review_schema_chat-review_case_turns slot schema=$chat_review_schema_chat-review_case name="turns" kind="number" required=true order=3
+@chat_review_schema_chat-review_case_calls slot schema=$chat_review_schema_chat-review_case name="calls" kind="number" required=true order=4
+@chat_review_schema_chat-review_case_status slot schema=$chat_review_schema_chat-review_case name="status" kind="string" required=true order=5
+@chat_review_schema_chat-review_case_passed slot schema=$chat_review_schema_chat-review_case name="passed" kind="boolean" required=true order=6
+@chat_review_schema_chat-review_turn schema name="chat-review.turn" closed=true
+@chat_review_schema_chat-review_turn_order slot schema=$chat_review_schema_chat-review_turn name="order" kind="number" required=true order=1
+@chat_review_schema_chat-review_turn_status slot schema=$chat_review_schema_chat-review_turn name="status" kind="string" required=true order=2
+@chat_review_schema_chat-review_turn_calls slot schema=$chat_review_schema_chat-review_turn name="calls" kind="number" required=true order=3
+@chat_review_schema_chat-review_turn_cnl slot schema=$chat_review_schema_chat-review_turn name="cnl" kind="string" required=true order=4
+@chat_review_schema_chat-review_turn_original slot schema=$chat_review_schema_chat-review_turn name="original" kind="string" required=true order=5
+@chat_review_schema_chat-review_turn_effective slot schema=$chat_review_schema_chat-review_turn name="effective" kind="string" required=true order=6

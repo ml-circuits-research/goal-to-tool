@@ -1,0 +1,8 @@
+@observation kb.observation operation="precedence_empty_operation_1" tool="precedence.analyze" outcome="ordered"
+@fact_1 kb.fact concept="precedence-order" polarity="positive" graph=$native_value_1 order=$native_value_6
+@native_value_1 semantic-goal.info concept="value-record" quantity=2 theme=$native_value_2 theme=$native_value_4
+@native_value_2 semantic-goal.info concept="value-field" property="nodes" theme=$native_value_3
+@native_value_3 semantic-goal.info concept="value-list" quantity=0
+@native_value_4 semantic-goal.info concept="value-field" property="edges" theme=$native_value_5
+@native_value_5 semantic-goal.info concept="value-list" quantity=0
+@native_value_6 semantic-goal.info concept="value-list" quantity=0

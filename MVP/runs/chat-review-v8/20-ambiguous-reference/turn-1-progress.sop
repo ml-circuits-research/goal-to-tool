@@ -1,0 +1,16 @@
+@pattern_1 agent.pattern concept="file" path="first.txt" label="first" content="one two" polarity="positive"
+@known_fact_1 agent.fact name="fact_1" active=true mode="state" revision=1 pattern=$pattern_1 source="context"
+@pattern_2 agent.pattern concept="file" path="second.txt" label="second" content="three four five" polarity="positive"
+@known_fact_2 agent.fact name="fact_2" active=true mode="state" revision=1 pattern=$pattern_2 source="context"
+@assessment_3 agent.assessment iteration=0 beliefRevision=1 root="task" concept="count-words" status="needs_input"
+@obligation_4 agent.obligation assessment=$assessment_3 source="task" kind="task" concept="count-words" state="unbound"
+@pattern_7 agent.pattern concept="file" polarity="positive"
+@obligation_5 agent.obligation assessment=$assessment_3 source="file" kind="query" concept="file" state="ambiguous" parent=$obligation_4 relation="theme" pattern=$pattern_7 candidates=2
+@support_8 agent.support node=$obligation_5 fact=$known_fact_1
+@support_9 agent.support node=$obligation_5 fact=$known_fact_2
+@obligation_6 agent.obligation assessment=$assessment_3 source="task.want_1" kind="want" concept="count-report" state="unbound" parent=$obligation_4 relation="want"
+@change_10 agent.change iteration=0 kind="confirmed" fact=$known_fact_1
+@change_11 agent.change iteration=0 kind="confirmed" fact=$known_fact_2
+@evidence_12 agent.evidence fact=$known_fact_1 revision=1 iteration=0 source="context"
+@evidence_13 agent.evidence fact=$known_fact_2 revision=1 iteration=0 source="context"
+@completion agent.completion execution="file_chat_20_turn_1_attempt_1" status="needs_input" detail="Query @file has 2 different values"

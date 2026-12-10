@@ -1,0 +1,18 @@
+@task semantic-goal.task concept="guidance.choose-strategy" agent=assistant theme=$problem_1
+@problem_1 semantic-goal.info concept="value-record" quantity=3 theme=$problem_2 theme=$problem_3 theme=$problem_4
+@problem_2 semantic-goal.info concept="value-field" property="problemType" theme="proof"
+@problem_3 semantic-goal.info concept="value-field" property="budget" theme=5
+@problem_4 semantic-goal.info concept="value-field" property="strategies" theme=$problem_5
+@problem_5 semantic-goal.info concept="value-list" quantity=2 theme=$problem_6 theme=$problem_12
+@problem_6 semantic-goal.info concept="value-item" quantity=1 theme=$problem_7
+@problem_7 semantic-goal.info concept="value-record" quantity=4 theme=$problem_8 theme=$problem_9 theme=$problem_10 theme=$problem_11
+@problem_8 semantic-goal.info concept="value-field" property="name" theme="deduce"
+@problem_9 semantic-goal.info concept="value-field" property="for" theme="proof"
+@problem_10 semantic-goal.info concept="value-field" property="cost" theme=2
+@problem_11 semantic-goal.info concept="value-field" property="expectedGain" theme=4
+@problem_12 semantic-goal.info concept="value-item" quantity=2 theme=$problem_13
+@problem_13 semantic-goal.info concept="value-record" quantity=4 theme=$problem_14 theme=$problem_15 theme=$problem_16 theme=$problem_17
+@problem_14 semantic-goal.info concept="value-field" property="name" theme="ask"
+@problem_15 semantic-goal.info concept="value-field" property="for" theme="proof"
+@problem_16 semantic-goal.info concept="value-field" property="cost" theme=8
+@problem_17 semantic-goal.info concept="value-field" property="expectedGain" theme=4

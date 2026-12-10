@@ -1,0 +1,2 @@
+@observation kb.observation operation="knowledge_02-derived-eligibility_operation_1" tool="eligibility.render" outcome="ok"
+@fact_1 kb.fact concept="eligibility-report" equipmentId="pump-17" text="pump-17 needs service. A procedure exists for P-100." polarity="positive"

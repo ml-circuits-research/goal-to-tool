@@ -1,0 +1,1 @@
+@g semantic-goal.task concept="copy-fle" agent=assistant theme="notes.txt" destination="out.txt"

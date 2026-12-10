@@ -1,4 +1,4 @@
-# tool-contracts profile 3.0.0
+# tool-contracts profile v8
 @tools_schema_type_spec schema name="type.spec" closed=true
 @tools_schema_type_spec_name slot schema=$tools_schema_type_spec name="name" kind="string" required=true order=1
 @tools_schema_type_spec_kind slot schema=$tools_schema_type_spec name="kind" kind="string" required=true order=2
@@ -174,6 +174,13 @@
 @tools_schema_sg_pattern_accompanier slot schema=$tools_schema_sg_pattern name="accompanier" kind="term" required=false order=45
 @tools_schema_sg_pattern_standard slot schema=$tools_schema_sg_pattern name="standard" kind="term" required=false order=46
 @tools_schema_sg_pattern_exception slot schema=$tools_schema_sg_pattern name="exception" kind="term" required=false order=47
+@tools_schema_kb_pattern schema name="kb.pattern" closed=false
+@tools_schema_kb_pattern_concept slot schema=$tools_schema_kb_pattern name="concept" kind="term" required=true order=1
+@tools_schema_kb_pattern_polarity slot schema=$tools_schema_kb_pattern name="polarity" kind="term" required=false order=2
+@tools_schema_query_role schema name="query.role" closed=true
+@tools_schema_query_role_concept slot schema=$tools_schema_query_role name="concept" kind="string" required=true order=1
+@tools_schema_query_role_semantic slot schema=$tools_schema_query_role name="semantic" kind="string" required=true order=2
+@tools_schema_query_role_field slot schema=$tools_schema_query_role name="field" kind="string" required=true order=3
 @tools_schema_goal_intent schema name="goal.intent" closed=true
 @tools_schema_goal_intent_concept slot schema=$tools_schema_goal_intent name="concept" kind="string" required=true order=1
 @tools_schema_goal_intent_description slot schema=$tools_schema_goal_intent name="description" kind="string" required=false order=2

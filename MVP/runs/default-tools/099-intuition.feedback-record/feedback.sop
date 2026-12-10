@@ -1,0 +1,39 @@
+@feedback intuition.feedback-journal format=1 session="default_98" commands=$feedback_value_1
+@feedback_value_1 semantic-goal.info concept="value-list" quantity=1 theme=$feedback_value_2
+@feedback_value_2 semantic-goal.info concept="value-item" quantity=1 theme=$feedback_value_3
+@feedback_value_3 semantic-goal.info concept="value-record" quantity=2 theme=$feedback_value_4 theme=$feedback_value_5
+@feedback_value_4 semantic-goal.info concept="value-field" property="operationId" theme="default_099_intuition_feedback_record_operation_1"
+@feedback_value_5 semantic-goal.info concept="value-field" property="input" theme=$feedback_value_6
+@feedback_value_6 semantic-goal.info concept="value-record" quantity=1 theme=$feedback_value_7
+@feedback_value_7 semantic-goal.info concept="value-field" property="event" theme=$feedback_value_8
+@feedback_value_8 semantic-goal.info concept="value-record" quantity=2 theme=$feedback_value_9 theme=$feedback_value_10
+@feedback_value_9 semantic-goal.info concept="value-field" property="kind" theme="begin"
+@feedback_value_10 semantic-goal.info concept="value-field" property="episode" theme=$feedback_value_11
+@feedback_value_11 semantic-goal.info concept="value-record" quantity=4 theme=$feedback_value_12 theme=$feedback_value_13 theme=$feedback_value_14 theme=$feedback_value_20
+@feedback_value_12 semantic-goal.info concept="value-field" property="id" theme="sample_episode"
+@feedback_value_13 semantic-goal.info concept="value-field" property="group" theme="sample"
+@feedback_value_14 semantic-goal.info concept="value-field" property="goal" theme=$feedback_value_15
+@feedback_value_15 semantic-goal.info concept="value-record" quantity=3 theme=$feedback_value_16 theme=$feedback_value_17 theme=$feedback_value_18
+@feedback_value_16 semantic-goal.info concept="value-field" property="concept" theme="prove"
+@feedback_value_17 semantic-goal.info concept="value-field" property="target" theme="warm"
+@feedback_value_18 semantic-goal.info concept="value-field" property="known" theme=$feedback_value_19
+@feedback_value_19 semantic-goal.info concept="value-list" quantity=0
+@feedback_value_20 semantic-goal.info concept="value-field" property="candidates" theme=$feedback_value_21
+@feedback_value_21 semantic-goal.info concept="value-list" quantity=2 theme=$feedback_value_22 theme=$feedback_value_29
+@feedback_value_22 semantic-goal.info concept="value-item" quantity=1 theme=$feedback_value_23
+@feedback_value_23 semantic-goal.info concept="value-record" quantity=3 theme=$feedback_value_24 theme=$feedback_value_25 theme=$feedback_value_26
+@feedback_value_24 semantic-goal.info concept="value-field" property="id" theme="f1"
+@feedback_value_25 semantic-goal.info concept="value-field" property="concept" theme="assertion"
+@feedback_value_26 semantic-goal.info concept="value-field" property="roles" theme=$feedback_value_27
+@feedback_value_27 semantic-goal.info concept="value-record" quantity=1 theme=$feedback_value_28
+@feedback_value_28 semantic-goal.info concept="value-field" property="atom" theme="sensor"
+@feedback_value_29 semantic-goal.info concept="value-item" quantity=2 theme=$feedback_value_30
+@feedback_value_30 semantic-goal.info concept="value-record" quantity=3 theme=$feedback_value_31 theme=$feedback_value_32 theme=$feedback_value_33
+@feedback_value_31 semantic-goal.info concept="value-field" property="id" theme="r1"
+@feedback_value_32 semantic-goal.info concept="value-field" property="concept" theme="rule"
+@feedback_value_33 semantic-goal.info concept="value-field" property="roles" theme=$feedback_value_34
+@feedback_value_34 semantic-goal.info concept="value-record" quantity=2 theme=$feedback_value_35 theme=$feedback_value_38
+@feedback_value_35 semantic-goal.info concept="value-field" property="body" theme=$feedback_value_36
+@feedback_value_36 semantic-goal.info concept="value-list" quantity=1 theme=$feedback_value_37
+@feedback_value_37 semantic-goal.info concept="value-item" quantity=1 theme="sensor"
+@feedback_value_38 semantic-goal.info concept="value-field" property="head" theme="warm"

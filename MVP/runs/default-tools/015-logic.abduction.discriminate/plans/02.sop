@@ -1,0 +1,179 @@
+@plan_1 agent.plan execution="default_015_logic_abduction_discriminate" revision=1 beliefRevision=2 complete=true cost=2 reason="achieve_task"
+@p1_call_1 agent.call plan=$plan_1 tool="logic.abduction.minimal" contract="tool_logic_abduction_minimal" ready=true selected=true operation="default_015_logic_abduction_discriminate_operation_2"
+@p1_call_1_arg_input agent.argument call=$p1_call_1 name="input" value=$p1_value_1
+@p1_call_1_arg_evidence_explanations agent.argument call=$p1_call_1 name="evidence_explanations" value=$p1_value_31
+@p1_call_1_output_epistemic agent.output call=$p1_call_1 name="epistemic" datatype="EpistemicStatus"
+@p1_call_1_output_value agent.output call=$p1_call_1 name="value" datatype="Record"
+@p1_call_1_output_evidence agent.output call=$p1_call_1 name="evidence" datatype="Records"
+@p1_call_1_output_summary agent.output call=$p1_call_1 name="summary" datatype="string"
+@p1_call_2 agent.call plan=$plan_1 tool="logic.abduction.discriminate" contract="tool_logic_abduction_discriminate" ready=false selected=false
+@p1_call_2_arg_input agent.argument call=$p1_call_2 name="input" value=$p1_value_134
+@p1_call_2_arg_evidence_minimal agent.argument call=$p1_call_2 name="evidence_minimal" value=$p1_call_1_output_value
+@p1_call_2_output_epistemic agent.output call=$p1_call_2 name="epistemic" datatype="EpistemicStatus"
+@p1_call_2_output_value agent.output call=$p1_call_2 name="value" datatype="Record"
+@p1_call_2_output_evidence agent.output call=$p1_call_2 name="evidence" datatype="Records"
+@p1_call_2_output_summary agent.output call=$p1_call_2 name="summary" datatype="string"
+@p1_call_2_depends_0 agent.dependency before=$p1_call_1 after=$p1_call_2
+@p1_value_1 semantic-goal.info concept="value-record" quantity=5 theme=$p1_value_2 theme=$p1_value_4 theme=$p1_value_20 theme=$p1_value_23 theme=$p1_value_27
+@p1_value_2 semantic-goal.info concept="value-field" property="facts" theme=$p1_value_3
+@p1_value_3 semantic-goal.info concept="value-list" quantity=0
+@p1_value_4 semantic-goal.info concept="value-field" property="rules" theme=$p1_value_5
+@p1_value_5 semantic-goal.info concept="value-list" quantity=2 theme=$p1_value_6 theme=$p1_value_13
+@p1_value_6 semantic-goal.info concept="value-item" quantity=1 theme=$p1_value_7
+@p1_value_7 semantic-goal.info concept="value-record" quantity=3 theme=$p1_value_8 theme=$p1_value_9 theme=$p1_value_12
+@p1_value_8 semantic-goal.info concept="value-field" property="id" theme="rain-wet"
+@p1_value_9 semantic-goal.info concept="value-field" property="when" theme=$p1_value_10
+@p1_value_10 semantic-goal.info concept="value-list" quantity=1 theme=$p1_value_11
+@p1_value_11 semantic-goal.info concept="value-item" quantity=1 theme="rain"
+@p1_value_12 semantic-goal.info concept="value-field" property="then" theme="wet"
+@p1_value_13 semantic-goal.info concept="value-item" quantity=2 theme=$p1_value_14
+@p1_value_14 semantic-goal.info concept="value-record" quantity=3 theme=$p1_value_15 theme=$p1_value_16 theme=$p1_value_19
+@p1_value_15 semantic-goal.info concept="value-field" property="id" theme="sprinkler-wet"
+@p1_value_16 semantic-goal.info concept="value-field" property="when" theme=$p1_value_17
+@p1_value_17 semantic-goal.info concept="value-list" quantity=1 theme=$p1_value_18
+@p1_value_18 semantic-goal.info concept="value-item" quantity=1 theme="sprinkler"
+@p1_value_19 semantic-goal.info concept="value-field" property="then" theme="wet"
+@p1_value_20 semantic-goal.info concept="value-field" property="observations" theme=$p1_value_21
+@p1_value_21 semantic-goal.info concept="value-list" quantity=1 theme=$p1_value_22
+@p1_value_22 semantic-goal.info concept="value-item" quantity=1 theme="wet"
+@p1_value_23 semantic-goal.info concept="value-field" property="candidates" theme=$p1_value_24
+@p1_value_24 semantic-goal.info concept="value-list" quantity=2 theme=$p1_value_25 theme=$p1_value_26
+@p1_value_25 semantic-goal.info concept="value-item" quantity=1 theme="rain"
+@p1_value_26 semantic-goal.info concept="value-item" quantity=2 theme="sprinkler"
+@p1_value_27 semantic-goal.info concept="value-field" property="costs" theme=$p1_value_28
+@p1_value_28 semantic-goal.info concept="value-record" quantity=2 theme=$p1_value_29 theme=$p1_value_30
+@p1_value_29 semantic-goal.info concept="value-field" property="rain" theme=2
+@p1_value_30 semantic-goal.info concept="value-field" property="sprinkler" theme=1
+@p1_value_31 semantic-goal.info concept="value-record" quantity=5 theme=$p1_value_32 theme=$p1_value_125 theme=$p1_value_126 theme=$p1_value_127 theme=$p1_value_131
+@p1_value_32 semantic-goal.info concept="value-field" property="explanations" theme=$p1_value_33
+@p1_value_33 semantic-goal.info concept="value-list" quantity=3 theme=$p1_value_34 theme=$p1_value_61 theme=$p1_value_88
+@p1_value_34 semantic-goal.info concept="value-item" quantity=1 theme=$p1_value_35
+@p1_value_35 semantic-goal.info concept="value-record" quantity=3 theme=$p1_value_36 theme=$p1_value_39 theme=$p1_value_43
+@p1_value_36 semantic-goal.info concept="value-field" property="assumptions" theme=$p1_value_37
+@p1_value_37 semantic-goal.info concept="value-list" quantity=1 theme=$p1_value_38
+@p1_value_38 semantic-goal.info concept="value-item" quantity=1 theme="rain"
+@p1_value_39 semantic-goal.info concept="value-field" property="consequences" theme=$p1_value_40
+@p1_value_40 semantic-goal.info concept="value-list" quantity=2 theme=$p1_value_41 theme=$p1_value_42
+@p1_value_41 semantic-goal.info concept="value-item" quantity=1 theme="rain"
+@p1_value_42 semantic-goal.info concept="value-item" quantity=2 theme="wet"
+@p1_value_43 semantic-goal.info concept="value-field" property="proof" theme=$p1_value_44
+@p1_value_44 semantic-goal.info concept="value-list" quantity=2 theme=$p1_value_45 theme=$p1_value_53
+@p1_value_45 semantic-goal.info concept="value-item" quantity=1 theme=$p1_value_46
+@p1_value_46 semantic-goal.info concept="value-record" quantity=4 theme=$p1_value_47 theme=$p1_value_48 theme=$p1_value_49 theme=$p1_value_51
+@p1_value_47 semantic-goal.info concept="value-field" property="literal" theme="rain"
+@p1_value_48 semantic-goal.info concept="value-field" property="source" theme="fact"
+@p1_value_49 semantic-goal.info concept="value-field" property="rule" theme=$p1_value_50
+@p1_value_50 semantic-goal.info concept="text" quantity=0
+@p1_value_51 semantic-goal.info concept="value-field" property="parents" theme=$p1_value_52
+@p1_value_52 semantic-goal.info concept="value-list" quantity=0
+@p1_value_53 semantic-goal.info concept="value-item" quantity=2 theme=$p1_value_54
+@p1_value_54 semantic-goal.info concept="value-record" quantity=4 theme=$p1_value_55 theme=$p1_value_56 theme=$p1_value_57 theme=$p1_value_58
+@p1_value_55 semantic-goal.info concept="value-field" property="literal" theme="wet"
+@p1_value_56 semantic-goal.info concept="value-field" property="source" theme="rule"
+@p1_value_57 semantic-goal.info concept="value-field" property="rule" theme="rain-wet"
+@p1_value_58 semantic-goal.info concept="value-field" property="parents" theme=$p1_value_59
+@p1_value_59 semantic-goal.info concept="value-list" quantity=1 theme=$p1_value_60
+@p1_value_60 semantic-goal.info concept="value-item" quantity=1 theme="rain"
+@p1_value_61 semantic-goal.info concept="value-item" quantity=2 theme=$p1_value_62
+@p1_value_62 semantic-goal.info concept="value-record" quantity=3 theme=$p1_value_63 theme=$p1_value_66 theme=$p1_value_70
+@p1_value_63 semantic-goal.info concept="value-field" property="assumptions" theme=$p1_value_64
+@p1_value_64 semantic-goal.info concept="value-list" quantity=1 theme=$p1_value_65
+@p1_value_65 semantic-goal.info concept="value-item" quantity=1 theme="sprinkler"
+@p1_value_66 semantic-goal.info concept="value-field" property="consequences" theme=$p1_value_67
+@p1_value_67 semantic-goal.info concept="value-list" quantity=2 theme=$p1_value_68 theme=$p1_value_69
+@p1_value_68 semantic-goal.info concept="value-item" quantity=1 theme="sprinkler"
+@p1_value_69 semantic-goal.info concept="value-item" quantity=2 theme="wet"
+@p1_value_70 semantic-goal.info concept="value-field" property="proof" theme=$p1_value_71
+@p1_value_71 semantic-goal.info concept="value-list" quantity=2 theme=$p1_value_72 theme=$p1_value_80
+@p1_value_72 semantic-goal.info concept="value-item" quantity=1 theme=$p1_value_73
+@p1_value_73 semantic-goal.info concept="value-record" quantity=4 theme=$p1_value_74 theme=$p1_value_75 theme=$p1_value_76 theme=$p1_value_78
+@p1_value_74 semantic-goal.info concept="value-field" property="literal" theme="sprinkler"
+@p1_value_75 semantic-goal.info concept="value-field" property="source" theme="fact"
+@p1_value_76 semantic-goal.info concept="value-field" property="rule" theme=$p1_value_77
+@p1_value_77 semantic-goal.info concept="text" quantity=0
+@p1_value_78 semantic-goal.info concept="value-field" property="parents" theme=$p1_value_79
+@p1_value_79 semantic-goal.info concept="value-list" quantity=0
+@p1_value_80 semantic-goal.info concept="value-item" quantity=2 theme=$p1_value_81
+@p1_value_81 semantic-goal.info concept="value-record" quantity=4 theme=$p1_value_82 theme=$p1_value_83 theme=$p1_value_84 theme=$p1_value_85
+@p1_value_82 semantic-goal.info concept="value-field" property="literal" theme="wet"
+@p1_value_83 semantic-goal.info concept="value-field" property="source" theme="rule"
+@p1_value_84 semantic-goal.info concept="value-field" property="rule" theme="sprinkler-wet"
+@p1_value_85 semantic-goal.info concept="value-field" property="parents" theme=$p1_value_86
+@p1_value_86 semantic-goal.info concept="value-list" quantity=1 theme=$p1_value_87
+@p1_value_87 semantic-goal.info concept="value-item" quantity=1 theme="sprinkler"
+@p1_value_88 semantic-goal.info concept="value-item" quantity=3 theme=$p1_value_89
+@p1_value_89 semantic-goal.info concept="value-record" quantity=3 theme=$p1_value_90 theme=$p1_value_94 theme=$p1_value_99
+@p1_value_90 semantic-goal.info concept="value-field" property="assumptions" theme=$p1_value_91
+@p1_value_91 semantic-goal.info concept="value-list" quantity=2 theme=$p1_value_92 theme=$p1_value_93
+@p1_value_92 semantic-goal.info concept="value-item" quantity=1 theme="rain"
+@p1_value_93 semantic-goal.info concept="value-item" quantity=2 theme="sprinkler"
+@p1_value_94 semantic-goal.info concept="value-field" property="consequences" theme=$p1_value_95
+@p1_value_95 semantic-goal.info concept="value-list" quantity=3 theme=$p1_value_96 theme=$p1_value_97 theme=$p1_value_98
+@p1_value_96 semantic-goal.info concept="value-item" quantity=1 theme="rain"
+@p1_value_97 semantic-goal.info concept="value-item" quantity=2 theme="sprinkler"
+@p1_value_98 semantic-goal.info concept="value-item" quantity=3 theme="wet"
+@p1_value_99 semantic-goal.info concept="value-field" property="proof" theme=$p1_value_100
+@p1_value_100 semantic-goal.info concept="value-list" quantity=3 theme=$p1_value_101 theme=$p1_value_109 theme=$p1_value_117
+@p1_value_101 semantic-goal.info concept="value-item" quantity=1 theme=$p1_value_102
+@p1_value_102 semantic-goal.info concept="value-record" quantity=4 theme=$p1_value_103 theme=$p1_value_104 theme=$p1_value_105 theme=$p1_value_107
+@p1_value_103 semantic-goal.info concept="value-field" property="literal" theme="rain"
+@p1_value_104 semantic-goal.info concept="value-field" property="source" theme="fact"
+@p1_value_105 semantic-goal.info concept="value-field" property="rule" theme=$p1_value_106
+@p1_value_106 semantic-goal.info concept="text" quantity=0
+@p1_value_107 semantic-goal.info concept="value-field" property="parents" theme=$p1_value_108
+@p1_value_108 semantic-goal.info concept="value-list" quantity=0
+@p1_value_109 semantic-goal.info concept="value-item" quantity=2 theme=$p1_value_110
+@p1_value_110 semantic-goal.info concept="value-record" quantity=4 theme=$p1_value_111 theme=$p1_value_112 theme=$p1_value_113 theme=$p1_value_115
+@p1_value_111 semantic-goal.info concept="value-field" property="literal" theme="sprinkler"
+@p1_value_112 semantic-goal.info concept="value-field" property="source" theme="fact"
+@p1_value_113 semantic-goal.info concept="value-field" property="rule" theme=$p1_value_114
+@p1_value_114 semantic-goal.info concept="text" quantity=0
+@p1_value_115 semantic-goal.info concept="value-field" property="parents" theme=$p1_value_116
+@p1_value_116 semantic-goal.info concept="value-list" quantity=0
+@p1_value_117 semantic-goal.info concept="value-item" quantity=3 theme=$p1_value_118
+@p1_value_118 semantic-goal.info concept="value-record" quantity=4 theme=$p1_value_119 theme=$p1_value_120 theme=$p1_value_121 theme=$p1_value_122
+@p1_value_119 semantic-goal.info concept="value-field" property="literal" theme="wet"
+@p1_value_120 semantic-goal.info concept="value-field" property="source" theme="rule"
+@p1_value_121 semantic-goal.info concept="value-field" property="rule" theme="rain-wet"
+@p1_value_122 semantic-goal.info concept="value-field" property="parents" theme=$p1_value_123
+@p1_value_123 semantic-goal.info concept="value-list" quantity=1 theme=$p1_value_124
+@p1_value_124 semantic-goal.info concept="value-item" quantity=1 theme="rain"
+@p1_value_125 semantic-goal.info concept="value-field" property="examined" theme=4
+@p1_value_126 semantic-goal.info concept="value-field" property="total" theme=4
+@p1_value_127 semantic-goal.info concept="value-field" property="candidates" theme=$p1_value_128
+@p1_value_128 semantic-goal.info concept="value-list" quantity=2 theme=$p1_value_129 theme=$p1_value_130
+@p1_value_129 semantic-goal.info concept="value-item" quantity=1 theme="rain"
+@p1_value_130 semantic-goal.info concept="value-item" quantity=2 theme="sprinkler"
+@p1_value_131 semantic-goal.info concept="value-field" property="observations" theme=$p1_value_132
+@p1_value_132 semantic-goal.info concept="value-list" quantity=1 theme=$p1_value_133
+@p1_value_133 semantic-goal.info concept="value-item" quantity=1 theme="wet"
+@p1_value_134 semantic-goal.info concept="value-record" quantity=5 theme=$p1_value_135 theme=$p1_value_137 theme=$p1_value_153 theme=$p1_value_156 theme=$p1_value_160
+@p1_value_135 semantic-goal.info concept="value-field" property="facts" theme=$p1_value_136
+@p1_value_136 semantic-goal.info concept="value-list" quantity=0
+@p1_value_137 semantic-goal.info concept="value-field" property="rules" theme=$p1_value_138
+@p1_value_138 semantic-goal.info concept="value-list" quantity=2 theme=$p1_value_139 theme=$p1_value_146
+@p1_value_139 semantic-goal.info concept="value-item" quantity=1 theme=$p1_value_140
+@p1_value_140 semantic-goal.info concept="value-record" quantity=3 theme=$p1_value_141 theme=$p1_value_142 theme=$p1_value_145
+@p1_value_141 semantic-goal.info concept="value-field" property="id" theme="rain-wet"
+@p1_value_142 semantic-goal.info concept="value-field" property="when" theme=$p1_value_143
+@p1_value_143 semantic-goal.info concept="value-list" quantity=1 theme=$p1_value_144
+@p1_value_144 semantic-goal.info concept="value-item" quantity=1 theme="rain"
+@p1_value_145 semantic-goal.info concept="value-field" property="then" theme="wet"
+@p1_value_146 semantic-goal.info concept="value-item" quantity=2 theme=$p1_value_147
+@p1_value_147 semantic-goal.info concept="value-record" quantity=3 theme=$p1_value_148 theme=$p1_value_149 theme=$p1_value_152
+@p1_value_148 semantic-goal.info concept="value-field" property="id" theme="sprinkler-wet"
+@p1_value_149 semantic-goal.info concept="value-field" property="when" theme=$p1_value_150
+@p1_value_150 semantic-goal.info concept="value-list" quantity=1 theme=$p1_value_151
+@p1_value_151 semantic-goal.info concept="value-item" quantity=1 theme="sprinkler"
+@p1_value_152 semantic-goal.info concept="value-field" property="then" theme="wet"
+@p1_value_153 semantic-goal.info concept="value-field" property="observations" theme=$p1_value_154
+@p1_value_154 semantic-goal.info concept="value-list" quantity=1 theme=$p1_value_155
+@p1_value_155 semantic-goal.info concept="value-item" quantity=1 theme="wet"
+@p1_value_156 semantic-goal.info concept="value-field" property="candidates" theme=$p1_value_157
+@p1_value_157 semantic-goal.info concept="value-list" quantity=2 theme=$p1_value_158 theme=$p1_value_159
+@p1_value_158 semantic-goal.info concept="value-item" quantity=1 theme="rain"
+@p1_value_159 semantic-goal.info concept="value-item" quantity=2 theme="sprinkler"
+@p1_value_160 semantic-goal.info concept="value-field" property="costs" theme=$p1_value_161
+@p1_value_161 semantic-goal.info concept="value-record" quantity=2 theme=$p1_value_162 theme=$p1_value_163
+@p1_value_162 semantic-goal.info concept="value-field" property="rain" theme=2
+@p1_value_163 semantic-goal.info concept="value-field" property="sprinkler" theme=1

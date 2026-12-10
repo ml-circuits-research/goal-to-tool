@@ -1,0 +1,17 @@
+@availability_report_schema_availability_case schema name="availability.case" closed=true
+@availability_report_schema_availability_case_name slot schema=$availability_report_schema_availability_case name="name" kind="string" required=true order=1
+@availability_report_schema_availability_case_status slot schema=$availability_report_schema_availability_case name="status" kind="string" required=true order=2
+@availability_report_schema_availability_case_calls slot schema=$availability_report_schema_availability_case name="calls" kind="number" required=true order=3
+@availability_report_schema_availability_case_duration slot schema=$availability_report_schema_availability_case name="duration" kind="number" required=true order=4
+@availability_report_schema_availability_case_text slot schema=$availability_report_schema_availability_case name="text" kind="string" required=true order=5
+@availability_report_schema_availability_case_begin slot schema=$availability_report_schema_availability_case name="begin" kind="number" required=false order=6
+@availability_report_schema_availability_case_finish slot schema=$availability_report_schema_availability_case name="finish" kind="number" required=false order=7
+@availability_report_schema_availability_case_reason slot schema=$availability_report_schema_availability_case name="reason" kind="string" required=false order=8
+@availability_report_schema_availability_integrity schema name="availability.integrity" closed=true
+@availability_report_schema_availability_integrity_path slot schema=$availability_report_schema_availability_integrity name="path" kind="string" required=true order=1
+@availability_report_schema_availability_integrity_bytes slot schema=$availability_report_schema_availability_integrity name="bytes" kind="number" required=true order=2
+@availability_report_schema_availability_integrity_sha256 slot schema=$availability_report_schema_availability_integrity name="sha256" kind="string" required=true order=3
+@availability_report_schema_availability_verification schema name="availability.verification" closed=true
+@availability_report_schema_availability_verification_check slot schema=$availability_report_schema_availability_verification name="check" kind="string" required=true order=1
+@availability_report_schema_availability_verification_passed slot schema=$availability_report_schema_availability_verification name="passed" kind="boolean" required=true order=2
+@availability_report_schema_availability_verification_detail slot schema=$availability_report_schema_availability_verification name="detail" kind="string" required=true order=3

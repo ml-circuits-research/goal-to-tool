@@ -1,0 +1,43 @@
+# knowledge-authoring profile v8
+@knowledge_package_schema_knowledge_package schema name="knowledge.package" closed=true
+@knowledge_package_schema_knowledge_package_name slot schema=$knowledge_package_schema_knowledge_package name="name" kind="string" required=true order=1
+@knowledge_package_schema_knowledge_package_version slot schema=$knowledge_package_schema_knowledge_package name="version" kind="string" required=true order=2
+@knowledge_package_schema_knowledge_package_catalog slot schema=$knowledge_package_schema_knowledge_package name="catalog" kind="string" required=true order=3
+@knowledge_package_schema_knowledge_package_policy slot schema=$knowledge_package_schema_knowledge_package name="policy" kind="string" required=true order=4
+@knowledge_package_schema_knowledge_package_description slot schema=$knowledge_package_schema_knowledge_package name="description" kind="string" required=false order=5
+@knowledge_package_schema_knowledge_source schema name="knowledge.source" closed=true
+@knowledge_package_schema_knowledge_source_name slot schema=$knowledge_package_schema_knowledge_source name="name" kind="string" required=true order=1
+@knowledge_package_schema_knowledge_source_uri slot schema=$knowledge_package_schema_knowledge_source name="uri" kind="string" required=true order=2
+@knowledge_package_schema_knowledge_source_license slot schema=$knowledge_package_schema_knowledge_source name="license" kind="string" required=true order=3
+@knowledge_package_schema_knowledge_dataset schema name="knowledge.dataset" closed=true
+@knowledge_package_schema_knowledge_dataset_source slot schema=$knowledge_package_schema_knowledge_dataset name="source" kind="ref" required=true order=1
+@knowledge_package_schema_knowledge_dataset_path slot schema=$knowledge_package_schema_knowledge_dataset name="path" kind="string" required=true order=2
+@knowledge_package_schema_knowledge_dataset_format slot schema=$knowledge_package_schema_knowledge_dataset name="format" kind="string" required=true order=3
+@knowledge_package_schema_knowledge_dataset_mapping slot schema=$knowledge_package_schema_knowledge_dataset name="mapping" kind="ref" required=false order=4
+@knowledge_package_schema_knowledge_dataset_observedAt slot schema=$knowledge_package_schema_knowledge_dataset name="observedAt" kind="number" required=false order=5
+@knowledge_package_schema_knowledge_dataset_delimiter slot schema=$knowledge_package_schema_knowledge_dataset name="delimiter" kind="string" required=false order=6
+@knowledge_package_schema_knowledge_mapping schema name="knowledge.mapping" closed=true
+@knowledge_package_schema_knowledge_mapping_concept slot schema=$knowledge_package_schema_knowledge_mapping name="concept" kind="string" required=true order=1
+@knowledge_package_schema_knowledge_field schema name="knowledge.field" closed=true
+@knowledge_package_schema_knowledge_field_mapping slot schema=$knowledge_package_schema_knowledge_field name="mapping" kind="ref" required=true order=1
+@knowledge_package_schema_knowledge_field_column slot schema=$knowledge_package_schema_knowledge_field name="column" kind="string" required=true order=2
+@knowledge_package_schema_knowledge_field_role slot schema=$knowledge_package_schema_knowledge_field name="role" kind="string" required=true order=3
+@knowledge_package_schema_knowledge_field_datatype slot schema=$knowledge_package_schema_knowledge_field name="datatype" kind="string" required=true order=4
+@knowledge_package_schema_knowledge_field_trim slot schema=$knowledge_package_schema_knowledge_field name="trim" kind="boolean" required=false order=5
+@knowledge_package_schema_knowledge_constant schema name="knowledge.constant" closed=true
+@knowledge_package_schema_knowledge_constant_mapping slot schema=$knowledge_package_schema_knowledge_constant name="mapping" kind="ref" required=true order=1
+@knowledge_package_schema_knowledge_constant_role slot schema=$knowledge_package_schema_knowledge_constant name="role" kind="string" required=true order=2
+@knowledge_package_schema_knowledge_constant_value slot schema=$knowledge_package_schema_knowledge_constant name="value" kind="term" required=true order=3
+@knowledge_package_schema_knowledge_value schema name="knowledge.value" closed=true
+@knowledge_package_schema_knowledge_value_mapping slot schema=$knowledge_package_schema_knowledge_value name="mapping" kind="ref" required=true order=1
+@knowledge_package_schema_knowledge_value_role slot schema=$knowledge_package_schema_knowledge_value name="role" kind="string" required=true order=2
+@knowledge_package_schema_knowledge_value_from slot schema=$knowledge_package_schema_knowledge_value name="from" kind="string" required=true order=3
+@knowledge_package_schema_knowledge_value_to slot schema=$knowledge_package_schema_knowledge_value name="to" kind="term" required=true order=4
+@knowledge_package_schema_knowledge_check schema name="knowledge.check" closed=true
+@knowledge_package_schema_knowledge_check_name slot schema=$knowledge_package_schema_knowledge_check name="name" kind="string" required=true order=1
+@knowledge_package_schema_knowledge_check_pattern slot schema=$knowledge_package_schema_knowledge_check name="pattern" kind="ref" required=true order=2
+@knowledge_package_schema_knowledge_check_min slot schema=$knowledge_package_schema_knowledge_check name="min" kind="number" required=true order=3
+@knowledge_package_schema_knowledge_check_max slot schema=$knowledge_package_schema_knowledge_check name="max" kind="number" required=false order=4
+@knowledge_package_schema_kb_pattern schema name="kb.pattern" closed=false
+@knowledge_package_schema_kb_pattern_concept slot schema=$knowledge_package_schema_kb_pattern name="concept" kind="string" required=true order=1
+@knowledge_package_schema_kb_pattern_polarity slot schema=$knowledge_package_schema_kb_pattern name="polarity" kind="term" required=false order=2

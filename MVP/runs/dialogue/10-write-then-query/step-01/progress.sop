@@ -1,0 +1,29 @@
+@pattern_1 agent.pattern concept="file" label="notes" path="notes.txt" content="one two three" polarity="positive"
+@known_fact_1 agent.fact name="fact_1" active=true mode="state" revision=1 pattern=$pattern_1 source="context"
+@pattern_2 agent.pattern concept="copied" sourcePath="notes.txt" targetPath="out.txt" polarity="positive"
+@known_fact_2 agent.fact name="fact_2" active=true mode="receipt" revision=2 pattern=$pattern_2 observedAt=1796860800000 source="file.copy"
+@pattern_3 agent.pattern concept="file" path="out.txt" label="notes" content="one two three" polarity="positive"
+@known_fact_3 agent.fact name="fact_3" active=true mode="state" revision=2 pattern=$pattern_3 observedAt=1796860800000 source="file.copy"
+@pattern_5 agent.pattern concept="copied" sourcePath="notes.txt" targetPath="out.txt" polarity="positive"
+@assessment_4 agent.assessment iteration=0 beliefRevision=1 root="g" concept="copy-file" status="pending" reason="achieve_task" goal=$pattern_5
+@obligation_6 agent.obligation assessment=$assessment_4 source="g" kind="task" concept="copy-file" state="missing"
+@pattern_8 agent.pattern concept="copied" sourcePath="notes.txt" targetPath="out.txt" polarity="positive"
+@obligation_7 agent.obligation assessment=$assessment_4 source="g.want_1" kind="want" concept="copied" state="missing" parent=$obligation_6 relation="want" pattern=$pattern_8
+@pattern_10 agent.pattern concept="copied" sourcePath="notes.txt" targetPath="out.txt" polarity="positive"
+@proof_9 agent.proof assessment=$assessment_4 kind="tool" pattern=$pattern_10 provider="copy" call="p0_call_1" selected=true cost=1
+@pattern_12 agent.pattern concept="file" path="notes.txt" label="notes" content="one two three" polarity="positive"
+@proof_11 agent.proof assessment=$assessment_4 kind="fact" pattern=$pattern_12 parent=$proof_9
+@support_13 agent.support node=$proof_11 fact=$known_fact_1
+@assessment_14 agent.assessment iteration=1 beliefRevision=2 root="g" concept="copy-file" status="solved"
+@obligation_15 agent.obligation assessment=$assessment_14 source="g" kind="task" concept="copy-file" state="supported"
+@support_17 agent.support node=$obligation_15 fact=$known_fact_2
+@pattern_18 agent.pattern concept="copied" sourcePath="notes.txt" targetPath="out.txt" polarity="positive"
+@obligation_16 agent.obligation assessment=$assessment_14 source="g.want_1" kind="want" concept="copied" state="supported" parent=$obligation_15 relation="want" pattern=$pattern_18
+@support_19 agent.support node=$obligation_16 fact=$known_fact_2
+@change_20 agent.change iteration=0 kind="confirmed" fact=$known_fact_1
+@evidence_21 agent.evidence fact=$known_fact_1 revision=1 iteration=0 source="context"
+@change_22 agent.change iteration=0 kind="confirmed" fact=$known_fact_2
+@change_23 agent.change iteration=0 kind="confirmed" fact=$known_fact_3
+@evidence_24 agent.evidence fact=$known_fact_2 revision=2 iteration=0 source="file.copy" observedAt=1796860800000
+@evidence_25 agent.evidence fact=$known_fact_3 revision=2 iteration=0 source="file.copy" observedAt=1796860800000
+@completion agent.completion execution="demo_write_then_query_turn_1_attempt_1" status="solved" detail=""

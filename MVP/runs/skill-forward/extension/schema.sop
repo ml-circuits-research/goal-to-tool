@@ -1,0 +1,21 @@
+@extension_schema_extension_summary schema name="extension.summary" closed=true
+@extension_schema_extension_summary_defaultTools slot schema=$extension_schema_extension_summary name="defaultTools" kind="number" required=true order=1
+@extension_schema_extension_summary_applicationTools slot schema=$extension_schema_extension_summary name="applicationTools" kind="number" required=true order=2
+@extension_schema_extension_summary_bindingsReady slot schema=$extension_schema_extension_summary name="bindingsReady" kind="number" required=true order=3
+@extension_schema_extension_summary_cases slot schema=$extension_schema_extension_summary name="cases" kind="number" required=true order=4
+@extension_schema_extension_summary_passed slot schema=$extension_schema_extension_summary name="passed" kind="number" required=true order=5
+@extension_schema_extension_summary_calls slot schema=$extension_schema_extension_summary name="calls" kind="number" required=true order=6
+@extension_schema_extension_summary_node slot schema=$extension_schema_extension_summary name="node" kind="string" required=true order=7
+@extension_schema_extension_case schema name="extension.case" closed=true
+@extension_schema_extension_case_name slot schema=$extension_schema_extension_case name="name" kind="string" required=true order=1
+@extension_schema_extension_case_expected slot schema=$extension_schema_extension_case name="expected" kind="string" required=true order=2
+@extension_schema_extension_case_engineStatus slot schema=$extension_schema_extension_case name="engineStatus" kind="string" required=true order=3
+@extension_schema_extension_case_resultStatus slot schema=$extension_schema_extension_case name="resultStatus" kind="string" required=true order=4
+@extension_schema_extension_case_calls slot schema=$extension_schema_extension_case name="calls" kind="number" required=true order=5
+@extension_schema_extension_case_passed slot schema=$extension_schema_extension_case name="passed" kind="boolean" required=true order=6
+@extension_schema_extension_case_detail slot schema=$extension_schema_extension_case name="detail" kind="string" required=true order=7
+@extension_schema_extension_call schema name="extension.call" closed=true
+@extension_schema_extension_call_order slot schema=$extension_schema_extension_call name="order" kind="number" required=true order=1
+@extension_schema_extension_call_tool slot schema=$extension_schema_extension_call name="tool" kind="string" required=true order=2
+@extension_schema_extension_call_operation slot schema=$extension_schema_extension_call name="operation" kind="string" required=true order=3
+@extension_schema_extension_call_arguments slot schema=$extension_schema_extension_call name="arguments" kind="ref" required=true order=4

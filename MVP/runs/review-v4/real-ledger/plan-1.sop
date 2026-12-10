@@ -1,0 +1,13 @@
+@plan_0 agent.plan execution="ledger_conflict" revision=0 beliefRevision=0 complete=true cost=3 reason="achieve_task"
+@p0_call_1 agent.call plan=$plan_0 tool="account.inspect" contract="inspect" ready=true selected=true operation="ledger_conflict_operation_1"
+@p0_call_1_arg_accountId agent.argument call=$p0_call_1 name="accountId" value="account-1"
+@p0_call_1_output_balance agent.output call=$p0_call_1 name="balance" datatype="integer"
+@p0_call_1_output_version agent.output call=$p0_call_1 name="version" datatype="integer"
+@p0_call_2 agent.call plan=$plan_0 tool="credit.post" contract="post" ready=false selected=false
+@p0_call_2_arg_transactionId agent.argument call=$p0_call_2 name="transactionId" value="tx-001"
+@p0_call_2_arg_accountId agent.argument call=$p0_call_2 name="accountId" value="account-1"
+@p0_call_2_arg_amount agent.argument call=$p0_call_2 name="amount" value=7
+@p0_call_2_arg_expectedVersion agent.argument call=$p0_call_2 name="expectedVersion" value=$p0_call_1_output_version
+@p0_call_2_output_currentVersion agent.output call=$p0_call_2 name="currentVersion" datatype="integer"
+@p0_call_2_output_currentBalance agent.output call=$p0_call_2 name="currentBalance" datatype="integer"
+@p0_call_2_depends_0 agent.dependency before=$p0_call_1 after=$p0_call_2

@@ -1,0 +1,2 @@
+@observation kb.observation operation="history_request_turn_2_attempt_1_operation_2" tool="history.render-request" outcome="ok"
+@fact_1 kb.fact concept="history-report" polarity="positive" turn=1 kind="request" topic="request" entity="turn" text="In turn 1, the user requested count-wrods. The effective task was count-words. The turn ended with status solved."

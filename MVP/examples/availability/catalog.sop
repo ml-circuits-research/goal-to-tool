@@ -1,0 +1,140 @@
+# One abstract day; boundaries are integer minutes after midnight; windows are half-open.
+@day_minute type.spec name="DayMinute" kind="scalar" base="integer" minimum=0 maximum=1440
+@requested_window type.spec name="RequestedWindow" kind="record" closed=true
+@requested_begin type.field of=$requested_window name="begin" datatype="integer" required=true
+@requested_finish type.field of=$requested_window name="finish" datatype="integer" required=true
+@requested_windows type.spec name="RequestedWindows" kind="list" item="RequestedWindow" minimum=0 maximum=1000
+@day_window type.spec name="DayWindow" kind="record" closed=true
+@day_begin type.field of=$day_window name="begin" datatype="DayMinute" required=true
+@day_finish type.field of=$day_window name="finish" datatype="DayMinute" required=true
+@day_windows type.spec name="DayWindows" kind="list" item="DayWindow" minimum=0 maximum=1000
+
+@stage_type type.spec name="AvailabilityStage" kind="scalar" base="string"
+@stage_normalize type.enum of=$stage_type value="normalize"
+@stage_choose type.enum of=$stage_type value="choose"
+@stage_render type.enum of=$stage_type value="render"
+@reason_type type.spec name="AvailabilityReason" kind="scalar" base="string"
+@reason_invalid-window type.enum of=$reason_type value="invalid-window"
+@reason_windows-must-be-list type.enum of=$reason_type value="windows-must-be-list"
+@reason_no-fitting-slot type.enum of=$reason_type value="no-fitting-slot"
+@reason_invalid-duration type.enum of=$reason_type value="invalid-duration"
+@reason_windows-not-normalized type.enum of=$reason_type value="windows-not-normalized"
+@reason_invalid-slot type.enum of=$reason_type value="invalid-slot"
+
+@availability_source fact.spec concept="availability-source" mode="state"
+@availability_source_sourceId fact.slot fact=$availability_source role="sourceId" datatype="string" required=true
+@availability_source_windows fact.slot fact=$availability_source role="windows" datatype="RequestedWindows" required=true
+@availability_source_key_1 fact.key fact=$availability_source role="sourceId" order=1
+
+@normalized fact.spec concept="normalized-availability" mode="state"
+@normalized_inputWindows fact.slot fact=$normalized role="inputWindows" datatype="RequestedWindows" required=true
+@normalized_windows fact.slot fact=$normalized role="windows" datatype="DayWindows" required=true
+@normalized_minutesTotal fact.slot fact=$normalized role="minutesTotal" datatype="DayMinute" required=true
+@normalized_key_1 fact.key fact=$normalized role="inputWindows" order=1
+
+@slot fact.spec concept="availability-slot" mode="state"
+@slot_inputWindows fact.slot fact=$slot role="inputWindows" datatype="RequestedWindows" required=true
+@slot_windows fact.slot fact=$slot role="windows" datatype="DayWindows" required=true
+@slot_duration fact.slot fact=$slot role="duration" datatype="integer" required=true
+@slot_begin fact.slot fact=$slot role="begin" datatype="DayMinute" required=true
+@slot_finish fact.slot fact=$slot role="finish" datatype="DayMinute" required=true
+@slot_key_1 fact.key fact=$slot role="inputWindows" order=1
+@slot_key_2 fact.key fact=$slot role="windows" order=2
+@slot_key_3 fact.key fact=$slot role="duration" order=3
+
+@answer fact.spec concept="availability-answer" mode="state"
+@answer_inputWindows fact.slot fact=$answer role="inputWindows" datatype="RequestedWindows" required=true
+@answer_duration fact.slot fact=$answer role="duration" datatype="integer" required=true
+@answer_begin fact.slot fact=$answer role="begin" datatype="DayMinute" required=true
+@answer_finish fact.slot fact=$answer role="finish" datatype="DayMinute" required=true
+@answer_text fact.slot fact=$answer role="text" datatype="string" required=true
+@answer_key_1 fact.key fact=$answer role="inputWindows" order=1
+@answer_key_2 fact.key fact=$answer role="duration" order=2
+
+@problem fact.spec concept="availability-problem" mode="receipt"
+@problem_inputWindows fact.slot fact=$problem role="inputWindows" datatype="RequestedWindows" required=true
+@problem_stage fact.slot fact=$problem role="stage" datatype="AvailabilityStage" required=true
+@problem_reason fact.slot fact=$problem role="reason" datatype="AvailabilityReason" required=true
+@problem_text fact.slot fact=$problem role="text" datatype="string" required=true
+@problem_duration fact.slot fact=$problem role="duration" datatype="integer" required=false
+@problem_begin fact.slot fact=$problem role="begin" datatype="DayMinute" required=false
+@problem_finish fact.slot fact=$problem role="finish" datatype="DayMinute" required=false
+
+@source_id query.role concept="availability-source" semantic="name" field="sourceId"
+@source_windows query.role concept="availability-source" semantic="theme" field="windows"
+@source_value query.binding concept="availability-source" role="windows"
+@answer_input query.role concept="availability-answer" semantic="theme" field="inputWindows"
+@answer_duration_query query.role concept="availability-answer" semantic="quantity" field="duration"
+@answer_text_query query.role concept="availability-answer" semantic="manner" field="text"
+@answer_value query.binding concept="availability-answer" role="text"
+@earliest_intent goal.intent concept="answer-earliest-slot" description="Return the earliest continuous slot fitting this duration within the supplied abstract-day windows."
+@answer_wanted kb.pattern concept="availability-answer" inputWindows=?theme duration=?quantity
+@answer_want goal.want intent=$earliest_intent order=1 pattern=$answer_wanted
+
+@merge tool.spec name="availability.merge" handler="availability.merge" kind="pure" cost=1 retries=0 idempotent=true
+@merge_input tool.param tool=$merge name="inputWindows" variable=?original datatype="RequestedWindows" required=true
+@merge_windows tool.output tool=$merge name="windows" variable=?windows datatype="DayWindows"
+@merge_total tool.output tool=$merge name="minutesTotal" variable=?total datatype="DayMinute"
+@normalized_result kb.pattern concept="normalized-availability" inputWindows=?original windows=?windows minutesTotal=?total
+@normalized_witness kb.pattern concept="normalized-availability" inputWindows=?original windows=?windows
+@merge_provide tool.provide tool=$merge pattern=$normalized_result
+@merge_ok tool.outcome tool=$merge name="ok" action="continue" applied="none"
+@merge_observe tool.observe outcome=$merge_ok pattern=$normalized_result required=true
+
+@choose tool.spec name="availability.choose" handler="availability.choose" kind="pure" cost=1 retries=0 idempotent=true
+@choose_input tool.param tool=$choose name="inputWindows" variable=?original datatype="RequestedWindows" required=true
+@choose_windows tool.param tool=$choose name="windows" variable=?windows datatype="DayWindows" required=true
+@choose_duration tool.param tool=$choose name="duration" variable=?duration datatype="integer" required=true
+@choose_begin tool.output tool=$choose name="begin" variable=?begin datatype="DayMinute"
+@choose_finish tool.output tool=$choose name="finish" variable=?finish datatype="DayMinute"
+@choose_need tool.need tool=$choose order=1 pattern=$normalized_witness
+@slot_result kb.pattern concept="availability-slot" inputWindows=?original windows=?windows duration=?duration begin=?begin finish=?finish
+@choose_provide tool.provide tool=$choose pattern=$slot_result
+@choose_chosen tool.outcome tool=$choose name="chosen" action="continue" applied="none"
+@choose_observe tool.observe outcome=$choose_chosen pattern=$slot_result required=true
+
+@render tool.spec name="availability.render" handler="availability.render" kind="pure" cost=1 retries=0 idempotent=true
+@render_input tool.param tool=$render name="inputWindows" variable=?original datatype="RequestedWindows" required=true
+@render_duration tool.param tool=$render name="duration" variable=?duration datatype="integer" required=true
+@render_begin tool.param tool=$render name="begin" variable=?begin datatype="DayMinute" required=true
+@render_finish tool.param tool=$render name="finish" variable=?finish datatype="DayMinute" required=true
+@render_windows tool.local tool=$render variable=?windows datatype="DayWindows"
+@render_text tool.output tool=$render name="text" variable=?text datatype="string"
+@render_slot_need tool.need tool=$render order=1 pattern=$slot_result
+@answer_result kb.pattern concept="availability-answer" inputWindows=?original duration=?duration begin=?begin finish=?finish text=?text
+@render_provide tool.provide tool=$render pattern=$answer_result
+@render_ok tool.outcome tool=$render name="ok" action="continue" applied="none"
+@render_observe tool.observe outcome=$render_ok pattern=$answer_result required=true
+
+@merge_invalid_window_fact kb.pattern concept="availability-problem" inputWindows=?original stage="normalize" reason="invalid-window" text="Each availability window must have integer boundaries within 0 to 1440 and a finish after its begin."
+@merge_invalid_window tool.outcome tool=$merge name="invalid-window" action="stop" applied="none"
+@merge_invalid_window_observe tool.observe outcome=$merge_invalid_window pattern=$merge_invalid_window_fact required=true
+
+@merge_windows_must_be_list_fact kb.pattern concept="availability-problem" inputWindows=?original stage="normalize" reason="windows-must-be-list" text="Availability windows must be a list."
+@merge_windows_must_be_list tool.outcome tool=$merge name="windows-must-be-list" action="stop" applied="none"
+@merge_windows_must_be_list_observe tool.observe outcome=$merge_windows_must_be_list pattern=$merge_windows_must_be_list_fact required=true
+
+@choose_none_fact kb.pattern concept="availability-problem" inputWindows=?original stage="choose" reason="no-fitting-slot" text="No continuous availability window is long enough for the requested duration." duration=?duration
+@choose_none tool.outcome tool=$choose name="none" action="stop" applied="none"
+@choose_none_observe tool.observe outcome=$choose_none pattern=$choose_none_fact required=true
+
+@choose_invalid_duration_fact kb.pattern concept="availability-problem" inputWindows=?original stage="choose" reason="invalid-duration" text="The requested duration must be an integer from 1 to 1440 minutes." duration=?duration
+@choose_invalid_duration tool.outcome tool=$choose name="invalid-duration" action="stop" applied="none"
+@choose_invalid_duration_observe tool.observe outcome=$choose_invalid_duration pattern=$choose_invalid_duration_fact required=true
+
+@choose_invalid_window_fact kb.pattern concept="availability-problem" inputWindows=?original stage="choose" reason="invalid-window" text="Each availability window must have integer boundaries within 0 to 1440 and a finish after its begin." duration=?duration
+@choose_invalid_window tool.outcome tool=$choose name="invalid-window" action="stop" applied="none"
+@choose_invalid_window_observe tool.observe outcome=$choose_invalid_window pattern=$choose_invalid_window_fact required=true
+
+@choose_windows_not_normalized_fact kb.pattern concept="availability-problem" inputWindows=?original stage="choose" reason="windows-not-normalized" text="Availability windows must first be sorted and overlapping or adjacent windows must be merged." duration=?duration
+@choose_windows_not_normalized tool.outcome tool=$choose name="windows-not-normalized" action="stop" applied="none"
+@choose_windows_not_normalized_observe tool.observe outcome=$choose_windows_not_normalized pattern=$choose_windows_not_normalized_fact required=true
+
+@choose_windows_must_be_list_fact kb.pattern concept="availability-problem" inputWindows=?original stage="choose" reason="windows-must-be-list" text="Availability windows must be a list." duration=?duration
+@choose_windows_must_be_list tool.outcome tool=$choose name="windows-must-be-list" action="stop" applied="none"
+@choose_windows_must_be_list_observe tool.observe outcome=$choose_windows_must_be_list pattern=$choose_windows_must_be_list_fact required=true
+
+@render_invalid_slot_fact kb.pattern concept="availability-problem" inputWindows=?original stage="render" reason="invalid-slot" text="The selected boundaries cannot be rendered because the slot must be within the day and have positive duration." duration=?duration begin=?begin finish=?finish
+@render_invalid_slot tool.outcome tool=$render name="invalid-slot" action="stop" applied="none"
+@render_invalid_slot_observe tool.observe outcome=$render_invalid_slot pattern=$render_invalid_slot_fact required=true
+

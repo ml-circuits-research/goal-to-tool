@@ -1,0 +1,1 @@
+@report agent.report execution="history_rejected_turn_1_attempt_1" status="invalid_observation" steps=1 plans=1 observations=1 beliefRevision=1 detail="Observation facts do not consistently satisfy the declared footprint and required outputs"

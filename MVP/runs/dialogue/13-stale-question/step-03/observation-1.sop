@@ -1,0 +1,2 @@
+@observation kb.observation operation="demo_stale_question_turn_1_attempt_2_operation_1" tool="words.count" outcome="ok"
+@fact_1 kb.fact concept="word-count" path="notes.txt" total=3 polarity="positive"

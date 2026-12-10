@@ -65,8 +65,8 @@ test('conflicting keyed facts reject the whole batch and public candidate snapsh
  assert.throws(()=>state.integrate([content('/a','first',2),content('/a','second',2)],{invalidate:[{concept:'content',theme:'/b'}]}),/Conflicting facts/);
  assert.equal(state.revision,revision);assert.deepEqual(state.history(),original);
  state.integrate([content('/a','next',2),content('/a','next',2)]);
- const indexed=state.candidates({concept:'content'});assert.equal(indexed.length,2);indexed[0].fact.theme='/changed';indexed[0].active=false;
- const snapshot=state.active();snapshot[0].fact.property='changed';snapshot.push({id:'injected'});
+ const indexed=state.candidates({concept:'content'});assert.equal(indexed.length,2);assert.throws(()=>{indexed[0].fact.theme='/changed';},TypeError);assert.throws(()=>{indexed[0].active=false;},TypeError);
+ const snapshot=state.active();assert.throws(()=>{snapshot[0].fact.property='changed';},TypeError);snapshot.push({id:'injected'});
  assert.equal(state.candidates({concept:'content'}).length,2);assert.equal(state.candidates({concept:'unknown'}).length,0);
  assert.deepEqual(state.active().map(record=>record.fact.theme).sort(),['/a','/b']);
  assert.equal(state.active().find(record=>record.fact.theme==='/a').fact.property,'next');

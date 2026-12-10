@@ -1,0 +1,7 @@
+@fact_1 kb.fact concept="equipment" equipmentId="fan-63" modelId="F-300" condition="service-needed" polarity="positive"
+@fact_2 kb.fact concept="procedure" modelId="F-300" minutes=75 rateCentsPerHour=11050 polarity="positive"
+@fact_3 kb.fact concept="service-eligible" equipmentId="fan-63" modelId="F-300" polarity="positive"
+@fact_4 kb.fact concept="service-budget" equipmentId="fan-63" maxCents=15000 polarity="positive"
+@fact_5 kb.fact concept="service-estimate" equipmentId="fan-63" cents=13813 polarity="positive"
+@fact_6 kb.fact concept="service-decision" equipmentId="fan-63" withinBudget=true polarity="positive"
+@fact_7 kb.fact concept="quote-report" equipmentId="fan-63" cents=13813 withinBudget=true text="The service estimate for fan-63 is 13813 euro-cents. The estimate is within the declared budget." polarity="positive"

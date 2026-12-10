@@ -1,0 +1,18 @@
+@event_1 agent.event order=1 kind="retrieved" iteration=0 added=0 removed=0 beliefRevision=0 detail="knowledge; 0 records; complete"
+@event_2 agent.event order=2 kind="retrieved" iteration=1 added=0 removed=0 beliefRevision=0 detail="knowledge; 0 records; complete"
+@event_3 agent.event order=3 kind="retrieved" iteration=2 added=0 removed=0 beliefRevision=0 detail="knowledge; 0 records; complete"
+@event_4 agent.event order=4 kind="retrieved" iteration=3 added=0 removed=0 beliefRevision=0 detail="knowledge; 0 records; complete"
+@event_5 agent.event order=5 kind="retrieved" iteration=4 added=1 removed=0 beliefRevision=1 detail="knowledge; 1 records; complete"
+@event_6 agent.event order=6 kind="retrieved" iteration=5 added=1 removed=0 beliefRevision=2 detail="knowledge; 1 records; complete"
+@event_7 agent.event order=7 kind="inferred" iteration=6 added=1 beliefRevision=3
+@event_8 agent.event order=8 kind="retrieved" iteration=6 added=1 removed=0 beliefRevision=4 detail="knowledge; 1 records; complete"
+@event_9 agent.event order=9 kind="planned" iteration=7 operation="facility_fan-63_operation_1" tool="service.calculate" beliefRevision=4 detail="observation_frontier"
+@event_10 agent.event order=10 kind="invoked" iteration=7 operation="facility_fan-63_operation_1" tool="service.calculate"
+@event_11 agent.event order=11 kind="observed" iteration=7 operation="facility_fan-63_operation_1" tool="service.calculate" outcome="ok" added=1 removed=0 beliefRevision=5
+@event_12 agent.event order=12 kind="planned" iteration=8 operation="facility_fan-63_operation_2" tool="budget.compare" beliefRevision=5 detail="observation_frontier"
+@event_13 agent.event order=13 kind="invoked" iteration=8 operation="facility_fan-63_operation_2" tool="budget.compare"
+@event_14 agent.event order=14 kind="observed" iteration=8 operation="facility_fan-63_operation_2" tool="budget.compare" outcome="ok" added=1 removed=0 beliefRevision=6
+@event_15 agent.event order=15 kind="planned" iteration=9 operation="facility_fan-63_operation_3" tool="quote.render" beliefRevision=6 detail="observation_frontier"
+@event_16 agent.event order=16 kind="invoked" iteration=9 operation="facility_fan-63_operation_3" tool="quote.render"
+@event_17 agent.event order=17 kind="observed" iteration=9 operation="facility_fan-63_operation_3" tool="quote.render" outcome="ok" added=1 removed=0 beliefRevision=7
+@event_18 agent.event order=18 kind="finished" iteration=10 beliefRevision=7

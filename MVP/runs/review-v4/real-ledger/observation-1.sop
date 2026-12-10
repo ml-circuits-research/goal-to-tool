@@ -1,0 +1,2 @@
+@observation kb.observation operation="ledger_conflict_operation_1" tool="account.inspect" outcome="ok"
+@fact_1 kb.fact concept="account" accountId="account-1" balance=100 version=1 polarity="positive"

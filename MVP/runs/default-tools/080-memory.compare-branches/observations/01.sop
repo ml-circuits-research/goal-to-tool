@@ -1,0 +1,67 @@
+@observation kb.observation operation="default_080_memory_compare_branches_operation_1" tool="memory.compare-branches" outcome="ok"
+@fact_1 kb.fact concept="cognition-result" polarity="positive" tool="memory.compare-branches" input=$native_value_1 status="ok" complete=true usable=true epistemic="candidate" value=$native_value_4 evidence=$native_value_65 summary="The branches share 0 equal values and differ on 2 identities."
+@native_value_1 semantic-goal.info concept="value-record" quantity=2 theme=$native_value_2 theme=$native_value_3
+@native_value_2 semantic-goal.info concept="value-field" property="firstBranch" theme="main"
+@native_value_3 semantic-goal.info concept="value-field" property="secondBranch" theme="alpha"
+@native_value_4 semantic-goal.info concept="value-record" quantity=4 theme=$native_value_5 theme=$native_value_7 theme=$native_value_63 theme=$native_value_64
+@native_value_5 semantic-goal.info concept="value-field" property="same" theme=$native_value_6
+@native_value_6 semantic-goal.info concept="value-list" quantity=0
+@native_value_7 semantic-goal.info concept="value-field" property="different" theme=$native_value_8
+@native_value_8 semantic-goal.info concept="value-list" quantity=2 theme=$native_value_9 theme=$native_value_41
+@native_value_9 semantic-goal.info concept="value-item" quantity=1 theme=$native_value_10
+@native_value_10 semantic-goal.info concept="value-record" quantity=4 theme=$native_value_11 theme=$native_value_12 theme=$native_value_13 theme=$native_value_27
+@native_value_11 semantic-goal.info concept="value-field" property="concept" theme="temperature"
+@native_value_12 semantic-goal.info concept="value-field" property="identity" theme="kitchen"
+@native_value_13 semantic-goal.info concept="value-field" property="first" theme=$native_value_14
+@native_value_14 semantic-goal.info concept="value-record" quantity=9 theme=$native_value_15 theme=$native_value_16 theme=$native_value_17 theme=$native_value_18 theme=$native_value_21 theme=$native_value_22 theme=$native_value_23 theme=$native_value_24 theme=$native_value_26
+@native_value_15 semantic-goal.info concept="value-field" property="id" theme="f2"
+@native_value_16 semantic-goal.info concept="value-field" property="concept" theme="temperature"
+@native_value_17 semantic-goal.info concept="value-field" property="identity" theme="kitchen"
+@native_value_18 semantic-goal.info concept="value-field" property="value" theme=$native_value_19
+@native_value_19 semantic-goal.info concept="value-record" quantity=1 theme=$native_value_20
+@native_value_20 semantic-goal.info concept="value-field" property="celsius" theme=22
+@native_value_21 semantic-goal.info concept="value-field" property="source" theme="sensor"
+@native_value_22 semantic-goal.info concept="value-field" property="branch" theme="main"
+@native_value_23 semantic-goal.info concept="value-field" property="status" theme="accepted"
+@native_value_24 semantic-goal.info concept="value-field" property="supports" theme=$native_value_25
+@native_value_25 semantic-goal.info concept="value-list" quantity=0
+@native_value_26 semantic-goal.info concept="value-field" property="revision" theme=0
+@native_value_27 semantic-goal.info concept="value-field" property="second" theme=$native_value_28
+@native_value_28 semantic-goal.info concept="value-record" quantity=9 theme=$native_value_29 theme=$native_value_30 theme=$native_value_31 theme=$native_value_32 theme=$native_value_35 theme=$native_value_36 theme=$native_value_37 theme=$native_value_38 theme=$native_value_40
+@native_value_29 semantic-goal.info concept="value-field" property="id" theme="hyp1"
+@native_value_30 semantic-goal.info concept="value-field" property="concept" theme="temperature"
+@native_value_31 semantic-goal.info concept="value-field" property="identity" theme="kitchen"
+@native_value_32 semantic-goal.info concept="value-field" property="value" theme=$native_value_33
+@native_value_33 semantic-goal.info concept="value-record" quantity=1 theme=$native_value_34
+@native_value_34 semantic-goal.info concept="value-field" property="celsius" theme=19
+@native_value_35 semantic-goal.info concept="value-field" property="source" theme="hypothesis"
+@native_value_36 semantic-goal.info concept="value-field" property="status" theme="assumption"
+@native_value_37 semantic-goal.info concept="value-field" property="branch" theme="alpha"
+@native_value_38 semantic-goal.info concept="value-field" property="supports" theme=$native_value_39
+@native_value_39 semantic-goal.info concept="value-list" quantity=0
+@native_value_40 semantic-goal.info concept="value-field" property="revision" theme=0
+@native_value_41 semantic-goal.info concept="value-item" quantity=2 theme=$native_value_42
+@native_value_42 semantic-goal.info concept="value-record" quantity=4 theme=$native_value_43 theme=$native_value_44 theme=$native_value_45 theme=$native_value_61
+@native_value_43 semantic-goal.info concept="value-field" property="concept" theme="comfortable"
+@native_value_44 semantic-goal.info concept="value-field" property="identity" theme="kitchen"
+@native_value_45 semantic-goal.info concept="value-field" property="first" theme=$native_value_46
+@native_value_46 semantic-goal.info concept="value-record" quantity=9 theme=$native_value_47 theme=$native_value_48 theme=$native_value_49 theme=$native_value_50 theme=$native_value_54 theme=$native_value_55 theme=$native_value_56 theme=$native_value_59 theme=$native_value_60
+@native_value_47 semantic-goal.info concept="value-field" property="id" theme="f3"
+@native_value_48 semantic-goal.info concept="value-field" property="concept" theme="comfortable"
+@native_value_49 semantic-goal.info concept="value-field" property="identity" theme="kitchen"
+@native_value_50 semantic-goal.info concept="value-field" property="value" theme=$native_value_51
+@native_value_51 semantic-goal.info concept="value-record" quantity=1 theme=$native_value_52
+@native_value_52 semantic-goal.info concept="value-field" property="comfortable" theme=$native_value_53
+@native_value_53 semantic-goal.info concept="boolean" property="true"
+@native_value_54 semantic-goal.info concept="value-field" property="source" theme="rule-local"
+@native_value_55 semantic-goal.info concept="value-field" property="status" theme="derived"
+@native_value_56 semantic-goal.info concept="value-field" property="supports" theme=$native_value_57
+@native_value_57 semantic-goal.info concept="value-list" quantity=1 theme=$native_value_58
+@native_value_58 semantic-goal.info concept="value-item" quantity=1 theme="f1"
+@native_value_59 semantic-goal.info concept="value-field" property="branch" theme="main"
+@native_value_60 semantic-goal.info concept="value-field" property="revision" theme=0
+@native_value_61 semantic-goal.info concept="value-field" property="second" theme=$native_value_62
+@native_value_62 semantic-goal.info concept="value-null"
+@native_value_63 semantic-goal.info concept="value-field" property="firstBranch" theme="main"
+@native_value_64 semantic-goal.info concept="value-field" property="secondBranch" theme="alpha"
+@native_value_65 semantic-goal.info concept="value-list" quantity=0

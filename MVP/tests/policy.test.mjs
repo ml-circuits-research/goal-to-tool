@@ -70,8 +70,8 @@ test('query acquisition cannot write by default, while an explicit scope policy 
 @finish_ok tool.outcome tool=$finish name="ok" action="continue" applied="none"
 @finish_observe tool.observe outcome=$finish_ok pattern=$finish_pattern required=true
 `;
- const catalogText=FACTS+provider('create',1,'write')+completion;
- const requestText=emitSemantic([{id:'task',type:'semantic-goal.task',concept:'finish',agent:'assistant',theme:{$ref:'query'}},{id:'query',type:'semantic-goal.query',concept:'artifact',theme:'x',property:'asked'}]);
+ const catalogText=FACTS+provider('create',1,'write')+completion+'\n@artifact_value query.binding concept="artifact" role="property"\n';
+ const requestText=emitSemantic([{id:'task',type:'semantic-goal.task',concept:'finish',agent:'assistant',theme:{$ref:'query'}},{id:'query',type:'semantic-goal.query',concept:'artifact',theme:'x'}]);
  const adapter=call=>call.tool.handler==='create'?invoke(call):makeObservation({operation:call.operation,tool:call.tool.name,outcome:'ok',facts:[{concept:'completed',theme:call.args.value}]});
  const blocked=await runAgent({catalogText,requestText,invoke:adapter,executionId:'query_write_default'});
  assert.equal(blocked.status,'blocked',blocked.detail);assert.equal(blocked.calls.length,0);assert.equal(blocked.facts.length,0);

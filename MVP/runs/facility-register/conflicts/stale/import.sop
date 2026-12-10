@@ -1,0 +1,7 @@
+@report knowledge.report command="import" status="rejected" name="facility-stale" version="1" facts=1 datasets=1 warnings=0 policy="same-source-newer" snapshot="e1a9d7be-cd43-433d-a9c4-d75748aabd4d:1" generation=1 digest="b6d1b7cbb3d9f92a689844ff06e47b529fa34c5bc71db87718063c94e40a05f6" error="import_conflict" detail="Knowledge import conflicts with existing evidence or within the batch"
+@count_1 knowledge.count report=$report kind="insert" count=0
+@count_2 knowledge.count report=$report kind="update" count=0
+@count_3 knowledge.count report=$report kind="refresh" count=0
+@count_4 knowledge.count report=$report kind="unchanged" count=0
+@count_5 knowledge.count report=$report kind="reject" count=1
+@decision_6 knowledge.decision report=$report index=0 identity="[\"equipment\",\"fan-63\"]" kind="reject" reason="not_strictly_newer"

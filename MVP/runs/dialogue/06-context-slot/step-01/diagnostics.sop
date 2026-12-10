@@ -1,0 +1,3 @@
+@diagnosis diagnostic.summary status="needs_input" complete=true attempted=0 achieved=0 scope="active-evidence-and-attempted-branches" detail="Missing task role theme"
+@issue_1 diagnostic.issue kind="missing_role" stage="interpretation" message="Supply role theme for task @g (count-words)." wire="g" concept="count-words" role="theme"
+@diagnostic_cnl diagnostic.cnl language="en" text="The request needs a value or a choice before execution can continue.\nI attempted 0 tool calls.\nSupply role theme for task @g (count-words)."

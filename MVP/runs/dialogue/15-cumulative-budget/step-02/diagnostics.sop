@@ -1,0 +1,7 @@
+@diagnosis diagnostic.summary status="budget" complete=false attempted=1 achieved=1 scope="active-evidence-and-attempted-branches" detail="Invocation budget exhausted"
+@diagnostic_pattern_1 diagnostic.pattern concept="file" polarity="positive" path="draft.txt"
+@achievement_1 diagnostic.achievement source="q" state="bound" kind="query" concept="file" pattern=$diagnostic_pattern_1
+@achievement_2 diagnostic.achievement source="before" state="completed" kind="task" concept="double"
+@achievement_3 diagnostic.achievement source="before.want_1" state="completed" kind="want" concept="double-result"
+@issue_1 diagnostic.issue kind="budget" stage="execution" message="Invocation budget exhausted"
+@diagnostic_cnl diagnostic.cnl language="en" text="The search or execution budget was reached. This does not prove that no plan exists.\nI attempted 1 tool call.\nCompleted earlier in this task: an unspecified fact.\nInvocation budget exhausted\nThe diagnostic search or report is bounded; additional alternatives may exist."

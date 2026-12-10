@@ -1,0 +1,3 @@
+@observation kb.observation operation="knowledge_05-not-service-needed_final" tool="agent.memory" outcome="blocked"
+@fact_1 kb.fact concept="procedure" modelId="P-100" minutes=90 rateCentsPerHour=8000 polarity="positive"
+@fact_2 kb.fact concept="procedure" modelId="P-200" minutes=30 rateCentsPerHour=12000 polarity="positive"

@@ -1,0 +1,20 @@
+@plan_0 agent.plan execution="default_079_memory_assume" revision=0 beliefRevision=1 complete=true cost=1 reason="achieve_task"
+@p0_call_1 agent.call plan=$plan_0 tool="memory.assume" contract="tool_memory_assume" ready=true selected=true operation="default_079_memory_assume_operation_1"
+@p0_call_1_arg_input agent.argument call=$p0_call_1 name="input" value=$p0_value_1
+@p0_call_1_output_workspaceRevision agent.output call=$p0_call_1 name="workspaceRevision" datatype="integer"
+@p0_call_1_output_epistemic agent.output call=$p0_call_1 name="epistemic" datatype="EpistemicStatus"
+@p0_call_1_output_value agent.output call=$p0_call_1 name="value" datatype="Record"
+@p0_call_1_output_evidence agent.output call=$p0_call_1 name="evidence" datatype="Records"
+@p0_call_1_output_summary agent.output call=$p0_call_1 name="summary" datatype="string"
+@p0_value_1 semantic-goal.info concept="value-record" quantity=3 theme=$p0_value_2 theme=$p0_value_3 theme=$p0_value_12
+@p0_value_2 semantic-goal.info concept="value-field" property="expectedRevision" theme=0
+@p0_value_3 semantic-goal.info concept="value-field" property="fact" theme=$p0_value_4
+@p0_value_4 semantic-goal.info concept="value-record" quantity=5 theme=$p0_value_5 theme=$p0_value_6 theme=$p0_value_7 theme=$p0_value_8 theme=$p0_value_11
+@p0_value_5 semantic-goal.info concept="value-field" property="id" theme="hyp2"
+@p0_value_6 semantic-goal.info concept="value-field" property="concept" theme="temperature"
+@p0_value_7 semantic-goal.info concept="value-field" property="identity" theme="kitchen"
+@p0_value_8 semantic-goal.info concept="value-field" property="value" theme=$p0_value_9
+@p0_value_9 semantic-goal.info concept="value-record" quantity=1 theme=$p0_value_10
+@p0_value_10 semantic-goal.info concept="value-field" property="celsius" theme=25
+@p0_value_11 semantic-goal.info concept="value-field" property="source" theme="hypothesis"
+@p0_value_12 semantic-goal.info concept="value-field" property="branch" theme="beta"

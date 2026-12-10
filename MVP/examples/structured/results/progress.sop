@@ -1,7 +1,7 @@
 @pattern_1 agent.pattern concept="settings-validated" property=$progress_value_1 theme=$progress_value_13 polarity="positive"
-@known_fact_1 agent.fact name="fact_1" active=true mode="derived" revision=1 pattern=$pattern_1 observedAt=1796801617346 source="settings.validate"
+@known_fact_1 agent.fact name="fact_1" active=true mode="derived" revision=1 pattern=$pattern_1 observedAt=1796834398468 source="settings.validate"
 @pattern_2 agent.pattern concept="settings-applied" property=$progress_value_26 theme=$progress_value_38 polarity="positive"
-@known_fact_2 agent.fact name="fact_2" active=true mode="receipt" revision=2 pattern=$pattern_2 observedAt=1796801617360 source="settings.apply"
+@known_fact_2 agent.fact name="fact_2" active=true mode="receipt" revision=2 pattern=$pattern_2 observedAt=1796834398482 source="settings.apply"
 @pattern_4 agent.pattern concept="settings-applied" theme=$progress_value_51 polarity="positive"
 @assessment_3 agent.assessment iteration=0 beliefRevision=0 root="configure" concept="configure" status="pending" reason="achieve_task" goal=$pattern_4
 @obligation_5 agent.obligation assessment=$assessment_3 source="configure" kind="task" concept="configure" state="missing"
@@ -28,9 +28,9 @@
 @obligation_24 agent.obligation assessment=$assessment_22 source="configure.want_1" kind="want" concept="settings-applied" state="supported" parent=$obligation_23 relation="want" pattern=$pattern_26
 @support_27 agent.support node=$obligation_24 fact=$known_fact_2
 @change_28 agent.change iteration=0 kind="confirmed" fact=$known_fact_1
-@evidence_29 agent.evidence fact=$known_fact_1 revision=1 iteration=0 source="settings.validate" observedAt=1796801617346
+@evidence_29 agent.evidence fact=$known_fact_1 revision=1 iteration=0 source="settings.validate" observedAt=1796834398468
 @change_30 agent.change iteration=1 kind="confirmed" fact=$known_fact_2
-@evidence_31 agent.evidence fact=$known_fact_2 revision=2 iteration=1 source="settings.apply" observedAt=1796801617360
+@evidence_31 agent.evidence fact=$known_fact_2 revision=2 iteration=1 source="settings.apply" observedAt=1796834398482
 @completion agent.completion execution="structured_valid" status="solved" detail=""
 @progress_value_1 semantic-goal.info concept="value-record" quantity=4 theme=$progress_value_2 theme=$progress_value_3 theme=$progress_value_4 theme=$progress_value_8
 @progress_value_2 semantic-goal.info concept="value-field" property="workspace" theme="/work/project"

@@ -1,0 +1,47 @@
+@pattern_1 agent.pattern concept="normalized-availability" polarity="positive" inputWindows=$progress_value_1 windows=$progress_value_2 minutesTotal=0
+@known_fact_1 agent.fact name="fact_1" active=true mode="state" revision=1 pattern=$pattern_1 observedAt=1796860807999 source="availability.merge"
+@pattern_2 agent.pattern concept="availability-problem" polarity="positive" inputWindows=$progress_value_3 stage="choose" reason="no-fitting-slot" text="No continuous availability window is long enough for the requested duration." duration=15
+@known_fact_2 agent.fact name="fact_2" active=true mode="receipt" revision=2 pattern=$pattern_2 observedAt=1796860808001 source="availability.choose"
+@pattern_4 agent.pattern concept="availability-answer" inputWindows=$progress_value_4 duration=15 polarity="positive"
+@assessment_3 agent.assessment iteration=0 beliefRevision=0 root="answer" concept="answer-earliest-slot" status="pending" reason="achieve_task" goal=$pattern_4
+@obligation_5 agent.obligation assessment=$assessment_3 source="answer" kind="task" concept="answer-earliest-slot" state="missing"
+@pattern_7 agent.pattern concept="availability-answer" inputWindows=$progress_value_5 duration=15 polarity="positive"
+@obligation_6 agent.obligation assessment=$assessment_3 source="answer.want_1" kind="want" concept="availability-answer" state="missing" parent=$obligation_5 relation="want" pattern=$pattern_7
+@pattern_9 agent.pattern concept="availability-answer" inputWindows=$progress_value_6 duration=15 polarity="positive"
+@proof_8 agent.proof assessment=$assessment_3 kind="tool" pattern=$pattern_9 provider="render" call="p0_call_3" selected=false cost=1
+@pattern_11 agent.pattern concept="availability-slot" inputWindows=$progress_value_7 windows=?v_1 duration=15 begin=?v_2 finish=?v_3 polarity="positive"
+@proof_10 agent.proof assessment=$assessment_3 kind="tool" pattern=$pattern_11 parent=$proof_8 provider="choose" call="p0_call_2" selected=false cost=1
+@pattern_13 agent.pattern concept="normalized-availability" inputWindows=$progress_value_8 windows=?v_1 polarity="positive"
+@proof_12 agent.proof assessment=$assessment_3 kind="tool" pattern=$pattern_13 parent=$proof_10 provider="merge" call="p0_call_1" selected=true cost=1
+@pattern_15 agent.pattern concept="availability-answer" inputWindows=$progress_value_9 duration=15 polarity="positive"
+@assessment_14 agent.assessment iteration=1 beliefRevision=1 root="answer" concept="answer-earliest-slot" status="pending" reason="achieve_task" goal=$pattern_15
+@obligation_16 agent.obligation assessment=$assessment_14 source="answer" kind="task" concept="answer-earliest-slot" state="missing"
+@pattern_18 agent.pattern concept="availability-answer" inputWindows=$progress_value_10 duration=15 polarity="positive"
+@obligation_17 agent.obligation assessment=$assessment_14 source="answer.want_1" kind="want" concept="availability-answer" state="missing" parent=$obligation_16 relation="want" pattern=$pattern_18
+@pattern_20 agent.pattern concept="availability-answer" inputWindows=$progress_value_11 duration=15 polarity="positive"
+@proof_19 agent.proof assessment=$assessment_14 kind="tool" pattern=$pattern_20 provider="render" call="p1_call_2" selected=false cost=1
+@pattern_22 agent.pattern concept="availability-slot" inputWindows=$progress_value_12 windows=$progress_value_13 duration=15 begin=?v_2 finish=?v_3 polarity="positive"
+@proof_21 agent.proof assessment=$assessment_14 kind="tool" pattern=$pattern_22 parent=$proof_19 provider="choose" call="p1_call_1" selected=true cost=1
+@pattern_24 agent.pattern concept="normalized-availability" inputWindows=$progress_value_14 windows=$progress_value_15 polarity="positive"
+@proof_23 agent.proof assessment=$assessment_14 kind="fact" pattern=$pattern_24 parent=$proof_21
+@support_25 agent.support node=$proof_23 fact=$known_fact_1
+@change_26 agent.change iteration=0 kind="confirmed" fact=$known_fact_1
+@evidence_27 agent.evidence fact=$known_fact_1 revision=1 iteration=0 source="availability.merge" observedAt=1796860807999
+@change_28 agent.change iteration=1 kind="confirmed" fact=$known_fact_2
+@evidence_29 agent.evidence fact=$known_fact_2 revision=2 iteration=1 source="availability.choose" observedAt=1796860808001
+@completion agent.completion execution="availability-empty" status="tool_stopped" detail="availability.choose: none"
+@progress_value_1 semantic-goal.info concept="value-list" quantity=0
+@progress_value_2 semantic-goal.info concept="value-list" quantity=0
+@progress_value_3 semantic-goal.info concept="value-list" quantity=0
+@progress_value_4 semantic-goal.info concept="value-list" quantity=0
+@progress_value_5 semantic-goal.info concept="value-list" quantity=0
+@progress_value_6 semantic-goal.info concept="value-list" quantity=0
+@progress_value_7 semantic-goal.info concept="value-list" quantity=0
+@progress_value_8 semantic-goal.info concept="value-list" quantity=0
+@progress_value_9 semantic-goal.info concept="value-list" quantity=0
+@progress_value_10 semantic-goal.info concept="value-list" quantity=0
+@progress_value_11 semantic-goal.info concept="value-list" quantity=0
+@progress_value_12 semantic-goal.info concept="value-list" quantity=0
+@progress_value_13 semantic-goal.info concept="value-list" quantity=0
+@progress_value_14 semantic-goal.info concept="value-list" quantity=0
+@progress_value_15 semantic-goal.info concept="value-list" quantity=0

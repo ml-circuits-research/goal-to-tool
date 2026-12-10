@@ -1,0 +1,2 @@
+@task semantic-goal.task concept="learning.weighted-mean" agent=assistant theme=$problem_1
+@problem_1 semantic-goal.info concept="value-record" quantity=0

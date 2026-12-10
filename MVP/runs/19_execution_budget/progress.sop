@@ -3,9 +3,9 @@
 @pattern_2 agent.pattern concept="directory" location="/docs" polarity="positive"
 @known_fact_2 agent.fact name="fact_2" active=true mode="state" revision=1 pattern=$pattern_2 source="context"
 @pattern_3 agent.pattern concept="exists" theme="/docs/input.txt" polarity="positive"
-@known_fact_3 agent.fact name="fact_3" active=true mode="state" revision=2 pattern=$pattern_3 observedAt=1796801617824 source="fs.stat"
+@known_fact_3 agent.fact name="fact_3" active=true mode="state" revision=2 pattern=$pattern_3 observedAt=1796860933196 source="fs.stat"
 @pattern_4 agent.pattern concept="file" name="input.txt" location="/docs/input.txt" polarity="positive"
-@known_fact_4 agent.fact name="fact_4" active=true mode="state" revision=2 pattern=$pattern_4 observedAt=1796801617824 source="fs.stat"
+@known_fact_4 agent.fact name="fact_4" active=true mode="state" revision=2 pattern=$pattern_4 observedAt=1796860933196 source="fs.stat"
 @pattern_6 agent.pattern concept="content" theme="/docs/input.txt" polarity="positive"
 @assessment_5 agent.assessment iteration=0 beliefRevision=1 root="task" concept="read" status="pending" reason="achieve_task" goal=$pattern_6
 @obligation_7 agent.obligation assessment=$assessment_5 source="task" kind="task" concept="read" state="missing"
@@ -26,6 +26,6 @@
 @evidence_22 agent.evidence fact=$known_fact_2 revision=1 iteration=0 source="context"
 @change_23 agent.change iteration=0 kind="confirmed" fact=$known_fact_3
 @change_24 agent.change iteration=0 kind="confirmed" fact=$known_fact_4
-@evidence_25 agent.evidence fact=$known_fact_3 revision=2 iteration=0 source="fs.stat" observedAt=1796801617824
-@evidence_26 agent.evidence fact=$known_fact_4 revision=2 iteration=0 source="fs.stat" observedAt=1796801617824
+@evidence_25 agent.evidence fact=$known_fact_3 revision=2 iteration=0 source="fs.stat" observedAt=1796860933196
+@evidence_26 agent.evidence fact=$known_fact_4 revision=2 iteration=0 source="fs.stat" observedAt=1796860933196
 @completion agent.completion execution="demo_19_execution_budget" status="budget" detail="Invocation budget exhausted"

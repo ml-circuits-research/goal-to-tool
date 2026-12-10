@@ -1,0 +1,10 @@
+@pattern_1 agent.pattern concept="file" label="notes" path="notes.txt" content="one two three" polarity="positive"
+@known_fact_1 agent.fact name="fact_1" active=true mode="state" revision=1 pattern=$pattern_1 source="context"
+@pattern_3 agent.pattern concept="copied" sourcePath="notes.txt" targetPath="out.txt" polarity="positive"
+@assessment_2 agent.assessment iteration=0 beliefRevision=1 root="g" concept="copy-file" status="pending" reason="achieve_task" goal=$pattern_3
+@obligation_4 agent.obligation assessment=$assessment_2 source="g" kind="task" concept="copy-file" state="missing"
+@pattern_6 agent.pattern concept="copied" sourcePath="notes.txt" targetPath="out.txt" polarity="positive"
+@obligation_5 agent.obligation assessment=$assessment_2 source="g.want_1" kind="want" concept="copied" state="missing" parent=$obligation_4 relation="want" pattern=$pattern_6
+@change_7 agent.change iteration=0 kind="confirmed" fact=$known_fact_1
+@evidence_8 agent.evidence fact=$known_fact_1 revision=1 iteration=0 source="context"
+@completion agent.completion execution="demo_preserved_no_write_turn_1_attempt_2" status="blocked" detail="No eligible continuation under current observations"

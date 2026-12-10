@@ -1,0 +1,2 @@
+Verified 28 generated schema profiles, 46 controls, 2659 SOP files, 204 progress circuits, 70 documents and 928 local links.
+Upstream semantic-goal schema hash unchanged; no public JSON files or documentation outside docs.

@@ -1,0 +1,45 @@
+@observation kb.observation operation="default_043_math_linear_solve_operation_1" tool="math.linear.solve" outcome="ok"
+@fact_1 kb.fact concept="cognition-result" polarity="positive" tool="math.linear.solve" input=$native_value_1 status="ok" complete=true usable=true epistemic="entailed" value=$native_value_18 evidence=$native_value_43 summary="The rational linear system has one exact solution."
+@native_value_1 semantic-goal.info concept="value-record" quantity=1 theme=$native_value_2
+@native_value_2 semantic-goal.info concept="value-field" property="system" theme=$native_value_3
+@native_value_3 semantic-goal.info concept="value-record" quantity=2 theme=$native_value_4 theme=$native_value_14
+@native_value_4 semantic-goal.info concept="value-field" property="rows" theme=$native_value_5
+@native_value_5 semantic-goal.info concept="value-list" quantity=2 theme=$native_value_6 theme=$native_value_10
+@native_value_6 semantic-goal.info concept="value-item" quantity=1 theme=$native_value_7
+@native_value_7 semantic-goal.info concept="value-list" quantity=2 theme=$native_value_8 theme=$native_value_9
+@native_value_8 semantic-goal.info concept="value-item" quantity=1 theme=2
+@native_value_9 semantic-goal.info concept="value-item" quantity=2 theme=1
+@native_value_10 semantic-goal.info concept="value-item" quantity=2 theme=$native_value_11
+@native_value_11 semantic-goal.info concept="value-list" quantity=2 theme=$native_value_12 theme=$native_value_13
+@native_value_12 semantic-goal.info concept="value-item" quantity=1 theme=1
+@native_value_13 semantic-goal.info concept="value-item" quantity=2 theme=-1
+@native_value_14 semantic-goal.info concept="value-field" property="right" theme=$native_value_15
+@native_value_15 semantic-goal.info concept="value-list" quantity=2 theme=$native_value_16 theme=$native_value_17
+@native_value_16 semantic-goal.info concept="value-item" quantity=1 theme=5
+@native_value_17 semantic-goal.info concept="value-item" quantity=2 theme=1
+@native_value_18 semantic-goal.info concept="value-record" quantity=6 theme=$native_value_19 theme=$native_value_21 theme=$native_value_23 theme=$native_value_27 theme=$native_value_29 theme=$native_value_31
+@native_value_19 semantic-goal.info concept="value-field" property="consistent" theme=$native_value_20
+@native_value_20 semantic-goal.info concept="boolean" property="true"
+@native_value_21 semantic-goal.info concept="value-field" property="unique" theme=$native_value_22
+@native_value_22 semantic-goal.info concept="boolean" property="true"
+@native_value_23 semantic-goal.info concept="value-field" property="particular" theme=$native_value_24
+@native_value_24 semantic-goal.info concept="value-list" quantity=2 theme=$native_value_25 theme=$native_value_26
+@native_value_25 semantic-goal.info concept="value-item" quantity=1 theme="2"
+@native_value_26 semantic-goal.info concept="value-item" quantity=2 theme="1"
+@native_value_27 semantic-goal.info concept="value-field" property="nullspaceBasis" theme=$native_value_28
+@native_value_28 semantic-goal.info concept="value-list" quantity=0
+@native_value_29 semantic-goal.info concept="value-field" property="freeColumns" theme=$native_value_30
+@native_value_30 semantic-goal.info concept="value-list" quantity=0
+@native_value_31 semantic-goal.info concept="value-field" property="reduced" theme=$native_value_32
+@native_value_32 semantic-goal.info concept="value-list" quantity=2 theme=$native_value_33 theme=$native_value_38
+@native_value_33 semantic-goal.info concept="value-item" quantity=1 theme=$native_value_34
+@native_value_34 semantic-goal.info concept="value-list" quantity=3 theme=$native_value_35 theme=$native_value_36 theme=$native_value_37
+@native_value_35 semantic-goal.info concept="value-item" quantity=1 theme="1"
+@native_value_36 semantic-goal.info concept="value-item" quantity=2 theme="0"
+@native_value_37 semantic-goal.info concept="value-item" quantity=3 theme="2"
+@native_value_38 semantic-goal.info concept="value-item" quantity=2 theme=$native_value_39
+@native_value_39 semantic-goal.info concept="value-list" quantity=3 theme=$native_value_40 theme=$native_value_41 theme=$native_value_42
+@native_value_40 semantic-goal.info concept="value-item" quantity=1 theme="0"
+@native_value_41 semantic-goal.info concept="value-item" quantity=2 theme="1"
+@native_value_42 semantic-goal.info concept="value-item" quantity=3 theme="1"
+@native_value_43 semantic-goal.info concept="value-list" quantity=0

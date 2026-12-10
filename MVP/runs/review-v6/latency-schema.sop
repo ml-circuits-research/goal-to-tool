@@ -1,0 +1,16 @@
+@latency_schema_latency_environment schema name="latency.environment" closed=true
+@latency_schema_latency_environment_node slot schema=$latency_schema_latency_environment name="node" kind="string" required=true order=1
+@latency_schema_latency_environment_platform slot schema=$latency_schema_latency_environment name="platform" kind="string" required=true order=2
+@latency_schema_latency_environment_arch slot schema=$latency_schema_latency_environment name="arch" kind="string" required=true order=3
+@latency_schema_latency_environment_cpu slot schema=$latency_schema_latency_environment name="cpu" kind="string" required=true order=4
+@latency_schema_latency_environment_warmup slot schema=$latency_schema_latency_environment name="warmup" kind="number" required=true order=5
+@latency_schema_latency_environment_unit slot schema=$latency_schema_latency_environment name="unit" kind="string" required=true order=6
+@latency_schema_latency_environment_scope slot schema=$latency_schema_latency_environment name="scope" kind="string" required=true order=7
+@latency_schema_latency_case schema name="latency.case" closed=true
+@latency_schema_latency_case_name slot schema=$latency_schema_latency_case name="name" kind="string" required=true order=1
+@latency_schema_latency_case_samples slot schema=$latency_schema_latency_case name="samples" kind="number" required=true order=2
+@latency_schema_latency_case_calls slot schema=$latency_schema_latency_case name="calls" kind="number" required=true order=3
+@latency_schema_latency_case_median slot schema=$latency_schema_latency_case name="median" kind="number" required=true order=4
+@latency_schema_latency_case_p95 slot schema=$latency_schema_latency_case name="p95" kind="number" required=true order=5
+@latency_schema_latency_case_minimum slot schema=$latency_schema_latency_case name="minimum" kind="number" required=true order=6
+@latency_schema_latency_case_maximum slot schema=$latency_schema_latency_case name="maximum" kind="number" required=true order=7

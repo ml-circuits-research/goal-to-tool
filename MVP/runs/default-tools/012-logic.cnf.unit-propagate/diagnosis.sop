@@ -1,0 +1,21 @@
+@diagnosis diagnostic.summary status="solved" complete=true attempted=1 achieved=1 scope="active-evidence-and-attempted-branches" detail=""
+@achievement_1 diagnostic.achievement source="task" state="supported" kind="task" concept="logic.cnf.unit-propagate"
+@diagnostic_pattern_1 diagnostic.pattern concept="cognition-result" tool="logic.cnf.unit-propagate" input=$diagnostic_value_1 status="ok" complete=true polarity="positive"
+@achievement_2 diagnostic.achievement source="task.want_1" state="supported" kind="want" concept="cognition-result" pattern=$diagnostic_pattern_1
+@diagnostic_cnl diagnostic.cnl language="en" text="The request is satisfied by confirmed evidence.\nI attempted 1 tool call.\nSupported now: cognition-result(tool=\"logic.cnf.unit-propagate\", input=[structured value], status=\"ok\", complete=true)."
+@diagnostic_value_1 semantic-goal.info concept="value-record" quantity=1 theme=$diagnostic_value_2
+@diagnostic_value_2 semantic-goal.info concept="value-field" property="cnf" theme=$diagnostic_value_3
+@diagnostic_value_3 semantic-goal.info concept="value-record" quantity=1 theme=$diagnostic_value_4
+@diagnostic_value_4 semantic-goal.info concept="value-field" property="clauses" theme=$diagnostic_value_5
+@diagnostic_value_5 semantic-goal.info concept="value-list" quantity=3 theme=$diagnostic_value_6 theme=$diagnostic_value_9 theme=$diagnostic_value_13
+@diagnostic_value_6 semantic-goal.info concept="value-item" quantity=1 theme=$diagnostic_value_7
+@diagnostic_value_7 semantic-goal.info concept="value-list" quantity=1 theme=$diagnostic_value_8
+@diagnostic_value_8 semantic-goal.info concept="value-item" quantity=1 theme="a"
+@diagnostic_value_9 semantic-goal.info concept="value-item" quantity=2 theme=$diagnostic_value_10
+@diagnostic_value_10 semantic-goal.info concept="value-list" quantity=2 theme=$diagnostic_value_11 theme=$diagnostic_value_12
+@diagnostic_value_11 semantic-goal.info concept="value-item" quantity=1 theme="~a"
+@diagnostic_value_12 semantic-goal.info concept="value-item" quantity=2 theme="b"
+@diagnostic_value_13 semantic-goal.info concept="value-item" quantity=3 theme=$diagnostic_value_14
+@diagnostic_value_14 semantic-goal.info concept="value-list" quantity=2 theme=$diagnostic_value_15 theme=$diagnostic_value_16
+@diagnostic_value_15 semantic-goal.info concept="value-item" quantity=1 theme="~b"
+@diagnostic_value_16 semantic-goal.info concept="value-item" quantity=2 theme="c"

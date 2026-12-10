@@ -1,0 +1,4 @@
+@task semantic-goal.task concept="history.compare-requests" agent=assistant theme=$problem_1
+@problem_1 semantic-goal.info concept="value-record" quantity=2 theme=$problem_2 theme=$problem_3
+@problem_2 semantic-goal.info concept="value-field" property="firstTurn" theme=1
+@problem_3 semantic-goal.info concept="value-field" property="secondTurn" theme=2

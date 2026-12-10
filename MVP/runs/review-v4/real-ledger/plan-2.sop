@@ -1,0 +1,8 @@
+@plan_1 agent.plan execution="ledger_conflict" revision=1 beliefRevision=1 complete=true cost=2 reason="achieve_task"
+@p1_call_1 agent.call plan=$plan_1 tool="credit.post" contract="post" ready=true selected=true operation="ledger_conflict_operation_2"
+@p1_call_1_arg_transactionId agent.argument call=$p1_call_1 name="transactionId" value="tx-001"
+@p1_call_1_arg_accountId agent.argument call=$p1_call_1 name="accountId" value="account-1"
+@p1_call_1_arg_amount agent.argument call=$p1_call_1 name="amount" value=7
+@p1_call_1_arg_expectedVersion agent.argument call=$p1_call_1 name="expectedVersion" value=1
+@p1_call_1_output_currentVersion agent.output call=$p1_call_1 name="currentVersion" datatype="integer"
+@p1_call_1_output_currentBalance agent.output call=$p1_call_1 name="currentBalance" datatype="integer"

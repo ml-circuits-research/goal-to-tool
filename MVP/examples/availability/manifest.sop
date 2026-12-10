@@ -1,0 +1,8 @@
+@package knowledge.package name="abstract-day-availability" version="1" catalog="catalog.sop" policy="reject-conflict" description="Reusable pure availability calculations; synthetic input snapshots only."
+@code knowledge.source name="interval-tools-source" uri="urn:local:user-provided:interval-tools.mjs" license="User-provided source and API; no external license supplied"
+@fixtures knowledge.source name="availability-fixtures" uri="urn:synthetic:availability-fixtures:v1" license="Synthetic acceptance data authored for this integration"
+@source_rows knowledge.dataset source=$fixtures path="data/sources.sop" format="sop"
+@first kb.pattern concept="availability-source" sourceId="meeting-windows"
+@second kb.pattern concept="availability-source" sourceId="later-windows"
+@first_check knowledge.check name="imported-meeting-input" pattern=$first min=1 max=1
+@second_check knowledge.check name="imported-unseen-input" pattern=$second min=1 max=1

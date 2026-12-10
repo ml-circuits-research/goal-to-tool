@@ -1,0 +1,1 @@
+@report agent.report execution="precedence_unknown-endpoint" status="tool_stopped" steps=1 plans=1 observations=1 beliefRevision=1 detail="precedence.analyze: invalid"

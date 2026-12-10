@@ -1,0 +1,26 @@
+@observation kb.observation operation="precedence_cycle_final" tool="agent.memory" outcome="tool_stopped"
+@fact_1 kb.fact concept="precedence-cycle" polarity="positive" graph=$native_value_1 remaining=$native_value_21
+@native_value_1 semantic-goal.info concept="value-record" quantity=2 theme=$native_value_2 theme=$native_value_7
+@native_value_2 semantic-goal.info concept="value-field" property="nodes" theme=$native_value_3
+@native_value_3 semantic-goal.info concept="value-list" quantity=3 theme=$native_value_4 theme=$native_value_5 theme=$native_value_6
+@native_value_4 semantic-goal.info concept="value-item" quantity=1 theme="A"
+@native_value_5 semantic-goal.info concept="value-item" quantity=2 theme="B"
+@native_value_6 semantic-goal.info concept="value-item" quantity=3 theme="C"
+@native_value_7 semantic-goal.info concept="value-field" property="edges" theme=$native_value_8
+@native_value_8 semantic-goal.info concept="value-list" quantity=3 theme=$native_value_9 theme=$native_value_13 theme=$native_value_17
+@native_value_9 semantic-goal.info concept="value-item" quantity=1 theme=$native_value_10
+@native_value_10 semantic-goal.info concept="value-record" quantity=2 theme=$native_value_11 theme=$native_value_12
+@native_value_11 semantic-goal.info concept="value-field" property="before" theme="A"
+@native_value_12 semantic-goal.info concept="value-field" property="after" theme="B"
+@native_value_13 semantic-goal.info concept="value-item" quantity=2 theme=$native_value_14
+@native_value_14 semantic-goal.info concept="value-record" quantity=2 theme=$native_value_15 theme=$native_value_16
+@native_value_15 semantic-goal.info concept="value-field" property="before" theme="B"
+@native_value_16 semantic-goal.info concept="value-field" property="after" theme="A"
+@native_value_17 semantic-goal.info concept="value-item" quantity=3 theme=$native_value_18
+@native_value_18 semantic-goal.info concept="value-record" quantity=2 theme=$native_value_19 theme=$native_value_20
+@native_value_19 semantic-goal.info concept="value-field" property="before" theme="B"
+@native_value_20 semantic-goal.info concept="value-field" property="after" theme="C"
+@native_value_21 semantic-goal.info concept="value-list" quantity=3 theme=$native_value_22 theme=$native_value_23 theme=$native_value_24
+@native_value_22 semantic-goal.info concept="value-item" quantity=1 theme="A"
+@native_value_23 semantic-goal.info concept="value-item" quantity=2 theme="B"
+@native_value_24 semantic-goal.info concept="value-item" quantity=3 theme="C"

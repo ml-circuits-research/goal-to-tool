@@ -1,0 +1,8 @@
+@task semantic-goal.task concept="math.polynomial.evaluate" agent=assistant theme=$problem_1
+@problem_1 semantic-goal.info concept="value-record" quantity=2 theme=$problem_2 theme=$problem_7
+@problem_2 semantic-goal.info concept="value-field" property="coefficients" theme=$problem_3
+@problem_3 semantic-goal.info concept="value-list" quantity=3 theme=$problem_4 theme=$problem_5 theme=$problem_6
+@problem_4 semantic-goal.info concept="value-item" quantity=1 theme=2
+@problem_5 semantic-goal.info concept="value-item" quantity=2 theme=-3
+@problem_6 semantic-goal.info concept="value-item" quantity=3 theme=1
+@problem_7 semantic-goal.info concept="value-field" property="x" theme=4

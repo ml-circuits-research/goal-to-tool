@@ -1,4 +1,37 @@
-# Schemele normative ale profilului 3.0.0
+# Schemele normative ale implementării v8
+
+V8 păstrează schema upstream și cele 28 de profile generate. `dialogue.pending` adaugă opțional `inputPath` pentru clarificarea unui câmp de argument; detaliile și restaurarea sunt în [protocolul dialogului](../dialogue/protocol.md). Registrul de durate include aliasurile exacte publicate în `control.unit`.
+
+## Profilurile cognitive și de învățare introduse în v7
+
+| Profil | Conținut |
+|---|---|
+| [default-tools.sop](../../schemas/default-tools.sop) | Manifestul celor 100 de capabilități, dependențe și verificări |
+| [conversation-workspace.sop](../../schemas/conversation-workspace.sop) | Snapshotul workspaceului cu fapte, taskuri, întrebări și operații |
+| [thinking-session.sop](../../schemas/thinking-session.sop) | Sesiune, joburi reluabile, răspuns exterior și progres |
+| [intuition-model.sop](../../schemas/intuition-model.sop) | Model, caracteristici, straturi și ponderi |
+| [intuition-data.sop](../../schemas/intuition-data.sop) | Surse, probleme, candidați, etichete |
+| [intuition-collection.sop](../../schemas/intuition-collection.sop) | Colecții, splituri de grup, promovări și activări |
+| [intuition-feedback.sop](../../schemas/intuition-feedback.sop) | Jurnalul idempotent al comenzilor de feedback |
+| [intuition-evaluation.sop](../../schemas/intuition-evaluation.sop) | Fit, metrici, latențe, demonstrații și verificări negative |
+
+Câmpurile sunt definite de modulele sursă și regenerate automat. Verificatoarele aplică separat invariabile precum identitatea problemei, matricea de ponderi, grupurile distincte și suportul unei dovezi. Schema de transport acceptată nu este, singură, o certificare semantică.
+
+## Profilurile conversaționale și de legare din v6
+
+| Profil SOP | Rol | Documentație |
+|---|---|---|
+| [bindings.sop](../../schemas/bindings.sop) | Descrierea interfeței concrete și proiectarea rezultatelor ordinare în fapte | [Bindinguri](../tools/bindings.md) |
+| [interpretation.sop](../../schemas/interpretation.sop) | Aliasuri declarate, surse de argumente, etichete CNL și durata memoriei | [Dialog](../dialogue/README.md) |
+| [interpretation-reports.sop](../../schemas/interpretation-reports.sop) | Circuite candidate, editări, probe și motive | [Dialog](../dialogue/README.md) |
+| [dialogue.sop](../../schemas/dialogue.sop) | Sesiune, ture, context, observații, întrebări și reluare | [Dialog](../dialogue/README.md) |
+| [diagnostics.sop](../../schemas/diagnostics.sop) | Rezultate confirmate, goluri de planificare și CNL explicativ | [Diagnostice](../dialogue/diagnostics.md) |
+
+`query.role` proiectează acum consecvent rolurile semantic-goal ale query-urilor **și ale informațiilor de context** în câmpurile nominale ale aceluiași concept. Două roluri care s-ar proiecta în același câmp cu valori diferite produc o eroare. Faptele `kb.fact` sunt deja nominale și nu sunt proiectate a doua oară.
+
+Marcajele au semnificație lexicală: `location=asked` cere o valoare, iar `name="asked"` caută numele literal respectiv. Slotul `property` din upstream nu admite un atom `asked`; pentru extragerea unui astfel de câmp folosește un `query.binding` sau o proiecție de la un rol care admite atomul. Serializerul de rescrieri primește textul original pentru a păstra distincția.
+
+Numele porturilor canonice `__proto__`, `prototype` și `constructor` sunt respinse explicit. Un API extern poate avea astfel de câmpuri de date; bindingul le poate mapa la un port canonic obișnuit, prin acces la proprietăți proprii. Această restricție de identificatori nu limitează tipurile nominale la cheile originale ale API-ului.
 
 Acest document descrie formatul efectiv acceptat de implementare. [Exemplul cu valori structurate](../guides/structured-values.md) îl urmărește de la cerere până la două apeluri executate. [Ghidul autorului de tooluri](../guides/tool-authoring.md) explică alegerea semanticii.
 
@@ -6,22 +39,26 @@ Acest document descrie formatul efectiv acceptat de implementare. [Exemplul cu v
 
 | Fișier | Versiune | Sursa normativă |
 |---|---|---|
-| [tools.sop](../../schemas/tools.sop) | 3.0.0 | `catalogSchemas`, `loadCatalog`, `types.mjs`, `knowledge.mjs`, `policy.mjs`, `transitions.mjs`, `search.mjs` |
-| [runtime.sop](../../schemas/runtime.sop) | 3.0.0 | `runtimeSchemas` și `decodeSelectedCall` din `calls.mjs` |
-| [simulation.sop](../../schemas/simulation.sop) | 3.0.0 | `fixtureSchemas`, `caseSchemas`, `createSimulation` |
-| [workspace-simulation.sop](../../schemas/workspace-simulation.sop) | 3.0.0 | Schemele și simulatorul domeniului API |
-| [runs.sop](../../schemas/runs.sop) | 3.0.0 | `runSchemas` din `reporting.mjs` |
-| [progress.sop](../../schemas/progress.sop) | 3.0.0 | `progressSchemas`, `makeProgressText`, `validateProgress` |
-| [checkpoint.sop](../../schemas/checkpoint.sop) | 3.0.0 | `checkpointSchemas`, `encodeCheckpoint`, `decodeCheckpoint` |
-| [store.sop](../../schemas/store.sop) | 3.0.0 | `storeSchemas`, `encodeStorePacket`, `decodeStorePacket` |
-| [deployment-simulation.sop](../../schemas/deployment-simulation.sop) | 3.0.0 | Modelele fixturelor și cazurilor de planificare globală |
-| [knowledge-simulation.sop](../../schemas/knowledge-simulation.sop) | 3.0.0 | Incidentele și cazurile sursei paginate |
-| [controls.sop](../../schemas/controls.sop) | 3.0.0 | `controlSchemas` și registrul generat din `controlDefinitions` |
+| [tools.sop](../../schemas/tools.sop) | Profil v6 | `catalogSchemas`, `loadCatalog`, `types.mjs`, `knowledge.mjs`, `policy.mjs`, `transitions.mjs`, `search.mjs` |
+| [runtime.sop](../../schemas/runtime.sop) | Profil v6 | `runtimeSchemas` și `decodeSelectedCall` din `calls.mjs` |
+| [simulation.sop](../../schemas/simulation.sop) | Profil v6 | `fixtureSchemas`, `caseSchemas`, `createSimulation` |
+| [workspace-simulation.sop](../../schemas/workspace-simulation.sop) | Profil v6 | Schemele și simulatorul domeniului API |
+| [runs.sop](../../schemas/runs.sop) | Profil v6 | `runSchemas` din `reporting.mjs` |
+| [progress.sop](../../schemas/progress.sop) | Profil v6 | `progressSchemas`, `makeProgressText`, `validateProgress` |
+| [checkpoint.sop](../../schemas/checkpoint.sop) | Profil v6 | `checkpointSchemas`, `encodeCheckpoint`, `decodeCheckpoint` |
+| [store.sop](../../schemas/store.sop) | Profil v6 | `storeSchemas`, `encodeStorePacket`, `decodeStorePacket` |
+| [deployment-simulation.sop](../../schemas/deployment-simulation.sop) | Profil v6 | Modelele fixturelor și cazurilor de planificare globală |
+| [knowledge-simulation.sop](../../schemas/knowledge-simulation.sop) | Profil v6 | Incidentele și cazurile sursei paginate |
+| [controls.sop](../../schemas/controls.sop) | Profil v6 | `controlSchemas` și registrul generat din `controlDefinitions` |
+| [native.sop](../../schemas/native.sop) | Profil v6 | Fapte nominale și protocol de observații |
+| [knowledge-package.sop](../../schemas/knowledge-package.sop) | Profil v6 | `packageSchemas`, mapări CSV/SOP și verificări declarative |
+| [knowledge-reports.sop](../../schemas/knowledge-reports.sop) | Profil v6 | `knowledgeReportSchemas`, rapoarte de validare/import/query |
+| [knowledge-demo.sop](../../schemas/knowledge-demo.sop) | Profil v6 | `knowledgeDemoSchemas`, cazuri și invariante ale demonstrațiilor |
 | [semantic-goal.sop](../../schemas/semantic-goal.sop) | Modul upstream 1, 20 de tipuri | Commit `e6fd8303b95fc46b3f527d2d03f7fa4c4ecc3b94`, fixat în `SEMANTIC_GOAL_UPSTREAM` |
 
 Schema upstream nu este modificată. Versiunea 2 a introdus literale structurate, variabile locale și verificarea porturilor. Versiunea 3 adaugă modele ale efectelor, capacități de căutare exhaustivă, preferințe operaționale, checkpointuri și transportul depozitului extern. Nu există negociere automată între versiuni.
 
-`node scripts/build-schemas.mjs` regenerează zece profile proprii. `node scripts/build-control-options.mjs` generează al unsprezecelea profil, `controls.sop`, și registrul [control-options.sop](../../catalog/control-options.sop). Schema upstream rămâne neschimbată. Semantica înregistrărilor de progres și a referințelor către dovezi este descrisă în [ghidul progresului](../architecture/progress.md).
+`node scripts/build-schemas.mjs` regenerează 27 profile proprii. `node scripts/build-control-options.mjs` generează al douăzeci și optulea profil, `controls.sop`, și registrul [control-options.sop](../../catalog/control-options.sop). Schema upstream rămâne neschimbată. Semantica înregistrărilor de progres și a referințelor către dovezi este descrisă în [ghidul progresului](../architecture/progress.md).
 
 | Nivel | Ce conține |
 |---|---|
@@ -230,7 +267,7 @@ Pagina este verificată față de apel: sursa, selectorul, cursorul și numărul
 
 Preferințele păstrează tipul upstream `semantic-goal.preference`. `concept` identifică mecanismul, `property` identifică opțiunea, iar `quantity` sau `theme` păstrează valoarea. `topic` poate delimita o preferință la un concept, un query sau un tool. [Ghidul complet](../guides/preferences.md) enumeră fiecare opțiune executată, tipul, valoarea implicită și precedența. Lista normativă este `controlDefinitions` din `controls.mjs`; un concept/proprietate necunoscut este respins.
 
-Registrul SOP folosește `control.option(concept, property, kind, scope, default?, minimum?)`, `control.choice(option, value)` și `control.unit(option, name, factor)`. El descrie cele 38 de opțiuni implementate; nu este o nouă sintaxă a cererii. Cererea continuă să folosească `semantic-goal.preference`.
+Registrul SOP folosește `control.option(concept, property, kind, scope, default?, minimum?)`, `control.choice(option, value)` și `control.unit(option, name, factor)`. El descrie cele 46 de opțiuni implementate; nu este o nouă sintaxă a cererii. Cererea continuă să folosească `semantic-goal.preference`.
 
 Un fapt de context poate avea un fir auxiliar `semantic-goal.info concept="evidence"`, cu `theme` referind faptul, `time` exprimând momentul observării și `source` numind originea. Timpul trebuie să fie ISO cu fus orar. Metadata nu modifică schema faptului de domeniu și nu este confundată cu rolul său temporal.
 
@@ -247,3 +284,11 @@ Protocolul magazinului folosește `store.packet`, împreună cu valori SOP. Oper
 Tipurile sunt finite și nerecursive. Unificarea recordurilor și listelor compară valoarea întreagă; proiecția unui câmp cere un tool declarat sau fapte separate. Un pattern din catalog poate lega valoarea structurată prin variabilă; constantele structurate și valorile implicite structurate nu au încă sintaxă de catalog. Parametrii scalari pot avea valori implicite.
 
 Aceste restricții sunt verificabile și localizate în contracte. Extinderea unui catalog cu un nou concept sau adaptor nu cere o ramură nouă în motor pentru numele acelui concept sau tool.
+
+## Profil nominal v4
+
+[Schema native.sop](../../schemas/native.sop) declară `kb.fact`, `kb.observation`, `kb.evidence`, `kb.page`. `kb.pattern` și `query.role` apar în [tools.sop](../../schemas/tools.sop). Câmpurile nominale sunt verificate față de `fact.spec`, `fact.slot`, `fact.key` din catalog, nu acceptate arbitrar. Vezi [ghidul de domeniu](../guides/native-domain.md).
+
+## Extensiile de autorare din v5
+
+[Schema pachetelor](../knowledge/package-schema.md) explică toate câmpurile `knowledge.*`, tipurile, mapările și condițiile semantice suplimentare. [Procedura](../knowledge/workflow.md) arată când trebuie adăugate fapte, reguli, interpretări de scop sau contracte de tool. Pachetul de date nu devine un circuit executabil: numai catalogul și motorul interpretează relațiile operaționale declarate. Comentariile schemelor identifică distribuția v6; formatul intern al checkpointului rămâne 3, iar schema semantic-goal upstream este neschimbată.

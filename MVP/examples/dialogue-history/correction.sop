@@ -1,0 +1,3 @@
+@replace semantic-goal.correction concept="replace" theme=$updated
+@updated semantic-goal.info concept="file" name="notes" theme="notes.txt" topic=$content
+@content semantic-goal.attachment concept="text" text="now there are four"

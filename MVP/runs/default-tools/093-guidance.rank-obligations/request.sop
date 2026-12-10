@@ -1,0 +1,14 @@
+@task semantic-goal.task concept="guidance.rank-obligations" agent=assistant theme=$problem_1
+@problem_1 semantic-goal.info concept="value-record" quantity=1 theme=$problem_2
+@problem_2 semantic-goal.info concept="value-field" property="obligations" theme=$problem_3
+@problem_3 semantic-goal.info concept="value-list" quantity=2 theme=$problem_4 theme=$problem_9
+@problem_4 semantic-goal.info concept="value-item" quantity=1 theme=$problem_5
+@problem_5 semantic-goal.info concept="value-record" quantity=3 theme=$problem_6 theme=$problem_7 theme=$problem_8
+@problem_6 semantic-goal.info concept="value-field" property="id" theme="inspect"
+@problem_7 semantic-goal.info concept="value-field" property="cost" theme=1
+@problem_8 semantic-goal.info concept="value-field" property="expectedGain" theme=2
+@problem_9 semantic-goal.info concept="value-item" quantity=2 theme=$problem_10
+@problem_10 semantic-goal.info concept="value-record" quantity=3 theme=$problem_11 theme=$problem_12 theme=$problem_13
+@problem_11 semantic-goal.info concept="value-field" property="id" theme="expand"
+@problem_12 semantic-goal.info concept="value-field" property="cost" theme=5
+@problem_13 semantic-goal.info concept="value-field" property="expectedGain" theme=1

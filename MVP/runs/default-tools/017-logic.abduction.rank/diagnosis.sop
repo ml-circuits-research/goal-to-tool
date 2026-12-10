@@ -1,0 +1,35 @@
+@diagnosis diagnostic.summary status="solved" complete=true attempted=3 achieved=1 scope="active-evidence-and-attempted-branches" detail=""
+@achievement_1 diagnostic.achievement source="task" state="supported" kind="task" concept="logic.abduction.rank"
+@diagnostic_pattern_1 diagnostic.pattern concept="cognition-result" tool="logic.abduction.rank" input=$diagnostic_value_1 status="ok" complete=true polarity="positive"
+@achievement_2 diagnostic.achievement source="task.want_1" state="supported" kind="want" concept="cognition-result" pattern=$diagnostic_pattern_1
+@diagnostic_cnl diagnostic.cnl language="en" text="The request is satisfied by confirmed evidence.\nI attempted 3 tool calls.\nSupported now: cognition-result(tool=\"logic.abduction.rank\", input=[structured value], status=\"ok\", complete=true)."
+@diagnostic_value_1 semantic-goal.info concept="value-record" quantity=5 theme=$diagnostic_value_2 theme=$diagnostic_value_4 theme=$diagnostic_value_20 theme=$diagnostic_value_23 theme=$diagnostic_value_27
+@diagnostic_value_2 semantic-goal.info concept="value-field" property="facts" theme=$diagnostic_value_3
+@diagnostic_value_3 semantic-goal.info concept="value-list" quantity=0
+@diagnostic_value_4 semantic-goal.info concept="value-field" property="rules" theme=$diagnostic_value_5
+@diagnostic_value_5 semantic-goal.info concept="value-list" quantity=2 theme=$diagnostic_value_6 theme=$diagnostic_value_13
+@diagnostic_value_6 semantic-goal.info concept="value-item" quantity=1 theme=$diagnostic_value_7
+@diagnostic_value_7 semantic-goal.info concept="value-record" quantity=3 theme=$diagnostic_value_8 theme=$diagnostic_value_9 theme=$diagnostic_value_12
+@diagnostic_value_8 semantic-goal.info concept="value-field" property="id" theme="rain-wet"
+@diagnostic_value_9 semantic-goal.info concept="value-field" property="when" theme=$diagnostic_value_10
+@diagnostic_value_10 semantic-goal.info concept="value-list" quantity=1 theme=$diagnostic_value_11
+@diagnostic_value_11 semantic-goal.info concept="value-item" quantity=1 theme="rain"
+@diagnostic_value_12 semantic-goal.info concept="value-field" property="then" theme="wet"
+@diagnostic_value_13 semantic-goal.info concept="value-item" quantity=2 theme=$diagnostic_value_14
+@diagnostic_value_14 semantic-goal.info concept="value-record" quantity=3 theme=$diagnostic_value_15 theme=$diagnostic_value_16 theme=$diagnostic_value_19
+@diagnostic_value_15 semantic-goal.info concept="value-field" property="id" theme="sprinkler-wet"
+@diagnostic_value_16 semantic-goal.info concept="value-field" property="when" theme=$diagnostic_value_17
+@diagnostic_value_17 semantic-goal.info concept="value-list" quantity=1 theme=$diagnostic_value_18
+@diagnostic_value_18 semantic-goal.info concept="value-item" quantity=1 theme="sprinkler"
+@diagnostic_value_19 semantic-goal.info concept="value-field" property="then" theme="wet"
+@diagnostic_value_20 semantic-goal.info concept="value-field" property="observations" theme=$diagnostic_value_21
+@diagnostic_value_21 semantic-goal.info concept="value-list" quantity=1 theme=$diagnostic_value_22
+@diagnostic_value_22 semantic-goal.info concept="value-item" quantity=1 theme="wet"
+@diagnostic_value_23 semantic-goal.info concept="value-field" property="candidates" theme=$diagnostic_value_24
+@diagnostic_value_24 semantic-goal.info concept="value-list" quantity=2 theme=$diagnostic_value_25 theme=$diagnostic_value_26
+@diagnostic_value_25 semantic-goal.info concept="value-item" quantity=1 theme="rain"
+@diagnostic_value_26 semantic-goal.info concept="value-item" quantity=2 theme="sprinkler"
+@diagnostic_value_27 semantic-goal.info concept="value-field" property="costs" theme=$diagnostic_value_28
+@diagnostic_value_28 semantic-goal.info concept="value-record" quantity=2 theme=$diagnostic_value_29 theme=$diagnostic_value_30
+@diagnostic_value_29 semantic-goal.info concept="value-field" property="rain" theme=2
+@diagnostic_value_30 semantic-goal.info concept="value-field" property="sprinkler" theme=1

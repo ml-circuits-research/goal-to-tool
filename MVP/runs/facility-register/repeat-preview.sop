@@ -1,0 +1,11 @@
+@report knowledge.report command="preview" status="ok" name="facility-register-maintenance" version="1" facts=5 datasets=3 warnings=0 policy="reject-conflict" snapshot="e1a9d7be-cd43-433d-a9c4-d75748aabd4d:1" generation=1 digest="194f3020b38028a0af8cdb5750a8fd72384be4c73962b2f77ce8d5c8aac958b2"
+@count_1 knowledge.count report=$report kind="insert" count=0
+@count_2 knowledge.count report=$report kind="update" count=0
+@count_3 knowledge.count report=$report kind="refresh" count=0
+@count_4 knowledge.count report=$report kind="unchanged" count=5
+@count_5 knowledge.count report=$report kind="reject" count=0
+@decision_6 knowledge.decision report=$report index=0 identity="[\"equipment\",\"fan-63\"]" kind="unchanged" reason="same_fact_no_newer_evidence"
+@decision_7 knowledge.decision report=$report index=1 identity="[\"equipment\",\"fan-64\"]" kind="unchanged" reason="same_fact_no_newer_evidence"
+@decision_8 knowledge.decision report=$report index=2 identity="[\"procedure\",\"F-300\"]" kind="unchanged" reason="same_fact_no_newer_evidence"
+@decision_9 knowledge.decision report=$report index=3 identity="[\"service-budget\",\"fan-63\"]" kind="unchanged" reason="same_fact_no_newer_evidence"
+@decision_10 knowledge.decision report=$report index=4 identity="[\"service-budget\",\"fan-64\"]" kind="unchanged" reason="same_fact_no_newer_evidence"

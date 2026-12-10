@@ -1,0 +1,18 @@
+@call_1 default-demo.call order=1 tool="guidance.backward-relevance" operation="default_092_guidance_backward_relevance_operation_1" arguments=$call_value_1
+@call_value_1 semantic-goal.info concept="value-record" quantity=1 theme=$call_value_2
+@call_value_2 semantic-goal.info concept="value-field" property="input" theme=$call_value_3
+@call_value_3 semantic-goal.info concept="value-record" quantity=3 theme=$call_value_4 theme=$call_value_5 theme=$call_value_9
+@call_value_4 semantic-goal.info concept="value-field" property="goal" theme="z"
+@call_value_5 semantic-goal.info concept="value-field" property="facts" theme=$call_value_6
+@call_value_6 semantic-goal.info concept="value-list" quantity=2 theme=$call_value_7 theme=$call_value_8
+@call_value_7 semantic-goal.info concept="value-item" quantity=1 theme="a"
+@call_value_8 semantic-goal.info concept="value-item" quantity=2 theme="noise"
+@call_value_9 semantic-goal.info concept="value-field" property="rules" theme=$call_value_10
+@call_value_10 semantic-goal.info concept="value-list" quantity=1 theme=$call_value_11
+@call_value_11 semantic-goal.info concept="value-item" quantity=1 theme=$call_value_12
+@call_value_12 semantic-goal.info concept="value-record" quantity=3 theme=$call_value_13 theme=$call_value_14 theme=$call_value_15
+@call_value_13 semantic-goal.info concept="value-field" property="id" theme="r"
+@call_value_14 semantic-goal.info concept="value-field" property="head" theme="z"
+@call_value_15 semantic-goal.info concept="value-field" property="body" theme=$call_value_16
+@call_value_16 semantic-goal.info concept="value-list" quantity=1 theme=$call_value_17
+@call_value_17 semantic-goal.info concept="value-item" quantity=1 theme="a"

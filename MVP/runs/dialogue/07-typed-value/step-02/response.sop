@@ -1,0 +1,1 @@
+@response dialogue.response status="solved" revision=1 turn=1 original="@g semantic-goal.task concept=\"double\" agent=assistant\n" effective="@g semantic-goal.task concept=\"double\" quantity=12 agent=assistant\n" cnl="Completed: Please double the integer with value 12."

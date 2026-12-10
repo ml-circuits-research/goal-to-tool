@@ -1,7 +1,7 @@
 @pattern_1 agent.pattern concept="operation" property="confirmed" theme="durable_demo_operation_1" polarity="positive"
-@known_fact_1 agent.fact name="fact_1" active=true mode="receipt" revision=1 pattern=$pattern_1 observedAt=1796801617616 source="operation.inspect"
+@known_fact_1 agent.fact name="fact_1" active=true mode="receipt" revision=1 pattern=$pattern_1 observedAt=1796834399023 source="operation.inspect"
 @pattern_2 agent.pattern concept="enabled" quantity=1 theme="device-17" polarity="positive"
-@known_fact_2 agent.fact name="fact_2" active=true mode="state" revision=1 pattern=$pattern_2 observedAt=1796801617616 source="operation.inspect"
+@known_fact_2 agent.fact name="fact_2" active=true mode="state" revision=1 pattern=$pattern_2 observedAt=1796834399023 source="operation.inspect"
 @pattern_4 agent.pattern concept="enabled" theme="device-17" polarity="positive"
 @assessment_3 agent.assessment iteration=0 beliefRevision=0 root="task" concept="enable" status="pending" reason="achieve_task" goal=$pattern_4
 @obligation_5 agent.obligation assessment=$assessment_3 source="task" kind="task" concept="enable" state="missing"
@@ -18,6 +18,6 @@
 @support_16 agent.support node=$obligation_13 fact=$known_fact_2
 @change_17 agent.change iteration=1 kind="confirmed" fact=$known_fact_1
 @change_18 agent.change iteration=1 kind="confirmed" fact=$known_fact_2
-@evidence_19 agent.evidence fact=$known_fact_1 revision=1 iteration=1 source="operation.inspect" observedAt=1796801617616
-@evidence_20 agent.evidence fact=$known_fact_2 revision=1 iteration=1 source="operation.inspect" observedAt=1796801617616
+@evidence_19 agent.evidence fact=$known_fact_1 revision=1 iteration=1 source="operation.inspect" observedAt=1796834399023
+@evidence_20 agent.evidence fact=$known_fact_2 revision=1 iteration=1 source="operation.inspect" observedAt=1796834399023
 @completion agent.completion execution="durable_demo" status="solved" detail=""

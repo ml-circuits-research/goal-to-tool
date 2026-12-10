@@ -1,0 +1,12 @@
+@task semantic-goal.task concept="math.integer.chinese-remainder" agent=assistant theme=$problem_1
+@problem_1 semantic-goal.info concept="value-record" quantity=2 theme=$problem_2 theme=$problem_7
+@problem_2 semantic-goal.info concept="value-field" property="residues" theme=$problem_3
+@problem_3 semantic-goal.info concept="value-list" quantity=3 theme=$problem_4 theme=$problem_5 theme=$problem_6
+@problem_4 semantic-goal.info concept="value-item" quantity=1 theme=2
+@problem_5 semantic-goal.info concept="value-item" quantity=2 theme=3
+@problem_6 semantic-goal.info concept="value-item" quantity=3 theme=2
+@problem_7 semantic-goal.info concept="value-field" property="moduli" theme=$problem_8
+@problem_8 semantic-goal.info concept="value-list" quantity=3 theme=$problem_9 theme=$problem_10 theme=$problem_11
+@problem_9 semantic-goal.info concept="value-item" quantity=1 theme=3
+@problem_10 semantic-goal.info concept="value-item" quantity=2 theme=5
+@problem_11 semantic-goal.info concept="value-item" quantity=3 theme=7

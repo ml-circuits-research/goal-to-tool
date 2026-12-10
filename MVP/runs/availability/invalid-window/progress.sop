@@ -1,0 +1,46 @@
+@pattern_1 agent.pattern concept="availability-problem" polarity="positive" inputWindows=$progress_value_1 stage="normalize" reason="invalid-window" text="Each availability window must have integer boundaries within 0 to 1440 and a finish after its begin."
+@known_fact_1 agent.fact name="fact_1" active=true mode="receipt" revision=1 pattern=$pattern_1 observedAt=1796860808023 source="availability.merge"
+@pattern_3 agent.pattern concept="availability-answer" inputWindows=$progress_value_6 duration=15 polarity="positive"
+@assessment_2 agent.assessment iteration=0 beliefRevision=0 root="answer" concept="answer-earliest-slot" status="pending" reason="achieve_task" goal=$pattern_3
+@obligation_4 agent.obligation assessment=$assessment_2 source="answer" kind="task" concept="answer-earliest-slot" state="missing"
+@pattern_6 agent.pattern concept="availability-answer" inputWindows=$progress_value_11 duration=15 polarity="positive"
+@obligation_5 agent.obligation assessment=$assessment_2 source="answer.want_1" kind="want" concept="availability-answer" state="missing" parent=$obligation_4 relation="want" pattern=$pattern_6
+@pattern_8 agent.pattern concept="availability-answer" inputWindows=$progress_value_16 duration=15 polarity="positive"
+@proof_7 agent.proof assessment=$assessment_2 kind="tool" pattern=$pattern_8 provider="render" call="p0_call_3" selected=false cost=1
+@pattern_10 agent.pattern concept="availability-slot" inputWindows=$progress_value_21 windows=?v_1 duration=15 begin=?v_2 finish=?v_3 polarity="positive"
+@proof_9 agent.proof assessment=$assessment_2 kind="tool" pattern=$pattern_10 parent=$proof_7 provider="choose" call="p0_call_2" selected=false cost=1
+@pattern_12 agent.pattern concept="normalized-availability" inputWindows=$progress_value_26 windows=?v_1 polarity="positive"
+@proof_11 agent.proof assessment=$assessment_2 kind="tool" pattern=$pattern_12 parent=$proof_9 provider="merge" call="p0_call_1" selected=true cost=1
+@change_13 agent.change iteration=0 kind="confirmed" fact=$known_fact_1
+@evidence_14 agent.evidence fact=$known_fact_1 revision=1 iteration=0 source="availability.merge" observedAt=1796860808023
+@completion agent.completion execution="availability-invalid-window" status="tool_stopped" detail="availability.merge: invalid-window"
+@progress_value_1 semantic-goal.info concept="value-list" quantity=1 theme=$progress_value_2
+@progress_value_2 semantic-goal.info concept="value-item" quantity=1 theme=$progress_value_3
+@progress_value_3 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_4 theme=$progress_value_5
+@progress_value_4 semantic-goal.info concept="value-field" property="begin" theme=700
+@progress_value_5 semantic-goal.info concept="value-field" property="finish" theme=690
+@progress_value_6 semantic-goal.info concept="value-list" quantity=1 theme=$progress_value_7
+@progress_value_7 semantic-goal.info concept="value-item" quantity=1 theme=$progress_value_8
+@progress_value_8 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_9 theme=$progress_value_10
+@progress_value_9 semantic-goal.info concept="value-field" property="begin" theme=700
+@progress_value_10 semantic-goal.info concept="value-field" property="finish" theme=690
+@progress_value_11 semantic-goal.info concept="value-list" quantity=1 theme=$progress_value_12
+@progress_value_12 semantic-goal.info concept="value-item" quantity=1 theme=$progress_value_13
+@progress_value_13 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_14 theme=$progress_value_15
+@progress_value_14 semantic-goal.info concept="value-field" property="begin" theme=700
+@progress_value_15 semantic-goal.info concept="value-field" property="finish" theme=690
+@progress_value_16 semantic-goal.info concept="value-list" quantity=1 theme=$progress_value_17
+@progress_value_17 semantic-goal.info concept="value-item" quantity=1 theme=$progress_value_18
+@progress_value_18 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_19 theme=$progress_value_20
+@progress_value_19 semantic-goal.info concept="value-field" property="begin" theme=700
+@progress_value_20 semantic-goal.info concept="value-field" property="finish" theme=690
+@progress_value_21 semantic-goal.info concept="value-list" quantity=1 theme=$progress_value_22
+@progress_value_22 semantic-goal.info concept="value-item" quantity=1 theme=$progress_value_23
+@progress_value_23 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_24 theme=$progress_value_25
+@progress_value_24 semantic-goal.info concept="value-field" property="begin" theme=700
+@progress_value_25 semantic-goal.info concept="value-field" property="finish" theme=690
+@progress_value_26 semantic-goal.info concept="value-list" quantity=1 theme=$progress_value_27
+@progress_value_27 semantic-goal.info concept="value-item" quantity=1 theme=$progress_value_28
+@progress_value_28 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_29 theme=$progress_value_30
+@progress_value_29 semantic-goal.info concept="value-field" property="begin" theme=700
+@progress_value_30 semantic-goal.info concept="value-field" property="finish" theme=690

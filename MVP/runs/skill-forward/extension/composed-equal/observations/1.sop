@@ -1,0 +1,26 @@
+@observation kb.observation operation="skill_forward_composed_equal_operation_1" tool="learning.weighted-mean" outcome="ok"
+@fact_1 kb.fact concept="cognition-result" polarity="positive" tool="learning.weighted-mean" input=$native_value_1 status="ok" complete=true usable=true epistemic="observed" value=$native_value_14 evidence=$native_value_19 summary="The weighted mean is 17.5 over 2 samples with total weight 4."
+@native_value_1 semantic-goal.info concept="value-record" quantity=2 theme=$native_value_2 theme=$native_value_12
+@native_value_2 semantic-goal.info concept="value-field" property="samples" theme=$native_value_3
+@native_value_3 semantic-goal.info concept="value-list" quantity=2 theme=$native_value_4 theme=$native_value_8
+@native_value_4 semantic-goal.info concept="value-item" quantity=1 theme=$native_value_5
+@native_value_5 semantic-goal.info concept="value-record" quantity=2 theme=$native_value_6 theme=$native_value_7
+@native_value_6 semantic-goal.info concept="value-field" property="value" theme=10
+@native_value_7 semantic-goal.info concept="value-field" property="weight" theme=1
+@native_value_8 semantic-goal.info concept="value-item" quantity=2 theme=$native_value_9
+@native_value_9 semantic-goal.info concept="value-record" quantity=2 theme=$native_value_10 theme=$native_value_11
+@native_value_10 semantic-goal.info concept="value-field" property="value" theme=20
+@native_value_11 semantic-goal.info concept="value-field" property="weight" theme=3
+@native_value_12 semantic-goal.info concept="value-field" property="threshold" theme=$native_value_13
+@native_value_13 semantic-goal.info concept="number" property="17.5"
+@native_value_14 semantic-goal.info concept="value-record" quantity=3 theme=$native_value_15 theme=$native_value_17 theme=$native_value_18
+@native_value_15 semantic-goal.info concept="value-field" property="mean" theme=$native_value_16
+@native_value_16 semantic-goal.info concept="number" property="17.5"
+@native_value_17 semantic-goal.info concept="value-field" property="weightSum" theme=4
+@native_value_18 semantic-goal.info concept="value-field" property="count" theme=2
+@native_value_19 semantic-goal.info concept="value-list" quantity=1 theme=$native_value_20
+@native_value_20 semantic-goal.info concept="value-item" quantity=1 theme=$native_value_21
+@native_value_21 semantic-goal.info concept="value-record" quantity=2 theme=$native_value_22 theme=$native_value_23
+@native_value_22 semantic-goal.info concept="value-field" property="implementation" theme="weighted-mean.mjs#weightedMean"
+@native_value_23 semantic-goal.info concept="value-field" property="arithmetic" theme=$native_value_24
+@native_value_24 semantic-goal.attachment concept="text" text="IEEE-754 binary64"

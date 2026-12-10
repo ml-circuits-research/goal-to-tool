@@ -1,0 +1,2 @@
+@observation kb.observation operation="ledger_conflict_operation_2" tool="credit.post" outcome="conflict"
+@fact_1 kb.fact concept="account" accountId="account-1" balance=100 version=2 polarity="positive"

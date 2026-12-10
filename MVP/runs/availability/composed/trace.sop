@@ -1,0 +1,14 @@
+@event_1 agent.event order=1 kind="retrieved" iteration=0 added=1 removed=0 beliefRevision=1 detail="knowledge; 1 records; complete"
+@event_2 agent.event order=2 kind="retrieved" iteration=1 added=0 removed=0 beliefRevision=1 detail="knowledge; 0 records; complete"
+@event_3 agent.event order=3 kind="retrieved" iteration=2 added=0 removed=0 beliefRevision=1 detail="knowledge; 0 records; complete"
+@event_4 agent.event order=4 kind="retrieved" iteration=3 added=0 removed=0 beliefRevision=1 detail="knowledge; 0 records; complete"
+@event_5 agent.event order=5 kind="planned" iteration=4 operation="availability-composed_operation_1" tool="availability.merge" beliefRevision=1 detail="observation_frontier"
+@event_6 agent.event order=6 kind="invoked" iteration=4 operation="availability-composed_operation_1" tool="availability.merge"
+@event_7 agent.event order=7 kind="observed" iteration=4 operation="availability-composed_operation_1" tool="availability.merge" outcome="ok" added=1 removed=0 beliefRevision=2
+@event_8 agent.event order=8 kind="planned" iteration=5 operation="availability-composed_operation_2" tool="availability.choose" beliefRevision=2 detail="observation_frontier"
+@event_9 agent.event order=9 kind="invoked" iteration=5 operation="availability-composed_operation_2" tool="availability.choose"
+@event_10 agent.event order=10 kind="observed" iteration=5 operation="availability-composed_operation_2" tool="availability.choose" outcome="chosen" added=1 removed=0 beliefRevision=3
+@event_11 agent.event order=11 kind="planned" iteration=6 operation="availability-composed_operation_3" tool="availability.render" beliefRevision=3 detail="observation_frontier"
+@event_12 agent.event order=12 kind="invoked" iteration=6 operation="availability-composed_operation_3" tool="availability.render"
+@event_13 agent.event order=13 kind="observed" iteration=6 operation="availability-composed_operation_3" tool="availability.render" outcome="ok" added=1 removed=0 beliefRevision=4
+@event_14 agent.event order=14 kind="finished" iteration=7 beliefRevision=4

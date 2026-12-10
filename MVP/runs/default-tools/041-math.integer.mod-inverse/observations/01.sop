@@ -1,0 +1,12 @@
+@observation kb.observation operation="default_041_math_integer_mod_inverse_operation_1" tool="math.integer.mod-inverse" outcome="ok"
+@fact_1 kb.fact concept="cognition-result" polarity="positive" tool="math.integer.mod-inverse" input=$native_value_1 status="ok" complete=true usable=true epistemic="entailed" value=$native_value_4 evidence=$native_value_10 summary="The modular inverse is 38."
+@native_value_1 semantic-goal.info concept="value-record" quantity=2 theme=$native_value_2 theme=$native_value_3
+@native_value_2 semantic-goal.info concept="value-field" property="a" theme=17
+@native_value_3 semantic-goal.info concept="value-field" property="modulus" theme=43
+@native_value_4 semantic-goal.info concept="value-record" quantity=4 theme=$native_value_5 theme=$native_value_7 theme=$native_value_8 theme=$native_value_9
+@native_value_5 semantic-goal.info concept="value-field" property="exists" theme=$native_value_6
+@native_value_6 semantic-goal.info concept="boolean" property="true"
+@native_value_7 semantic-goal.info concept="value-field" property="inverse" theme="38"
+@native_value_8 semantic-goal.info concept="value-field" property="gcd" theme="1"
+@native_value_9 semantic-goal.info concept="value-field" property="modulus" theme="43"
+@native_value_10 semantic-goal.info concept="value-list" quantity=0

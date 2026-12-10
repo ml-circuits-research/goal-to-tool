@@ -1,0 +1,73 @@
+@observation kb.observation operation="default_059_decision_set_cover_operation_1" tool="decision.set-cover" outcome="ok"
+@fact_1 kb.fact concept="cognition-result" polarity="positive" tool="decision.set-cover" input=$native_value_1 status="ok" complete=true usable=true epistemic="candidate" value=$native_value_32 evidence=$native_value_56 summary="The greedy cover satisfies every requirement; minimum cost is not established."
+@native_value_1 semantic-goal.info concept="value-record" quantity=2 theme=$native_value_2 theme=$native_value_7
+@native_value_2 semantic-goal.info concept="value-field" property="universe" theme=$native_value_3
+@native_value_3 semantic-goal.info concept="value-list" quantity=3 theme=$native_value_4 theme=$native_value_5 theme=$native_value_6
+@native_value_4 semantic-goal.info concept="value-item" quantity=1 theme="a"
+@native_value_5 semantic-goal.info concept="value-item" quantity=2 theme="b"
+@native_value_6 semantic-goal.info concept="value-item" quantity=3 theme="c"
+@native_value_7 semantic-goal.info concept="value-field" property="sets" theme=$native_value_8
+@native_value_8 semantic-goal.info concept="value-list" quantity=3 theme=$native_value_9 theme=$native_value_17 theme=$native_value_25
+@native_value_9 semantic-goal.info concept="value-item" quantity=1 theme=$native_value_10
+@native_value_10 semantic-goal.info concept="value-record" quantity=3 theme=$native_value_11 theme=$native_value_12 theme=$native_value_13
+@native_value_11 semantic-goal.info concept="value-field" property="id" theme="ab"
+@native_value_12 semantic-goal.info concept="value-field" property="cost" theme=2
+@native_value_13 semantic-goal.info concept="value-field" property="elements" theme=$native_value_14
+@native_value_14 semantic-goal.info concept="value-list" quantity=2 theme=$native_value_15 theme=$native_value_16
+@native_value_15 semantic-goal.info concept="value-item" quantity=1 theme="a"
+@native_value_16 semantic-goal.info concept="value-item" quantity=2 theme="b"
+@native_value_17 semantic-goal.info concept="value-item" quantity=2 theme=$native_value_18
+@native_value_18 semantic-goal.info concept="value-record" quantity=3 theme=$native_value_19 theme=$native_value_20 theme=$native_value_21
+@native_value_19 semantic-goal.info concept="value-field" property="id" theme="bc"
+@native_value_20 semantic-goal.info concept="value-field" property="cost" theme=3
+@native_value_21 semantic-goal.info concept="value-field" property="elements" theme=$native_value_22
+@native_value_22 semantic-goal.info concept="value-list" quantity=2 theme=$native_value_23 theme=$native_value_24
+@native_value_23 semantic-goal.info concept="value-item" quantity=1 theme="b"
+@native_value_24 semantic-goal.info concept="value-item" quantity=2 theme="c"
+@native_value_25 semantic-goal.info concept="value-item" quantity=3 theme=$native_value_26
+@native_value_26 semantic-goal.info concept="value-record" quantity=3 theme=$native_value_27 theme=$native_value_28 theme=$native_value_29
+@native_value_27 semantic-goal.info concept="value-field" property="id" theme="c"
+@native_value_28 semantic-goal.info concept="value-field" property="cost" theme=1
+@native_value_29 semantic-goal.info concept="value-field" property="elements" theme=$native_value_30
+@native_value_30 semantic-goal.info concept="value-list" quantity=1 theme=$native_value_31
+@native_value_31 semantic-goal.info concept="value-item" quantity=1 theme="c"
+@native_value_32 semantic-goal.info concept="value-record" quantity=5 theme=$native_value_33 theme=$native_value_50 theme=$native_value_52 theme=$native_value_53 theme=$native_value_55
+@native_value_33 semantic-goal.info concept="value-field" property="chosen" theme=$native_value_34
+@native_value_34 semantic-goal.info concept="value-list" quantity=2 theme=$native_value_35 theme=$native_value_43
+@native_value_35 semantic-goal.info concept="value-item" quantity=1 theme=$native_value_36
+@native_value_36 semantic-goal.info concept="value-record" quantity=3 theme=$native_value_37 theme=$native_value_38 theme=$native_value_39
+@native_value_37 semantic-goal.info concept="value-field" property="id" theme="ab"
+@native_value_38 semantic-goal.info concept="value-field" property="cost" theme=2
+@native_value_39 semantic-goal.info concept="value-field" property="covers" theme=$native_value_40
+@native_value_40 semantic-goal.info concept="value-list" quantity=2 theme=$native_value_41 theme=$native_value_42
+@native_value_41 semantic-goal.info concept="value-item" quantity=1 theme="a"
+@native_value_42 semantic-goal.info concept="value-item" quantity=2 theme="b"
+@native_value_43 semantic-goal.info concept="value-item" quantity=2 theme=$native_value_44
+@native_value_44 semantic-goal.info concept="value-record" quantity=3 theme=$native_value_45 theme=$native_value_46 theme=$native_value_47
+@native_value_45 semantic-goal.info concept="value-field" property="id" theme="c"
+@native_value_46 semantic-goal.info concept="value-field" property="cost" theme=1
+@native_value_47 semantic-goal.info concept="value-field" property="covers" theme=$native_value_48
+@native_value_48 semantic-goal.info concept="value-list" quantity=1 theme=$native_value_49
+@native_value_49 semantic-goal.info concept="value-item" quantity=1 theme="c"
+@native_value_50 semantic-goal.info concept="value-field" property="uncovered" theme=$native_value_51
+@native_value_51 semantic-goal.info concept="value-list" quantity=0
+@native_value_52 semantic-goal.info concept="value-field" property="totalCost" theme=3
+@native_value_53 semantic-goal.info concept="value-field" property="covered" theme=$native_value_54
+@native_value_54 semantic-goal.info concept="boolean" property="true"
+@native_value_55 semantic-goal.info concept="value-field" property="optimality" theme="not-established"
+@native_value_56 semantic-goal.info concept="value-list" quantity=2 theme=$native_value_57 theme=$native_value_65
+@native_value_57 semantic-goal.info concept="value-item" quantity=1 theme=$native_value_58
+@native_value_58 semantic-goal.info concept="value-record" quantity=3 theme=$native_value_59 theme=$native_value_60 theme=$native_value_61
+@native_value_59 semantic-goal.info concept="value-field" property="id" theme="ab"
+@native_value_60 semantic-goal.info concept="value-field" property="cost" theme=2
+@native_value_61 semantic-goal.info concept="value-field" property="covers" theme=$native_value_62
+@native_value_62 semantic-goal.info concept="value-list" quantity=2 theme=$native_value_63 theme=$native_value_64
+@native_value_63 semantic-goal.info concept="value-item" quantity=1 theme="a"
+@native_value_64 semantic-goal.info concept="value-item" quantity=2 theme="b"
+@native_value_65 semantic-goal.info concept="value-item" quantity=2 theme=$native_value_66
+@native_value_66 semantic-goal.info concept="value-record" quantity=3 theme=$native_value_67 theme=$native_value_68 theme=$native_value_69
+@native_value_67 semantic-goal.info concept="value-field" property="id" theme="c"
+@native_value_68 semantic-goal.info concept="value-field" property="cost" theme=1
+@native_value_69 semantic-goal.info concept="value-field" property="covers" theme=$native_value_70
+@native_value_70 semantic-goal.info concept="value-list" quantity=1 theme=$native_value_71
+@native_value_71 semantic-goal.info concept="value-item" quantity=1 theme="c"

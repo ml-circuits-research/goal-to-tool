@@ -1,0 +1,27 @@
+# declared-interpretation profile v8
+@interpretation_schema_interpretation_alias schema name="interpretation.alias" closed=true
+@interpretation_schema_interpretation_alias_kind slot schema=$interpretation_schema_interpretation_alias name="kind" kind="string" required=true order=1
+@interpretation_schema_interpretation_alias_from slot schema=$interpretation_schema_interpretation_alias name="from" kind="string" required=true order=2
+@interpretation_schema_interpretation_alias_to slot schema=$interpretation_schema_interpretation_alias name="to" kind="string" required=true order=3
+@interpretation_schema_interpretation_alias_equivalent slot schema=$interpretation_schema_interpretation_alias name="equivalent" kind="boolean" required=true order=4
+@interpretation_schema_interpretation_alias_reason slot schema=$interpretation_schema_interpretation_alias name="reason" kind="string" required=false order=5
+@interpretation_schema_interpretation_slot schema name="interpretation.slot" closed=true
+@interpretation_schema_interpretation_slot_concept slot schema=$interpretation_schema_interpretation_slot name="concept" kind="string" required=true order=1
+@interpretation_schema_interpretation_slot_role slot schema=$interpretation_schema_interpretation_slot name="role" kind="string" required=true order=2
+@interpretation_schema_interpretation_slot_fromConcept slot schema=$interpretation_schema_interpretation_slot name="fromConcept" kind="string" required=false order=3
+@interpretation_schema_interpretation_slot_fromRole slot schema=$interpretation_schema_interpretation_slot name="fromRole" kind="string" required=false order=4
+@interpretation_schema_interpretation_slot_datatype slot schema=$interpretation_schema_interpretation_slot name="datatype" kind="string" required=false order=5
+@interpretation_schema_interpretation_slot_label slot schema=$interpretation_schema_interpretation_slot name="label" kind="string" required=false order=6
+@interpretation_schema_dialogue_memory schema name="dialogue.memory" closed=true
+@interpretation_schema_dialogue_memory_concept slot schema=$interpretation_schema_dialogue_memory name="concept" kind="string" required=true order=1
+@interpretation_schema_dialogue_memory_scope slot schema=$interpretation_schema_dialogue_memory name="scope" kind="string" required=true order=2
+@interpretation_schema_cnl_intent schema name="cnl.intent" closed=true
+@interpretation_schema_cnl_intent_concept slot schema=$interpretation_schema_cnl_intent name="concept" kind="string" required=true order=1
+@interpretation_schema_cnl_intent_verb slot schema=$interpretation_schema_cnl_intent name="verb" kind="string" required=true order=2
+@interpretation_schema_cnl_role schema name="cnl.role" closed=true
+@interpretation_schema_cnl_role_concept slot schema=$interpretation_schema_cnl_role name="concept" kind="string" required=true order=1
+@interpretation_schema_cnl_role_role slot schema=$interpretation_schema_cnl_role name="role" kind="string" required=true order=2
+@interpretation_schema_cnl_role_label slot schema=$interpretation_schema_cnl_role name="label" kind="string" required=true order=3
+@interpretation_schema_cnl_concept schema name="cnl.concept" closed=true
+@interpretation_schema_cnl_concept_concept slot schema=$interpretation_schema_cnl_concept name="concept" kind="string" required=true order=1
+@interpretation_schema_cnl_concept_label slot schema=$interpretation_schema_cnl_concept name="label" kind="string" required=true order=2

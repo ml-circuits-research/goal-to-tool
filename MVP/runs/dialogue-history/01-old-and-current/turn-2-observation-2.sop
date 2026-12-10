@@ -1,0 +1,2 @@
+@observation kb.observation operation="history_counts_turn_2_attempt_1_operation_2" tool="answer.count" outcome="ok"
+@fact_1 kb.fact concept="count-report" path="notes.txt" total=4 text="notes.txt contains 4 words." polarity="positive"

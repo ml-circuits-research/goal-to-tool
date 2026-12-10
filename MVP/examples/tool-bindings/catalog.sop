@@ -1,0 +1,136 @@
+# Canonical maintenance domain. Money is integer euro-cents; duration is minutes.
+@condition_type type.spec name="MaintenanceCondition" kind="scalar" base="string"
+@condition_service type.enum of=$condition_type value="service-needed"
+@condition_ready type.enum of=$condition_type value="ready"
+@minutes_type type.spec name="ServiceMinutes" kind="scalar" base="integer" minimum=1 maximum=10080
+@money_type type.spec name="EuroCents" kind="scalar" base="integer" minimum=0 maximum=1000000000
+@equipment fact.spec concept="equipment" mode="state" description="Current equipment registry row. condition is service-needed or ready."
+@equipment_id fact.slot fact=$equipment role="equipmentId" datatype="string" required=true
+@equipment_model fact.slot fact=$equipment role="modelId" datatype="string" required=true
+@equipment_condition fact.slot fact=$equipment role="condition" datatype="MaintenanceCondition" required=true
+@equipment_key fact.key fact=$equipment role="equipmentId" order=1
+
+@procedure fact.spec concept="procedure" mode="state" description="Known maintenance procedure; duration in minutes and rate in euro-cents per hour."
+@procedure_model fact.slot fact=$procedure role="modelId" datatype="string" required=true
+@procedure_minutes fact.slot fact=$procedure role="minutes" datatype="ServiceMinutes" required=true
+@procedure_rate fact.slot fact=$procedure role="rateCentsPerHour" datatype="EuroCents" required=true
+@procedure_key fact.key fact=$procedure role="modelId" order=1
+
+@budget fact.spec concept="service-budget" mode="state" description="Authorized quotation threshold in euro-cents; does not authorize a repair."
+@budget_id fact.slot fact=$budget role="equipmentId" datatype="string" required=true
+@budget_max fact.slot fact=$budget role="maxCents" datatype="EuroCents" required=true
+@budget_key fact.key fact=$budget role="equipmentId" order=1
+
+@eligible fact.spec concept="service-eligible" mode="derived" description="Equipment needs service and a procedure exists for its model."
+@eligible_id fact.slot fact=$eligible role="equipmentId" datatype="string" required=true
+@eligible_model fact.slot fact=$eligible role="modelId" datatype="string" required=true
+@eligible_key fact.key fact=$eligible role="equipmentId" order=1
+
+@estimate fact.spec concept="service-estimate" mode="state"
+@estimate_id fact.slot fact=$estimate role="equipmentId" datatype="string" required=true
+@estimate_cents fact.slot fact=$estimate role="cents" datatype="EuroCents" required=true
+@estimate_key fact.key fact=$estimate role="equipmentId" order=1
+
+@decision fact.spec concept="service-decision" mode="state"
+@decision_id fact.slot fact=$decision role="equipmentId" datatype="string" required=true
+@decision_allowed fact.slot fact=$decision role="withinBudget" datatype="boolean" required=true
+@decision_key fact.key fact=$decision role="equipmentId" order=1
+
+@answer fact.spec concept="simple-answer" mode="receipt"
+@answer_topic fact.slot fact=$answer role="topic" datatype="string" required=true
+@answer_value fact.slot fact=$answer role="value" datatype="string" required=true
+@answer_text fact.slot fact=$answer role="text" datatype="string" required=true
+
+@eligibility_report fact.spec concept="eligibility-report" mode="receipt"
+@eligibility_report_id fact.slot fact=$eligibility_report role="equipmentId" datatype="string" required=true
+@eligibility_report_text fact.slot fact=$eligibility_report role="text" datatype="string" required=true
+
+@quote_report fact.spec concept="quote-report" mode="receipt"
+@quote_report_id fact.slot fact=$quote_report role="equipmentId" datatype="string" required=true
+@quote_report_cents fact.slot fact=$quote_report role="cents" datatype="EuroCents" required=true
+@quote_report_budget fact.slot fact=$quote_report role="withinBudget" datatype="boolean" required=true
+@quote_report_text fact.slot fact=$quote_report role="text" datatype="string" required=true
+
+@equipment_id_projection query.role concept="equipment" semantic="theme" field="equipmentId"
+@equipment_condition_projection query.role concept="equipment" semantic="property" field="condition"
+@equipment_model_projection query.role concept="equipment" semantic="instrument" field="modelId"
+
+# A join across the asset registry and the procedure catalogue, not an API call.
+@eligibility_rule rule.spec name="needs-service-with-known-procedure"
+@equipment_needs_service kb.pattern concept="equipment" equipmentId=?equipment modelId=?model condition="service-needed"
+@known_procedure kb.pattern concept="procedure" modelId=?model
+@eligible_result kb.pattern concept="service-eligible" equipmentId=?equipment modelId=?model
+@eligible_when_equipment rule.when rule=$eligibility_rule order=1 pattern=$equipment_needs_service
+@eligible_when_procedure rule.when rule=$eligibility_rule order=2 pattern=$known_procedure
+@eligible_then rule.then rule=$eligibility_rule pattern=$eligible_result
+
+@answer_intent goal.intent concept="answer"
+@answer_wanted kb.pattern concept="simple-answer" topic=?topic value=?theme
+@answer_goal goal.want intent=$answer_intent order=1 pattern=$answer_wanted
+@eligibility_intent goal.intent concept="explain-eligibility"
+@eligibility_wanted kb.pattern concept="eligibility-report" equipmentId=?theme
+@eligibility_goal goal.want intent=$eligibility_intent order=1 pattern=$eligibility_wanted
+@quote_intent goal.intent concept="quote-service"
+@quote_wanted kb.pattern concept="quote-report" equipmentId=?theme
+@quote_goal goal.want intent=$quote_intent order=1 pattern=$quote_wanted
+
+@render_answer tool.spec name="answer.render" handler="answer.render" kind="pure" cost=1 retries=0 idempotent=true
+@render_answer_topic tool.param tool=$render_answer name="topic" variable=?topic datatype="string" required=true
+@render_answer_value tool.param tool=$render_answer name="value" variable=?value datatype="string" required=true
+@render_answer_text tool.output tool=$render_answer name="text" variable=?text datatype="string"
+@render_answer_result kb.pattern concept="simple-answer" topic=?topic value=?value text=?text
+@render_answer_provide tool.provide tool=$render_answer pattern=$render_answer_result
+@render_answer_ok tool.outcome tool=$render_answer name="ok" action="continue" applied="none"
+@render_answer_observe tool.observe outcome=$render_answer_ok pattern=$render_answer_result required=true
+
+@render_eligible tool.spec name="eligibility.render" handler="eligibility.render" kind="pure" cost=1 retries=0 idempotent=true
+@render_eligible_id tool.param tool=$render_eligible name="equipmentId" variable=?equipment datatype="string" required=true
+@render_eligible_model tool.param tool=$render_eligible name="modelId" variable=?model datatype="string" required=true
+@render_eligible_text tool.output tool=$render_eligible name="text" variable=?text datatype="string"
+@render_eligible_need tool.need tool=$render_eligible order=1 pattern=$eligible_result
+@render_eligible_result kb.pattern concept="eligibility-report" equipmentId=?equipment text=?text
+@render_eligible_provide tool.provide tool=$render_eligible pattern=$render_eligible_result
+@render_eligible_ok tool.outcome tool=$render_eligible name="ok" action="continue" applied="none"
+@render_eligible_observe tool.observe outcome=$render_eligible_ok pattern=$render_eligible_result required=true
+
+@calculate tool.spec name="service.calculate" handler="service.calculate" kind="pure" cost=1 retries=0 idempotent=true
+@calculate_id tool.param tool=$calculate name="equipmentId" variable=?equipment datatype="string" required=true
+@calculate_minutes tool.param tool=$calculate name="minutes" variable=?minutes datatype="integer" required=true
+@calculate_rate tool.param tool=$calculate name="rateCentsPerHour" variable=?rate datatype="integer" required=true
+@calculate_model tool.local tool=$calculate variable=?model datatype="string"
+@calculate_cents tool.output tool=$calculate name="cents" variable=?cents datatype="integer"
+@priced_procedure kb.pattern concept="procedure" modelId=?model minutes=?minutes rateCentsPerHour=?rate
+@calculate_need_eligibility tool.need tool=$calculate order=1 pattern=$eligible_result
+@calculate_need_price tool.need tool=$calculate order=2 pattern=$priced_procedure
+@estimate_result kb.pattern concept="service-estimate" equipmentId=?equipment cents=?cents
+@calculate_provide tool.provide tool=$calculate pattern=$estimate_result
+@calculate_ok tool.outcome tool=$calculate name="ok" action="continue" applied="none"
+@calculate_observe tool.observe outcome=$calculate_ok pattern=$estimate_result required=true
+
+@compare tool.spec name="budget.compare" handler="budget.compare" kind="pure" cost=1 retries=0 idempotent=true
+@compare_id tool.param tool=$compare name="equipmentId" variable=?equipment datatype="string" required=true
+@compare_cents tool.param tool=$compare name="cents" variable=?cents datatype="integer" required=true
+@compare_max tool.param tool=$compare name="maxCents" variable=?max datatype="integer" required=true
+@compare_allowed tool.output tool=$compare name="withinBudget" variable=?within datatype="boolean"
+@known_budget kb.pattern concept="service-budget" equipmentId=?equipment maxCents=?max
+@compare_need_estimate tool.need tool=$compare order=1 pattern=$estimate_result
+@compare_need_budget tool.need tool=$compare order=2 pattern=$known_budget
+@decision_result kb.pattern concept="service-decision" equipmentId=?equipment withinBudget=?within
+@compare_provide tool.provide tool=$compare pattern=$decision_result
+@compare_ok tool.outcome tool=$compare name="ok" action="continue" applied="none"
+@compare_observe tool.observe outcome=$compare_ok pattern=$decision_result required=true
+
+@render_quote tool.spec name="quote.render" handler="quote.render" kind="pure" cost=1 retries=0 idempotent=true executable="quote-cli"
+@render_quote_id tool.param tool=$render_quote name="equipmentId" variable=?equipment datatype="string" required=true
+@render_quote_cents tool.param tool=$render_quote name="cents" variable=?cents datatype="integer" required=true
+@render_quote_allowed tool.param tool=$render_quote name="withinBudget" variable=?within datatype="boolean" required=true
+@render_quote_text tool.output tool=$render_quote name="text" variable=?text datatype="string"
+@render_quote_need_decision tool.need tool=$render_quote order=1 pattern=$decision_result
+@render_quote_need_estimate tool.need tool=$render_quote order=2 pattern=$estimate_result
+@quote_result kb.pattern concept="quote-report" equipmentId=?equipment cents=?cents withinBudget=?within text=?text
+@render_quote_provide tool.provide tool=$render_quote pattern=$quote_result
+@render_quote_ok tool.outcome tool=$render_quote name="ok" action="continue" applied="none"
+@render_quote_observe tool.observe outcome=$render_quote_ok pattern=$quote_result required=true
+@render_quote_arg_1 tool.argv tool=$render_quote order=1 value=?equipment
+@render_quote_arg_2 tool.argv tool=$render_quote order=2 value=?cents
+@render_quote_arg_3 tool.argv tool=$render_quote order=3 value=?within

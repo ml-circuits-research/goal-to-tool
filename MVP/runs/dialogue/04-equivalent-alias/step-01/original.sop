@@ -1,0 +1,1 @@
+@g semantic-goal.task concept="word-count" agent=assistant theme="notes.txt"

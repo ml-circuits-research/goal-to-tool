@@ -1,0 +1,14 @@
+# knowledge-demonstration profile v8
+@knowledge_demo_schema_knowledge-demo_case schema name="knowledge-demo.case" closed=true
+@knowledge_demo_schema_knowledge-demo_case_name slot schema=$knowledge_demo_schema_knowledge-demo_case name="name" kind="string" required=true order=1
+@knowledge_demo_schema_knowledge-demo_case_expected slot schema=$knowledge_demo_schema_knowledge-demo_case name="expected" kind="string" required=true order=2
+@knowledge_demo_schema_knowledge-demo_case_status slot schema=$knowledge_demo_schema_knowledge-demo_case name="status" kind="string" required=true order=3
+@knowledge_demo_schema_knowledge-demo_case_calls slot schema=$knowledge_demo_schema_knowledge-demo_case name="calls" kind="number" required=true order=4
+@knowledge_demo_schema_knowledge-demo_case_retrieved slot schema=$knowledge_demo_schema_knowledge-demo_case name="retrieved" kind="number" required=true order=5
+@knowledge_demo_schema_knowledge-demo_case_answer slot schema=$knowledge_demo_schema_knowledge-demo_case name="answer" kind="string" required=false order=6
+@knowledge_demo_schema_knowledge-demo_case_cents slot schema=$knowledge_demo_schema_knowledge-demo_case name="cents" kind="number" required=false order=7
+@knowledge_demo_schema_knowledge-demo_case_withinBudget slot schema=$knowledge_demo_schema_knowledge-demo_case name="withinBudget" kind="boolean" required=false order=8
+@knowledge_demo_schema_knowledge-demo_invariant schema name="knowledge-demo.invariant" closed=true
+@knowledge_demo_schema_knowledge-demo_invariant_name slot schema=$knowledge_demo_schema_knowledge-demo_invariant name="name" kind="string" required=true order=1
+@knowledge_demo_schema_knowledge-demo_invariant_passed slot schema=$knowledge_demo_schema_knowledge-demo_invariant name="passed" kind="boolean" required=true order=2
+@knowledge_demo_schema_knowledge-demo_invariant_detail slot schema=$knowledge_demo_schema_knowledge-demo_invariant name="detail" kind="string" required=true order=3

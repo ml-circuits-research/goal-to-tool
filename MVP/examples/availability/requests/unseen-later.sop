@@ -1,0 +1,3 @@
+@answer semantic-goal.task concept="answer-earliest-slot" quantity=75 agent=assistant theme=$available given=$external
+@available semantic-goal.query concept="availability-source" name="later-windows" theme=asked
+@external semantic-goal.preference concept="knowledge" property="store" theme="external"

@@ -1,0 +1,24 @@
+@plan_6 agent.plan execution="availability-composed" revision=6 beliefRevision=3 complete=true cost=1 reason="achieve_task"
+@p6_call_1 agent.call plan=$plan_6 tool="availability.render" contract="render" ready=true selected=true operation="availability-composed_operation_3"
+@p6_call_1_arg_inputWindows agent.argument call=$p6_call_1 name="inputWindows" value=$p6_value_1
+@p6_call_1_arg_duration agent.argument call=$p6_call_1 name="duration" value=90
+@p6_call_1_arg_begin agent.argument call=$p6_call_1 name="begin" value=540
+@p6_call_1_arg_finish agent.argument call=$p6_call_1 name="finish" value=630
+@p6_call_1_output_text agent.output call=$p6_call_1 name="text" datatype="string"
+@p6_value_1 semantic-goal.info concept="value-list" quantity=4 theme=$p6_value_2 theme=$p6_value_6 theme=$p6_value_10 theme=$p6_value_14
+@p6_value_2 semantic-goal.info concept="value-item" quantity=1 theme=$p6_value_3
+@p6_value_3 semantic-goal.info concept="value-record" quantity=2 theme=$p6_value_4 theme=$p6_value_5
+@p6_value_4 semantic-goal.info concept="value-field" property="begin" theme=600
+@p6_value_5 semantic-goal.info concept="value-field" property="finish" theme=645
+@p6_value_6 semantic-goal.info concept="value-item" quantity=2 theme=$p6_value_7
+@p6_value_7 semantic-goal.info concept="value-record" quantity=2 theme=$p6_value_8 theme=$p6_value_9
+@p6_value_8 semantic-goal.info concept="value-field" property="begin" theme=540
+@p6_value_9 semantic-goal.info concept="value-field" property="finish" theme=580
+@p6_value_10 semantic-goal.info concept="value-item" quantity=3 theme=$p6_value_11
+@p6_value_11 semantic-goal.info concept="value-record" quantity=2 theme=$p6_value_12 theme=$p6_value_13
+@p6_value_12 semantic-goal.info concept="value-field" property="begin" theme=570
+@p6_value_13 semantic-goal.info concept="value-field" property="finish" theme=610
+@p6_value_14 semantic-goal.info concept="value-item" quantity=4 theme=$p6_value_15
+@p6_value_15 semantic-goal.info concept="value-record" quantity=2 theme=$p6_value_16 theme=$p6_value_17
+@p6_value_16 semantic-goal.info concept="value-field" property="begin" theme=780
+@p6_value_17 semantic-goal.info concept="value-field" property="finish" theme=840

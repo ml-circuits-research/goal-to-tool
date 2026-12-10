@@ -1,17 +1,17 @@
 @pattern_1 agent.pattern concept="workspace" property="draft" quantity=1 theme="workspace-17" possessor="account-7" polarity="positive"
-@known_fact_1 agent.fact name="fact_1" active=false mode="state" revision=1 pattern=$pattern_1 observedAt=1796801617522 source="workspace.inspect"
+@known_fact_1 agent.fact name="fact_1" active=false mode="state" revision=1 pattern=$pattern_1 observedAt=1796834397658 source="workspace.inspect"
 @pattern_2 agent.pattern concept="subscription" property="pro" quantity=1 theme="account-7" polarity="positive"
-@known_fact_2 agent.fact name="fact_2" active=true mode="state" revision=2 pattern=$pattern_2 observedAt=1796801617524 source="account.inspect"
+@known_fact_2 agent.fact name="fact_2" active=true mode="state" revision=2 pattern=$pattern_2 observedAt=1796834397660 source="account.inspect"
 @pattern_3 agent.pattern concept="eligible" theme="workspace-17" purpose="activate" polarity="positive"
-@known_fact_3 agent.fact name="fact_3" active=false mode="derived" revision=3 pattern=$pattern_3 observedAt=1796801617522 source="inference"
+@known_fact_3 agent.fact name="fact_3" active=false mode="derived" revision=3 pattern=$pattern_3 observedAt=1796834397658 source="inference"
 @support_4 agent.support node=$known_fact_3 fact=$known_fact_1
 @support_5 agent.support node=$known_fact_3 fact=$known_fact_2
 @pattern_6 agent.pattern concept="operation" property="confirmed" theme="workspace_05_uncertain_operation_3" polarity="positive"
-@known_fact_4 agent.fact name="fact_4" active=true mode="receipt" revision=4 pattern=$pattern_6 observedAt=1796801617528 source="operation.status"
+@known_fact_4 agent.fact name="fact_4" active=true mode="receipt" revision=4 pattern=$pattern_6 observedAt=1796834397664 source="operation.status"
 @pattern_7 agent.pattern concept="workspace" property="active" quantity=2 theme="workspace-17" possessor="account-7" polarity="positive"
-@known_fact_5 agent.fact name="fact_5" active=true mode="state" revision=4 pattern=$pattern_7 observedAt=1796801617528 source="operation.status"
+@known_fact_5 agent.fact name="fact_5" active=true mode="state" revision=4 pattern=$pattern_7 observedAt=1796834397664 source="operation.status"
 @pattern_8 agent.pattern concept="eligible" theme="workspace-17" purpose="activate" polarity="positive"
-@known_fact_6 agent.fact name="fact_6" active=true mode="derived" revision=5 pattern=$pattern_8 observedAt=1796801617524 source="inference"
+@known_fact_6 agent.fact name="fact_6" active=true mode="derived" revision=5 pattern=$pattern_8 observedAt=1796834397660 source="inference"
 @support_9 agent.support node=$known_fact_6 fact=$known_fact_5
 @support_10 agent.support node=$known_fact_6 fact=$known_fact_2
 @pattern_12 agent.pattern concept="workspace" theme="workspace-17" property="active" polarity="positive"
@@ -59,19 +59,19 @@
 @obligation_51 agent.obligation assessment=$assessment_49 source="task.want_1" kind="want" concept="workspace" state="supported" parent=$obligation_50 relation="want" pattern=$pattern_53
 @support_54 agent.support node=$obligation_51 fact=$known_fact_5
 @change_55 agent.change iteration=0 kind="confirmed" fact=$known_fact_1
-@evidence_56 agent.evidence fact=$known_fact_1 revision=1 iteration=0 source="workspace.inspect" observedAt=1796801617522
+@evidence_56 agent.evidence fact=$known_fact_1 revision=1 iteration=0 source="workspace.inspect" observedAt=1796834397658
 @change_57 agent.change iteration=1 kind="confirmed" fact=$known_fact_2
-@evidence_58 agent.evidence fact=$known_fact_2 revision=2 iteration=1 source="account.inspect" observedAt=1796801617524
+@evidence_58 agent.evidence fact=$known_fact_2 revision=2 iteration=1 source="account.inspect" observedAt=1796834397660
 @change_59 agent.change iteration=1 kind="confirmed" fact=$known_fact_3
-@evidence_60 agent.evidence fact=$known_fact_3 revision=3 iteration=1 source="inference" observedAt=1796801617522
+@evidence_60 agent.evidence fact=$known_fact_3 revision=3 iteration=1 source="inference" observedAt=1796834397658
 @change_61 agent.change iteration=3 kind="confirmed" fact=$known_fact_4
 @change_62 agent.change iteration=3 kind="confirmed" fact=$known_fact_5
 @change_63 agent.change iteration=3 kind="invalidated" fact=$known_fact_1
 @change_64 agent.change iteration=3 kind="invalidated" fact=$known_fact_3
-@evidence_65 agent.evidence fact=$known_fact_4 revision=4 iteration=3 source="operation.status" observedAt=1796801617528
-@evidence_66 agent.evidence fact=$known_fact_5 revision=4 iteration=3 source="operation.status" observedAt=1796801617528
+@evidence_65 agent.evidence fact=$known_fact_4 revision=4 iteration=3 source="operation.status" observedAt=1796834397664
+@evidence_66 agent.evidence fact=$known_fact_5 revision=4 iteration=3 source="operation.status" observedAt=1796834397664
 @change_67 agent.change iteration=3 kind="confirmed" fact=$known_fact_6
-@evidence_68 agent.evidence fact=$known_fact_6 revision=5 iteration=3 source="inference" observedAt=1796801617524
+@evidence_68 agent.evidence fact=$known_fact_6 revision=5 iteration=3 source="inference" observedAt=1796834397660
 @inference_69 agent.inference iteration=1 rule="pro_eligibility" conclusion=$known_fact_3
 @support_70 agent.support node=$inference_69 fact=$known_fact_1
 @support_71 agent.support node=$inference_69 fact=$known_fact_2

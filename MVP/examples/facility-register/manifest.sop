@@ -1,0 +1,40 @@
+@package knowledge.package name="facility-register-maintenance" version="1" catalog="catalog.sop" policy="reject-conflict" description="Synthetic facility export, normalized by prepare.mjs; source mappings are executable input to that adapter."
+@facility knowledge.source name="facility-register" uri="urn:synthetic:facility-register:1796803200000" license="Synthetic example data supplied for this task; no external license asserted"
+
+# These mappings are consumed by prepare.mjs before the SOP-only import.
+@equipment_mapping knowledge.mapping concept="equipment"
+@equipment_id knowledge.field mapping=$equipment_mapping column="ExternalID" role="equipmentId" datatype="string"
+@equipment_model knowledge.field mapping=$equipment_mapping column="Model" role="modelId" datatype="string"
+@equipment_state knowledge.field mapping=$equipment_mapping column="State" role="condition" datatype="string"
+@equipment_63 knowledge.value mapping=$equipment_mapping role="equipmentId" from="FAN-63" to="fan-63"
+@equipment_64 knowledge.value mapping=$equipment_mapping role="equipmentId" from="FAN-64" to="fan-64"
+@service_due knowledge.value mapping=$equipment_mapping role="condition" from="SERVICE_DUE" to="service-needed"
+@ready knowledge.value mapping=$equipment_mapping role="condition" from="OK" to="ready"
+
+@procedure_mapping knowledge.mapping concept="procedure"
+@procedure_model knowledge.field mapping=$procedure_mapping column="Model" role="modelId" datatype="string"
+@procedure_minutes knowledge.field mapping=$procedure_mapping column="Minutes" role="minutes" datatype="integer"
+# The adapter converts the HourlyEUR cell to a whole-cent decimal string first.
+@procedure_rate knowledge.field mapping=$procedure_mapping column="HourlyEUR" role="rateCentsPerHour" datatype="integer"
+
+@budget_mapping knowledge.mapping concept="service-budget"
+@budget_id knowledge.field mapping=$budget_mapping column="ExternalID" role="equipmentId" datatype="string"
+# The adapter converts the LimitEUR cell to a whole-cent decimal string first.
+@budget_limit knowledge.field mapping=$budget_mapping column="LimitEUR" role="maxCents" datatype="integer"
+@budget_63 knowledge.value mapping=$budget_mapping role="equipmentId" from="FAN-63" to="fan-63"
+@budget_64 knowledge.value mapping=$budget_mapping role="equipmentId" from="FAN-64" to="fan-64"
+
+@equipment_rows knowledge.dataset source=$facility path="data/equipment.sop" format="sop" observedAt=1796803200000
+@procedure_rows knowledge.dataset source=$facility path="data/procedures.sop" format="sop" observedAt=1796803200000
+@budget_rows knowledge.dataset source=$facility path="data/budgets.sop" format="sop" observedAt=1796803200000
+
+@equipment_63_check kb.pattern concept="equipment" equipmentId="fan-63" modelId="F-300" condition="service-needed"
+@equipment_64_check kb.pattern concept="equipment" equipmentId="fan-64" modelId="F-300" condition="ready"
+@procedure_check kb.pattern concept="procedure" modelId="F-300" minutes=75 rateCentsPerHour=11050
+@budget_63_check kb.pattern concept="service-budget" equipmentId="fan-63" maxCents=15000
+@budget_64_check kb.pattern concept="service-budget" equipmentId="fan-64" maxCents=15000
+@equipment_63_exists knowledge.check name="fan-63-canonical-state" pattern=$equipment_63_check min=1 max=1
+@equipment_64_exists knowledge.check name="fan-64-canonical-state" pattern=$equipment_64_check min=1 max=1
+@procedure_exists knowledge.check name="model-procedure-in-cents" pattern=$procedure_check min=1 max=1
+@budget_63_exists knowledge.check name="fan-63-budget-in-cents" pattern=$budget_63_check min=1 max=1
+@budget_64_exists knowledge.check name="fan-64-budget-in-cents" pattern=$budget_64_check min=1 max=1

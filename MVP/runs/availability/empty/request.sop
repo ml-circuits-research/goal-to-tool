@@ -1,0 +1,2 @@
+@answer semantic-goal.task concept="answer-earliest-slot" quantity=15 agent=assistant theme=$windows_1
+@windows_1 semantic-goal.info concept="value-list" quantity=0

@@ -1,0 +1,8 @@
+@observation kb.observation operation="knowledge_04-over-budget_final" tool="agent.memory" outcome="solved"
+@fact_1 kb.fact concept="equipment" equipmentId="pump-18" modelId="P-100" condition="service-needed" polarity="positive"
+@fact_2 kb.fact concept="procedure" modelId="P-100" minutes=90 rateCentsPerHour=8000 polarity="positive"
+@fact_3 kb.fact concept="service-eligible" equipmentId="pump-18" modelId="P-100" polarity="positive"
+@fact_4 kb.fact concept="service-budget" equipmentId="pump-18" maxCents=10000 polarity="positive"
+@fact_5 kb.fact concept="service-estimate" equipmentId="pump-18" cents=12000 polarity="positive"
+@fact_6 kb.fact concept="service-decision" equipmentId="pump-18" withinBudget=false polarity="positive"
+@fact_7 kb.fact concept="quote-report" equipmentId="pump-18" cents=12000 withinBudget=false text="The service estimate for pump-18 is 12000 euro-cents. The estimate exceeds the declared budget." polarity="positive"

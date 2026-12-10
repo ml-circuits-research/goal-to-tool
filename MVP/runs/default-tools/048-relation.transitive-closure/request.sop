@@ -1,0 +1,17 @@
+@task semantic-goal.task concept="relation.transitive-closure" agent=assistant theme=$problem_1
+@problem_1 semantic-goal.info concept="value-record" quantity=2 theme=$problem_2 theme=$problem_7
+@problem_2 semantic-goal.info concept="value-field" property="nodes" theme=$problem_3
+@problem_3 semantic-goal.info concept="value-list" quantity=3 theme=$problem_4 theme=$problem_5 theme=$problem_6
+@problem_4 semantic-goal.info concept="value-item" quantity=1 theme="a"
+@problem_5 semantic-goal.info concept="value-item" quantity=2 theme="b"
+@problem_6 semantic-goal.info concept="value-item" quantity=3 theme="c"
+@problem_7 semantic-goal.info concept="value-field" property="pairs" theme=$problem_8
+@problem_8 semantic-goal.info concept="value-list" quantity=2 theme=$problem_9 theme=$problem_13
+@problem_9 semantic-goal.info concept="value-item" quantity=1 theme=$problem_10
+@problem_10 semantic-goal.info concept="value-record" quantity=2 theme=$problem_11 theme=$problem_12
+@problem_11 semantic-goal.info concept="value-field" property="from" theme="a"
+@problem_12 semantic-goal.info concept="value-field" property="to" theme="b"
+@problem_13 semantic-goal.info concept="value-item" quantity=2 theme=$problem_14
+@problem_14 semantic-goal.info concept="value-record" quantity=2 theme=$problem_15 theme=$problem_16
+@problem_15 semantic-goal.info concept="value-field" property="from" theme="b"
+@problem_16 semantic-goal.info concept="value-field" property="to" theme="c"

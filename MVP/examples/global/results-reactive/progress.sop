@@ -3,85 +3,85 @@
 @pattern_2 agent.pattern concept="database" property="pending" theme="db" polarity="positive"
 @known_fact_2 agent.fact name="fact_2" active=true mode="state" revision=1 pattern=$pattern_2 source="context"
 @pattern_3 agent.pattern concept="service" property="running" theme="api" polarity="positive"
-@known_fact_3 agent.fact name="fact_3" active=false mode="state" revision=2 pattern=$pattern_3 observedAt=1796801617395 source="service.start"
+@known_fact_3 agent.fact name="fact_3" active=false mode="state" revision=2 pattern=$pattern_3 observedAt=1796834397847 source="service.start"
 @pattern_4 agent.pattern concept="service" property="stopped" theme="api" polarity="positive"
-@known_fact_4 agent.fact name="fact_4" active=false mode="state" revision=3 pattern=$pattern_4 observedAt=1796801617402 source="service.stop"
+@known_fact_4 agent.fact name="fact_4" active=false mode="state" revision=3 pattern=$pattern_4 observedAt=1796834397849 source="service.stop"
 @pattern_5 agent.pattern concept="service" property="running" theme="api" polarity="positive"
-@known_fact_5 agent.fact name="fact_5" active=false mode="state" revision=4 pattern=$pattern_5 observedAt=1796801617404 source="service.start"
+@known_fact_5 agent.fact name="fact_5" active=false mode="state" revision=4 pattern=$pattern_5 observedAt=1796834397851 source="service.start"
 @pattern_6 agent.pattern concept="service" property="stopped" theme="api" polarity="positive"
-@known_fact_6 agent.fact name="fact_6" active=false mode="state" revision=5 pattern=$pattern_6 observedAt=1796801617408 source="service.stop"
+@known_fact_6 agent.fact name="fact_6" active=false mode="state" revision=5 pattern=$pattern_6 observedAt=1796834397853 source="service.stop"
 @pattern_7 agent.pattern concept="service" property="running" theme="api" polarity="positive"
-@known_fact_7 agent.fact name="fact_7" active=false mode="state" revision=6 pattern=$pattern_7 observedAt=1796801617409 source="service.start"
+@known_fact_7 agent.fact name="fact_7" active=false mode="state" revision=6 pattern=$pattern_7 observedAt=1796834397855 source="service.start"
 @pattern_8 agent.pattern concept="service" property="stopped" theme="api" polarity="positive"
-@known_fact_8 agent.fact name="fact_8" active=false mode="state" revision=7 pattern=$pattern_8 observedAt=1796801617411 source="service.stop"
+@known_fact_8 agent.fact name="fact_8" active=false mode="state" revision=7 pattern=$pattern_8 observedAt=1796834397856 source="service.stop"
 @pattern_9 agent.pattern concept="service" property="running" theme="api" polarity="positive"
-@known_fact_9 agent.fact name="fact_9" active=false mode="state" revision=8 pattern=$pattern_9 observedAt=1796801617412 source="service.start"
+@known_fact_9 agent.fact name="fact_9" active=false mode="state" revision=8 pattern=$pattern_9 observedAt=1796834397857 source="service.start"
 @pattern_10 agent.pattern concept="service" property="stopped" theme="api" polarity="positive"
-@known_fact_10 agent.fact name="fact_10" active=false mode="state" revision=9 pattern=$pattern_10 observedAt=1796801617413 source="service.stop"
+@known_fact_10 agent.fact name="fact_10" active=false mode="state" revision=9 pattern=$pattern_10 observedAt=1796834397859 source="service.stop"
 @pattern_11 agent.pattern concept="service" property="running" theme="api" polarity="positive"
-@known_fact_11 agent.fact name="fact_11" active=false mode="state" revision=10 pattern=$pattern_11 observedAt=1796801617413 source="service.start"
+@known_fact_11 agent.fact name="fact_11" active=false mode="state" revision=10 pattern=$pattern_11 observedAt=1796834397861 source="service.start"
 @pattern_12 agent.pattern concept="service" property="stopped" theme="api" polarity="positive"
-@known_fact_12 agent.fact name="fact_12" active=false mode="state" revision=11 pattern=$pattern_12 observedAt=1796801617414 source="service.stop"
+@known_fact_12 agent.fact name="fact_12" active=false mode="state" revision=11 pattern=$pattern_12 observedAt=1796834397862 source="service.stop"
 @pattern_13 agent.pattern concept="service" property="running" theme="api" polarity="positive"
-@known_fact_13 agent.fact name="fact_13" active=false mode="state" revision=12 pattern=$pattern_13 observedAt=1796801617415 source="service.start"
+@known_fact_13 agent.fact name="fact_13" active=false mode="state" revision=12 pattern=$pattern_13 observedAt=1796834397863 source="service.start"
 @pattern_14 agent.pattern concept="service" property="stopped" theme="api" polarity="positive"
-@known_fact_14 agent.fact name="fact_14" active=false mode="state" revision=13 pattern=$pattern_14 observedAt=1796801617416 source="service.stop"
+@known_fact_14 agent.fact name="fact_14" active=false mode="state" revision=13 pattern=$pattern_14 observedAt=1796834397865 source="service.stop"
 @pattern_15 agent.pattern concept="service" property="running" theme="api" polarity="positive"
-@known_fact_15 agent.fact name="fact_15" active=false mode="state" revision=14 pattern=$pattern_15 observedAt=1796801617417 source="service.start"
+@known_fact_15 agent.fact name="fact_15" active=false mode="state" revision=14 pattern=$pattern_15 observedAt=1796834397866 source="service.start"
 @pattern_16 agent.pattern concept="service" property="stopped" theme="api" polarity="positive"
-@known_fact_16 agent.fact name="fact_16" active=false mode="state" revision=15 pattern=$pattern_16 observedAt=1796801617419 source="service.stop"
+@known_fact_16 agent.fact name="fact_16" active=false mode="state" revision=15 pattern=$pattern_16 observedAt=1796834397867 source="service.stop"
 @pattern_17 agent.pattern concept="service" property="running" theme="api" polarity="positive"
-@known_fact_17 agent.fact name="fact_17" active=false mode="state" revision=16 pattern=$pattern_17 observedAt=1796801617420 source="service.start"
+@known_fact_17 agent.fact name="fact_17" active=false mode="state" revision=16 pattern=$pattern_17 observedAt=1796834397869 source="service.start"
 @pattern_18 agent.pattern concept="service" property="stopped" theme="api" polarity="positive"
-@known_fact_18 agent.fact name="fact_18" active=false mode="state" revision=17 pattern=$pattern_18 observedAt=1796801617425 source="service.stop"
+@known_fact_18 agent.fact name="fact_18" active=false mode="state" revision=17 pattern=$pattern_18 observedAt=1796834397870 source="service.stop"
 @pattern_19 agent.pattern concept="service" property="running" theme="api" polarity="positive"
-@known_fact_19 agent.fact name="fact_19" active=false mode="state" revision=18 pattern=$pattern_19 observedAt=1796801617426 source="service.start"
+@known_fact_19 agent.fact name="fact_19" active=false mode="state" revision=18 pattern=$pattern_19 observedAt=1796834397871 source="service.start"
 @pattern_20 agent.pattern concept="service" property="stopped" theme="api" polarity="positive"
-@known_fact_20 agent.fact name="fact_20" active=false mode="state" revision=19 pattern=$pattern_20 observedAt=1796801617427 source="service.stop"
+@known_fact_20 agent.fact name="fact_20" active=false mode="state" revision=19 pattern=$pattern_20 observedAt=1796834397873 source="service.stop"
 @pattern_21 agent.pattern concept="service" property="running" theme="api" polarity="positive"
-@known_fact_21 agent.fact name="fact_21" active=false mode="state" revision=20 pattern=$pattern_21 observedAt=1796801617427 source="service.start"
+@known_fact_21 agent.fact name="fact_21" active=false mode="state" revision=20 pattern=$pattern_21 observedAt=1796834397874 source="service.start"
 @pattern_22 agent.pattern concept="service" property="stopped" theme="api" polarity="positive"
-@known_fact_22 agent.fact name="fact_22" active=false mode="state" revision=21 pattern=$pattern_22 observedAt=1796801617429 source="service.stop"
+@known_fact_22 agent.fact name="fact_22" active=false mode="state" revision=21 pattern=$pattern_22 observedAt=1796834397875 source="service.stop"
 @pattern_23 agent.pattern concept="service" property="running" theme="api" polarity="positive"
-@known_fact_23 agent.fact name="fact_23" active=false mode="state" revision=22 pattern=$pattern_23 observedAt=1796801617431 source="service.start"
+@known_fact_23 agent.fact name="fact_23" active=false mode="state" revision=22 pattern=$pattern_23 observedAt=1796834397876 source="service.start"
 @pattern_24 agent.pattern concept="service" property="stopped" theme="api" polarity="positive"
-@known_fact_24 agent.fact name="fact_24" active=false mode="state" revision=23 pattern=$pattern_24 observedAt=1796801617432 source="service.stop"
+@known_fact_24 agent.fact name="fact_24" active=false mode="state" revision=23 pattern=$pattern_24 observedAt=1796834397877 source="service.stop"
 @pattern_25 agent.pattern concept="service" property="running" theme="api" polarity="positive"
-@known_fact_25 agent.fact name="fact_25" active=false mode="state" revision=24 pattern=$pattern_25 observedAt=1796801617433 source="service.start"
+@known_fact_25 agent.fact name="fact_25" active=false mode="state" revision=24 pattern=$pattern_25 observedAt=1796834397878 source="service.start"
 @pattern_26 agent.pattern concept="service" property="stopped" theme="api" polarity="positive"
-@known_fact_26 agent.fact name="fact_26" active=false mode="state" revision=25 pattern=$pattern_26 observedAt=1796801617434 source="service.stop"
+@known_fact_26 agent.fact name="fact_26" active=false mode="state" revision=25 pattern=$pattern_26 observedAt=1796834397880 source="service.stop"
 @pattern_27 agent.pattern concept="service" property="running" theme="api" polarity="positive"
-@known_fact_27 agent.fact name="fact_27" active=false mode="state" revision=26 pattern=$pattern_27 observedAt=1796801617435 source="service.start"
+@known_fact_27 agent.fact name="fact_27" active=false mode="state" revision=26 pattern=$pattern_27 observedAt=1796834397881 source="service.start"
 @pattern_28 agent.pattern concept="service" property="stopped" theme="api" polarity="positive"
-@known_fact_28 agent.fact name="fact_28" active=false mode="state" revision=27 pattern=$pattern_28 observedAt=1796801617437 source="service.stop"
+@known_fact_28 agent.fact name="fact_28" active=false mode="state" revision=27 pattern=$pattern_28 observedAt=1796834397882 source="service.stop"
 @pattern_29 agent.pattern concept="service" property="running" theme="api" polarity="positive"
-@known_fact_29 agent.fact name="fact_29" active=false mode="state" revision=28 pattern=$pattern_29 observedAt=1796801617439 source="service.start"
+@known_fact_29 agent.fact name="fact_29" active=false mode="state" revision=28 pattern=$pattern_29 observedAt=1796834397883 source="service.start"
 @pattern_30 agent.pattern concept="service" property="stopped" theme="api" polarity="positive"
-@known_fact_30 agent.fact name="fact_30" active=false mode="state" revision=29 pattern=$pattern_30 observedAt=1796801617441 source="service.stop"
+@known_fact_30 agent.fact name="fact_30" active=false mode="state" revision=29 pattern=$pattern_30 observedAt=1796834397886 source="service.stop"
 @pattern_31 agent.pattern concept="service" property="running" theme="api" polarity="positive"
-@known_fact_31 agent.fact name="fact_31" active=false mode="state" revision=30 pattern=$pattern_31 observedAt=1796801617442 source="service.start"
+@known_fact_31 agent.fact name="fact_31" active=false mode="state" revision=30 pattern=$pattern_31 observedAt=1796834397887 source="service.start"
 @pattern_32 agent.pattern concept="service" property="stopped" theme="api" polarity="positive"
-@known_fact_32 agent.fact name="fact_32" active=false mode="state" revision=31 pattern=$pattern_32 observedAt=1796801617445 source="service.stop"
+@known_fact_32 agent.fact name="fact_32" active=false mode="state" revision=31 pattern=$pattern_32 observedAt=1796834397888 source="service.stop"
 @pattern_33 agent.pattern concept="service" property="running" theme="api" polarity="positive"
-@known_fact_33 agent.fact name="fact_33" active=false mode="state" revision=32 pattern=$pattern_33 observedAt=1796801617446 source="service.start"
+@known_fact_33 agent.fact name="fact_33" active=false mode="state" revision=32 pattern=$pattern_33 observedAt=1796834397894 source="service.start"
 @pattern_34 agent.pattern concept="service" property="stopped" theme="api" polarity="positive"
-@known_fact_34 agent.fact name="fact_34" active=false mode="state" revision=33 pattern=$pattern_34 observedAt=1796801617447 source="service.stop"
+@known_fact_34 agent.fact name="fact_34" active=false mode="state" revision=33 pattern=$pattern_34 observedAt=1796834397896 source="service.stop"
 @pattern_35 agent.pattern concept="service" property="running" theme="api" polarity="positive"
-@known_fact_35 agent.fact name="fact_35" active=false mode="state" revision=34 pattern=$pattern_35 observedAt=1796801617448 source="service.start"
+@known_fact_35 agent.fact name="fact_35" active=false mode="state" revision=34 pattern=$pattern_35 observedAt=1796834397897 source="service.start"
 @pattern_36 agent.pattern concept="service" property="stopped" theme="api" polarity="positive"
-@known_fact_36 agent.fact name="fact_36" active=false mode="state" revision=35 pattern=$pattern_36 observedAt=1796801617450 source="service.stop"
+@known_fact_36 agent.fact name="fact_36" active=false mode="state" revision=35 pattern=$pattern_36 observedAt=1796834397898 source="service.stop"
 @pattern_37 agent.pattern concept="service" property="running" theme="api" polarity="positive"
-@known_fact_37 agent.fact name="fact_37" active=false mode="state" revision=36 pattern=$pattern_37 observedAt=1796801617451 source="service.start"
+@known_fact_37 agent.fact name="fact_37" active=false mode="state" revision=36 pattern=$pattern_37 observedAt=1796834397900 source="service.start"
 @pattern_38 agent.pattern concept="service" property="stopped" theme="api" polarity="positive"
-@known_fact_38 agent.fact name="fact_38" active=false mode="state" revision=37 pattern=$pattern_38 observedAt=1796801617452 source="service.stop"
+@known_fact_38 agent.fact name="fact_38" active=false mode="state" revision=37 pattern=$pattern_38 observedAt=1796834397901 source="service.stop"
 @pattern_39 agent.pattern concept="service" property="running" theme="api" polarity="positive"
-@known_fact_39 agent.fact name="fact_39" active=false mode="state" revision=38 pattern=$pattern_39 observedAt=1796801617452 source="service.start"
+@known_fact_39 agent.fact name="fact_39" active=false mode="state" revision=38 pattern=$pattern_39 observedAt=1796834397902 source="service.start"
 @pattern_40 agent.pattern concept="service" property="stopped" theme="api" polarity="positive"
-@known_fact_40 agent.fact name="fact_40" active=false mode="state" revision=39 pattern=$pattern_40 observedAt=1796801617454 source="service.stop"
+@known_fact_40 agent.fact name="fact_40" active=false mode="state" revision=39 pattern=$pattern_40 observedAt=1796834397903 source="service.stop"
 @pattern_41 agent.pattern concept="service" property="running" theme="api" polarity="positive"
-@known_fact_41 agent.fact name="fact_41" active=false mode="state" revision=40 pattern=$pattern_41 observedAt=1796801617454 source="service.start"
+@known_fact_41 agent.fact name="fact_41" active=false mode="state" revision=40 pattern=$pattern_41 observedAt=1796834397904 source="service.start"
 @pattern_42 agent.pattern concept="service" property="stopped" theme="api" polarity="positive"
-@known_fact_42 agent.fact name="fact_42" active=true mode="state" revision=41 pattern=$pattern_42 observedAt=1796801617456 source="service.stop"
+@known_fact_42 agent.fact name="fact_42" active=true mode="state" revision=41 pattern=$pattern_42 observedAt=1796834397906 source="service.stop"
 @pattern_44 agent.pattern concept="service" theme="api" property="running" polarity="positive"
 @assessment_43 agent.assessment iteration=0 beliefRevision=1 root="task" concept="deploy" status="pending" reason="achieve_task" goal=$pattern_44
 @obligation_45 agent.obligation assessment=$assessment_43 source="task" kind="task" concept="deploy" state="missing"
@@ -715,122 +715,122 @@
 @evidence_673 agent.evidence fact=$known_fact_2 revision=1 iteration=0 source="context"
 @change_674 agent.change iteration=0 kind="confirmed" fact=$known_fact_3
 @change_675 agent.change iteration=0 kind="invalidated" fact=$known_fact_1
-@evidence_676 agent.evidence fact=$known_fact_3 revision=2 iteration=0 source="service.start" observedAt=1796801617395
+@evidence_676 agent.evidence fact=$known_fact_3 revision=2 iteration=0 source="service.start" observedAt=1796834397847
 @change_677 agent.change iteration=1 kind="confirmed" fact=$known_fact_4
 @change_678 agent.change iteration=1 kind="invalidated" fact=$known_fact_3
-@evidence_679 agent.evidence fact=$known_fact_4 revision=3 iteration=1 source="service.stop" observedAt=1796801617402
+@evidence_679 agent.evidence fact=$known_fact_4 revision=3 iteration=1 source="service.stop" observedAt=1796834397849
 @change_680 agent.change iteration=2 kind="confirmed" fact=$known_fact_5
 @change_681 agent.change iteration=2 kind="invalidated" fact=$known_fact_4
-@evidence_682 agent.evidence fact=$known_fact_5 revision=4 iteration=2 source="service.start" observedAt=1796801617404
+@evidence_682 agent.evidence fact=$known_fact_5 revision=4 iteration=2 source="service.start" observedAt=1796834397851
 @change_683 agent.change iteration=3 kind="confirmed" fact=$known_fact_6
 @change_684 agent.change iteration=3 kind="invalidated" fact=$known_fact_5
-@evidence_685 agent.evidence fact=$known_fact_6 revision=5 iteration=3 source="service.stop" observedAt=1796801617408
+@evidence_685 agent.evidence fact=$known_fact_6 revision=5 iteration=3 source="service.stop" observedAt=1796834397853
 @change_686 agent.change iteration=4 kind="confirmed" fact=$known_fact_7
 @change_687 agent.change iteration=4 kind="invalidated" fact=$known_fact_6
-@evidence_688 agent.evidence fact=$known_fact_7 revision=6 iteration=4 source="service.start" observedAt=1796801617409
+@evidence_688 agent.evidence fact=$known_fact_7 revision=6 iteration=4 source="service.start" observedAt=1796834397855
 @change_689 agent.change iteration=5 kind="confirmed" fact=$known_fact_8
 @change_690 agent.change iteration=5 kind="invalidated" fact=$known_fact_7
-@evidence_691 agent.evidence fact=$known_fact_8 revision=7 iteration=5 source="service.stop" observedAt=1796801617411
+@evidence_691 agent.evidence fact=$known_fact_8 revision=7 iteration=5 source="service.stop" observedAt=1796834397856
 @change_692 agent.change iteration=6 kind="confirmed" fact=$known_fact_9
 @change_693 agent.change iteration=6 kind="invalidated" fact=$known_fact_8
-@evidence_694 agent.evidence fact=$known_fact_9 revision=8 iteration=6 source="service.start" observedAt=1796801617412
+@evidence_694 agent.evidence fact=$known_fact_9 revision=8 iteration=6 source="service.start" observedAt=1796834397857
 @change_695 agent.change iteration=7 kind="confirmed" fact=$known_fact_10
 @change_696 agent.change iteration=7 kind="invalidated" fact=$known_fact_9
-@evidence_697 agent.evidence fact=$known_fact_10 revision=9 iteration=7 source="service.stop" observedAt=1796801617413
+@evidence_697 agent.evidence fact=$known_fact_10 revision=9 iteration=7 source="service.stop" observedAt=1796834397859
 @change_698 agent.change iteration=8 kind="confirmed" fact=$known_fact_11
 @change_699 agent.change iteration=8 kind="invalidated" fact=$known_fact_10
-@evidence_700 agent.evidence fact=$known_fact_11 revision=10 iteration=8 source="service.start" observedAt=1796801617413
+@evidence_700 agent.evidence fact=$known_fact_11 revision=10 iteration=8 source="service.start" observedAt=1796834397861
 @change_701 agent.change iteration=9 kind="confirmed" fact=$known_fact_12
 @change_702 agent.change iteration=9 kind="invalidated" fact=$known_fact_11
-@evidence_703 agent.evidence fact=$known_fact_12 revision=11 iteration=9 source="service.stop" observedAt=1796801617414
+@evidence_703 agent.evidence fact=$known_fact_12 revision=11 iteration=9 source="service.stop" observedAt=1796834397862
 @change_704 agent.change iteration=10 kind="confirmed" fact=$known_fact_13
 @change_705 agent.change iteration=10 kind="invalidated" fact=$known_fact_12
-@evidence_706 agent.evidence fact=$known_fact_13 revision=12 iteration=10 source="service.start" observedAt=1796801617415
+@evidence_706 agent.evidence fact=$known_fact_13 revision=12 iteration=10 source="service.start" observedAt=1796834397863
 @change_707 agent.change iteration=11 kind="confirmed" fact=$known_fact_14
 @change_708 agent.change iteration=11 kind="invalidated" fact=$known_fact_13
-@evidence_709 agent.evidence fact=$known_fact_14 revision=13 iteration=11 source="service.stop" observedAt=1796801617416
+@evidence_709 agent.evidence fact=$known_fact_14 revision=13 iteration=11 source="service.stop" observedAt=1796834397865
 @change_710 agent.change iteration=12 kind="confirmed" fact=$known_fact_15
 @change_711 agent.change iteration=12 kind="invalidated" fact=$known_fact_14
-@evidence_712 agent.evidence fact=$known_fact_15 revision=14 iteration=12 source="service.start" observedAt=1796801617417
+@evidence_712 agent.evidence fact=$known_fact_15 revision=14 iteration=12 source="service.start" observedAt=1796834397866
 @change_713 agent.change iteration=13 kind="confirmed" fact=$known_fact_16
 @change_714 agent.change iteration=13 kind="invalidated" fact=$known_fact_15
-@evidence_715 agent.evidence fact=$known_fact_16 revision=15 iteration=13 source="service.stop" observedAt=1796801617419
+@evidence_715 agent.evidence fact=$known_fact_16 revision=15 iteration=13 source="service.stop" observedAt=1796834397867
 @change_716 agent.change iteration=14 kind="confirmed" fact=$known_fact_17
 @change_717 agent.change iteration=14 kind="invalidated" fact=$known_fact_16
-@evidence_718 agent.evidence fact=$known_fact_17 revision=16 iteration=14 source="service.start" observedAt=1796801617420
+@evidence_718 agent.evidence fact=$known_fact_17 revision=16 iteration=14 source="service.start" observedAt=1796834397869
 @change_719 agent.change iteration=15 kind="confirmed" fact=$known_fact_18
 @change_720 agent.change iteration=15 kind="invalidated" fact=$known_fact_17
-@evidence_721 agent.evidence fact=$known_fact_18 revision=17 iteration=15 source="service.stop" observedAt=1796801617425
+@evidence_721 agent.evidence fact=$known_fact_18 revision=17 iteration=15 source="service.stop" observedAt=1796834397870
 @change_722 agent.change iteration=16 kind="confirmed" fact=$known_fact_19
 @change_723 agent.change iteration=16 kind="invalidated" fact=$known_fact_18
-@evidence_724 agent.evidence fact=$known_fact_19 revision=18 iteration=16 source="service.start" observedAt=1796801617426
+@evidence_724 agent.evidence fact=$known_fact_19 revision=18 iteration=16 source="service.start" observedAt=1796834397871
 @change_725 agent.change iteration=17 kind="confirmed" fact=$known_fact_20
 @change_726 agent.change iteration=17 kind="invalidated" fact=$known_fact_19
-@evidence_727 agent.evidence fact=$known_fact_20 revision=19 iteration=17 source="service.stop" observedAt=1796801617427
+@evidence_727 agent.evidence fact=$known_fact_20 revision=19 iteration=17 source="service.stop" observedAt=1796834397873
 @change_728 agent.change iteration=18 kind="confirmed" fact=$known_fact_21
 @change_729 agent.change iteration=18 kind="invalidated" fact=$known_fact_20
-@evidence_730 agent.evidence fact=$known_fact_21 revision=20 iteration=18 source="service.start" observedAt=1796801617427
+@evidence_730 agent.evidence fact=$known_fact_21 revision=20 iteration=18 source="service.start" observedAt=1796834397874
 @change_731 agent.change iteration=19 kind="confirmed" fact=$known_fact_22
 @change_732 agent.change iteration=19 kind="invalidated" fact=$known_fact_21
-@evidence_733 agent.evidence fact=$known_fact_22 revision=21 iteration=19 source="service.stop" observedAt=1796801617429
+@evidence_733 agent.evidence fact=$known_fact_22 revision=21 iteration=19 source="service.stop" observedAt=1796834397875
 @change_734 agent.change iteration=20 kind="confirmed" fact=$known_fact_23
 @change_735 agent.change iteration=20 kind="invalidated" fact=$known_fact_22
-@evidence_736 agent.evidence fact=$known_fact_23 revision=22 iteration=20 source="service.start" observedAt=1796801617431
+@evidence_736 agent.evidence fact=$known_fact_23 revision=22 iteration=20 source="service.start" observedAt=1796834397876
 @change_737 agent.change iteration=21 kind="confirmed" fact=$known_fact_24
 @change_738 agent.change iteration=21 kind="invalidated" fact=$known_fact_23
-@evidence_739 agent.evidence fact=$known_fact_24 revision=23 iteration=21 source="service.stop" observedAt=1796801617432
+@evidence_739 agent.evidence fact=$known_fact_24 revision=23 iteration=21 source="service.stop" observedAt=1796834397877
 @change_740 agent.change iteration=22 kind="confirmed" fact=$known_fact_25
 @change_741 agent.change iteration=22 kind="invalidated" fact=$known_fact_24
-@evidence_742 agent.evidence fact=$known_fact_25 revision=24 iteration=22 source="service.start" observedAt=1796801617433
+@evidence_742 agent.evidence fact=$known_fact_25 revision=24 iteration=22 source="service.start" observedAt=1796834397878
 @change_743 agent.change iteration=23 kind="confirmed" fact=$known_fact_26
 @change_744 agent.change iteration=23 kind="invalidated" fact=$known_fact_25
-@evidence_745 agent.evidence fact=$known_fact_26 revision=25 iteration=23 source="service.stop" observedAt=1796801617434
+@evidence_745 agent.evidence fact=$known_fact_26 revision=25 iteration=23 source="service.stop" observedAt=1796834397880
 @change_746 agent.change iteration=24 kind="confirmed" fact=$known_fact_27
 @change_747 agent.change iteration=24 kind="invalidated" fact=$known_fact_26
-@evidence_748 agent.evidence fact=$known_fact_27 revision=26 iteration=24 source="service.start" observedAt=1796801617435
+@evidence_748 agent.evidence fact=$known_fact_27 revision=26 iteration=24 source="service.start" observedAt=1796834397881
 @change_749 agent.change iteration=25 kind="confirmed" fact=$known_fact_28
 @change_750 agent.change iteration=25 kind="invalidated" fact=$known_fact_27
-@evidence_751 agent.evidence fact=$known_fact_28 revision=27 iteration=25 source="service.stop" observedAt=1796801617437
+@evidence_751 agent.evidence fact=$known_fact_28 revision=27 iteration=25 source="service.stop" observedAt=1796834397882
 @change_752 agent.change iteration=26 kind="confirmed" fact=$known_fact_29
 @change_753 agent.change iteration=26 kind="invalidated" fact=$known_fact_28
-@evidence_754 agent.evidence fact=$known_fact_29 revision=28 iteration=26 source="service.start" observedAt=1796801617439
+@evidence_754 agent.evidence fact=$known_fact_29 revision=28 iteration=26 source="service.start" observedAt=1796834397883
 @change_755 agent.change iteration=27 kind="confirmed" fact=$known_fact_30
 @change_756 agent.change iteration=27 kind="invalidated" fact=$known_fact_29
-@evidence_757 agent.evidence fact=$known_fact_30 revision=29 iteration=27 source="service.stop" observedAt=1796801617441
+@evidence_757 agent.evidence fact=$known_fact_30 revision=29 iteration=27 source="service.stop" observedAt=1796834397886
 @change_758 agent.change iteration=28 kind="confirmed" fact=$known_fact_31
 @change_759 agent.change iteration=28 kind="invalidated" fact=$known_fact_30
-@evidence_760 agent.evidence fact=$known_fact_31 revision=30 iteration=28 source="service.start" observedAt=1796801617442
+@evidence_760 agent.evidence fact=$known_fact_31 revision=30 iteration=28 source="service.start" observedAt=1796834397887
 @change_761 agent.change iteration=29 kind="confirmed" fact=$known_fact_32
 @change_762 agent.change iteration=29 kind="invalidated" fact=$known_fact_31
-@evidence_763 agent.evidence fact=$known_fact_32 revision=31 iteration=29 source="service.stop" observedAt=1796801617445
+@evidence_763 agent.evidence fact=$known_fact_32 revision=31 iteration=29 source="service.stop" observedAt=1796834397888
 @change_764 agent.change iteration=30 kind="confirmed" fact=$known_fact_33
 @change_765 agent.change iteration=30 kind="invalidated" fact=$known_fact_32
-@evidence_766 agent.evidence fact=$known_fact_33 revision=32 iteration=30 source="service.start" observedAt=1796801617446
+@evidence_766 agent.evidence fact=$known_fact_33 revision=32 iteration=30 source="service.start" observedAt=1796834397894
 @change_767 agent.change iteration=31 kind="confirmed" fact=$known_fact_34
 @change_768 agent.change iteration=31 kind="invalidated" fact=$known_fact_33
-@evidence_769 agent.evidence fact=$known_fact_34 revision=33 iteration=31 source="service.stop" observedAt=1796801617447
+@evidence_769 agent.evidence fact=$known_fact_34 revision=33 iteration=31 source="service.stop" observedAt=1796834397896
 @change_770 agent.change iteration=32 kind="confirmed" fact=$known_fact_35
 @change_771 agent.change iteration=32 kind="invalidated" fact=$known_fact_34
-@evidence_772 agent.evidence fact=$known_fact_35 revision=34 iteration=32 source="service.start" observedAt=1796801617448
+@evidence_772 agent.evidence fact=$known_fact_35 revision=34 iteration=32 source="service.start" observedAt=1796834397897
 @change_773 agent.change iteration=33 kind="confirmed" fact=$known_fact_36
 @change_774 agent.change iteration=33 kind="invalidated" fact=$known_fact_35
-@evidence_775 agent.evidence fact=$known_fact_36 revision=35 iteration=33 source="service.stop" observedAt=1796801617450
+@evidence_775 agent.evidence fact=$known_fact_36 revision=35 iteration=33 source="service.stop" observedAt=1796834397898
 @change_776 agent.change iteration=34 kind="confirmed" fact=$known_fact_37
 @change_777 agent.change iteration=34 kind="invalidated" fact=$known_fact_36
-@evidence_778 agent.evidence fact=$known_fact_37 revision=36 iteration=34 source="service.start" observedAt=1796801617451
+@evidence_778 agent.evidence fact=$known_fact_37 revision=36 iteration=34 source="service.start" observedAt=1796834397900
 @change_779 agent.change iteration=35 kind="confirmed" fact=$known_fact_38
 @change_780 agent.change iteration=35 kind="invalidated" fact=$known_fact_37
-@evidence_781 agent.evidence fact=$known_fact_38 revision=37 iteration=35 source="service.stop" observedAt=1796801617452
+@evidence_781 agent.evidence fact=$known_fact_38 revision=37 iteration=35 source="service.stop" observedAt=1796834397901
 @change_782 agent.change iteration=36 kind="confirmed" fact=$known_fact_39
 @change_783 agent.change iteration=36 kind="invalidated" fact=$known_fact_38
-@evidence_784 agent.evidence fact=$known_fact_39 revision=38 iteration=36 source="service.start" observedAt=1796801617452
+@evidence_784 agent.evidence fact=$known_fact_39 revision=38 iteration=36 source="service.start" observedAt=1796834397902
 @change_785 agent.change iteration=37 kind="confirmed" fact=$known_fact_40
 @change_786 agent.change iteration=37 kind="invalidated" fact=$known_fact_39
-@evidence_787 agent.evidence fact=$known_fact_40 revision=39 iteration=37 source="service.stop" observedAt=1796801617454
+@evidence_787 agent.evidence fact=$known_fact_40 revision=39 iteration=37 source="service.stop" observedAt=1796834397903
 @change_788 agent.change iteration=38 kind="confirmed" fact=$known_fact_41
 @change_789 agent.change iteration=38 kind="invalidated" fact=$known_fact_40
-@evidence_790 agent.evidence fact=$known_fact_41 revision=40 iteration=38 source="service.start" observedAt=1796801617454
+@evidence_790 agent.evidence fact=$known_fact_41 revision=40 iteration=38 source="service.start" observedAt=1796834397904
 @change_791 agent.change iteration=39 kind="confirmed" fact=$known_fact_42
 @change_792 agent.change iteration=39 kind="invalidated" fact=$known_fact_41
-@evidence_793 agent.evidence fact=$known_fact_42 revision=41 iteration=39 source="service.stop" observedAt=1796801617456
+@evidence_793 agent.evidence fact=$known_fact_42 revision=41 iteration=39 source="service.stop" observedAt=1796834397906
 @completion agent.completion execution="global_reactive" status="budget" detail="Invocation budget exhausted"

@@ -2,7 +2,13 @@
 
 Această extensie separă **depozitul de cunoaștere** de **memoria activă a execuției**. Depozitul poate conține multe fapte; motorul aduce numai paginile cerute de condițiile relevante. Cunoașterea astfel adusă trece prin aceleași scheme și mecanisme de actualizare ca observațiile toolurilor.
 
-Sunt implementate indexuri în memorie, un depozit SQLite persistent și un protocol HTTP cu mesaje SOP. Clientul protocolului este un modul ES care funcționează în Node și în browser. Backendul SQLite folosește modulul `node:sqlite`; verificarea acestei livrări a folosit Node 24.22.3. Browserul accesează serviciul, fără a încărca întreaga bază și fără a importa modulul Node.
+Sunt implementate indexuri în memorie, un depozit SQLite persistent și un protocol HTTP cu mesaje SOP. Clientul protocolului este un modul ES care funcționează în Node și în browser. Backendul SQLite folosește modulul `node:sqlite`; verificarea v4 a folosit Node 22.16.0. Browserul accesează serviciul, fără a încărca întreaga bază și fără a importa modulul Node.
+
+## Contractul de stocare actual
+
+Faptele interne pot fi și `kb.fact` cu roluri nominale, iar patternurile `kb.pattern`. Consultați [ghidul](../guides/native-domain.md). SQLite serializează compact faptele noi și citește și înregistrările vechi. Potrivirea folosește identitatea compusă, când este disponibilă, sau un index rol–valoare selectiv, cu filtrele rămase verificate prin `EXISTS`. Nu se materializează o listă întreagă de ID-uri pentru fiecare rol foarte comun.
+
+Înregistrările active sunt imuabile și returnate prin referințe read-only; pentru o copie editabilă, apelantul o clonează explicit. `active()` rămâne o operație liniară în dimensiunea memoriei active. Nu mai este apelată pentru o amprentă globală la fiecare iterație. Prospețimea este gestionată cu revizii, o coadă de termene și delte de eligibilitate; expirările ating faptele afectate și suporturile dependente. Resetarea ceasului spre trecut necesită reconstruirea vederii.
 
 ## 1. Ce rămâne cunoaștere semantic-goal
 
@@ -150,3 +156,14 @@ Această rulare a importat 50.000 de fapte. Selecția după identitate și selec
 Raportul păstrează și timpii observați pentru construirea memoriei, interogări, inferență, importul SQLite și redeschiderea bazei. Sunt măsurători locale ale unei singure rulări, cu un catalog mic și distribuția declarată în script. Nu sunt o estimare a latenței unui API și nici o validare a tuturor tipurilor de reguli pe milioane de fapte.
 
 Scriptul acceptă și alte dimensiuni. Baza temporară este închisă și eliminată după verificare; raportul SOP rămâne în pachet. [Testele depozitului](../../tests/storage.test.mjs) verifică separat indexurile, restaurarea, consistența paginilor, respingerea cursurilor expirate și transportul efectiv.
+
+
+## 11. Ingestie verificată și ferestre de candidați în v5
+
+`previewImport(entries, {policy, expectedSnapshot})` și `importEntries(entries, {policy, expectedSnapshot})` folosesc aceeași decizie de actualizare. Un entry conține `fact`, `source`, `observedAt` (posibil `null`). Preview nu modifică fapte sau generație; apply rulează verificarea snapshotului și întregul lot într-o tranzacție. Un lot identic este no-op. Pentru politicile precise, consumatorii și dovada de utilitate vezi [procedura pachetelor](../knowledge/README.md).
+
+API-urile vechi `importFacts` și `importSop` rămân operații autoritare de înlocuire; nu trebuie folosite pentru a ocoli o respingere a importului verificat. `importSop` nominal păstrează acum metadatele individuale `kb.evidence`. `info()` întoarce și identitatea snapshotului.
+
+`query` acceptă `maxExamined`, implicit 10.000 (1..1.000.000). SQL construiește o fereastră limitată de candidați înaintea filtrelor reziduale; egalitățile între variabile directe sunt verificate în SQL în interiorul ferestrei, apoi matcherul confirmă rezultatul. La epuizarea ferestrei, `budgetExhausted=true`, `complete=false` și cursorul avansează. O pagină parțială poate fi goală. O graniță exactă poate necesita o ultimă pagină goală pentru confirmarea finalului. Limita nu este un deadline al operației SQLite; baza sincronă poate ocupa firul gazdei în timpul query-ului.
+
+Paginarea continuă să certifice numai un selector și un snapshot. [Testele v5](../../tests/v5-store.test.mjs) includ grafuri cu bucle rare și pagini goale intermediare, tocmai pentru a nu confunda limita rezultatelor cu limita muncii.

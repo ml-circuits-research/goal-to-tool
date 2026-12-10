@@ -1,0 +1,86 @@
+# conversation-session profile v8
+@dialogue_schema_dialogue_session schema name="dialogue.session" closed=true
+@dialogue_schema_dialogue_session_format slot schema=$dialogue_schema_dialogue_session name="format" kind="number" required=true order=1
+@dialogue_schema_dialogue_session_name slot schema=$dialogue_schema_dialogue_session name="name" kind="string" required=true order=2
+@dialogue_schema_dialogue_session_revision slot schema=$dialogue_schema_dialogue_session name="revision" kind="number" required=true order=3
+@dialogue_schema_dialogue_session_sequence slot schema=$dialogue_schema_dialogue_session name="sequence" kind="number" required=true order=4
+@dialogue_schema_dialogue_session_catalog slot schema=$dialogue_schema_dialogue_session name="catalog" kind="string" required=true order=5
+@dialogue_schema_dialogue_session_interpretation slot schema=$dialogue_schema_dialogue_session name="interpretation" kind="string" required=true order=6
+@dialogue_schema_dialogue_context schema name="dialogue.context" closed=true
+@dialogue_schema_dialogue_context_facts slot schema=$dialogue_schema_dialogue_context name="facts" kind="string" required=true order=1
+@dialogue_schema_dialogue_context_preferences slot schema=$dialogue_schema_dialogue_context name="preferences" kind="string" required=true order=2
+@dialogue_schema_dialogue_turn schema name="dialogue.turn" closed=true
+@dialogue_schema_dialogue_turn_order slot schema=$dialogue_schema_dialogue_turn name="order" kind="number" required=true order=1
+@dialogue_schema_dialogue_turn_original slot schema=$dialogue_schema_dialogue_turn name="original" kind="string" required=true order=2
+@dialogue_schema_dialogue_turn_effective slot schema=$dialogue_schema_dialogue_turn name="effective" kind="string" required=true order=3
+@dialogue_schema_dialogue_turn_status slot schema=$dialogue_schema_dialogue_turn name="status" kind="string" required=true order=4
+@dialogue_schema_dialogue_turn_detail slot schema=$dialogue_schema_dialogue_turn name="detail" kind="string" required=true order=5
+@dialogue_schema_dialogue_turn_execution slot schema=$dialogue_schema_dialogue_turn name="execution" kind="string" required=true order=6
+@dialogue_schema_dialogue_turn_report slot schema=$dialogue_schema_dialogue_turn name="report" kind="string" required=true order=7
+@dialogue_schema_dialogue_turn_progress slot schema=$dialogue_schema_dialogue_turn name="progress" kind="string" required=true order=8
+@dialogue_schema_dialogue_turn_steps slot schema=$dialogue_schema_dialogue_turn name="steps" kind="number" required=true order=9
+@dialogue_schema_dialogue_turn_spentCost slot schema=$dialogue_schema_dialogue_turn name="spentCost" kind="number" required=true order=10
+@dialogue_schema_dialogue_execution schema name="dialogue.execution" closed=true
+@dialogue_schema_dialogue_execution_turn slot schema=$dialogue_schema_dialogue_execution name="turn" kind="ref" required=true order=1
+@dialogue_schema_dialogue_execution_execution slot schema=$dialogue_schema_dialogue_execution name="execution" kind="string" required=true order=2
+@dialogue_schema_dialogue_execution_steps slot schema=$dialogue_schema_dialogue_execution name="steps" kind="number" required=true order=3
+@dialogue_schema_dialogue_execution_spentCost slot schema=$dialogue_schema_dialogue_execution name="spentCost" kind="number" required=true order=4
+@dialogue_schema_dialogue_observation schema name="dialogue.observation" closed=true
+@dialogue_schema_dialogue_observation_turn slot schema=$dialogue_schema_dialogue_observation name="turn" kind="ref" required=true order=1
+@dialogue_schema_dialogue_observation_order slot schema=$dialogue_schema_dialogue_observation name="order" kind="number" required=true order=2
+@dialogue_schema_dialogue_observation_operation slot schema=$dialogue_schema_dialogue_observation name="operation" kind="string" required=true order=3
+@dialogue_schema_dialogue_observation_tool slot schema=$dialogue_schema_dialogue_observation name="tool" kind="string" required=true order=4
+@dialogue_schema_dialogue_observation_accepted slot schema=$dialogue_schema_dialogue_observation name="accepted" kind="boolean" required=true order=5
+@dialogue_schema_dialogue_observation_circuit slot schema=$dialogue_schema_dialogue_observation name="circuit" kind="string" required=true order=6
+@dialogue_schema_dialogue_exchange schema name="dialogue.exchange" closed=true
+@dialogue_schema_dialogue_exchange_turn slot schema=$dialogue_schema_dialogue_exchange name="turn" kind="ref" required=true order=1
+@dialogue_schema_dialogue_exchange_order slot schema=$dialogue_schema_dialogue_exchange name="order" kind="number" required=true order=2
+@dialogue_schema_dialogue_exchange_kind slot schema=$dialogue_schema_dialogue_exchange name="kind" kind="string" required=true order=3
+@dialogue_schema_dialogue_exchange_question slot schema=$dialogue_schema_dialogue_exchange name="question" kind="string" required=true order=4
+@dialogue_schema_dialogue_exchange_revision slot schema=$dialogue_schema_dialogue_exchange name="revision" kind="number" required=true order=5
+@dialogue_schema_dialogue_exchange_text slot schema=$dialogue_schema_dialogue_exchange name="text" kind="string" required=true order=6
+@dialogue_schema_dialogue_exchange_circuit slot schema=$dialogue_schema_dialogue_exchange name="circuit" kind="string" required=true order=7
+@dialogue_schema_dialogue_remember schema name="dialogue.remember" closed=true
+@dialogue_schema_dialogue_remember_order slot schema=$dialogue_schema_dialogue_remember name="order" kind="number" required=true order=1
+@dialogue_schema_dialogue_remember_revision slot schema=$dialogue_schema_dialogue_remember name="revision" kind="number" required=true order=2
+@dialogue_schema_dialogue_remember_semantic slot schema=$dialogue_schema_dialogue_remember name="semantic" kind="string" required=true order=3
+@dialogue_schema_dialogue_remember_domain slot schema=$dialogue_schema_dialogue_remember name="domain" kind="string" required=true order=4
+@dialogue_schema_dialogue_pending schema name="dialogue.pending" closed=true
+@dialogue_schema_dialogue_pending_question slot schema=$dialogue_schema_dialogue_pending name="question" kind="string" required=true order=1
+@dialogue_schema_dialogue_pending_revision slot schema=$dialogue_schema_dialogue_pending name="revision" kind="number" required=true order=2
+@dialogue_schema_dialogue_pending_turn slot schema=$dialogue_schema_dialogue_pending name="turn" kind="number" required=true order=3
+@dialogue_schema_dialogue_pending_attempt slot schema=$dialogue_schema_dialogue_pending name="attempt" kind="number" required=true order=4
+@dialogue_schema_dialogue_pending_original slot schema=$dialogue_schema_dialogue_pending name="original" kind="string" required=true order=5
+@dialogue_schema_dialogue_pending_effective slot schema=$dialogue_schema_dialogue_pending name="effective" kind="string" required=true order=6
+@dialogue_schema_dialogue_pending_context slot schema=$dialogue_schema_dialogue_pending name="context" kind="string" required=true order=7
+@dialogue_schema_dialogue_pending_domain slot schema=$dialogue_schema_dialogue_pending name="domain" kind="string" required=true order=8
+@dialogue_schema_dialogue_pending_kind slot schema=$dialogue_schema_dialogue_pending name="kind" kind="string" required=true order=9
+@dialogue_schema_dialogue_pending_cnl slot schema=$dialogue_schema_dialogue_pending name="cnl" kind="string" required=true order=10
+@dialogue_schema_dialogue_pending_circuit slot schema=$dialogue_schema_dialogue_pending name="circuit" kind="string" required=true order=11
+@dialogue_schema_dialogue_pending_wire slot schema=$dialogue_schema_dialogue_pending name="wire" kind="string" required=false order=12
+@dialogue_schema_dialogue_pending_role slot schema=$dialogue_schema_dialogue_pending name="role" kind="string" required=false order=13
+@dialogue_schema_dialogue_pending_datatype slot schema=$dialogue_schema_dialogue_pending name="datatype" kind="string" required=false order=14
+@dialogue_schema_dialogue_pending_inputPath slot schema=$dialogue_schema_dialogue_pending name="inputPath" kind="string" required=false order=15
+@dialogue_schema_dialogue_choice schema name="dialogue.choice" closed=true
+@dialogue_schema_dialogue_choice_order slot schema=$dialogue_schema_dialogue_choice name="order" kind="number" required=true order=1
+@dialogue_schema_dialogue_choice_circuit slot schema=$dialogue_schema_dialogue_choice name="circuit" kind="string" required=true order=2
+@dialogue_schema_dialogue_choice_cnl slot schema=$dialogue_schema_dialogue_choice name="cnl" kind="string" required=true order=3
+@dialogue_schema_dialogue_choice_equivalent slot schema=$dialogue_schema_dialogue_choice name="equivalent" kind="boolean" required=true order=4
+@dialogue_schema_dialogue_choice_probe slot schema=$dialogue_schema_dialogue_choice name="probe" kind="string" required=true order=5
+@dialogue_schema_dialogue_suspended schema name="dialogue.suspended" closed=true
+@dialogue_schema_dialogue_suspended_turn slot schema=$dialogue_schema_dialogue_suspended name="turn" kind="number" required=true order=1
+@dialogue_schema_dialogue_suspended_attempt slot schema=$dialogue_schema_dialogue_suspended name="attempt" kind="number" required=true order=2
+@dialogue_schema_dialogue_suspended_original slot schema=$dialogue_schema_dialogue_suspended name="original" kind="string" required=true order=3
+@dialogue_schema_dialogue_suspended_effective slot schema=$dialogue_schema_dialogue_suspended name="effective" kind="string" required=true order=4
+@dialogue_schema_dialogue_suspended_context slot schema=$dialogue_schema_dialogue_suspended name="context" kind="string" required=true order=5
+@dialogue_schema_dialogue_suspended_domain slot schema=$dialogue_schema_dialogue_suspended name="domain" kind="string" required=true order=6
+@dialogue_schema_dialogue_suspended_execution slot schema=$dialogue_schema_dialogue_suspended name="execution" kind="string" required=true order=7
+@dialogue_schema_dialogue_suspended_status slot schema=$dialogue_schema_dialogue_suspended name="status" kind="string" required=true order=8
+@dialogue_schema_dialogue_response schema name="dialogue.response" closed=true
+@dialogue_schema_dialogue_response_status slot schema=$dialogue_schema_dialogue_response name="status" kind="string" required=true order=1
+@dialogue_schema_dialogue_response_revision slot schema=$dialogue_schema_dialogue_response name="revision" kind="number" required=true order=2
+@dialogue_schema_dialogue_response_turn slot schema=$dialogue_schema_dialogue_response name="turn" kind="number" required=true order=3
+@dialogue_schema_dialogue_response_original slot schema=$dialogue_schema_dialogue_response name="original" kind="string" required=true order=4
+@dialogue_schema_dialogue_response_effective slot schema=$dialogue_schema_dialogue_response name="effective" kind="string" required=true order=5
+@dialogue_schema_dialogue_response_cnl slot schema=$dialogue_schema_dialogue_response name="cnl" kind="string" required=true order=6
+@dialogue_schema_dialogue_response_question slot schema=$dialogue_schema_dialogue_response name="question" kind="string" required=false order=7

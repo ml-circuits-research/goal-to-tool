@@ -1,4 +1,4 @@
-# agent-runtime profile 3.0.0
+# agent-runtime profile v8
 @runtime_schema_agent_plan schema name="agent.plan" closed=true
 @runtime_schema_agent_plan_execution slot schema=$runtime_schema_agent_plan name="execution" kind="string" required=true order=1
 @runtime_schema_agent_plan_revision slot schema=$runtime_schema_agent_plan name="revision" kind="number" required=true order=2

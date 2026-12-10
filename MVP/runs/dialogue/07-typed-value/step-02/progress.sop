@@ -1,0 +1,18 @@
+@pattern_1 agent.pattern concept="double-result" input=12 total=24 polarity="positive"
+@known_fact_1 agent.fact name="fact_1" active=true mode="receipt" revision=1 pattern=$pattern_1 observedAt=1796860800000 source="number.double"
+@pattern_3 agent.pattern concept="double-result" input=12 polarity="positive"
+@assessment_2 agent.assessment iteration=0 beliefRevision=0 root="g" concept="double" status="pending" reason="achieve_task" goal=$pattern_3
+@obligation_4 agent.obligation assessment=$assessment_2 source="g" kind="task" concept="double" state="missing"
+@pattern_6 agent.pattern concept="double-result" input=12 polarity="positive"
+@obligation_5 agent.obligation assessment=$assessment_2 source="g.want_1" kind="want" concept="double-result" state="missing" parent=$obligation_4 relation="want" pattern=$pattern_6
+@pattern_8 agent.pattern concept="double-result" input=12 polarity="positive"
+@proof_7 agent.proof assessment=$assessment_2 kind="tool" pattern=$pattern_8 provider="double" call="p0_call_1" selected=true cost=1
+@assessment_9 agent.assessment iteration=1 beliefRevision=1 root="g" concept="double" status="solved"
+@obligation_10 agent.obligation assessment=$assessment_9 source="g" kind="task" concept="double" state="supported"
+@support_12 agent.support node=$obligation_10 fact=$known_fact_1
+@pattern_13 agent.pattern concept="double-result" input=12 polarity="positive"
+@obligation_11 agent.obligation assessment=$assessment_9 source="g.want_1" kind="want" concept="double-result" state="supported" parent=$obligation_10 relation="want" pattern=$pattern_13
+@support_14 agent.support node=$obligation_11 fact=$known_fact_1
+@change_15 agent.change iteration=0 kind="confirmed" fact=$known_fact_1
+@evidence_16 agent.evidence fact=$known_fact_1 revision=1 iteration=0 source="number.double" observedAt=1796860800000
+@completion agent.completion execution="demo_typed_value_turn_1_attempt_2" status="solved" detail=""

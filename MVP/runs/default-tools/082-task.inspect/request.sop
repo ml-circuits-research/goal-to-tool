@@ -1,0 +1,3 @@
+@task semantic-goal.task concept="task.inspect" agent=assistant theme=$problem_1
+@problem_1 semantic-goal.info concept="value-record" quantity=1 theme=$problem_2
+@problem_2 semantic-goal.info concept="value-field" property="taskId" theme="t1"

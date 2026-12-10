@@ -1,0 +1,9 @@
+@task semantic-goal.task concept="math.statistics.describe" agent=assistant theme=$problem_1
+@problem_1 semantic-goal.info concept="value-record" quantity=1 theme=$problem_2
+@problem_2 semantic-goal.info concept="value-field" property="values" theme=$problem_3
+@problem_3 semantic-goal.info concept="value-list" quantity=5 theme=$problem_4 theme=$problem_5 theme=$problem_6 theme=$problem_7 theme=$problem_8
+@problem_4 semantic-goal.info concept="value-item" quantity=1 theme=1
+@problem_5 semantic-goal.info concept="value-item" quantity=2 theme=2
+@problem_6 semantic-goal.info concept="value-item" quantity=3 theme=3
+@problem_7 semantic-goal.info concept="value-item" quantity=4 theme=4
+@problem_8 semantic-goal.info concept="value-item" quantity=5 theme=5

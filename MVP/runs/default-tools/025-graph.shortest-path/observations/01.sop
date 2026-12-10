@@ -1,0 +1,85 @@
+@observation kb.observation operation="default_025_graph_shortest_path_operation_1" tool="graph.normalize" outcome="ok"
+@fact_1 kb.fact concept="cognition-result" polarity="positive" tool="graph.normalize" input=$native_value_1 status="ok" complete=true usable=true epistemic="entailed" value=$native_value_48 evidence=$native_value_83 summary="The graph contains 4 nodes and 4 edges."
+@native_value_1 semantic-goal.info concept="value-record" quantity=5 theme=$native_value_2 theme=$native_value_34 theme=$native_value_35 theme=$native_value_36 theme=$native_value_42
+@native_value_2 semantic-goal.info concept="value-field" property="graph" theme=$native_value_3
+@native_value_3 semantic-goal.info concept="value-record" quantity=3 theme=$native_value_4 theme=$native_value_10 theme=$native_value_32
+@native_value_4 semantic-goal.info concept="value-field" property="nodes" theme=$native_value_5
+@native_value_5 semantic-goal.info concept="value-list" quantity=4 theme=$native_value_6 theme=$native_value_7 theme=$native_value_8 theme=$native_value_9
+@native_value_6 semantic-goal.info concept="value-item" quantity=1 theme="a"
+@native_value_7 semantic-goal.info concept="value-item" quantity=2 theme="b"
+@native_value_8 semantic-goal.info concept="value-item" quantity=3 theme="c"
+@native_value_9 semantic-goal.info concept="value-item" quantity=4 theme="d"
+@native_value_10 semantic-goal.info concept="value-field" property="edges" theme=$native_value_11
+@native_value_11 semantic-goal.info concept="value-list" quantity=4 theme=$native_value_12 theme=$native_value_17 theme=$native_value_22 theme=$native_value_27
+@native_value_12 semantic-goal.info concept="value-item" quantity=1 theme=$native_value_13
+@native_value_13 semantic-goal.info concept="value-record" quantity=3 theme=$native_value_14 theme=$native_value_15 theme=$native_value_16
+@native_value_14 semantic-goal.info concept="value-field" property="from" theme="a"
+@native_value_15 semantic-goal.info concept="value-field" property="to" theme="b"
+@native_value_16 semantic-goal.info concept="value-field" property="weight" theme=2
+@native_value_17 semantic-goal.info concept="value-item" quantity=2 theme=$native_value_18
+@native_value_18 semantic-goal.info concept="value-record" quantity=3 theme=$native_value_19 theme=$native_value_20 theme=$native_value_21
+@native_value_19 semantic-goal.info concept="value-field" property="from" theme="b"
+@native_value_20 semantic-goal.info concept="value-field" property="to" theme="c"
+@native_value_21 semantic-goal.info concept="value-field" property="weight" theme=1
+@native_value_22 semantic-goal.info concept="value-item" quantity=3 theme=$native_value_23
+@native_value_23 semantic-goal.info concept="value-record" quantity=3 theme=$native_value_24 theme=$native_value_25 theme=$native_value_26
+@native_value_24 semantic-goal.info concept="value-field" property="from" theme="a"
+@native_value_25 semantic-goal.info concept="value-field" property="to" theme="c"
+@native_value_26 semantic-goal.info concept="value-field" property="weight" theme=5
+@native_value_27 semantic-goal.info concept="value-item" quantity=4 theme=$native_value_28
+@native_value_28 semantic-goal.info concept="value-record" quantity=3 theme=$native_value_29 theme=$native_value_30 theme=$native_value_31
+@native_value_29 semantic-goal.info concept="value-field" property="from" theme="c"
+@native_value_30 semantic-goal.info concept="value-field" property="to" theme="d"
+@native_value_31 semantic-goal.info concept="value-field" property="weight" theme=2
+@native_value_32 semantic-goal.info concept="value-field" property="directed" theme=$native_value_33
+@native_value_33 semantic-goal.info concept="boolean" property="true"
+@native_value_34 semantic-goal.info concept="value-field" property="source" theme="a"
+@native_value_35 semantic-goal.info concept="value-field" property="target" theme="d"
+@native_value_36 semantic-goal.info concept="value-field" property="path" theme=$native_value_37
+@native_value_37 semantic-goal.info concept="value-list" quantity=4 theme=$native_value_38 theme=$native_value_39 theme=$native_value_40 theme=$native_value_41
+@native_value_38 semantic-goal.info concept="value-item" quantity=1 theme="a"
+@native_value_39 semantic-goal.info concept="value-item" quantity=2 theme="b"
+@native_value_40 semantic-goal.info concept="value-item" quantity=3 theme="c"
+@native_value_41 semantic-goal.info concept="value-item" quantity=4 theme="d"
+@native_value_42 semantic-goal.info concept="value-field" property="durations" theme=$native_value_43
+@native_value_43 semantic-goal.info concept="value-record" quantity=4 theme=$native_value_44 theme=$native_value_45 theme=$native_value_46 theme=$native_value_47
+@native_value_44 semantic-goal.info concept="value-field" property="a" theme=2
+@native_value_45 semantic-goal.info concept="value-field" property="b" theme=3
+@native_value_46 semantic-goal.info concept="value-field" property="c" theme=1
+@native_value_47 semantic-goal.info concept="value-field" property="d" theme=4
+@native_value_48 semantic-goal.info concept="value-record" quantity=3 theme=$native_value_49 theme=$native_value_55 theme=$native_value_81
+@native_value_49 semantic-goal.info concept="value-field" property="nodes" theme=$native_value_50
+@native_value_50 semantic-goal.info concept="value-list" quantity=4 theme=$native_value_51 theme=$native_value_52 theme=$native_value_53 theme=$native_value_54
+@native_value_51 semantic-goal.info concept="value-item" quantity=1 theme="a"
+@native_value_52 semantic-goal.info concept="value-item" quantity=2 theme="b"
+@native_value_53 semantic-goal.info concept="value-item" quantity=3 theme="c"
+@native_value_54 semantic-goal.info concept="value-item" quantity=4 theme="d"
+@native_value_55 semantic-goal.info concept="value-field" property="edges" theme=$native_value_56
+@native_value_56 semantic-goal.info concept="value-list" quantity=4 theme=$native_value_57 theme=$native_value_63 theme=$native_value_69 theme=$native_value_75
+@native_value_57 semantic-goal.info concept="value-item" quantity=1 theme=$native_value_58
+@native_value_58 semantic-goal.info concept="value-record" quantity=4 theme=$native_value_59 theme=$native_value_60 theme=$native_value_61 theme=$native_value_62
+@native_value_59 semantic-goal.info concept="value-field" property="id" theme="e0"
+@native_value_60 semantic-goal.info concept="value-field" property="from" theme="a"
+@native_value_61 semantic-goal.info concept="value-field" property="to" theme="b"
+@native_value_62 semantic-goal.info concept="value-field" property="weight" theme=2
+@native_value_63 semantic-goal.info concept="value-item" quantity=2 theme=$native_value_64
+@native_value_64 semantic-goal.info concept="value-record" quantity=4 theme=$native_value_65 theme=$native_value_66 theme=$native_value_67 theme=$native_value_68
+@native_value_65 semantic-goal.info concept="value-field" property="id" theme="e1"
+@native_value_66 semantic-goal.info concept="value-field" property="from" theme="b"
+@native_value_67 semantic-goal.info concept="value-field" property="to" theme="c"
+@native_value_68 semantic-goal.info concept="value-field" property="weight" theme=1
+@native_value_69 semantic-goal.info concept="value-item" quantity=3 theme=$native_value_70
+@native_value_70 semantic-goal.info concept="value-record" quantity=4 theme=$native_value_71 theme=$native_value_72 theme=$native_value_73 theme=$native_value_74
+@native_value_71 semantic-goal.info concept="value-field" property="id" theme="e2"
+@native_value_72 semantic-goal.info concept="value-field" property="from" theme="a"
+@native_value_73 semantic-goal.info concept="value-field" property="to" theme="c"
+@native_value_74 semantic-goal.info concept="value-field" property="weight" theme=5
+@native_value_75 semantic-goal.info concept="value-item" quantity=4 theme=$native_value_76
+@native_value_76 semantic-goal.info concept="value-record" quantity=4 theme=$native_value_77 theme=$native_value_78 theme=$native_value_79 theme=$native_value_80
+@native_value_77 semantic-goal.info concept="value-field" property="id" theme="e3"
+@native_value_78 semantic-goal.info concept="value-field" property="from" theme="c"
+@native_value_79 semantic-goal.info concept="value-field" property="to" theme="d"
+@native_value_80 semantic-goal.info concept="value-field" property="weight" theme=2
+@native_value_81 semantic-goal.info concept="value-field" property="directed" theme=$native_value_82
+@native_value_82 semantic-goal.info concept="boolean" property="true"
+@native_value_83 semantic-goal.info concept="value-list" quantity=0

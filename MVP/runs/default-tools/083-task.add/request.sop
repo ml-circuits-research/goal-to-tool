@@ -1,0 +1,10 @@
+@task semantic-goal.task concept="task.add" agent=assistant theme=$problem_1
+@problem_1 semantic-goal.info concept="value-record" quantity=5 theme=$problem_2 theme=$problem_3 theme=$problem_4 theme=$problem_6 theme=$problem_9
+@problem_2 semantic-goal.info concept="value-field" property="expectedRevision" theme=0
+@problem_3 semantic-goal.info concept="value-field" property="taskId" theme="t2"
+@problem_4 semantic-goal.info concept="value-field" property="circuit" theme=$problem_5
+@problem_5 semantic-goal.attachment concept="text" text="@g semantic-goal.task concept=\"inspect\" agent=assistant theme=\"case-b\"\n"
+@problem_6 semantic-goal.info concept="value-field" property="expected" theme=$problem_7
+@problem_7 semantic-goal.info concept="value-list" quantity=1 theme=$problem_8
+@problem_8 semantic-goal.info concept="value-item" quantity=1 theme="case-reviewed"
+@problem_9 semantic-goal.info concept="value-field" property="parent" theme="t1"

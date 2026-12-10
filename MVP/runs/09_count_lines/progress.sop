@@ -3,13 +3,13 @@
 @pattern_2 agent.pattern concept="directory" location="/docs" polarity="positive"
 @known_fact_2 agent.fact name="fact_2" active=true mode="state" revision=1 pattern=$pattern_2 source="context"
 @pattern_3 agent.pattern concept="exists" theme="/docs/lines.txt" polarity="positive"
-@known_fact_3 agent.fact name="fact_3" active=true mode="state" revision=2 pattern=$pattern_3 observedAt=1796801617674 source="fs.stat"
+@known_fact_3 agent.fact name="fact_3" active=true mode="state" revision=2 pattern=$pattern_3 observedAt=1796860932994 source="fs.stat"
 @pattern_4 agent.pattern concept="file" name="lines.txt" location="/docs/lines.txt" polarity="positive"
-@known_fact_4 agent.fact name="fact_4" active=true mode="state" revision=2 pattern=$pattern_4 observedAt=1796801617674 source="fs.stat"
+@known_fact_4 agent.fact name="fact_4" active=true mode="state" revision=2 pattern=$pattern_4 observedAt=1796860932994 source="fs.stat"
 @pattern_5 agent.pattern concept="content" property="one\ntwo\nthree\n" quantity=1 theme="/docs/lines.txt" polarity="positive"
-@known_fact_5 agent.fact name="fact_5" active=true mode="state" revision=3 pattern=$pattern_5 observedAt=1796801617675 source="fs.read"
+@known_fact_5 agent.fact name="fact_5" active=true mode="state" revision=3 pattern=$pattern_5 observedAt=1796860932995 source="fs.read"
 @pattern_6 agent.pattern concept="linecount" quantity=3 theme="/docs/lines.txt" polarity="positive"
-@known_fact_6 agent.fact name="fact_6" active=true mode="derived" revision=4 pattern=$pattern_6 observedAt=1796801617676 source="cmd.count"
+@known_fact_6 agent.fact name="fact_6" active=true mode="derived" revision=4 pattern=$pattern_6 observedAt=1796860932996 source="cmd.count"
 @support_7 agent.support node=$known_fact_6 fact=$known_fact_5
 @pattern_9 agent.pattern concept="linecount" theme="/docs/lines.txt" polarity="positive"
 @assessment_8 agent.assessment iteration=0 beliefRevision=1 root="task" concept="count" status="pending" reason="achieve_task" goal=$pattern_9
@@ -56,10 +56,10 @@
 @evidence_50 agent.evidence fact=$known_fact_2 revision=1 iteration=0 source="context"
 @change_51 agent.change iteration=0 kind="confirmed" fact=$known_fact_3
 @change_52 agent.change iteration=0 kind="confirmed" fact=$known_fact_4
-@evidence_53 agent.evidence fact=$known_fact_3 revision=2 iteration=0 source="fs.stat" observedAt=1796801617674
-@evidence_54 agent.evidence fact=$known_fact_4 revision=2 iteration=0 source="fs.stat" observedAt=1796801617674
+@evidence_53 agent.evidence fact=$known_fact_3 revision=2 iteration=0 source="fs.stat" observedAt=1796860932994
+@evidence_54 agent.evidence fact=$known_fact_4 revision=2 iteration=0 source="fs.stat" observedAt=1796860932994
 @change_55 agent.change iteration=1 kind="confirmed" fact=$known_fact_5
-@evidence_56 agent.evidence fact=$known_fact_5 revision=3 iteration=1 source="fs.read" observedAt=1796801617675
+@evidence_56 agent.evidence fact=$known_fact_5 revision=3 iteration=1 source="fs.read" observedAt=1796860932995
 @change_57 agent.change iteration=2 kind="confirmed" fact=$known_fact_6
-@evidence_58 agent.evidence fact=$known_fact_6 revision=4 iteration=2 source="cmd.count" observedAt=1796801617676
+@evidence_58 agent.evidence fact=$known_fact_6 revision=4 iteration=2 source="cmd.count" observedAt=1796860932996
 @completion agent.completion execution="demo_09_count_lines" status="solved" detail=""

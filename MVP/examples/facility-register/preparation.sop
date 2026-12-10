@@ -1,0 +1,7 @@
+@report knowledge.report command="prepare" status="ok" name="facility-register-maintenance" version="1" facts=5 datasets=3 warnings=6 policy="reject-conflict" detail="Project CSV parser and declared mappings used. HourlyEUR and LimitEUR converted exactly from euros to integer cents. Only asserted facts emitted."
+@notice_1 knowledge.notice report=$report code="source_sha256" message="source/equipment.csv sha256=7539314143cf8dcb52e1e7e734a63bb085031b7af31ef03edd534e400723bd4a"
+@notice_2 knowledge.notice report=$report code="canonical_sha256" message="data/equipment.sop sha256=ad7f27b3da17d6036e16285350922b7482fc59ae7e92b5227e55645047701119"
+@notice_3 knowledge.notice report=$report code="source_sha256" message="source/procedures.csv sha256=ad918e988e70815b23af2cb7742b4ae5ded3a183b6d92769ed0a6feb02c14c02"
+@notice_4 knowledge.notice report=$report code="canonical_sha256" message="data/procedures.sop sha256=76116de340eef2e0c4d8f6bf9eb4a36f21904a3d58260a07daf96f485294f977"
+@notice_5 knowledge.notice report=$report code="source_sha256" message="source/budgets.csv sha256=0bc7b63e5f3b19c1b1d6cc9473358eaea7fde0108c580b6373666f8f2cfc3241"
+@notice_6 knowledge.notice report=$report code="canonical_sha256" message="data/budgets.sop sha256=14770a209577df3677b7bac8c1252f8a64bffc37bd4d324218a5087bcf60a7eb"

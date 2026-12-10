@@ -1,0 +1,5 @@
+@plan_4 agent.plan execution="knowledge_02-derived-eligibility" revision=4 beliefRevision=3 complete=true cost=1 reason="achieve_task"
+@p4_call_1 agent.call plan=$plan_4 tool="eligibility.render" contract="render_eligible" ready=true selected=true operation="knowledge_02-derived-eligibility_operation_1"
+@p4_call_1_arg_equipmentId agent.argument call=$p4_call_1 name="equipmentId" value="pump-17"
+@p4_call_1_arg_modelId agent.argument call=$p4_call_1 name="modelId" value="P-100"
+@p4_call_1_output_text agent.output call=$p4_call_1 name="text" datatype="string"

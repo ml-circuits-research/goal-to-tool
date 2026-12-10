@@ -1,0 +1,15 @@
+@call_1 default-demo.call order=1 tool="memory.assume" operation="default_079_memory_assume_operation_1" arguments=$call_value_1
+@call_value_1 semantic-goal.info concept="value-record" quantity=1 theme=$call_value_2
+@call_value_2 semantic-goal.info concept="value-field" property="input" theme=$call_value_3
+@call_value_3 semantic-goal.info concept="value-record" quantity=3 theme=$call_value_4 theme=$call_value_5 theme=$call_value_14
+@call_value_4 semantic-goal.info concept="value-field" property="expectedRevision" theme=0
+@call_value_5 semantic-goal.info concept="value-field" property="fact" theme=$call_value_6
+@call_value_6 semantic-goal.info concept="value-record" quantity=5 theme=$call_value_7 theme=$call_value_8 theme=$call_value_9 theme=$call_value_10 theme=$call_value_13
+@call_value_7 semantic-goal.info concept="value-field" property="id" theme="hyp2"
+@call_value_8 semantic-goal.info concept="value-field" property="concept" theme="temperature"
+@call_value_9 semantic-goal.info concept="value-field" property="identity" theme="kitchen"
+@call_value_10 semantic-goal.info concept="value-field" property="value" theme=$call_value_11
+@call_value_11 semantic-goal.info concept="value-record" quantity=1 theme=$call_value_12
+@call_value_12 semantic-goal.info concept="value-field" property="celsius" theme=25
+@call_value_13 semantic-goal.info concept="value-field" property="source" theme="hypothesis"
+@call_value_14 semantic-goal.info concept="value-field" property="branch" theme="beta"

@@ -1,0 +1,32 @@
+@plan_1 agent.plan execution="default_088_task_progress" revision=1 beliefRevision=2 complete=true cost=1 reason="achieve_task"
+@p1_call_1 agent.call plan=$plan_1 tool="task.progress" contract="tool_task_progress" ready=true selected=true operation="default_088_task_progress_operation_2"
+@p1_call_1_arg_input agent.argument call=$p1_call_1 name="input" value=$p1_value_1
+@p1_call_1_arg_evidence_inspection agent.argument call=$p1_call_1 name="evidence_inspection" value=$p1_value_3
+@p1_call_1_output_epistemic agent.output call=$p1_call_1 name="epistemic" datatype="EpistemicStatus"
+@p1_call_1_output_value agent.output call=$p1_call_1 name="value" datatype="Record"
+@p1_call_1_output_evidence agent.output call=$p1_call_1 name="evidence" datatype="Records"
+@p1_call_1_output_summary agent.output call=$p1_call_1 name="summary" datatype="string"
+@p1_value_1 semantic-goal.info concept="value-record" quantity=1 theme=$p1_value_2
+@p1_value_2 semantic-goal.info concept="value-field" property="taskId" theme="t1"
+@p1_value_3 semantic-goal.info concept="value-record" quantity=3 theme=$p1_value_4 theme=$p1_value_22 theme=$p1_value_23
+@p1_value_4 semantic-goal.info concept="value-field" property="task" theme=$p1_value_5
+@p1_value_5 semantic-goal.info concept="value-record" quantity=8 theme=$p1_value_6 theme=$p1_value_7 theme=$p1_value_9 theme=$p1_value_10 theme=$p1_value_14 theme=$p1_value_17 theme=$p1_value_18 theme=$p1_value_20
+@p1_value_6 semantic-goal.info concept="value-field" property="id" theme="t1"
+@p1_value_7 semantic-goal.info concept="value-field" property="circuit" theme=$p1_value_8
+@p1_value_8 semantic-goal.attachment concept="text" text="@g semantic-goal.task concept=\"solve\" agent=assistant theme=\"case-a\" given=$limit\n@limit semantic-goal.preference concept=\"execution\" property=\"max-steps\" quantity=10\n"
+@p1_value_9 semantic-goal.info concept="value-field" property="status" theme="active"
+@p1_value_10 semantic-goal.info concept="value-field" property="expected" theme=$p1_value_11
+@p1_value_11 semantic-goal.info concept="value-list" quantity=2 theme=$p1_value_12 theme=$p1_value_13
+@p1_value_12 semantic-goal.info concept="value-item" quantity=1 theme="door-open"
+@p1_value_13 semantic-goal.info concept="value-item" quantity=2 theme="service-ready"
+@p1_value_14 semantic-goal.info concept="value-field" property="supported" theme=$p1_value_15
+@p1_value_15 semantic-goal.info concept="value-list" quantity=1 theme=$p1_value_16
+@p1_value_16 semantic-goal.info concept="value-item" quantity=1 theme="door-open"
+@p1_value_17 semantic-goal.info concept="value-field" property="version" theme=1
+@p1_value_18 semantic-goal.info concept="value-field" property="parent" theme=$p1_value_19
+@p1_value_19 semantic-goal.info concept="text" quantity=0
+@p1_value_20 semantic-goal.info concept="value-field" property="note" theme=$p1_value_21
+@p1_value_21 semantic-goal.info concept="text" quantity=0
+@p1_value_22 semantic-goal.info concept="value-field" property="revision" theme=0
+@p1_value_23 semantic-goal.info concept="value-field" property="changes" theme=$p1_value_24
+@p1_value_24 semantic-goal.info concept="value-list" quantity=0

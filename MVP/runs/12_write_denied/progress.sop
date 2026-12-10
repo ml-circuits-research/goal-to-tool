@@ -3,9 +3,9 @@
 @pattern_2 agent.pattern concept="directory" location="/docs" polarity="positive"
 @known_fact_2 agent.fact name="fact_2" active=true mode="state" revision=1 pattern=$pattern_2 source="context"
 @pattern_3 agent.pattern concept="parent" theme="/docs/blocked.txt" location="/docs" polarity="positive"
-@known_fact_3 agent.fact name="fact_3" active=true mode="derived" revision=2 pattern=$pattern_3 observedAt=1796801617739 source="path.parent"
+@known_fact_3 agent.fact name="fact_3" active=true mode="derived" revision=2 pattern=$pattern_3 observedAt=1796860933078 source="path.parent"
 @pattern_4 agent.pattern concept="problem" property="denied" theme="/docs/blocked.txt" polarity="positive"
-@known_fact_4 agent.fact name="fact_4" active=true mode="receipt" revision=3 pattern=$pattern_4 observedAt=1796801617740 source="fs.write"
+@known_fact_4 agent.fact name="fact_4" active=true mode="receipt" revision=3 pattern=$pattern_4 observedAt=1796860933080 source="fs.write"
 @pattern_6 agent.pattern concept="content" theme="/docs/blocked.txt" property="must not be written" polarity="positive"
 @assessment_5 agent.assessment iteration=0 beliefRevision=1 root="task" concept="write" status="pending" reason="achieve_task" goal=$pattern_6
 @obligation_7 agent.obligation assessment=$assessment_5 source="task" kind="task" concept="write" state="missing"
@@ -36,7 +36,7 @@
 @evidence_32 agent.evidence fact=$known_fact_1 revision=1 iteration=0 source="context"
 @evidence_33 agent.evidence fact=$known_fact_2 revision=1 iteration=0 source="context"
 @change_34 agent.change iteration=0 kind="confirmed" fact=$known_fact_3
-@evidence_35 agent.evidence fact=$known_fact_3 revision=2 iteration=0 source="path.parent" observedAt=1796801617739
+@evidence_35 agent.evidence fact=$known_fact_3 revision=2 iteration=0 source="path.parent" observedAt=1796860933078
 @change_36 agent.change iteration=1 kind="confirmed" fact=$known_fact_4
-@evidence_37 agent.evidence fact=$known_fact_4 revision=3 iteration=1 source="fs.write" observedAt=1796801617740
+@evidence_37 agent.evidence fact=$known_fact_4 revision=3 iteration=1 source="fs.write" observedAt=1796860933080
 @completion agent.completion execution="demo_12_write_denied" status="tool_stopped" detail="fs.write: denied"

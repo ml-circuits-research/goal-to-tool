@@ -1,0 +1,22 @@
+@task semantic-goal.task concept="logic.horn.forward" agent=assistant theme=$problem_1
+@problem_1 semantic-goal.info concept="value-record" quantity=3 theme=$problem_2 theme=$problem_5 theme=$problem_21
+@problem_2 semantic-goal.info concept="value-field" property="facts" theme=$problem_3
+@problem_3 semantic-goal.info concept="value-list" quantity=1 theme=$problem_4
+@problem_4 semantic-goal.info concept="value-item" quantity=1 theme="sensor"
+@problem_5 semantic-goal.info concept="value-field" property="rules" theme=$problem_6
+@problem_6 semantic-goal.info concept="value-list" quantity=2 theme=$problem_7 theme=$problem_14
+@problem_7 semantic-goal.info concept="value-item" quantity=1 theme=$problem_8
+@problem_8 semantic-goal.info concept="value-record" quantity=3 theme=$problem_9 theme=$problem_10 theme=$problem_13
+@problem_9 semantic-goal.info concept="value-field" property="id" theme="r1"
+@problem_10 semantic-goal.info concept="value-field" property="when" theme=$problem_11
+@problem_11 semantic-goal.info concept="value-list" quantity=1 theme=$problem_12
+@problem_12 semantic-goal.info concept="value-item" quantity=1 theme="sensor"
+@problem_13 semantic-goal.info concept="value-field" property="then" theme="warm"
+@problem_14 semantic-goal.info concept="value-item" quantity=2 theme=$problem_15
+@problem_15 semantic-goal.info concept="value-record" quantity=3 theme=$problem_16 theme=$problem_17 theme=$problem_20
+@problem_16 semantic-goal.info concept="value-field" property="id" theme="r2"
+@problem_17 semantic-goal.info concept="value-field" property="when" theme=$problem_18
+@problem_18 semantic-goal.info concept="value-list" quantity=1 theme=$problem_19
+@problem_19 semantic-goal.info concept="value-item" quantity=1 theme="warm"
+@problem_20 semantic-goal.info concept="value-field" property="then" theme="alert"
+@problem_21 semantic-goal.info concept="value-field" property="query" theme="alert"

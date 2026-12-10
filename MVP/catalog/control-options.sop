@@ -15,6 +15,45 @@
 @control_execution_on_uncertain_choice_1 control.choice option=$control_execution_on_uncertain value="reconcile"
 @control_execution_on_uncertain_choice_2 control.choice option=$control_execution_on_uncertain value="stop"
 @control_execution_allow_write control.option concept="execution" property="allow-write" kind="boolean" scope="global" default=true
+@control_execution_report control.option concept="execution" property="report" kind="enum" scope="global" default="full"
+@control_execution_report_choice_1 control.choice option=$control_execution_report value="full"
+@control_execution_report_choice_2 control.choice option=$control_execution_report value="summary"
+@control_execution_call_timeout control.option concept="execution" property="call-timeout" kind="duration" scope="global" default=30000 minimum=1
+@control_execution_call_timeout_unit_millisecond control.unit option=$control_execution_call_timeout name="millisecond" factor=1
+@control_execution_call_timeout_unit_milliseconds control.unit option=$control_execution_call_timeout name="milliseconds" factor=1
+@control_execution_call_timeout_unit_ms control.unit option=$control_execution_call_timeout name="ms" factor=1
+@control_execution_call_timeout_unit_second control.unit option=$control_execution_call_timeout name="second" factor=1000
+@control_execution_call_timeout_unit_seconds control.unit option=$control_execution_call_timeout name="seconds" factor=1000
+@control_execution_call_timeout_unit_s control.unit option=$control_execution_call_timeout name="s" factor=1000
+@control_execution_call_timeout_unit_sec control.unit option=$control_execution_call_timeout name="sec" factor=1000
+@control_execution_call_timeout_unit_minute control.unit option=$control_execution_call_timeout name="minute" factor=60000
+@control_execution_call_timeout_unit_minutes control.unit option=$control_execution_call_timeout name="minutes" factor=60000
+@control_execution_call_timeout_unit_min control.unit option=$control_execution_call_timeout name="min" factor=60000
+@control_execution_call_timeout_unit_hour control.unit option=$control_execution_call_timeout name="hour" factor=3600000
+@control_execution_call_timeout_unit_hours control.unit option=$control_execution_call_timeout name="hours" factor=3600000
+@control_execution_call_timeout_unit_h control.unit option=$control_execution_call_timeout name="h" factor=3600000
+@control_execution_call_timeout_unit_hr control.unit option=$control_execution_call_timeout name="hr" factor=3600000
+@control_execution_call_timeout_unit_day control.unit option=$control_execution_call_timeout name="day" factor=86400000
+@control_execution_call_timeout_unit_days control.unit option=$control_execution_call_timeout name="days" factor=86400000
+@control_execution_call_timeout_unit_d control.unit option=$control_execution_call_timeout name="d" factor=86400000
+@control_execution_time_budget control.option concept="execution" property="time-budget" kind="duration" scope="global" minimum=1
+@control_execution_time_budget_unit_millisecond control.unit option=$control_execution_time_budget name="millisecond" factor=1
+@control_execution_time_budget_unit_milliseconds control.unit option=$control_execution_time_budget name="milliseconds" factor=1
+@control_execution_time_budget_unit_ms control.unit option=$control_execution_time_budget name="ms" factor=1
+@control_execution_time_budget_unit_second control.unit option=$control_execution_time_budget name="second" factor=1000
+@control_execution_time_budget_unit_seconds control.unit option=$control_execution_time_budget name="seconds" factor=1000
+@control_execution_time_budget_unit_s control.unit option=$control_execution_time_budget name="s" factor=1000
+@control_execution_time_budget_unit_sec control.unit option=$control_execution_time_budget name="sec" factor=1000
+@control_execution_time_budget_unit_minute control.unit option=$control_execution_time_budget name="minute" factor=60000
+@control_execution_time_budget_unit_minutes control.unit option=$control_execution_time_budget name="minutes" factor=60000
+@control_execution_time_budget_unit_min control.unit option=$control_execution_time_budget name="min" factor=60000
+@control_execution_time_budget_unit_hour control.unit option=$control_execution_time_budget name="hour" factor=3600000
+@control_execution_time_budget_unit_hours control.unit option=$control_execution_time_budget name="hours" factor=3600000
+@control_execution_time_budget_unit_h control.unit option=$control_execution_time_budget name="h" factor=3600000
+@control_execution_time_budget_unit_hr control.unit option=$control_execution_time_budget name="hr" factor=3600000
+@control_execution_time_budget_unit_day control.unit option=$control_execution_time_budget name="day" factor=86400000
+@control_execution_time_budget_unit_days control.unit option=$control_execution_time_budget name="days" factor=86400000
+@control_execution_time_budget_unit_d control.unit option=$control_execution_time_budget name="d" factor=86400000
 @control_execution_task_binding control.option concept="execution" property="task-binding" kind="enum" scope="global" default="stable"
 @control_execution_task_binding_choice_1 control.choice option=$control_execution_task_binding value="stable"
 @control_execution_task_binding_choice_2 control.choice option=$control_execution_task_binding value="live"
@@ -36,10 +75,22 @@
 @control_inference_max_derived control.option concept="inference" property="max-derived" kind="integer" scope="global" default=10000 minimum=1
 @control_knowledge_max_age control.option concept="knowledge" property="max-age" kind="duration" scope="concept-or-query" minimum=1
 @control_knowledge_max_age_unit_millisecond control.unit option=$control_knowledge_max_age name="millisecond" factor=1
+@control_knowledge_max_age_unit_milliseconds control.unit option=$control_knowledge_max_age name="milliseconds" factor=1
+@control_knowledge_max_age_unit_ms control.unit option=$control_knowledge_max_age name="ms" factor=1
 @control_knowledge_max_age_unit_second control.unit option=$control_knowledge_max_age name="second" factor=1000
+@control_knowledge_max_age_unit_seconds control.unit option=$control_knowledge_max_age name="seconds" factor=1000
+@control_knowledge_max_age_unit_s control.unit option=$control_knowledge_max_age name="s" factor=1000
+@control_knowledge_max_age_unit_sec control.unit option=$control_knowledge_max_age name="sec" factor=1000
 @control_knowledge_max_age_unit_minute control.unit option=$control_knowledge_max_age name="minute" factor=60000
+@control_knowledge_max_age_unit_minutes control.unit option=$control_knowledge_max_age name="minutes" factor=60000
+@control_knowledge_max_age_unit_min control.unit option=$control_knowledge_max_age name="min" factor=60000
 @control_knowledge_max_age_unit_hour control.unit option=$control_knowledge_max_age name="hour" factor=3600000
+@control_knowledge_max_age_unit_hours control.unit option=$control_knowledge_max_age name="hours" factor=3600000
+@control_knowledge_max_age_unit_h control.unit option=$control_knowledge_max_age name="h" factor=3600000
+@control_knowledge_max_age_unit_hr control.unit option=$control_knowledge_max_age name="hr" factor=3600000
 @control_knowledge_max_age_unit_day control.unit option=$control_knowledge_max_age name="day" factor=86400000
+@control_knowledge_max_age_unit_days control.unit option=$control_knowledge_max_age name="days" factor=86400000
+@control_knowledge_max_age_unit_d control.unit option=$control_knowledge_max_age name="d" factor=86400000
 @control_knowledge_observed_after control.option concept="knowledge" property="observed-after" kind="time" scope="concept-or-query"
 @control_knowledge_freshness control.option concept="knowledge" property="freshness" kind="enum" scope="concept-or-query" default="known"
 @control_knowledge_freshness_choice_1 control.choice option=$control_knowledge_freshness value="known"
@@ -58,9 +109,17 @@
 @control_query_selection_choice_1 control.choice option=$control_query_selection value="unique"
 @control_query_selection_choice_2 control.choice option=$control_query_selection value="first"
 @control_query_selection_choice_3 control.choice option=$control_query_selection value="all"
+@control_interpretation_mode control.option concept="interpretation" property="mode" kind="enum" scope="global" default="ask"
+@control_interpretation_mode_choice_1 control.choice option=$control_interpretation_mode value="strict"
+@control_interpretation_mode_choice_2 control.choice option=$control_interpretation_mode value="ask"
+@control_interpretation_mode_choice_3 control.choice option=$control_interpretation_mode value="auto-equivalent"
+@control_interpretation_max_candidates control.option concept="interpretation" property="max-candidates" kind="integer" scope="global" default=8 minimum=1
+@control_interpretation_max_edits control.option concept="interpretation" property="max-edits" kind="integer" scope="global" default=2 minimum=1
+@control_interpretation_max_probes control.option concept="interpretation" property="max-probes" kind="integer" scope="global" default=16 minimum=1
 @control_retrieval_page_size control.option concept="retrieval" property="page-size" kind="integer" scope="global" default=100 minimum=1
 @control_retrieval_max_pages control.option concept="retrieval" property="max-pages" kind="integer" scope="global" default=100 minimum=1
 @control_retrieval_max_facts control.option concept="retrieval" property="max-facts" kind="integer" scope="global" default=10000 minimum=1
+@control_retrieval_max_examined control.option concept="retrieval" property="max-examined" kind="integer" scope="global" default=10000 minimum=1
 @control_retrieval_max_depth control.option concept="retrieval" property="max-depth" kind="integer" scope="global" default=18 minimum=1
 @control_retrieval_max_patterns control.option concept="retrieval" property="max-patterns" kind="integer" scope="global" default=128 minimum=1
 @control_retrieval_max_expansions control.option concept="retrieval" property="max-expansions" kind="integer" scope="global" default=5000 minimum=1

@@ -1,0 +1,16 @@
+@measurement_1 v7bench.environment node="v24.22.3" cpu="AMD EPYC 9V74 80-Core Processor" platform="linux x64" facts=1000 catalogTools=100 problem="test_horn_deep_fork_0" problemCandidates=56 model="intuition-relevance-v1"
+@measurement_2 v7bench.latency name="catalog-parse-and-validate" samples=6 warmup=2 medianMs=73.14 p95Ms=87.934 minimumMs=65.689 maximumMs=87.934
+@measurement_3 v7bench.latency name="catalog-isolated-instance" samples=6 warmup=2 medianMs=5.09 p95Ms=7.45 minimumMs=4.762 maximumMs=7.45
+@measurement_4 v7bench.import facts=1000 milliseconds=37.381 databaseBytes=573440 peakRssBytes=275918848 batchSize=5000
+@measurement_5 v7bench.query-plan text="MATERIALIZE candidates; SEARCH f USING INDEX idx_facts_concept (concept=? AND id>?); SCAN c; CORRELATED SCALAR SUBQUERY 2; SEARCH b USING INDEX sqlite_autoindex_roles_1 (fact_id=? AND role=?); CORRELATED SCALAR SUBQUERY 3; SEARCH b USING INDEX sqlite_autoindex_roles_1 (fact_id=? AND role=?)"
+@measurement_6 v7bench.sample order=0 milliseconds=171.801 retrievalMs=41.801 agentMs=128.839 pages=1 examined=56 retained=56 selected=24 calls=3 verified=true
+@measurement_7 v7bench.sample order=1 milliseconds=124.108 retrievalMs=20.139 agentMs=103.613 pages=1 examined=56 retained=56 selected=24 calls=3 verified=true
+@measurement_8 v7bench.sample order=2 milliseconds=124.721 retrievalMs=20.681 agentMs=103.777 pages=1 examined=56 retained=56 selected=24 calls=3 verified=true
+@measurement_9 v7bench.sample order=3 milliseconds=112.102 retrievalMs=19.918 agentMs=92.036 pages=1 examined=56 retained=56 selected=24 calls=3 verified=true
+@measurement_10 v7bench.sample order=4 milliseconds=112.521 retrievalMs=16.573 agentMs=95.818 pages=1 examined=56 retained=56 selected=24 calls=3 verified=true
+@measurement_11 v7bench.sample order=5 milliseconds=108.843 retrievalMs=18.331 agentMs=90.369 pages=1 examined=56 retained=56 selected=24 calls=3 verified=true
+@measurement_12 v7bench.sample order=6 milliseconds=111.199 retrievalMs=22.734 agentMs=88.336 pages=1 examined=56 retained=56 selected=24 calls=3 verified=true
+@measurement_13 v7bench.sample order=7 milliseconds=144.232 retrievalMs=17.463 agentMs=126.512 pages=1 examined=56 retained=56 selected=24 calls=3 verified=true
+@measurement_14 v7bench.latency name="indexed-retrieval-ranking-and-proof" samples=6 warmup=2 medianMs=112.312 p95Ms=144.232 minimumMs=108.843 maximumMs=144.232
+@measurement_15 v7bench.latency name="indexed-retrieval-and-ranking" samples=6 warmup=2 medianMs=19.124 p95Ms=22.734 minimumMs=16.573 maximumMs=22.734
+@measurement_16 v7bench.latency name="symbolic-proof-three-calls" samples=6 warmup=2 medianMs=93.927 p95Ms=126.512 minimumMs=88.336 maximumMs=126.512

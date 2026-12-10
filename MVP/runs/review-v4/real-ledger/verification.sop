@@ -1,0 +1,1 @@
+@result benchmark.ledger balance=107 version=3 transactions=1 firstStatus="solved" replayStatus="solved" firstCalls=3 replayCalls=2

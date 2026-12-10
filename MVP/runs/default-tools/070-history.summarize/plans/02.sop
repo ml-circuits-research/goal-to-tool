@@ -1,0 +1,27 @@
+@plan_1 agent.plan execution="default_070_history_summarize" revision=1 beliefRevision=2 complete=true cost=1 reason="achieve_task"
+@p1_call_1 agent.call plan=$plan_1 tool="history.summarize" contract="tool_history_summarize" ready=true selected=true operation="default_070_history_summarize_operation_2"
+@p1_call_1_arg_input agent.argument call=$p1_call_1 name="input" value=$p1_value_1
+@p1_call_1_arg_evidence_turns agent.argument call=$p1_call_1 name="evidence_turns" value=$p1_value_2
+@p1_call_1_output_epistemic agent.output call=$p1_call_1 name="epistemic" datatype="EpistemicStatus"
+@p1_call_1_output_value agent.output call=$p1_call_1 name="value" datatype="Record"
+@p1_call_1_output_evidence agent.output call=$p1_call_1 name="evidence" datatype="Records"
+@p1_call_1_output_summary agent.output call=$p1_call_1 name="summary" datatype="string"
+@p1_value_1 semantic-goal.info concept="value-record" quantity=0
+@p1_value_2 semantic-goal.info concept="value-record" quantity=4 theme=$p1_value_3 theme=$p1_value_17 theme=$p1_value_18 theme=$p1_value_19
+@p1_value_3 semantic-goal.info concept="value-field" property="rows" theme=$p1_value_4
+@p1_value_4 semantic-goal.info concept="value-list" quantity=2 theme=$p1_value_5 theme=$p1_value_11
+@p1_value_5 semantic-goal.info concept="value-item" quantity=1 theme=$p1_value_6
+@p1_value_6 semantic-goal.info concept="value-record" quantity=4 theme=$p1_value_7 theme=$p1_value_8 theme=$p1_value_9 theme=$p1_value_10
+@p1_value_7 semantic-goal.info concept="value-field" property="turn" theme=1
+@p1_value_8 semantic-goal.info concept="value-field" property="requested" theme="count-wrods"
+@p1_value_9 semantic-goal.info concept="value-field" property="effective" theme="count-words"
+@p1_value_10 semantic-goal.info concept="value-field" property="status" theme="solved"
+@p1_value_11 semantic-goal.info concept="value-item" quantity=2 theme=$p1_value_12
+@p1_value_12 semantic-goal.info concept="value-record" quantity=4 theme=$p1_value_13 theme=$p1_value_14 theme=$p1_value_15 theme=$p1_value_16
+@p1_value_13 semantic-goal.info concept="value-field" property="turn" theme=2
+@p1_value_14 semantic-goal.info concept="value-field" property="requested" theme="count-words"
+@p1_value_15 semantic-goal.info concept="value-field" property="effective" theme="count-words"
+@p1_value_16 semantic-goal.info concept="value-field" property="status" theme="blocked"
+@p1_value_17 semantic-goal.info concept="value-field" property="total" theme=2
+@p1_value_18 semantic-goal.info concept="value-field" property="offset" theme=0
+@p1_value_19 semantic-goal.info concept="value-field" property="nextOffset" theme=-1

@@ -1,0 +1,6 @@
+@event_1 agent.event order=1 kind="retrieved" iteration=0 added=1 removed=0 beliefRevision=1 detail="knowledge; 1 records; complete"
+@event_2 agent.event order=2 kind="retrieved" iteration=1 added=0 removed=0 beliefRevision=1 detail="knowledge; 0 records; complete"
+@event_3 agent.event order=3 kind="planned" iteration=2 operation="knowledge_01-known-condition_operation_1" tool="answer.render" beliefRevision=1 detail="observation_frontier"
+@event_4 agent.event order=4 kind="invoked" iteration=2 operation="knowledge_01-known-condition_operation_1" tool="answer.render"
+@event_5 agent.event order=5 kind="observed" iteration=2 operation="knowledge_01-known-condition_operation_1" tool="answer.render" outcome="ok" added=1 removed=0 beliefRevision=2
+@event_6 agent.event order=6 kind="finished" iteration=3 beliefRevision=2

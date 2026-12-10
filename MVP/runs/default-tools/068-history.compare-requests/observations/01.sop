@@ -1,0 +1,36 @@
+@observation kb.observation operation="default_068_history_compare_requests_operation_1" tool="history.compare-requests" outcome="ok"
+@fact_1 kb.fact concept="cognition-result" polarity="positive" tool="history.compare-requests" input=$native_value_1 status="ok" complete=true usable=true epistemic="observed" value=$native_value_4 evidence=$native_value_34 summary="Compared two archived requests; 1 wire records differ."
+@native_value_1 semantic-goal.info concept="value-record" quantity=2 theme=$native_value_2 theme=$native_value_3
+@native_value_2 semantic-goal.info concept="value-field" property="firstTurn" theme=1
+@native_value_3 semantic-goal.info concept="value-field" property="secondTurn" theme=2
+@native_value_4 semantic-goal.info concept="value-record" quantity=4 theme=$native_value_5 theme=$native_value_6 theme=$native_value_7 theme=$native_value_9
+@native_value_5 semantic-goal.info concept="value-field" property="firstTurn" theme=1
+@native_value_6 semantic-goal.info concept="value-field" property="secondTurn" theme=2
+@native_value_7 semantic-goal.info concept="value-field" property="sameCircuit" theme=$native_value_8
+@native_value_8 semantic-goal.info concept="boolean" property="false"
+@native_value_9 semantic-goal.info concept="value-field" property="changes" theme=$native_value_10
+@native_value_10 semantic-goal.info concept="value-list" quantity=1 theme=$native_value_11
+@native_value_11 semantic-goal.info concept="value-item" quantity=1 theme=$native_value_12
+@native_value_12 semantic-goal.info concept="value-record" quantity=3 theme=$native_value_13 theme=$native_value_14 theme=$native_value_24
+@native_value_13 semantic-goal.info concept="value-field" property="wire" theme="g"
+@native_value_14 semantic-goal.info concept="value-field" property="before" theme=$native_value_15
+@native_value_15 semantic-goal.info concept="value-record" quantity=5 theme=$native_value_16 theme=$native_value_19 theme=$native_value_20 theme=$native_value_21 theme=$native_value_23
+@native_value_16 semantic-goal.info concept="value-field" property="id" theme=$native_value_17
+@native_value_17 semantic-goal.info concept="value-record" quantity=1 theme=$native_value_18
+@native_value_18 semantic-goal.info concept="value-field" property="$ref" theme="g"
+@native_value_19 semantic-goal.info concept="value-field" property="type" theme="semantic-goal.task"
+@native_value_20 semantic-goal.info concept="value-field" property="concept" theme="count-words"
+@native_value_21 semantic-goal.info concept="value-field" property="agent" theme=$native_value_22
+@native_value_22 semantic-goal.attachment concept="text" text="assistant"
+@native_value_23 semantic-goal.info concept="value-field" property="theme" theme="notes.txt"
+@native_value_24 semantic-goal.info concept="value-field" property="after" theme=$native_value_25
+@native_value_25 semantic-goal.info concept="value-record" quantity=5 theme=$native_value_26 theme=$native_value_29 theme=$native_value_30 theme=$native_value_31 theme=$native_value_33
+@native_value_26 semantic-goal.info concept="value-field" property="id" theme=$native_value_27
+@native_value_27 semantic-goal.info concept="value-record" quantity=1 theme=$native_value_28
+@native_value_28 semantic-goal.info concept="value-field" property="$ref" theme="g"
+@native_value_29 semantic-goal.info concept="value-field" property="type" theme="semantic-goal.task"
+@native_value_30 semantic-goal.info concept="value-field" property="concept" theme="count-words"
+@native_value_31 semantic-goal.info concept="value-field" property="agent" theme=$native_value_32
+@native_value_32 semantic-goal.attachment concept="text" text="assistant"
+@native_value_33 semantic-goal.info concept="value-field" property="theme" theme="draft.txt"
+@native_value_34 semantic-goal.info concept="value-list" quantity=0

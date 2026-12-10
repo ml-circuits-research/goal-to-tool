@@ -1,0 +1,58 @@
+@pattern_1 agent.pattern concept="file" path="archive.txt" label="archive" content="the external source contains five words" polarity="positive"
+@known_fact_1 agent.fact name="fact_1" active=true mode="state" revision=1 pattern=$pattern_1 observedAt=1796860800000 source="file.lookup"
+@pattern_2 agent.pattern concept="word-count" path="archive.txt" total=6 polarity="positive"
+@known_fact_2 agent.fact name="fact_2" active=true mode="state" revision=2 pattern=$pattern_2 observedAt=1796860800000 source="words.count"
+@pattern_3 agent.pattern concept="count-report" path="archive.txt" total=6 text="archive.txt contains 6 words." polarity="positive"
+@known_fact_3 agent.fact name="fact_3" active=true mode="receipt" revision=3 pattern=$pattern_3 observedAt=1796860800000 source="answer.count"
+@pattern_5 agent.pattern concept="file" polarity="positive" label="archive" path=?v_1
+@assessment_4 agent.assessment iteration=0 beliefRevision=0 root="g" concept="count-words" status="pending" reason="resolve_query" goal=$pattern_5
+@obligation_6 agent.obligation assessment=$assessment_4 source="g" kind="task" concept="count-words" state="unbound"
+@pattern_9 agent.pattern concept="file" polarity="positive" label="archive" path=?v_1
+@obligation_7 agent.obligation assessment=$assessment_4 source="f" kind="query" concept="file" state="missing" parent=$obligation_6 relation="theme" pattern=$pattern_9 candidates=0
+@obligation_8 agent.obligation assessment=$assessment_4 source="g.want_1" kind="want" concept="count-report" state="unbound" parent=$obligation_6 relation="want"
+@pattern_11 agent.pattern concept="file" polarity="positive" label="archive" path=?v_2
+@proof_10 agent.proof assessment=$assessment_4 kind="tool" pattern=$pattern_11 provider="lookup" call="p0_call_1" selected=true cost=3
+@pattern_13 agent.pattern concept="count-report" path="archive.txt" polarity="positive"
+@assessment_12 agent.assessment iteration=1 beliefRevision=1 root="g" concept="count-words" status="pending" reason="achieve_task" goal=$pattern_13
+@obligation_14 agent.obligation assessment=$assessment_12 source="g" kind="task" concept="count-words" state="missing"
+@pattern_17 agent.pattern concept="file" polarity="positive" label="archive"
+@obligation_15 agent.obligation assessment=$assessment_12 source="f" kind="query" concept="file" state="bound" parent=$obligation_14 relation="theme" pattern=$pattern_17 value="archive.txt" candidates=1
+@support_18 agent.support node=$obligation_15 fact=$known_fact_1
+@pattern_19 agent.pattern concept="count-report" path="archive.txt" polarity="positive"
+@obligation_16 agent.obligation assessment=$assessment_12 source="g.want_1" kind="want" concept="count-report" state="missing" parent=$obligation_14 relation="want" pattern=$pattern_19
+@pattern_21 agent.pattern concept="count-report" path="archive.txt" polarity="positive"
+@proof_20 agent.proof assessment=$assessment_12 kind="tool" pattern=$pattern_21 provider="render" call="p1_call_2" selected=false cost=1
+@pattern_23 agent.pattern concept="word-count" path="archive.txt" total=?v_3 polarity="positive"
+@proof_22 agent.proof assessment=$assessment_12 kind="tool" pattern=$pattern_23 parent=$proof_20 provider="count" call="p1_call_1" selected=true cost=1
+@pattern_25 agent.pattern concept="file" path="archive.txt" content="the external source contains five words" polarity="positive"
+@proof_24 agent.proof assessment=$assessment_12 kind="fact" pattern=$pattern_25 parent=$proof_22
+@support_26 agent.support node=$proof_24 fact=$known_fact_1
+@pattern_28 agent.pattern concept="count-report" path="archive.txt" polarity="positive"
+@assessment_27 agent.assessment iteration=2 beliefRevision=2 root="g" concept="count-words" status="pending" reason="achieve_task" goal=$pattern_28
+@obligation_29 agent.obligation assessment=$assessment_27 source="g" kind="task" concept="count-words" state="missing"
+@pattern_32 agent.pattern concept="file" polarity="positive" label="archive"
+@obligation_30 agent.obligation assessment=$assessment_27 source="f" kind="query" concept="file" state="bound" parent=$obligation_29 relation="theme" pattern=$pattern_32 value="archive.txt" candidates=1
+@support_33 agent.support node=$obligation_30 fact=$known_fact_1
+@pattern_34 agent.pattern concept="count-report" path="archive.txt" polarity="positive"
+@obligation_31 agent.obligation assessment=$assessment_27 source="g.want_1" kind="want" concept="count-report" state="missing" parent=$obligation_29 relation="want" pattern=$pattern_34
+@pattern_36 agent.pattern concept="count-report" path="archive.txt" polarity="positive"
+@proof_35 agent.proof assessment=$assessment_27 kind="tool" pattern=$pattern_36 provider="render" call="p2_call_1" selected=true cost=1
+@pattern_38 agent.pattern concept="word-count" path="archive.txt" total=6 polarity="positive"
+@proof_37 agent.proof assessment=$assessment_27 kind="fact" pattern=$pattern_38 parent=$proof_35
+@support_39 agent.support node=$proof_37 fact=$known_fact_2
+@assessment_40 agent.assessment iteration=3 beliefRevision=3 root="g" concept="count-words" status="solved"
+@obligation_41 agent.obligation assessment=$assessment_40 source="g" kind="task" concept="count-words" state="supported"
+@support_44 agent.support node=$obligation_41 fact=$known_fact_3
+@pattern_45 agent.pattern concept="file" polarity="positive" label="archive"
+@obligation_42 agent.obligation assessment=$assessment_40 source="f" kind="query" concept="file" state="bound" parent=$obligation_41 relation="theme" pattern=$pattern_45 value="archive.txt" candidates=1
+@support_46 agent.support node=$obligation_42 fact=$known_fact_1
+@pattern_47 agent.pattern concept="count-report" path="archive.txt" polarity="positive"
+@obligation_43 agent.obligation assessment=$assessment_40 source="g.want_1" kind="want" concept="count-report" state="supported" parent=$obligation_41 relation="want" pattern=$pattern_47
+@support_48 agent.support node=$obligation_43 fact=$known_fact_3
+@change_49 agent.change iteration=0 kind="confirmed" fact=$known_fact_1
+@evidence_50 agent.evidence fact=$known_fact_1 revision=1 iteration=0 source="file.lookup" observedAt=1796860800000
+@change_51 agent.change iteration=1 kind="confirmed" fact=$known_fact_2
+@evidence_52 agent.evidence fact=$known_fact_2 revision=2 iteration=1 source="words.count" observedAt=1796860800000
+@change_53 agent.change iteration=2 kind="confirmed" fact=$known_fact_3
+@evidence_54 agent.evidence fact=$known_fact_3 revision=3 iteration=2 source="answer.count" observedAt=1796860800000
+@completion agent.completion execution="demo_external_query_turn_1_attempt_1" status="solved" detail=""

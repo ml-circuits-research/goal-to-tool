@@ -1,0 +1,15 @@
+@plan_1 agent.plan execution="ordinary-tools-quote" revision=1 beliefRevision=3 complete=true cost=2 reason="achieve_task"
+@p1_call_1 agent.call plan=$plan_1 tool="budget.compare" contract="compare" ready=true selected=true operation="ordinary-tools-quote_operation_2"
+@p1_call_1_arg_equipmentId agent.argument call=$p1_call_1 name="equipmentId" value="FAN-63"
+@p1_call_1_arg_cents agent.argument call=$p1_call_1 name="cents" value=13813
+@p1_call_1_arg_maxCents agent.argument call=$p1_call_1 name="maxCents" value=15000
+@p1_call_1_output_withinBudget agent.output call=$p1_call_1 name="withinBudget" datatype="boolean"
+@p1_call_2 agent.call plan=$plan_1 tool="quote.render" contract="render_quote" ready=false selected=false executable="quote-cli"
+@p1_call_2_arg_equipmentId agent.argument call=$p1_call_2 name="equipmentId" value="FAN-63"
+@p1_call_2_arg_cents agent.argument call=$p1_call_2 name="cents" value=13813
+@p1_call_2_arg_withinBudget agent.argument call=$p1_call_2 name="withinBudget" value=$p1_call_1_output_withinBudget
+@p1_call_2_output_text agent.output call=$p1_call_2 name="text" datatype="string"
+@p1_call_2_depends_0 agent.dependency before=$p1_call_1 after=$p1_call_2
+@p1_call_2_argv_0 agent.argv call=$p1_call_2 order=1 value="FAN-63"
+@p1_call_2_argv_1 agent.argv call=$p1_call_2 order=2 value=13813
+@p1_call_2_argv_2 agent.argv call=$p1_call_2 order=3 value=$p1_call_1_output_withinBudget

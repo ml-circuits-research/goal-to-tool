@@ -1,0 +1,34 @@
+@plan_0 agent.plan execution="availability-invalid-duration" revision=0 beliefRevision=0 complete=true cost=3 reason="achieve_task"
+@p0_call_1 agent.call plan=$plan_0 tool="availability.merge" contract="merge" ready=true selected=true operation="availability-invalid-duration_operation_1"
+@p0_call_1_arg_inputWindows agent.argument call=$p0_call_1 name="inputWindows" value=$p0_value_1
+@p0_call_1_output_windows agent.output call=$p0_call_1 name="windows" datatype="DayWindows"
+@p0_call_1_output_minutesTotal agent.output call=$p0_call_1 name="minutesTotal" datatype="DayMinute"
+@p0_call_2 agent.call plan=$plan_0 tool="availability.choose" contract="choose" ready=false selected=false
+@p0_call_2_arg_inputWindows agent.argument call=$p0_call_2 name="inputWindows" value=$p0_value_6
+@p0_call_2_arg_windows agent.argument call=$p0_call_2 name="windows" value=$p0_call_1_output_windows
+@p0_call_2_arg_duration agent.argument call=$p0_call_2 name="duration" value=0
+@p0_call_2_output_begin agent.output call=$p0_call_2 name="begin" datatype="DayMinute"
+@p0_call_2_output_finish agent.output call=$p0_call_2 name="finish" datatype="DayMinute"
+@p0_call_2_depends_0 agent.dependency before=$p0_call_1 after=$p0_call_2
+@p0_call_3 agent.call plan=$plan_0 tool="availability.render" contract="render" ready=false selected=false
+@p0_call_3_arg_inputWindows agent.argument call=$p0_call_3 name="inputWindows" value=$p0_value_11
+@p0_call_3_arg_duration agent.argument call=$p0_call_3 name="duration" value=0
+@p0_call_3_arg_begin agent.argument call=$p0_call_3 name="begin" value=$p0_call_2_output_begin
+@p0_call_3_arg_finish agent.argument call=$p0_call_3 name="finish" value=$p0_call_2_output_finish
+@p0_call_3_output_text agent.output call=$p0_call_3 name="text" datatype="string"
+@p0_call_3_depends_0 agent.dependency before=$p0_call_2 after=$p0_call_3
+@p0_value_1 semantic-goal.info concept="value-list" quantity=1 theme=$p0_value_2
+@p0_value_2 semantic-goal.info concept="value-item" quantity=1 theme=$p0_value_3
+@p0_value_3 semantic-goal.info concept="value-record" quantity=2 theme=$p0_value_4 theme=$p0_value_5
+@p0_value_4 semantic-goal.info concept="value-field" property="begin" theme=600
+@p0_value_5 semantic-goal.info concept="value-field" property="finish" theme=660
+@p0_value_6 semantic-goal.info concept="value-list" quantity=1 theme=$p0_value_7
+@p0_value_7 semantic-goal.info concept="value-item" quantity=1 theme=$p0_value_8
+@p0_value_8 semantic-goal.info concept="value-record" quantity=2 theme=$p0_value_9 theme=$p0_value_10
+@p0_value_9 semantic-goal.info concept="value-field" property="begin" theme=600
+@p0_value_10 semantic-goal.info concept="value-field" property="finish" theme=660
+@p0_value_11 semantic-goal.info concept="value-list" quantity=1 theme=$p0_value_12
+@p0_value_12 semantic-goal.info concept="value-item" quantity=1 theme=$p0_value_13
+@p0_value_13 semantic-goal.info concept="value-record" quantity=2 theme=$p0_value_14 theme=$p0_value_15
+@p0_value_14 semantic-goal.info concept="value-field" property="begin" theme=600
+@p0_value_15 semantic-goal.info concept="value-field" property="finish" theme=660

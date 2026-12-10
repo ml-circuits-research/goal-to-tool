@@ -1,0 +1,3 @@
+@fact_1 kb.fact concept="file" label="notes" path="notes.txt" content="one two three" polarity="positive"
+@fact_2 kb.fact concept="historical-request" polarity="positive" turn=1 originalCircuit="@task semantic-goal.task concept=\"count-wrods\" agent=assistant theme=\"notes.txt\"\n" effectiveCircuit="@task semantic-goal.task concept=\"count-words\" agent=assistant theme=\"notes.txt\"\n" requestedConcept="count-wrods" effectiveConcept="count-words" status="solved"
+@fact_3 kb.fact concept="history-report" polarity="positive" turn=1 kind="request" topic="request" entity="turn" text="In turn 1, the user requested count-wrods. The effective task was count-words. The turn ended with status solved."

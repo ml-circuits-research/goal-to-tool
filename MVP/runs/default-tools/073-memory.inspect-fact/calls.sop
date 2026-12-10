@@ -1,0 +1,5 @@
+@call_1 default-demo.call order=1 tool="memory.inspect-fact" operation="default_073_memory_inspect_fact_operation_1" arguments=$call_value_1
+@call_value_1 semantic-goal.info concept="value-record" quantity=1 theme=$call_value_2
+@call_value_2 semantic-goal.info concept="value-field" property="input" theme=$call_value_3
+@call_value_3 semantic-goal.info concept="value-record" quantity=1 theme=$call_value_4
+@call_value_4 semantic-goal.info concept="value-field" property="factId" theme="f1"

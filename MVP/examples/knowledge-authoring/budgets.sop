@@ -1,0 +1,4 @@
+@budget_a kb.fact concept="service-budget" equipmentId="pump-17" maxCents=15000
+@budget_a_evidence kb.evidence fact=$budget_a observedAt=1796803200000 source="budget-office"
+@budget_b kb.fact concept="service-budget" equipmentId="pump-18" maxCents=10000
+@budget_b_evidence kb.evidence fact=$budget_b observedAt=1796803200000 source="budget-office"

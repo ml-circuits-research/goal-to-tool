@@ -1,0 +1,7 @@
+@report knowledge.report command="preview" status="rejected" name="unresolved-source-conflict" version="1" facts=1 datasets=1 warnings=0 policy="same-source-newer" snapshot="86994f4d-e936-4b2f-8c78-ec9d446f3306:1" generation=1 digest="fa9e7faeaadf3ce9c9aa4fc3d32f64fab65e0872db4d4b31d45573709f8552f5"
+@count_1 knowledge.count report=$report kind="insert" count=0
+@count_2 knowledge.count report=$report kind="update" count=0
+@count_3 knowledge.count report=$report kind="refresh" count=0
+@count_4 knowledge.count report=$report kind="unchanged" count=0
+@count_5 knowledge.count report=$report kind="reject" count=1
+@decision_6 knowledge.decision report=$report index=0 identity="[\"equipment\",\"pump-17\"]" kind="reject" reason="different_source"

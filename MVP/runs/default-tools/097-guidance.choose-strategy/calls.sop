@@ -1,0 +1,20 @@
+@call_1 default-demo.call order=1 tool="guidance.choose-strategy" operation="default_097_guidance_choose_strategy_operation_1" arguments=$call_value_1
+@call_value_1 semantic-goal.info concept="value-record" quantity=1 theme=$call_value_2
+@call_value_2 semantic-goal.info concept="value-field" property="input" theme=$call_value_3
+@call_value_3 semantic-goal.info concept="value-record" quantity=3 theme=$call_value_4 theme=$call_value_5 theme=$call_value_6
+@call_value_4 semantic-goal.info concept="value-field" property="problemType" theme="proof"
+@call_value_5 semantic-goal.info concept="value-field" property="budget" theme=5
+@call_value_6 semantic-goal.info concept="value-field" property="strategies" theme=$call_value_7
+@call_value_7 semantic-goal.info concept="value-list" quantity=2 theme=$call_value_8 theme=$call_value_14
+@call_value_8 semantic-goal.info concept="value-item" quantity=1 theme=$call_value_9
+@call_value_9 semantic-goal.info concept="value-record" quantity=4 theme=$call_value_10 theme=$call_value_11 theme=$call_value_12 theme=$call_value_13
+@call_value_10 semantic-goal.info concept="value-field" property="name" theme="deduce"
+@call_value_11 semantic-goal.info concept="value-field" property="for" theme="proof"
+@call_value_12 semantic-goal.info concept="value-field" property="cost" theme=2
+@call_value_13 semantic-goal.info concept="value-field" property="expectedGain" theme=4
+@call_value_14 semantic-goal.info concept="value-item" quantity=2 theme=$call_value_15
+@call_value_15 semantic-goal.info concept="value-record" quantity=4 theme=$call_value_16 theme=$call_value_17 theme=$call_value_18 theme=$call_value_19
+@call_value_16 semantic-goal.info concept="value-field" property="name" theme="ask"
+@call_value_17 semantic-goal.info concept="value-field" property="for" theme="proof"
+@call_value_18 semantic-goal.info concept="value-field" property="cost" theme=8
+@call_value_19 semantic-goal.info concept="value-field" property="expectedGain" theme=4

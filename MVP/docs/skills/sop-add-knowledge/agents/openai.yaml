@@ -1,0 +1,14 @@
+interface:
+  display_name: SOP Knowledge Authoring
+  short_description: Add verified SOP knowledge and tool semantics
+  default_prompt: Use $sop-add-knowledge to add a validated knowledge package and
+    demonstrate it through the symbolic agent.
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true

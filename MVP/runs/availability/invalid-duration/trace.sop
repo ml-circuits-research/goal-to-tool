@@ -1,0 +1,6 @@
+@event_1 agent.event order=1 kind="planned" iteration=0 operation="availability-invalid-duration_operation_1" tool="availability.merge" beliefRevision=0 detail="observation_frontier"
+@event_2 agent.event order=2 kind="invoked" iteration=0 operation="availability-invalid-duration_operation_1" tool="availability.merge"
+@event_3 agent.event order=3 kind="observed" iteration=0 operation="availability-invalid-duration_operation_1" tool="availability.merge" outcome="ok" added=1 removed=0 beliefRevision=1
+@event_4 agent.event order=4 kind="planned" iteration=1 operation="availability-invalid-duration_operation_2" tool="availability.choose" beliefRevision=1 detail="observation_frontier"
+@event_5 agent.event order=5 kind="invoked" iteration=1 operation="availability-invalid-duration_operation_2" tool="availability.choose"
+@event_6 agent.event order=6 kind="observed" iteration=1 operation="availability-invalid-duration_operation_2" tool="availability.choose" outcome="invalid-duration" added=1 removed=0 beliefRevision=2

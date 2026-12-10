@@ -1,0 +1,1 @@
+@report agent.report execution="knowledge_05-not-service-needed" status="blocked" steps=0 plans=0 observations=0 beliefRevision=1 detail="No eligible continuation under current observations"

@@ -1,0 +1,3 @@
+@observation kb.observation operation="availability-empty_operation_2" tool="availability.choose" outcome="none"
+@fact_1 kb.fact concept="availability-problem" polarity="positive" inputWindows=$native_value_1 stage="choose" reason="no-fitting-slot" text="No continuous availability window is long enough for the requested duration." duration=15
+@native_value_1 semantic-goal.info concept="value-list" quantity=0

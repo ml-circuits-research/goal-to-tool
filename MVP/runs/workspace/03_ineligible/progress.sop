@@ -1,7 +1,7 @@
 @pattern_1 agent.pattern concept="workspace" property="draft" quantity=1 theme="workspace-17" possessor="account-7" polarity="positive"
-@known_fact_1 agent.fact name="fact_1" active=true mode="state" revision=1 pattern=$pattern_1 observedAt=1796801617459 source="workspace.inspect"
+@known_fact_1 agent.fact name="fact_1" active=true mode="state" revision=1 pattern=$pattern_1 observedAt=1796834397572 source="workspace.inspect"
 @pattern_2 agent.pattern concept="subscription" property="basic" quantity=1 theme="account-7" polarity="positive"
-@known_fact_2 agent.fact name="fact_2" active=true mode="state" revision=2 pattern=$pattern_2 observedAt=1796801617462 source="account.inspect"
+@known_fact_2 agent.fact name="fact_2" active=true mode="state" revision=2 pattern=$pattern_2 observedAt=1796834397575 source="account.inspect"
 @pattern_4 agent.pattern concept="workspace" theme="workspace-17" property="active" polarity="positive"
 @assessment_3 agent.assessment iteration=0 beliefRevision=0 root="task" concept="activate" status="pending" reason="achieve_task" goal=$pattern_4
 @obligation_5 agent.obligation assessment=$assessment_3 source="task" kind="task" concept="activate" state="missing"
@@ -32,7 +32,7 @@
 @pattern_31 agent.pattern concept="workspace" theme="workspace-17" property="active" polarity="positive"
 @obligation_30 agent.obligation assessment=$assessment_27 source="task.want_1" kind="want" concept="workspace" state="missing" parent=$obligation_29 relation="want" pattern=$pattern_31
 @change_32 agent.change iteration=0 kind="confirmed" fact=$known_fact_1
-@evidence_33 agent.evidence fact=$known_fact_1 revision=1 iteration=0 source="workspace.inspect" observedAt=1796801617459
+@evidence_33 agent.evidence fact=$known_fact_1 revision=1 iteration=0 source="workspace.inspect" observedAt=1796834397572
 @change_34 agent.change iteration=1 kind="confirmed" fact=$known_fact_2
-@evidence_35 agent.evidence fact=$known_fact_2 revision=2 iteration=1 source="account.inspect" observedAt=1796801617462
+@evidence_35 agent.evidence fact=$known_fact_2 revision=2 iteration=1 source="account.inspect" observedAt=1796834397575
 @completion agent.completion execution="workspace_03_ineligible" status="blocked" detail="No eligible continuation under current observations"

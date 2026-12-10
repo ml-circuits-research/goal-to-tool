@@ -1,0 +1,6 @@
+@diagnosis diagnostic.summary status="needs_input" complete=true attempted=0 achieved=0 scope="active-evidence-and-attempted-branches" detail="Query @f has 2 different values"
+@diagnostic_pattern_1 diagnostic.pattern concept="file" polarity="positive"
+@issue_1 diagnostic.issue kind="ambiguous_query" stage="interpretation" message="Choose one of the distinct supported values for query @f, role path." wire="f" concept="file" role="path" pattern=$diagnostic_pattern_1
+@issue_1_option_1 diagnostic.option issue=$issue_1 order=1 value="notes.txt"
+@issue_1_option_2 diagnostic.option issue=$issue_1 order=2 value="draft.txt"
+@diagnostic_cnl diagnostic.cnl language="en" text="The request needs a value or a choice before execution can continue.\nI attempted 0 tool calls.\nChoose one of the distinct supported values for query @f, role path."

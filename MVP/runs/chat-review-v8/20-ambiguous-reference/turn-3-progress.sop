@@ -1,0 +1,54 @@
+@pattern_1 agent.pattern concept="file" path="first.txt" label="first" content="one two" polarity="positive"
+@known_fact_1 agent.fact name="fact_1" active=true mode="state" revision=1 pattern=$pattern_1 source="context"
+@pattern_2 agent.pattern concept="file" path="second.txt" label="second" content="three four five" polarity="positive"
+@known_fact_2 agent.fact name="fact_2" active=true mode="state" revision=1 pattern=$pattern_2 source="context"
+@pattern_3 agent.pattern concept="word-count" path="second.txt" total=3 polarity="positive"
+@known_fact_3 agent.fact name="fact_3" active=true mode="state" revision=2 pattern=$pattern_3 observedAt=1796887167820 source="words.count"
+@pattern_4 agent.pattern concept="count-report" path="second.txt" total=3 text="second.txt contains 3 words." polarity="positive"
+@known_fact_4 agent.fact name="fact_4" active=true mode="receipt" revision=3 pattern=$pattern_4 observedAt=1796887167821 source="answer.count"
+@pattern_6 agent.pattern concept="count-report" path="second.txt" polarity="positive"
+@assessment_5 agent.assessment iteration=0 beliefRevision=1 root="task" concept="count-words" status="pending" reason="achieve_task" goal=$pattern_6
+@obligation_7 agent.obligation assessment=$assessment_5 source="task" kind="task" concept="count-words" state="missing"
+@pattern_10 agent.pattern concept="file" polarity="positive" path="second.txt"
+@obligation_8 agent.obligation assessment=$assessment_5 source="file" kind="query" concept="file" state="bound" parent=$obligation_7 relation="theme" pattern=$pattern_10 value="second.txt" candidates=1
+@support_11 agent.support node=$obligation_8 fact=$known_fact_2
+@pattern_12 agent.pattern concept="count-report" path="second.txt" polarity="positive"
+@obligation_9 agent.obligation assessment=$assessment_5 source="task.want_1" kind="want" concept="count-report" state="missing" parent=$obligation_7 relation="want" pattern=$pattern_12
+@pattern_14 agent.pattern concept="count-report" path="second.txt" polarity="positive"
+@proof_13 agent.proof assessment=$assessment_5 kind="tool" pattern=$pattern_14 provider="render" call="p0_call_2" selected=false cost=1
+@pattern_16 agent.pattern concept="word-count" path="second.txt" total=?v_1 polarity="positive"
+@proof_15 agent.proof assessment=$assessment_5 kind="tool" pattern=$pattern_16 parent=$proof_13 provider="count" call="p0_call_1" selected=true cost=1
+@pattern_18 agent.pattern concept="file" path="second.txt" content="three four five" polarity="positive"
+@proof_17 agent.proof assessment=$assessment_5 kind="fact" pattern=$pattern_18 parent=$proof_15
+@support_19 agent.support node=$proof_17 fact=$known_fact_2
+@pattern_21 agent.pattern concept="count-report" path="second.txt" polarity="positive"
+@assessment_20 agent.assessment iteration=1 beliefRevision=2 root="task" concept="count-words" status="pending" reason="achieve_task" goal=$pattern_21
+@obligation_22 agent.obligation assessment=$assessment_20 source="task" kind="task" concept="count-words" state="missing"
+@pattern_25 agent.pattern concept="file" polarity="positive" path="second.txt"
+@obligation_23 agent.obligation assessment=$assessment_20 source="file" kind="query" concept="file" state="bound" parent=$obligation_22 relation="theme" pattern=$pattern_25 value="second.txt" candidates=1
+@support_26 agent.support node=$obligation_23 fact=$known_fact_2
+@pattern_27 agent.pattern concept="count-report" path="second.txt" polarity="positive"
+@obligation_24 agent.obligation assessment=$assessment_20 source="task.want_1" kind="want" concept="count-report" state="missing" parent=$obligation_22 relation="want" pattern=$pattern_27
+@pattern_29 agent.pattern concept="count-report" path="second.txt" polarity="positive"
+@proof_28 agent.proof assessment=$assessment_20 kind="tool" pattern=$pattern_29 provider="render" call="p1_call_1" selected=true cost=1
+@pattern_31 agent.pattern concept="word-count" path="second.txt" total=3 polarity="positive"
+@proof_30 agent.proof assessment=$assessment_20 kind="fact" pattern=$pattern_31 parent=$proof_28
+@support_32 agent.support node=$proof_30 fact=$known_fact_3
+@assessment_33 agent.assessment iteration=2 beliefRevision=3 root="task" concept="count-words" status="solved"
+@obligation_34 agent.obligation assessment=$assessment_33 source="task" kind="task" concept="count-words" state="supported"
+@support_37 agent.support node=$obligation_34 fact=$known_fact_4
+@pattern_38 agent.pattern concept="file" polarity="positive" path="second.txt"
+@obligation_35 agent.obligation assessment=$assessment_33 source="file" kind="query" concept="file" state="bound" parent=$obligation_34 relation="theme" pattern=$pattern_38 value="second.txt" candidates=1
+@support_39 agent.support node=$obligation_35 fact=$known_fact_2
+@pattern_40 agent.pattern concept="count-report" path="second.txt" polarity="positive"
+@obligation_36 agent.obligation assessment=$assessment_33 source="task.want_1" kind="want" concept="count-report" state="supported" parent=$obligation_34 relation="want" pattern=$pattern_40
+@support_41 agent.support node=$obligation_36 fact=$known_fact_4
+@change_42 agent.change iteration=0 kind="confirmed" fact=$known_fact_1
+@change_43 agent.change iteration=0 kind="confirmed" fact=$known_fact_2
+@evidence_44 agent.evidence fact=$known_fact_1 revision=1 iteration=0 source="context"
+@evidence_45 agent.evidence fact=$known_fact_2 revision=1 iteration=0 source="context"
+@change_46 agent.change iteration=0 kind="confirmed" fact=$known_fact_3
+@evidence_47 agent.evidence fact=$known_fact_3 revision=2 iteration=0 source="words.count" observedAt=1796887167820
+@change_48 agent.change iteration=1 kind="confirmed" fact=$known_fact_4
+@evidence_49 agent.evidence fact=$known_fact_4 revision=3 iteration=1 source="answer.count" observedAt=1796887167821
+@completion agent.completion execution="file_chat_20_turn_1_attempt_2" status="solved" detail=""

@@ -3,11 +3,11 @@
 @pattern_2 agent.pattern concept="directory" location="/archive" polarity="positive"
 @known_fact_2 agent.fact name="fact_2" active=true mode="state" revision=1 pattern=$pattern_2 source="context"
 @pattern_3 agent.pattern concept="file" name="report.txt" location="/archive/report.txt" polarity="positive"
-@known_fact_3 agent.fact name="fact_3" active=true mode="state" revision=2 pattern=$pattern_3 observedAt=1796801617592 source="fs.stat"
+@known_fact_3 agent.fact name="fact_3" active=true mode="state" revision=2 pattern=$pattern_3 observedAt=1796860932879 source="fs.stat"
 @pattern_4 agent.pattern concept="exists" theme="/archive/report.txt" polarity="positive"
-@known_fact_4 agent.fact name="fact_4" active=true mode="state" revision=3 pattern=$pattern_4 observedAt=1796801617592 source="fs.stat"
+@known_fact_4 agent.fact name="fact_4" active=true mode="state" revision=3 pattern=$pattern_4 observedAt=1796860932879 source="fs.stat"
 @pattern_5 agent.pattern concept="content" property="report bytes\n" quantity=1 theme="/archive/report.txt" polarity="positive"
-@known_fact_5 agent.fact name="fact_5" active=true mode="state" revision=4 pattern=$pattern_5 observedAt=1796801617594 source="fs.read"
+@known_fact_5 agent.fact name="fact_5" active=true mode="state" revision=4 pattern=$pattern_5 observedAt=1796860932880 source="fs.read"
 @pattern_7 agent.pattern concept="file" polarity="positive" name="report.txt" location=?v_1
 @assessment_6 agent.assessment iteration=0 beliefRevision=1 root="task" concept="read" status="pending" reason="resolve_query" goal=$pattern_7
 @obligation_8 agent.obligation assessment=$assessment_6 source="task" kind="task" concept="read" state="unbound"
@@ -55,11 +55,11 @@
 @evidence_50 agent.evidence fact=$known_fact_1 revision=1 iteration=0 source="context"
 @evidence_51 agent.evidence fact=$known_fact_2 revision=1 iteration=0 source="context"
 @change_52 agent.change iteration=0 kind="confirmed" fact=$known_fact_3
-@evidence_53 agent.evidence fact=$known_fact_3 revision=2 iteration=0 source="fs.find" observedAt=1796801617591
+@evidence_53 agent.evidence fact=$known_fact_3 revision=2 iteration=0 source="fs.find" observedAt=1796860932878
 @change_54 agent.change iteration=1 kind="confirmed" fact=$known_fact_4
 @change_55 agent.change iteration=1 kind="reobserved" fact=$known_fact_3
-@evidence_56 agent.evidence fact=$known_fact_4 revision=3 iteration=1 source="fs.stat" observedAt=1796801617592
-@evidence_57 agent.evidence fact=$known_fact_3 revision=3 iteration=1 source="fs.stat" observedAt=1796801617592
+@evidence_56 agent.evidence fact=$known_fact_4 revision=3 iteration=1 source="fs.stat" observedAt=1796860932879
+@evidence_57 agent.evidence fact=$known_fact_3 revision=3 iteration=1 source="fs.stat" observedAt=1796860932879
 @change_58 agent.change iteration=2 kind="confirmed" fact=$known_fact_5
-@evidence_59 agent.evidence fact=$known_fact_5 revision=4 iteration=2 source="fs.read" observedAt=1796801617594
+@evidence_59 agent.evidence fact=$known_fact_5 revision=4 iteration=2 source="fs.read" observedAt=1796860932880
 @completion agent.completion execution="demo_06_find_then_read" status="solved" detail=""

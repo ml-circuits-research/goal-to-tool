@@ -1,0 +1,52 @@
+@diagnosis diagnostic.summary status="solved" complete=true attempted=2 achieved=1 scope="active-evidence-and-attempted-branches" detail=""
+@achievement_1 diagnostic.achievement source="task" state="supported" kind="task" concept="graph.shortest-path"
+@diagnostic_pattern_1 diagnostic.pattern concept="cognition-result" tool="graph.shortest-path" input=$diagnostic_value_1 status="ok" complete=true polarity="positive"
+@achievement_2 diagnostic.achievement source="task.want_1" state="supported" kind="want" concept="cognition-result" pattern=$diagnostic_pattern_1
+@diagnostic_cnl diagnostic.cnl language="en" text="The request is satisfied by confirmed evidence.\nI attempted 2 tool calls.\nSupported now: cognition-result(tool=\"graph.shortest-path\", input=[structured value], status=\"ok\", complete=true)."
+@diagnostic_value_1 semantic-goal.info concept="value-record" quantity=5 theme=$diagnostic_value_2 theme=$diagnostic_value_34 theme=$diagnostic_value_35 theme=$diagnostic_value_36 theme=$diagnostic_value_42
+@diagnostic_value_2 semantic-goal.info concept="value-field" property="graph" theme=$diagnostic_value_3
+@diagnostic_value_3 semantic-goal.info concept="value-record" quantity=3 theme=$diagnostic_value_4 theme=$diagnostic_value_10 theme=$diagnostic_value_32
+@diagnostic_value_4 semantic-goal.info concept="value-field" property="nodes" theme=$diagnostic_value_5
+@diagnostic_value_5 semantic-goal.info concept="value-list" quantity=4 theme=$diagnostic_value_6 theme=$diagnostic_value_7 theme=$diagnostic_value_8 theme=$diagnostic_value_9
+@diagnostic_value_6 semantic-goal.info concept="value-item" quantity=1 theme="a"
+@diagnostic_value_7 semantic-goal.info concept="value-item" quantity=2 theme="b"
+@diagnostic_value_8 semantic-goal.info concept="value-item" quantity=3 theme="c"
+@diagnostic_value_9 semantic-goal.info concept="value-item" quantity=4 theme="d"
+@diagnostic_value_10 semantic-goal.info concept="value-field" property="edges" theme=$diagnostic_value_11
+@diagnostic_value_11 semantic-goal.info concept="value-list" quantity=4 theme=$diagnostic_value_12 theme=$diagnostic_value_17 theme=$diagnostic_value_22 theme=$diagnostic_value_27
+@diagnostic_value_12 semantic-goal.info concept="value-item" quantity=1 theme=$diagnostic_value_13
+@diagnostic_value_13 semantic-goal.info concept="value-record" quantity=3 theme=$diagnostic_value_14 theme=$diagnostic_value_15 theme=$diagnostic_value_16
+@diagnostic_value_14 semantic-goal.info concept="value-field" property="from" theme="a"
+@diagnostic_value_15 semantic-goal.info concept="value-field" property="to" theme="b"
+@diagnostic_value_16 semantic-goal.info concept="value-field" property="weight" theme=2
+@diagnostic_value_17 semantic-goal.info concept="value-item" quantity=2 theme=$diagnostic_value_18
+@diagnostic_value_18 semantic-goal.info concept="value-record" quantity=3 theme=$diagnostic_value_19 theme=$diagnostic_value_20 theme=$diagnostic_value_21
+@diagnostic_value_19 semantic-goal.info concept="value-field" property="from" theme="b"
+@diagnostic_value_20 semantic-goal.info concept="value-field" property="to" theme="c"
+@diagnostic_value_21 semantic-goal.info concept="value-field" property="weight" theme=1
+@diagnostic_value_22 semantic-goal.info concept="value-item" quantity=3 theme=$diagnostic_value_23
+@diagnostic_value_23 semantic-goal.info concept="value-record" quantity=3 theme=$diagnostic_value_24 theme=$diagnostic_value_25 theme=$diagnostic_value_26
+@diagnostic_value_24 semantic-goal.info concept="value-field" property="from" theme="a"
+@diagnostic_value_25 semantic-goal.info concept="value-field" property="to" theme="c"
+@diagnostic_value_26 semantic-goal.info concept="value-field" property="weight" theme=5
+@diagnostic_value_27 semantic-goal.info concept="value-item" quantity=4 theme=$diagnostic_value_28
+@diagnostic_value_28 semantic-goal.info concept="value-record" quantity=3 theme=$diagnostic_value_29 theme=$diagnostic_value_30 theme=$diagnostic_value_31
+@diagnostic_value_29 semantic-goal.info concept="value-field" property="from" theme="c"
+@diagnostic_value_30 semantic-goal.info concept="value-field" property="to" theme="d"
+@diagnostic_value_31 semantic-goal.info concept="value-field" property="weight" theme=2
+@diagnostic_value_32 semantic-goal.info concept="value-field" property="directed" theme=$diagnostic_value_33
+@diagnostic_value_33 semantic-goal.info concept="boolean" property="true"
+@diagnostic_value_34 semantic-goal.info concept="value-field" property="source" theme="a"
+@diagnostic_value_35 semantic-goal.info concept="value-field" property="target" theme="d"
+@diagnostic_value_36 semantic-goal.info concept="value-field" property="path" theme=$diagnostic_value_37
+@diagnostic_value_37 semantic-goal.info concept="value-list" quantity=4 theme=$diagnostic_value_38 theme=$diagnostic_value_39 theme=$diagnostic_value_40 theme=$diagnostic_value_41
+@diagnostic_value_38 semantic-goal.info concept="value-item" quantity=1 theme="a"
+@diagnostic_value_39 semantic-goal.info concept="value-item" quantity=2 theme="b"
+@diagnostic_value_40 semantic-goal.info concept="value-item" quantity=3 theme="c"
+@diagnostic_value_41 semantic-goal.info concept="value-item" quantity=4 theme="d"
+@diagnostic_value_42 semantic-goal.info concept="value-field" property="durations" theme=$diagnostic_value_43
+@diagnostic_value_43 semantic-goal.info concept="value-record" quantity=4 theme=$diagnostic_value_44 theme=$diagnostic_value_45 theme=$diagnostic_value_46 theme=$diagnostic_value_47
+@diagnostic_value_44 semantic-goal.info concept="value-field" property="a" theme=2
+@diagnostic_value_45 semantic-goal.info concept="value-field" property="b" theme=3
+@diagnostic_value_46 semantic-goal.info concept="value-field" property="c" theme=1
+@diagnostic_value_47 semantic-goal.info concept="value-field" property="d" theme=4

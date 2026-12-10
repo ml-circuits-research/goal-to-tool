@@ -46,11 +46,13 @@ Potrivirea este direcțională: un selector poate cere numai unele roluri, iar v
 
 În domeniul API, `workspace.activate` cere `eligible`. Regula de eligibilitate cere workspace-ul cu proprietarul său și abonamentul `pro` al acelui proprietar. Regresia prin regulă poate descoperi `account.inspect`, chiar dacă abonamentul nu era menționat în cererea utilizatorului.
 
+Agenda de regresie este best-first, ordonată după o limită inferioară conservatoare a costului. Cache-ul păstrează candidații unor patternuri echivalente modulo redenumirea variabilelor, nu toate răspunsurile unui tabling SLG. Limitele de soluții și expansiuni pot trunchia rezultatul.
+
 O gardă încă nelegată poate rămâne posibilă în căutarea optimistă. Ea trebuie verificată pe valori confirmate înainte ca inferența să producă efectiv concluzia. Planul nu poate suplini această verificare printr-o presupunere.
 
 Dovada se transformă într-un graf finit de apeluri. Apelurile identice din același candidat sunt reunite, iar muchiile de dependență sunt reunite cu ele. Rezultatele încă necunoscute primesc porturi `agent.output`, referite de argumentele viitoare. Graful este verificat pentru cicluri. Regulile nu devin apeluri: ele leagă justificări și transmit dependențele către apelurile care obțin premisele.
 
-Pentru scopuri conjunctive cu efecte care interferează, [planificatorul global](global-planning.md) caută în spațiul finit al modelelor `tool.transition` și `tool.effect`. Aplică adăugări și ștergeri asupra unor copii ipotetice, recalculează consecințele și caută o stare în care toate condițiile sunt adevărate. Căutarea uniformă după cost folosește un domeniu finit de valori și bugete explicite. Condițiile incompatibile ale aceleiași identități sunt detectate înaintea efectelor.
+Pentru scopuri conjunctive cu efecte care interferează, [planificatorul global](global-planning.md) caută în spațiul finit al modelelor `tool.transition` și `tool.effect`. Aplică adăugări și ștergeri asupra unor copii ipotetice, recalculează consecințele și caută o stare în care toate condițiile sunt adevărate. A* folosește o coadă de priorități, o limită inferioară de cost, stări persistente și un domeniu finit de valori, cu bugete explicite. Condițiile incompatibile ale aceleiași identități sunt detectate înaintea efectelor.
 
 Modul `global` cere modele pentru scrierile folosite. Când lipsesc observații, regresia poate furniza un prim apel de citire sau calcul pur, după care căutarea globală se reia. Modul `auto` activează această căutare pentru conjuncții a căror parte relevantă are modele suficiente; în celelalte cazuri păstrează regresia. Niciun fapt ipotetic al căutării nu este introdus în memoria confirmată.
 

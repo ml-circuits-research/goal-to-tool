@@ -1,4 +1,4 @@
-# workspace-fixtures profile 3.0.0
+# workspace-fixtures profile v8
 @workspace_simulation_schema_workspace_resource schema name="workspace.resource" closed=true
 @workspace_simulation_schema_workspace_resource_name slot schema=$workspace_simulation_schema_workspace_resource name="name" kind="string" required=true order=1
 @workspace_simulation_schema_workspace_resource_status slot schema=$workspace_simulation_schema_workspace_resource name="status" kind="string" required=true order=2

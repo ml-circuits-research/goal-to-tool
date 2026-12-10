@@ -1,0 +1,21 @@
+# native-domain profile v8
+@native_schema_kb_fact schema name="kb.fact" closed=false
+@native_schema_kb_fact_concept slot schema=$native_schema_kb_fact name="concept" kind="string" required=true order=1
+@native_schema_kb_fact_polarity slot schema=$native_schema_kb_fact name="polarity" kind="string" required=false order=2
+@native_schema_kb_observation schema name="kb.observation" closed=true
+@native_schema_kb_observation_operation slot schema=$native_schema_kb_observation name="operation" kind="string" required=true order=1
+@native_schema_kb_observation_tool slot schema=$native_schema_kb_observation name="tool" kind="string" required=true order=2
+@native_schema_kb_observation_outcome slot schema=$native_schema_kb_observation name="outcome" kind="string" required=true order=3
+@native_schema_kb_evidence schema name="kb.evidence" closed=true
+@native_schema_kb_evidence_fact slot schema=$native_schema_kb_evidence name="fact" kind="ref" required=true order=1
+@native_schema_kb_evidence_observedAt slot schema=$native_schema_kb_evidence name="observedAt" kind="number" required=true order=2
+@native_schema_kb_evidence_source slot schema=$native_schema_kb_evidence name="source" kind="string" required=true order=3
+@native_schema_kb_page schema name="kb.page" closed=true
+@native_schema_kb_page_source slot schema=$native_schema_kb_page name="source" kind="string" required=true order=1
+@native_schema_kb_page_snapshot slot schema=$native_schema_kb_page name="snapshot" kind="string" required=true order=2
+@native_schema_kb_page_scope slot schema=$native_schema_kb_page name="scope" kind="ref" required=true order=3
+@native_schema_kb_page_cursor slot schema=$native_schema_kb_page name="cursor" kind="string" required=true order=4
+@native_schema_kb_page_nextCursor slot schema=$native_schema_kb_page name="nextCursor" kind="string" required=false order=5
+@native_schema_kb_page_complete slot schema=$native_schema_kb_page name="complete" kind="boolean" required=true order=6
+@native_schema_kb_page_count slot schema=$native_schema_kb_page name="count" kind="number" required=true order=7
+@native_schema_kb_page_observedAt slot schema=$native_schema_kb_page name="observedAt" kind="number" required=false order=8

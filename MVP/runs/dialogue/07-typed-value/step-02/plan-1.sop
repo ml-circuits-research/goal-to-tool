@@ -1,0 +1,4 @@
+@plan_0 agent.plan execution="demo_typed_value_turn_1_attempt_2" revision=0 beliefRevision=0 complete=true cost=1 reason="achieve_task"
+@p0_call_1 agent.call plan=$plan_0 tool="number.double" contract="double" ready=true selected=true operation="demo_typed_value_turn_1_attempt_2_operation_1"
+@p0_call_1_arg_value agent.argument call=$p0_call_1 name="value" value=12
+@p0_call_1_output_total agent.output call=$p0_call_1 name="total" datatype="integer"

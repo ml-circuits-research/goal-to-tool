@@ -1,0 +1,1 @@
+@task semantic-goal.task concept="recall-result" quantity=2 agent=assistant theme="notes.txt" topic="count-report"

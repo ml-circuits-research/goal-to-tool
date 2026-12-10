@@ -1,5 +1,7 @@
 # Cum descrii semantica unui tool nou
 
+Pentru integrarea v6 pornind de la **cod și documentație existente**, începe cu [procedura coding agentului](../tools/authoring.md) și [schema bindingurilor](../tools/bindings.md). Acest ghid dezvoltă contractul semantic pe domeniul workspace și rămâne valabil pentru adaptoare scrise manual sau legate declarativ.
+
 Pentru a compune un tool, motorul trebuie să cunoască **relația dintre datele disponibile, condițiile apelului și rezultatele observabile**. Numele parametrilor explică interfața; patternurile explică de ce apelul poate ajuta la cerere. Algoritmul intern rămâne în adaptor.
 
 Acest ghid folosește un domeniu API complet: inspectarea și activarea unui workspace. [Catalogul integral](../../examples/workspace/catalog.sop) conține toate schemele, variabilele, regulile și rezultatele, fără referințe către catalogul de fișiere. [Simulatorul](../../src/workspace-simulation.mjs) implementează starea API, iar [cele cinci cazuri](../../examples/workspace/scenarios.sop) folosesc același catalog. Nu există ramuri după identificatorul scenariului în planificator sau în adaptoare.

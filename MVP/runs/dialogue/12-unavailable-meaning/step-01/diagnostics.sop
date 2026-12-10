@@ -1,0 +1,3 @@
+@diagnosis diagnostic.summary status="no_capability" complete=true attempted=0 achieved=0 scope="active-evidence-and-attempted-branches" detail="No declared meaning for task schedule-flight"
+@issue_1 diagnostic.issue kind="unknown_intent" stage="interpretation" message="Declare an intent and observable completion condition for \"schedule-flight\", or choose a declared task meaning." wire="g" concept="schedule-flight"
+@diagnostic_cnl diagnostic.cnl language="en" text="The request uses a task meaning that is not declared in the catalog.\nI attempted 0 tool calls.\nDeclare an intent and observable completion condition for \"schedule-flight\", or choose a declared task meaning."

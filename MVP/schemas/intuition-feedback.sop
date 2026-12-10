@@ -1,0 +1,5 @@
+# verified-feedback-journal profile v8
+@intuition_feedback_schema_intuition_feedback-journal schema name="intuition.feedback-journal" closed=true
+@intuition_feedback_schema_intuition_feedback-journal_format slot schema=$intuition_feedback_schema_intuition_feedback-journal name="format" kind="number" required=true order=1
+@intuition_feedback_schema_intuition_feedback-journal_session slot schema=$intuition_feedback_schema_intuition_feedback-journal name="session" kind="string" required=true order=2
+@intuition_feedback_schema_intuition_feedback-journal_commands slot schema=$intuition_feedback_schema_intuition_feedback-journal name="commands" kind="ref" required=true order=3

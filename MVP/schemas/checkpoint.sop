@@ -1,4 +1,4 @@
-# agent-checkpoint profile 3.0.0
+# agent-checkpoint profile v8
 @checkpoint_schema_checkpoint_snapshot schema name="checkpoint.snapshot" closed=true
 @checkpoint_schema_checkpoint_snapshot_format slot schema=$checkpoint_schema_checkpoint_snapshot name="format" kind="number" required=true order=1
 @checkpoint_schema_checkpoint_snapshot_execution slot schema=$checkpoint_schema_checkpoint_snapshot name="execution" kind="string" required=true order=2

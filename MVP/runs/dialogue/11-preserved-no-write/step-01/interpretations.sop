@@ -1,0 +1,3 @@
+@interpretation interpretation.report complete=true examined=2 probes=1 candidates=1 reason="Declared or bounded nearby interpretations"
+@candidate_1 interpretation.candidate order=1 equivalent=false cost=5 probe="blocked" cnl="Please copy the file with source file \"notes.txt\", destination \"out.txt\"." circuit="@g semantic-goal.task concept=\"copy-file\" agent=assistant theme=\"notes.txt\" destination=\"out.txt\"\n"
+@candidate_1_edit_1 interpretation.edit candidate=$candidate_1 order=1 kind="spelling-candidate" wire="g" role="concept" before="\"copy-fle\"" after="\"copy-file\"" equivalent=false reason="Name resembles a declared task concept; similarity is not equivalence"

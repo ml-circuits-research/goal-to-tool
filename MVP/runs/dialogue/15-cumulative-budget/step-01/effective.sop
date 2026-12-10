@@ -1,0 +1,4 @@
+@g semantic-goal.task concept="count-words" agent=assistant theme=$q given=$steps depends=$before
+@q semantic-goal.query concept="file" theme=asked
+@before semantic-goal.task concept="double" quantity=3 agent=assistant
+@steps semantic-goal.preference concept="execution" property="max-steps" quantity=2

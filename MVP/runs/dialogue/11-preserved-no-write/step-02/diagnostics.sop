@@ -1,0 +1,5 @@
+@diagnosis diagnostic.summary status="blocked" complete=true attempted=0 achieved=0 scope="active-evidence-and-attempted-branches" detail="No eligible continuation under current observations"
+@diagnostic_pattern_1 diagnostic.pattern concept="copied" sourcePath="notes.txt" targetPath="out.txt" polarity="positive"
+@issue_1 diagnostic.issue kind="forbidden_tool" stage="planning" message="Provider copy is excluded by the current policy for this branch." provider="copy" pattern=$diagnostic_pattern_1
+@issue_1_policy_1 diagnostic.policy issue=$issue_1 name="request_no_write_copy"
+@diagnostic_cnl diagnostic.cnl language="en" text="No eligible continuation was found under the current facts and policies.\nI attempted 0 tool calls.\nProvider copy is excluded by the current policy for this branch."

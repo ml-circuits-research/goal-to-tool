@@ -1,0 +1,31 @@
+@package knowledge.package name="maintenance-knowledge" version="1" catalog="catalog.sop" policy="reject-conflict"
+
+@registry knowledge.source name="asset-registry" uri="urn:example:asset-registry:2026-12-09" license="Synthetic demonstration data"
+@procedures knowledge.source name="maintenance-catalogue" uri="urn:example:maintenance-catalogue:2026-12-09" license="Synthetic demonstration data"
+@budgets knowledge.source name="budget-office" uri="urn:example:budget-office:2026-12-09" license="Synthetic demonstration data"
+
+@equipment_mapping knowledge.mapping concept="equipment"
+@equipment_id knowledge.field mapping=$equipment_mapping column="Asset" role="equipmentId" datatype="string"
+@equipment_model knowledge.field mapping=$equipment_mapping column="Model" role="modelId" datatype="string"
+@equipment_condition knowledge.field mapping=$equipment_mapping column="State" role="condition" datatype="string"
+@id_a knowledge.value mapping=$equipment_mapping role="equipmentId" from="PUMP-A" to="pump-17"
+@id_b knowledge.value mapping=$equipment_mapping role="equipmentId" from="PUMP-B" to="pump-18"
+@id_c knowledge.value mapping=$equipment_mapping role="equipmentId" from="PUMP-C" to="pump-19"
+@id_d knowledge.value mapping=$equipment_mapping role="equipmentId" from="PUMP-D" to="pump-20"
+@condition_needed knowledge.value mapping=$equipment_mapping role="condition" from="NEEDS_SERVICE" to="service-needed"
+@condition_ready knowledge.value mapping=$equipment_mapping role="condition" from="READY" to="ready"
+@equipment_rows knowledge.dataset source=$registry path="equipment.csv" format="csv" mapping=$equipment_mapping observedAt=1796803200000
+
+@procedure_mapping knowledge.mapping concept="procedure"
+@procedure_model knowledge.field mapping=$procedure_mapping column="Model" role="modelId" datatype="string"
+@procedure_minutes knowledge.field mapping=$procedure_mapping column="Minutes" role="minutes" datatype="integer"
+@procedure_rate knowledge.field mapping=$procedure_mapping column="HourlyCents" role="rateCentsPerHour" datatype="integer"
+@procedure_rows knowledge.dataset source=$procedures path="procedures.csv" format="csv" mapping=$procedure_mapping observedAt=1796803200000
+@budget_rows knowledge.dataset source=$budgets path="budgets.sop" format="sop"
+
+@asset_check kb.pattern concept="equipment" equipmentId="pump-17" condition="service-needed"
+@procedure_check kb.pattern concept="procedure" modelId="P-100" minutes=90 rateCentsPerHour=8000
+@budget_check kb.pattern concept="service-budget" equipmentId="pump-17" maxCents=15000
+@asset_exists knowledge.check name="canonical-asset" pattern=$asset_check min=1 max=1
+@procedure_exists knowledge.check name="procedure-with-explicit-units" pattern=$procedure_check min=1 max=1
+@budget_exists knowledge.check name="budget-from-independent-source" pattern=$budget_check min=1 max=1

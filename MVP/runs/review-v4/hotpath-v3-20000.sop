@@ -1,0 +1,3 @@
+@bench_0 benchmark.hotpath version="v3" facts=20000 sample=0 steps=8 firstMs=4316.189 betweenMs=7987.968 totalMs=16823.478
+@bench_1 benchmark.hotpath version="v3" facts=20000 sample=1 steps=8 firstMs=1686.009 betweenMs=5072.474 totalMs=10429.422
+@bench_2 benchmark.hotpath version="v3" facts=20000 sample=2 steps=8 firstMs=1560.343 betweenMs=4740.471 totalMs=9994.04

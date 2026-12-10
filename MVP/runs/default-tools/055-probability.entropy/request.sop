@@ -1,0 +1,10 @@
+@task semantic-goal.task concept="probability.entropy" agent=assistant theme=$problem_1
+@problem_1 semantic-goal.info concept="value-record" quantity=1 theme=$problem_2
+@problem_2 semantic-goal.info concept="value-field" property="probabilities" theme=$problem_3
+@problem_3 semantic-goal.info concept="value-list" quantity=3 theme=$problem_4 theme=$problem_6 theme=$problem_8
+@problem_4 semantic-goal.info concept="value-item" quantity=1 theme=$problem_5
+@problem_5 semantic-goal.info concept="number" property="0.25"
+@problem_6 semantic-goal.info concept="value-item" quantity=2 theme=$problem_7
+@problem_7 semantic-goal.info concept="number" property="0.25"
+@problem_8 semantic-goal.info concept="value-item" quantity=3 theme=$problem_9
+@problem_9 semantic-goal.info concept="number" property="0.5"

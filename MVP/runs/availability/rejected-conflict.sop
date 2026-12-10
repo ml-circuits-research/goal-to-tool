@@ -1,0 +1,9 @@
+@report knowledge.report command="preview" status="rejected" name="abstract-day-availability" version="1" facts=2 datasets=1 warnings=1 policy="reject-conflict" snapshot="7e3ef748-e8f5-48cb-84d3-70c9d4cfcd8b:1" generation=1 digest="25e24bc972d4d2cb8c4bc6b505702194bb0b769d37ad33152db00afe074f61d6"
+@count_1 knowledge.count report=$report kind="insert" count=0
+@count_2 knowledge.count report=$report kind="update" count=0
+@count_3 knowledge.count report=$report kind="refresh" count=0
+@count_4 knowledge.count report=$report kind="unchanged" count=1
+@count_5 knowledge.count report=$report kind="reject" count=1
+@decision_6 knowledge.decision report=$report index=0 identity="[\"availability-source\",\"meeting-windows\"]" kind="reject" reason="different_fact"
+@decision_7 knowledge.decision report=$report index=1 identity="[\"availability-source\",\"later-windows\"]" kind="unchanged" reason="same_fact_no_newer_evidence"
+@notice_8 knowledge.notice report=$report code="unknown_observation_time" message="2 assertions have unknown observation time; recent-data requests may reject them."

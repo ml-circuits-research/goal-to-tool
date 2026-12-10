@@ -1,0 +1,4 @@
+@event_1 agent.event order=1 kind="planned" iteration=0 operation="default_061_history_list_turns_operation_1" tool="history.list-turns" beliefRevision=1 detail="observation_frontier"
+@event_2 agent.event order=2 kind="invoked" iteration=0 operation="default_061_history_list_turns_operation_1" tool="history.list-turns"
+@event_3 agent.event order=3 kind="observed" iteration=0 operation="default_061_history_list_turns_operation_1" tool="history.list-turns" outcome="ok" added=1 removed=0 beliefRevision=2
+@event_4 agent.event order=4 kind="finished" iteration=1 beliefRevision=2

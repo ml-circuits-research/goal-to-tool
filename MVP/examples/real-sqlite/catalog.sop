@@ -1,0 +1,46 @@
+# Native domain types; the semantic-goal roles are used only at the NLU boundary.
+@account fact.spec concept="account" mode="state"
+@account_id fact.slot fact=$account role="accountId" datatype="string" required=true
+@account_balance fact.slot fact=$account role="balance" datatype="integer" required=true
+@account_version fact.slot fact=$account role="version" datatype="integer" required=true
+@account_key fact.key fact=$account role="accountId" order=1
+@credit fact.spec concept="credit" mode="state"
+@credit_id fact.slot fact=$credit role="transactionId" datatype="string" required=true
+@credit_account fact.slot fact=$credit role="accountId" datatype="string" required=true
+@credit_amount fact.slot fact=$credit role="amount" datatype="integer" required=true
+@credit_status fact.slot fact=$credit role="status" datatype="string" required=true
+@credit_key fact.key fact=$credit role="transactionId" order=1
+@balance_map query.role concept="account" semantic="quantity" field="balance"
+@account_map query.role concept="account" semantic="theme" field="accountId"
+@balance_binding query.binding concept="account" role="balance"
+@post_intent goal.intent concept="post-credit"
+@post_goal kb.pattern concept="credit" transactionId=?theme accountId=?recipient amount=?quantity status="posted"
+@post_want goal.want intent=$post_intent order=1 pattern=$post_goal
+@inspect tool.spec name="account.inspect" handler="ledger.inspect" kind="read" cost=1 retries=0 idempotent=true
+@inspect_id tool.param tool=$inspect name="accountId" variable=?account datatype="string" required=true
+@inspect_balance tool.output tool=$inspect name="balance" variable=?balance datatype="integer"
+@inspect_version tool.output tool=$inspect name="version" variable=?version datatype="integer"
+@inspect_result kb.pattern concept="account" accountId=?account balance=?balance version=?version
+@inspect_provide tool.provide tool=$inspect pattern=$inspect_result
+@inspect_ok tool.outcome tool=$inspect name="ok" action="continue" applied="none"
+@inspect_observe tool.observe outcome=$inspect_ok pattern=$inspect_result required=true
+@inspect_missing tool.outcome tool=$inspect name="missing" action="stop" applied="none"
+@post tool.spec name="credit.post" handler="ledger.post" kind="write" cost=2 retries=0 idempotent=true
+@post_id tool.param tool=$post name="transactionId" variable=?transaction datatype="string" required=true
+@post_account tool.param tool=$post name="accountId" variable=?account datatype="string" required=true
+@post_amount tool.param tool=$post name="amount" variable=?amount datatype="integer" required=true
+@post_version tool.param tool=$post name="expectedVersion" variable=?version datatype="integer" required=true
+@post_current_version tool.output tool=$post name="currentVersion" variable=?newVersion datatype="integer"
+@post_current_balance tool.output tool=$post name="currentBalance" variable=?newBalance datatype="integer"
+@known_account kb.pattern concept="account" accountId=?account version=?version
+@post_need tool.need tool=$post order=1 pattern=$known_account
+@posted kb.pattern concept="credit" transactionId=?transaction accountId=?account amount=?amount status="posted"
+@post_provide tool.provide tool=$post pattern=$posted
+@account_scope kb.pattern concept="account" accountId=?account
+@post_ok tool.outcome tool=$post name="ok" action="continue" applied="yes"
+@post_observe tool.observe outcome=$post_ok pattern=$posted required=true
+@post_forget tool.invalidate outcome=$post_ok pattern=$account_scope
+@post_conflict tool.outcome tool=$post name="conflict" action="continue" applied="none"
+@post_conflict_fact kb.pattern concept="account" accountId=?account balance=?newBalance version=?newVersion
+@post_conflict_observe tool.observe outcome=$post_conflict pattern=$post_conflict_fact required=true
+@post_reject tool.outcome tool=$post name="rejected" action="stop" applied="none"

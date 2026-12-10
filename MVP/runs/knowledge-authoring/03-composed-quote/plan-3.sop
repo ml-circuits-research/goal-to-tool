@@ -1,0 +1,6 @@
+@plan_9 agent.plan execution="knowledge_03-composed-quote" revision=9 beliefRevision=6 complete=true cost=1 reason="achieve_task"
+@p9_call_1 agent.call plan=$plan_9 tool="quote.render" contract="render_quote" ready=true selected=true operation="knowledge_03-composed-quote_operation_3"
+@p9_call_1_arg_equipmentId agent.argument call=$p9_call_1 name="equipmentId" value="pump-17"
+@p9_call_1_arg_cents agent.argument call=$p9_call_1 name="cents" value=12000
+@p9_call_1_arg_withinBudget agent.argument call=$p9_call_1 name="withinBudget" value=true
+@p9_call_1_output_text agent.output call=$p9_call_1 name="text" datatype="string"

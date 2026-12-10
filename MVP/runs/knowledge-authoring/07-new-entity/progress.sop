@@ -1,0 +1,134 @@
+@pattern_1 agent.pattern concept="equipment" equipmentId="pump-21" modelId="P-200" condition="service-needed" polarity="positive"
+@known_fact_1 agent.fact name="fact_1" active=true mode="state" revision=1 pattern=$pattern_1 observedAt=1796803200000 source="asset-registry"
+@pattern_2 agent.pattern concept="procedure" modelId="P-200" minutes=30 rateCentsPerHour=12000 polarity="positive"
+@known_fact_2 agent.fact name="fact_2" active=true mode="state" revision=2 pattern=$pattern_2 observedAt=1796803200000 source="maintenance-catalogue"
+@pattern_3 agent.pattern concept="service-eligible" equipmentId="pump-21" modelId="P-200" polarity="positive"
+@known_fact_3 agent.fact name="fact_3" active=true mode="derived" revision=3 pattern=$pattern_3 observedAt=1796803200000 source="inference"
+@support_4 agent.support node=$known_fact_3 fact=$known_fact_1
+@support_5 agent.support node=$known_fact_3 fact=$known_fact_2
+@pattern_6 agent.pattern concept="service-budget" equipmentId="pump-21" maxCents=7000 polarity="positive"
+@known_fact_4 agent.fact name="fact_4" active=true mode="state" revision=4 pattern=$pattern_6 observedAt=1796803200000 source="budget-office"
+@pattern_7 agent.pattern concept="service-estimate" equipmentId="pump-21" cents=6000 polarity="positive"
+@known_fact_5 agent.fact name="fact_5" active=true mode="state" revision=5 pattern=$pattern_7 observedAt=1796889600000 source="service.calculate"
+@pattern_8 agent.pattern concept="service-decision" equipmentId="pump-21" withinBudget=true polarity="positive"
+@known_fact_6 agent.fact name="fact_6" active=true mode="state" revision=6 pattern=$pattern_8 observedAt=1796889600000 source="budget.compare"
+@pattern_9 agent.pattern concept="quote-report" equipmentId="pump-21" cents=6000 withinBudget=true text="The service estimate for pump-21 is 6000 euro-cents. The estimate is within the declared budget." polarity="positive"
+@known_fact_7 agent.fact name="fact_7" active=true mode="receipt" revision=7 pattern=$pattern_9 observedAt=1796889600000 source="quote.render"
+@pattern_11 agent.pattern concept="quote-report" equipmentId="pump-21" polarity="positive"
+@assessment_10 agent.assessment iteration=0 beliefRevision=0 root="task" concept="quote-service" status="pending" reason="achieve_task" goal=$pattern_11
+@obligation_12 agent.obligation assessment=$assessment_10 source="task" kind="task" concept="quote-service" state="missing"
+@pattern_14 agent.pattern concept="quote-report" equipmentId="pump-21" polarity="positive"
+@obligation_13 agent.obligation assessment=$assessment_10 source="task.want_1" kind="want" concept="quote-report" state="missing" parent=$obligation_12 relation="want" pattern=$pattern_14
+@pattern_16 agent.pattern concept="quote-report" equipmentId="pump-21" polarity="positive"
+@assessment_15 agent.assessment iteration=1 beliefRevision=0 root="task" concept="quote-service" status="pending" reason="achieve_task" goal=$pattern_16
+@obligation_17 agent.obligation assessment=$assessment_15 source="task" kind="task" concept="quote-service" state="missing"
+@pattern_19 agent.pattern concept="quote-report" equipmentId="pump-21" polarity="positive"
+@obligation_18 agent.obligation assessment=$assessment_15 source="task.want_1" kind="want" concept="quote-report" state="missing" parent=$obligation_17 relation="want" pattern=$pattern_19
+@pattern_21 agent.pattern concept="quote-report" equipmentId="pump-21" polarity="positive"
+@assessment_20 agent.assessment iteration=2 beliefRevision=0 root="task" concept="quote-service" status="pending" reason="achieve_task" goal=$pattern_21
+@obligation_22 agent.obligation assessment=$assessment_20 source="task" kind="task" concept="quote-service" state="missing"
+@pattern_24 agent.pattern concept="quote-report" equipmentId="pump-21" polarity="positive"
+@obligation_23 agent.obligation assessment=$assessment_20 source="task.want_1" kind="want" concept="quote-report" state="missing" parent=$obligation_22 relation="want" pattern=$pattern_24
+@pattern_26 agent.pattern concept="quote-report" equipmentId="pump-21" polarity="positive"
+@assessment_25 agent.assessment iteration=3 beliefRevision=0 root="task" concept="quote-service" status="pending" reason="achieve_task" goal=$pattern_26
+@obligation_27 agent.obligation assessment=$assessment_25 source="task" kind="task" concept="quote-service" state="missing"
+@pattern_29 agent.pattern concept="quote-report" equipmentId="pump-21" polarity="positive"
+@obligation_28 agent.obligation assessment=$assessment_25 source="task.want_1" kind="want" concept="quote-report" state="missing" parent=$obligation_27 relation="want" pattern=$pattern_29
+@pattern_31 agent.pattern concept="quote-report" equipmentId="pump-21" polarity="positive"
+@assessment_30 agent.assessment iteration=4 beliefRevision=0 root="task" concept="quote-service" status="pending" reason="achieve_task" goal=$pattern_31
+@obligation_32 agent.obligation assessment=$assessment_30 source="task" kind="task" concept="quote-service" state="missing"
+@pattern_34 agent.pattern concept="quote-report" equipmentId="pump-21" polarity="positive"
+@obligation_33 agent.obligation assessment=$assessment_30 source="task.want_1" kind="want" concept="quote-report" state="missing" parent=$obligation_32 relation="want" pattern=$pattern_34
+@pattern_36 agent.pattern concept="quote-report" equipmentId="pump-21" polarity="positive"
+@assessment_35 agent.assessment iteration=5 beliefRevision=1 root="task" concept="quote-service" status="pending" reason="achieve_task" goal=$pattern_36
+@obligation_37 agent.obligation assessment=$assessment_35 source="task" kind="task" concept="quote-service" state="missing"
+@pattern_39 agent.pattern concept="quote-report" equipmentId="pump-21" polarity="positive"
+@obligation_38 agent.obligation assessment=$assessment_35 source="task.want_1" kind="want" concept="quote-report" state="missing" parent=$obligation_37 relation="want" pattern=$pattern_39
+@pattern_41 agent.pattern concept="quote-report" equipmentId="pump-21" polarity="positive"
+@assessment_40 agent.assessment iteration=6 beliefRevision=3 root="task" concept="quote-service" status="pending" reason="achieve_task" goal=$pattern_41
+@obligation_42 agent.obligation assessment=$assessment_40 source="task" kind="task" concept="quote-service" state="missing"
+@pattern_44 agent.pattern concept="quote-report" equipmentId="pump-21" polarity="positive"
+@obligation_43 agent.obligation assessment=$assessment_40 source="task.want_1" kind="want" concept="quote-report" state="missing" parent=$obligation_42 relation="want" pattern=$pattern_44
+@pattern_46 agent.pattern concept="quote-report" equipmentId="pump-21" polarity="positive"
+@assessment_45 agent.assessment iteration=7 beliefRevision=4 root="task" concept="quote-service" status="pending" reason="achieve_task" goal=$pattern_46
+@obligation_47 agent.obligation assessment=$assessment_45 source="task" kind="task" concept="quote-service" state="missing"
+@pattern_49 agent.pattern concept="quote-report" equipmentId="pump-21" polarity="positive"
+@obligation_48 agent.obligation assessment=$assessment_45 source="task.want_1" kind="want" concept="quote-report" state="missing" parent=$obligation_47 relation="want" pattern=$pattern_49
+@pattern_51 agent.pattern concept="quote-report" equipmentId="pump-21" polarity="positive"
+@proof_50 agent.proof assessment=$assessment_45 kind="tool" pattern=$pattern_51 provider="render_quote" call="p7_call_3" selected=false cost=1
+@pattern_53 agent.pattern concept="service-decision" equipmentId="pump-21" withinBudget=?v_1 polarity="positive"
+@proof_52 agent.proof assessment=$assessment_45 kind="tool" pattern=$pattern_53 parent=$proof_50 provider="compare" call="p7_call_2" selected=false cost=1
+@pattern_55 agent.pattern concept="service-estimate" equipmentId="pump-21" cents=?v_2 polarity="positive"
+@proof_54 agent.proof assessment=$assessment_45 kind="tool" pattern=$pattern_55 parent=$proof_52 provider="calculate" call="p7_call_1" selected=true cost=1
+@pattern_57 agent.pattern concept="service-eligible" equipmentId="pump-21" modelId="P-200" polarity="positive"
+@proof_56 agent.proof assessment=$assessment_45 kind="fact" pattern=$pattern_57 parent=$proof_54
+@support_58 agent.support node=$proof_56 fact=$known_fact_3
+@pattern_60 agent.pattern concept="procedure" modelId="P-200" minutes=30 rateCentsPerHour=12000 polarity="positive"
+@proof_59 agent.proof assessment=$assessment_45 kind="fact" pattern=$pattern_60 parent=$proof_54
+@support_61 agent.support node=$proof_59 fact=$known_fact_2
+@pattern_63 agent.pattern concept="service-budget" equipmentId="pump-21" maxCents=7000 polarity="positive"
+@proof_62 agent.proof assessment=$assessment_45 kind="fact" pattern=$pattern_63 parent=$proof_52
+@support_64 agent.support node=$proof_62 fact=$known_fact_4
+@pattern_66 agent.pattern concept="service-estimate" equipmentId="pump-21" cents=?v_3 polarity="positive"
+@proof_65 agent.proof assessment=$assessment_45 kind="tool" pattern=$pattern_66 parent=$proof_50 provider="calculate" call="p7_call_1" selected=true cost=1
+@pattern_68 agent.pattern concept="service-eligible" equipmentId="pump-21" modelId="P-200" polarity="positive"
+@proof_67 agent.proof assessment=$assessment_45 kind="fact" pattern=$pattern_68 parent=$proof_65
+@support_69 agent.support node=$proof_67 fact=$known_fact_3
+@pattern_71 agent.pattern concept="procedure" modelId="P-200" minutes=30 rateCentsPerHour=12000 polarity="positive"
+@proof_70 agent.proof assessment=$assessment_45 kind="fact" pattern=$pattern_71 parent=$proof_65
+@support_72 agent.support node=$proof_70 fact=$known_fact_2
+@pattern_74 agent.pattern concept="quote-report" equipmentId="pump-21" polarity="positive"
+@assessment_73 agent.assessment iteration=8 beliefRevision=5 root="task" concept="quote-service" status="pending" reason="achieve_task" goal=$pattern_74
+@obligation_75 agent.obligation assessment=$assessment_73 source="task" kind="task" concept="quote-service" state="missing"
+@pattern_77 agent.pattern concept="quote-report" equipmentId="pump-21" polarity="positive"
+@obligation_76 agent.obligation assessment=$assessment_73 source="task.want_1" kind="want" concept="quote-report" state="missing" parent=$obligation_75 relation="want" pattern=$pattern_77
+@pattern_79 agent.pattern concept="quote-report" equipmentId="pump-21" polarity="positive"
+@proof_78 agent.proof assessment=$assessment_73 kind="tool" pattern=$pattern_79 provider="render_quote" call="p8_call_2" selected=false cost=1
+@pattern_81 agent.pattern concept="service-decision" equipmentId="pump-21" withinBudget=?v_1 polarity="positive"
+@proof_80 agent.proof assessment=$assessment_73 kind="tool" pattern=$pattern_81 parent=$proof_78 provider="compare" call="p8_call_1" selected=true cost=1
+@pattern_83 agent.pattern concept="service-estimate" equipmentId="pump-21" cents=6000 polarity="positive"
+@proof_82 agent.proof assessment=$assessment_73 kind="fact" pattern=$pattern_83 parent=$proof_80
+@support_84 agent.support node=$proof_82 fact=$known_fact_5
+@pattern_86 agent.pattern concept="service-budget" equipmentId="pump-21" maxCents=7000 polarity="positive"
+@proof_85 agent.proof assessment=$assessment_73 kind="fact" pattern=$pattern_86 parent=$proof_80
+@support_87 agent.support node=$proof_85 fact=$known_fact_4
+@pattern_89 agent.pattern concept="service-estimate" equipmentId="pump-21" cents=6000 polarity="positive"
+@proof_88 agent.proof assessment=$assessment_73 kind="fact" pattern=$pattern_89 parent=$proof_78
+@support_90 agent.support node=$proof_88 fact=$known_fact_5
+@pattern_92 agent.pattern concept="quote-report" equipmentId="pump-21" polarity="positive"
+@assessment_91 agent.assessment iteration=9 beliefRevision=6 root="task" concept="quote-service" status="pending" reason="achieve_task" goal=$pattern_92
+@obligation_93 agent.obligation assessment=$assessment_91 source="task" kind="task" concept="quote-service" state="missing"
+@pattern_95 agent.pattern concept="quote-report" equipmentId="pump-21" polarity="positive"
+@obligation_94 agent.obligation assessment=$assessment_91 source="task.want_1" kind="want" concept="quote-report" state="missing" parent=$obligation_93 relation="want" pattern=$pattern_95
+@pattern_97 agent.pattern concept="quote-report" equipmentId="pump-21" polarity="positive"
+@proof_96 agent.proof assessment=$assessment_91 kind="tool" pattern=$pattern_97 provider="render_quote" call="p9_call_1" selected=true cost=1
+@pattern_99 agent.pattern concept="service-decision" equipmentId="pump-21" withinBudget=true polarity="positive"
+@proof_98 agent.proof assessment=$assessment_91 kind="fact" pattern=$pattern_99 parent=$proof_96
+@support_100 agent.support node=$proof_98 fact=$known_fact_6
+@pattern_102 agent.pattern concept="service-estimate" equipmentId="pump-21" cents=6000 polarity="positive"
+@proof_101 agent.proof assessment=$assessment_91 kind="fact" pattern=$pattern_102 parent=$proof_96
+@support_103 agent.support node=$proof_101 fact=$known_fact_5
+@assessment_104 agent.assessment iteration=10 beliefRevision=7 root="task" concept="quote-service" status="solved"
+@obligation_105 agent.obligation assessment=$assessment_104 source="task" kind="task" concept="quote-service" state="supported"
+@support_107 agent.support node=$obligation_105 fact=$known_fact_7
+@pattern_108 agent.pattern concept="quote-report" equipmentId="pump-21" polarity="positive"
+@obligation_106 agent.obligation assessment=$assessment_104 source="task.want_1" kind="want" concept="quote-report" state="supported" parent=$obligation_105 relation="want" pattern=$pattern_108
+@support_109 agent.support node=$obligation_106 fact=$known_fact_7
+@change_110 agent.change iteration=4 kind="confirmed" fact=$known_fact_1
+@evidence_111 agent.evidence fact=$known_fact_1 revision=1 iteration=4 source="asset-registry" observedAt=1796803200000
+@change_112 agent.change iteration=5 kind="confirmed" fact=$known_fact_2
+@evidence_113 agent.evidence fact=$known_fact_2 revision=2 iteration=5 source="maintenance-catalogue" observedAt=1796803200000
+@change_114 agent.change iteration=6 kind="confirmed" fact=$known_fact_3
+@evidence_115 agent.evidence fact=$known_fact_3 revision=3 iteration=6 source="inference" observedAt=1796803200000
+@change_116 agent.change iteration=6 kind="confirmed" fact=$known_fact_4
+@evidence_117 agent.evidence fact=$known_fact_4 revision=4 iteration=6 source="budget-office" observedAt=1796803200000
+@change_118 agent.change iteration=7 kind="confirmed" fact=$known_fact_5
+@evidence_119 agent.evidence fact=$known_fact_5 revision=5 iteration=7 source="service.calculate" observedAt=1796889600000
+@change_120 agent.change iteration=8 kind="confirmed" fact=$known_fact_6
+@evidence_121 agent.evidence fact=$known_fact_6 revision=6 iteration=8 source="budget.compare" observedAt=1796889600000
+@change_122 agent.change iteration=9 kind="confirmed" fact=$known_fact_7
+@evidence_123 agent.evidence fact=$known_fact_7 revision=7 iteration=9 source="quote.render" observedAt=1796889600000
+@inference_124 agent.inference iteration=6 rule="eligibility_rule" conclusion=$known_fact_3
+@support_125 agent.support node=$inference_124 fact=$known_fact_1
+@support_126 agent.support node=$inference_124 fact=$known_fact_2
+@completion agent.completion execution="knowledge_07-new-entity" status="solved" detail=""

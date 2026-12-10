@@ -1,0 +1,6 @@
+@plan_0 agent.plan execution="demo_summary_retains_state_turn_1_attempt_1" revision=0 beliefRevision=1 complete=true cost=1 reason="achieve_task"
+@p0_call_1 agent.call plan=$plan_0 tool="file.copy" contract="copy" ready=true selected=true operation="demo_summary_retains_state_turn_1_attempt_1_operation_1"
+@p0_call_1_arg_source agent.argument call=$p0_call_1 name="source" value="notes.txt"
+@p0_call_1_arg_target agent.argument call=$p0_call_1 name="target" value="draft.txt"
+@p0_call_1_arg_content agent.argument call=$p0_call_1 name="content" value="one two three"
+@p0_call_1_arg_label agent.argument call=$p0_call_1 name="label" value="notes"

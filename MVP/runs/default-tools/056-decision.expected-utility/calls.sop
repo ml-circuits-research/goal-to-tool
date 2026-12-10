@@ -1,0 +1,74 @@
+@call_1 default-demo.call order=1 tool="probability.bayes" operation="default_056_decision_expected_utility_operation_1" arguments=$call_value_1
+@call_2 default-demo.call order=2 tool="decision.expected-utility" operation="default_056_decision_expected_utility_operation_2" arguments=$call_value_32
+@call_value_1 semantic-goal.info concept="value-record" quantity=1 theme=$call_value_2
+@call_value_2 semantic-goal.info concept="value-field" property="input" theme=$call_value_3
+@call_value_3 semantic-goal.info concept="value-record" quantity=3 theme=$call_value_4 theme=$call_value_10 theme=$call_value_16
+@call_value_4 semantic-goal.info concept="value-field" property="prior" theme=$call_value_5
+@call_value_5 semantic-goal.info concept="value-record" quantity=2 theme=$call_value_6 theme=$call_value_8
+@call_value_6 semantic-goal.info concept="value-field" property="rain" theme=$call_value_7
+@call_value_7 semantic-goal.info concept="number" property="0.3"
+@call_value_8 semantic-goal.info concept="value-field" property="sprinkler" theme=$call_value_9
+@call_value_9 semantic-goal.info concept="number" property="0.7"
+@call_value_10 semantic-goal.info concept="value-field" property="likelihood" theme=$call_value_11
+@call_value_11 semantic-goal.info concept="value-record" quantity=2 theme=$call_value_12 theme=$call_value_14
+@call_value_12 semantic-goal.info concept="value-field" property="rain" theme=$call_value_13
+@call_value_13 semantic-goal.info concept="number" property="0.9"
+@call_value_14 semantic-goal.info concept="value-field" property="sprinkler" theme=$call_value_15
+@call_value_15 semantic-goal.info concept="number" property="0.2"
+@call_value_16 semantic-goal.info concept="value-field" property="actions" theme=$call_value_17
+@call_value_17 semantic-goal.info concept="value-list" quantity=2 theme=$call_value_18 theme=$call_value_25
+@call_value_18 semantic-goal.info concept="value-item" quantity=1 theme=$call_value_19
+@call_value_19 semantic-goal.info concept="value-record" quantity=2 theme=$call_value_20 theme=$call_value_21
+@call_value_20 semantic-goal.info concept="value-field" property="name" theme="umbrella"
+@call_value_21 semantic-goal.info concept="value-field" property="utilities" theme=$call_value_22
+@call_value_22 semantic-goal.info concept="value-record" quantity=2 theme=$call_value_23 theme=$call_value_24
+@call_value_23 semantic-goal.info concept="value-field" property="rain" theme=8
+@call_value_24 semantic-goal.info concept="value-field" property="sprinkler" theme=1
+@call_value_25 semantic-goal.info concept="value-item" quantity=2 theme=$call_value_26
+@call_value_26 semantic-goal.info concept="value-record" quantity=2 theme=$call_value_27 theme=$call_value_28
+@call_value_27 semantic-goal.info concept="value-field" property="name" theme="none"
+@call_value_28 semantic-goal.info concept="value-field" property="utilities" theme=$call_value_29
+@call_value_29 semantic-goal.info concept="value-record" quantity=2 theme=$call_value_30 theme=$call_value_31
+@call_value_30 semantic-goal.info concept="value-field" property="rain" theme=-10
+@call_value_31 semantic-goal.info concept="value-field" property="sprinkler" theme=5
+@call_value_32 semantic-goal.info concept="value-record" quantity=2 theme=$call_value_33 theme=$call_value_63
+@call_value_33 semantic-goal.info concept="value-field" property="input" theme=$call_value_34
+@call_value_34 semantic-goal.info concept="value-record" quantity=3 theme=$call_value_35 theme=$call_value_41 theme=$call_value_47
+@call_value_35 semantic-goal.info concept="value-field" property="prior" theme=$call_value_36
+@call_value_36 semantic-goal.info concept="value-record" quantity=2 theme=$call_value_37 theme=$call_value_39
+@call_value_37 semantic-goal.info concept="value-field" property="rain" theme=$call_value_38
+@call_value_38 semantic-goal.info concept="number" property="0.3"
+@call_value_39 semantic-goal.info concept="value-field" property="sprinkler" theme=$call_value_40
+@call_value_40 semantic-goal.info concept="number" property="0.7"
+@call_value_41 semantic-goal.info concept="value-field" property="likelihood" theme=$call_value_42
+@call_value_42 semantic-goal.info concept="value-record" quantity=2 theme=$call_value_43 theme=$call_value_45
+@call_value_43 semantic-goal.info concept="value-field" property="rain" theme=$call_value_44
+@call_value_44 semantic-goal.info concept="number" property="0.9"
+@call_value_45 semantic-goal.info concept="value-field" property="sprinkler" theme=$call_value_46
+@call_value_46 semantic-goal.info concept="number" property="0.2"
+@call_value_47 semantic-goal.info concept="value-field" property="actions" theme=$call_value_48
+@call_value_48 semantic-goal.info concept="value-list" quantity=2 theme=$call_value_49 theme=$call_value_56
+@call_value_49 semantic-goal.info concept="value-item" quantity=1 theme=$call_value_50
+@call_value_50 semantic-goal.info concept="value-record" quantity=2 theme=$call_value_51 theme=$call_value_52
+@call_value_51 semantic-goal.info concept="value-field" property="name" theme="umbrella"
+@call_value_52 semantic-goal.info concept="value-field" property="utilities" theme=$call_value_53
+@call_value_53 semantic-goal.info concept="value-record" quantity=2 theme=$call_value_54 theme=$call_value_55
+@call_value_54 semantic-goal.info concept="value-field" property="rain" theme=8
+@call_value_55 semantic-goal.info concept="value-field" property="sprinkler" theme=1
+@call_value_56 semantic-goal.info concept="value-item" quantity=2 theme=$call_value_57
+@call_value_57 semantic-goal.info concept="value-record" quantity=2 theme=$call_value_58 theme=$call_value_59
+@call_value_58 semantic-goal.info concept="value-field" property="name" theme="none"
+@call_value_59 semantic-goal.info concept="value-field" property="utilities" theme=$call_value_60
+@call_value_60 semantic-goal.info concept="value-record" quantity=2 theme=$call_value_61 theme=$call_value_62
+@call_value_61 semantic-goal.info concept="value-field" property="rain" theme=-10
+@call_value_62 semantic-goal.info concept="value-field" property="sprinkler" theme=5
+@call_value_63 semantic-goal.info concept="value-field" property="evidence_bayes" theme=$call_value_64
+@call_value_64 semantic-goal.info concept="value-record" quantity=2 theme=$call_value_65 theme=$call_value_71
+@call_value_65 semantic-goal.info concept="value-field" property="posterior" theme=$call_value_66
+@call_value_66 semantic-goal.info concept="value-record" quantity=2 theme=$call_value_67 theme=$call_value_69
+@call_value_67 semantic-goal.info concept="value-field" property="rain" theme=$call_value_68
+@call_value_68 semantic-goal.info concept="number" property="0.6585365853658537"
+@call_value_69 semantic-goal.info concept="value-field" property="sprinkler" theme=$call_value_70
+@call_value_70 semantic-goal.info concept="number" property="0.34146341463414626"
+@call_value_71 semantic-goal.info concept="value-field" property="evidenceProbability" theme=$call_value_72
+@call_value_72 semantic-goal.info concept="number" property="0.41000000000000003"

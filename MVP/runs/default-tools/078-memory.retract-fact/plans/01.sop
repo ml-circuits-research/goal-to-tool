@@ -1,0 +1,13 @@
+@plan_0 agent.plan execution="default_078_memory_retract_fact" revision=0 beliefRevision=1 complete=true cost=1 reason="achieve_task"
+@p0_call_1 agent.call plan=$plan_0 tool="memory.retract-fact" contract="tool_memory_retract_fact" ready=true selected=true operation="default_078_memory_retract_fact_operation_1"
+@p0_call_1_arg_input agent.argument call=$p0_call_1 name="input" value=$p0_value_1
+@p0_call_1_output_workspaceRevision agent.output call=$p0_call_1 name="workspaceRevision" datatype="integer"
+@p0_call_1_output_epistemic agent.output call=$p0_call_1 name="epistemic" datatype="EpistemicStatus"
+@p0_call_1_output_value agent.output call=$p0_call_1 name="value" datatype="Record"
+@p0_call_1_output_evidence agent.output call=$p0_call_1 name="evidence" datatype="Records"
+@p0_call_1_output_summary agent.output call=$p0_call_1 name="summary" datatype="string"
+@p0_value_1 semantic-goal.info concept="value-record" quantity=3 theme=$p0_value_2 theme=$p0_value_3 theme=$p0_value_4
+@p0_value_2 semantic-goal.info concept="value-field" property="expectedRevision" theme=0
+@p0_value_3 semantic-goal.info concept="value-field" property="factId" theme="f1"
+@p0_value_4 semantic-goal.info concept="value-field" property="reason" theme=$p0_value_5
+@p0_value_5 semantic-goal.attachment concept="text" text="The source withdrew this reading."

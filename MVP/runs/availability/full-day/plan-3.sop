@@ -1,0 +1,12 @@
+@plan_2 agent.plan execution="availability-full-day" revision=2 beliefRevision=2 complete=true cost=1 reason="achieve_task"
+@p2_call_1 agent.call plan=$plan_2 tool="availability.render" contract="render" ready=true selected=true operation="availability-full-day_operation_3"
+@p2_call_1_arg_inputWindows agent.argument call=$p2_call_1 name="inputWindows" value=$p2_value_1
+@p2_call_1_arg_duration agent.argument call=$p2_call_1 name="duration" value=1440
+@p2_call_1_arg_begin agent.argument call=$p2_call_1 name="begin" value=0
+@p2_call_1_arg_finish agent.argument call=$p2_call_1 name="finish" value=1440
+@p2_call_1_output_text agent.output call=$p2_call_1 name="text" datatype="string"
+@p2_value_1 semantic-goal.info concept="value-list" quantity=1 theme=$p2_value_2
+@p2_value_2 semantic-goal.info concept="value-item" quantity=1 theme=$p2_value_3
+@p2_value_3 semantic-goal.info concept="value-record" quantity=2 theme=$p2_value_4 theme=$p2_value_5
+@p2_value_4 semantic-goal.info concept="value-field" property="begin" theme=0
+@p2_value_5 semantic-goal.info concept="value-field" property="finish" theme=1440

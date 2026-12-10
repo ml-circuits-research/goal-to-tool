@@ -1,0 +1,2 @@
+@observation kb.observation operation="demo_typed_value_turn_1_attempt_2_operation_1" tool="number.double" outcome="ok"
+@fact_1 kb.fact concept="double-result" input=12 total=24 polarity="positive"

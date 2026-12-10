@@ -3,33 +3,33 @@
 @pattern_2 agent.pattern concept="directory" location="/docs" polarity="positive"
 @known_fact_2 agent.fact name="fact_2" active=true mode="state" revision=1 pattern=$pattern_2 source="context"
 @pattern_3 agent.pattern concept="exists" theme="/docs/sales.csv" polarity="positive"
-@known_fact_3 agent.fact name="fact_3" active=true mode="state" revision=2 pattern=$pattern_3 observedAt=1796801617710 source="fs.stat"
+@known_fact_3 agent.fact name="fact_3" active=true mode="state" revision=2 pattern=$pattern_3 observedAt=1796860933039 source="fs.stat"
 @pattern_4 agent.pattern concept="file" name="sales.csv" location="/docs/sales.csv" polarity="positive"
-@known_fact_4 agent.fact name="fact_4" active=true mode="state" revision=2 pattern=$pattern_4 observedAt=1796801617710 source="fs.stat"
+@known_fact_4 agent.fact name="fact_4" active=true mode="state" revision=2 pattern=$pattern_4 observedAt=1796860933039 source="fs.stat"
 @pattern_5 agent.pattern concept="content" property="name,amount\n\"red, item\",12\nblue,8\ngreen,-3\n" quantity=1 theme="/docs/sales.csv" polarity="positive"
-@known_fact_5 agent.fact name="fact_5" active=true mode="state" revision=3 pattern=$pattern_5 observedAt=1796801617711 source="fs.read"
+@known_fact_5 agent.fact name="fact_5" active=true mode="state" revision=3 pattern=$pattern_5 observedAt=1796860933040 source="fs.read"
 @pattern_6 agent.pattern concept="total" quantity=17 theme="/docs/sales.csv" topic="amount" polarity="positive"
-@known_fact_6 agent.fact name="fact_6" active=true mode="derived" revision=4 pattern=$pattern_6 observedAt=1796801617712 source="cmd.sum"
+@known_fact_6 agent.fact name="fact_6" active=true mode="derived" revision=4 pattern=$pattern_6 observedAt=1796860933041 source="cmd.sum"
 @support_7 agent.support node=$known_fact_6 fact=$known_fact_5
 @pattern_8 agent.pattern concept="formatted" property="17" theme=17 polarity="positive"
-@known_fact_7 agent.fact name="fact_7" active=true mode="derived" revision=5 pattern=$pattern_8 observedAt=1796801617713 source="text.number"
+@known_fact_7 agent.fact name="fact_7" active=true mode="derived" revision=5 pattern=$pattern_8 observedAt=1796860933042 source="text.number"
 @support_9 agent.support node=$known_fact_7 fact=$known_fact_6
 @pattern_10 agent.pattern concept="parent" theme="/reports/total.txt" location="/reports" polarity="positive"
-@known_fact_8 agent.fact name="fact_8" active=true mode="derived" revision=6 pattern=$pattern_10 observedAt=1796801617714 source="path.parent"
+@known_fact_8 agent.fact name="fact_8" active=true mode="derived" revision=6 pattern=$pattern_10 observedAt=1796860933043 source="path.parent"
 @pattern_11 agent.pattern concept="exists" polarity="negative" theme="/reports/total.txt"
-@known_fact_9 agent.fact name="fact_9" active=false mode="state" revision=7 pattern=$pattern_11 observedAt=1796801617715 source="fs.stat"
+@known_fact_9 agent.fact name="fact_9" active=false mode="state" revision=7 pattern=$pattern_11 observedAt=1796860933044 source="fs.stat"
 @pattern_12 agent.pattern concept="problem" property="missing" theme="/reports/total.txt" polarity="positive"
-@known_fact_10 agent.fact name="fact_10" active=true mode="receipt" revision=7 pattern=$pattern_12 observedAt=1796801617715 source="fs.stat"
+@known_fact_10 agent.fact name="fact_10" active=true mode="receipt" revision=7 pattern=$pattern_12 observedAt=1796860933044 source="fs.stat"
 @pattern_13 agent.pattern concept="directory" location="/reports" polarity="positive"
-@known_fact_11 agent.fact name="fact_11" active=true mode="state" revision=8 pattern=$pattern_13 observedAt=1796801617716 source="fs.mkdir"
+@known_fact_11 agent.fact name="fact_11" active=true mode="state" revision=8 pattern=$pattern_13 observedAt=1796860933045 source="fs.mkdir"
 @pattern_14 agent.pattern concept="exists" theme="/reports" polarity="positive"
-@known_fact_12 agent.fact name="fact_12" active=true mode="state" revision=8 pattern=$pattern_14 observedAt=1796801617716 source="fs.mkdir"
+@known_fact_12 agent.fact name="fact_12" active=true mode="state" revision=8 pattern=$pattern_14 observedAt=1796860933045 source="fs.mkdir"
 @pattern_15 agent.pattern concept="content" property="17" quantity=1 theme="/reports/total.txt" polarity="positive"
-@known_fact_13 agent.fact name="fact_13" active=true mode="state" revision=9 pattern=$pattern_15 observedAt=1796801617718 source="fs.write"
+@known_fact_13 agent.fact name="fact_13" active=true mode="state" revision=9 pattern=$pattern_15 observedAt=1796860933046 source="fs.write"
 @pattern_16 agent.pattern concept="exists" theme="/reports/total.txt" polarity="positive"
-@known_fact_14 agent.fact name="fact_14" active=true mode="state" revision=9 pattern=$pattern_16 observedAt=1796801617718 source="fs.write"
+@known_fact_14 agent.fact name="fact_14" active=true mode="state" revision=9 pattern=$pattern_16 observedAt=1796860933046 source="fs.write"
 @pattern_17 agent.pattern concept="file" name="total.txt" location="/reports/total.txt" polarity="positive"
-@known_fact_15 agent.fact name="fact_15" active=true mode="state" revision=9 pattern=$pattern_17 observedAt=1796801617718 source="fs.write"
+@known_fact_15 agent.fact name="fact_15" active=true mode="state" revision=9 pattern=$pattern_17 observedAt=1796860933046 source="fs.write"
 @pattern_19 agent.pattern concept="total" polarity="positive" theme="/docs/sales.csv" topic="amount" quantity=?v_1
 @assessment_18 agent.assessment iteration=0 beliefRevision=1 root="task" concept="write" status="pending" reason="resolve_query" goal=$pattern_19
 @obligation_20 agent.obligation assessment=$assessment_18 source="task" kind="task" concept="write" state="unbound"
@@ -174,29 +174,29 @@
 @evidence_159 agent.evidence fact=$known_fact_2 revision=1 iteration=0 source="context"
 @change_160 agent.change iteration=0 kind="confirmed" fact=$known_fact_3
 @change_161 agent.change iteration=0 kind="confirmed" fact=$known_fact_4
-@evidence_162 agent.evidence fact=$known_fact_3 revision=2 iteration=0 source="fs.stat" observedAt=1796801617710
-@evidence_163 agent.evidence fact=$known_fact_4 revision=2 iteration=0 source="fs.stat" observedAt=1796801617710
+@evidence_162 agent.evidence fact=$known_fact_3 revision=2 iteration=0 source="fs.stat" observedAt=1796860933039
+@evidence_163 agent.evidence fact=$known_fact_4 revision=2 iteration=0 source="fs.stat" observedAt=1796860933039
 @change_164 agent.change iteration=1 kind="confirmed" fact=$known_fact_5
-@evidence_165 agent.evidence fact=$known_fact_5 revision=3 iteration=1 source="fs.read" observedAt=1796801617711
+@evidence_165 agent.evidence fact=$known_fact_5 revision=3 iteration=1 source="fs.read" observedAt=1796860933040
 @change_166 agent.change iteration=2 kind="confirmed" fact=$known_fact_6
-@evidence_167 agent.evidence fact=$known_fact_6 revision=4 iteration=2 source="cmd.sum" observedAt=1796801617712
+@evidence_167 agent.evidence fact=$known_fact_6 revision=4 iteration=2 source="cmd.sum" observedAt=1796860933041
 @change_168 agent.change iteration=3 kind="confirmed" fact=$known_fact_7
-@evidence_169 agent.evidence fact=$known_fact_7 revision=5 iteration=3 source="text.number" observedAt=1796801617713
+@evidence_169 agent.evidence fact=$known_fact_7 revision=5 iteration=3 source="text.number" observedAt=1796860933042
 @change_170 agent.change iteration=4 kind="confirmed" fact=$known_fact_8
-@evidence_171 agent.evidence fact=$known_fact_8 revision=6 iteration=4 source="path.parent" observedAt=1796801617714
+@evidence_171 agent.evidence fact=$known_fact_8 revision=6 iteration=4 source="path.parent" observedAt=1796860933043
 @change_172 agent.change iteration=5 kind="confirmed" fact=$known_fact_9
 @change_173 agent.change iteration=5 kind="confirmed" fact=$known_fact_10
-@evidence_174 agent.evidence fact=$known_fact_9 revision=7 iteration=5 source="fs.stat" observedAt=1796801617715
-@evidence_175 agent.evidence fact=$known_fact_10 revision=7 iteration=5 source="fs.stat" observedAt=1796801617715
+@evidence_174 agent.evidence fact=$known_fact_9 revision=7 iteration=5 source="fs.stat" observedAt=1796860933044
+@evidence_175 agent.evidence fact=$known_fact_10 revision=7 iteration=5 source="fs.stat" observedAt=1796860933044
 @change_176 agent.change iteration=6 kind="confirmed" fact=$known_fact_11
 @change_177 agent.change iteration=6 kind="confirmed" fact=$known_fact_12
-@evidence_178 agent.evidence fact=$known_fact_11 revision=8 iteration=6 source="fs.mkdir" observedAt=1796801617716
-@evidence_179 agent.evidence fact=$known_fact_12 revision=8 iteration=6 source="fs.mkdir" observedAt=1796801617716
+@evidence_178 agent.evidence fact=$known_fact_11 revision=8 iteration=6 source="fs.mkdir" observedAt=1796860933045
+@evidence_179 agent.evidence fact=$known_fact_12 revision=8 iteration=6 source="fs.mkdir" observedAt=1796860933045
 @change_180 agent.change iteration=7 kind="confirmed" fact=$known_fact_13
 @change_181 agent.change iteration=7 kind="confirmed" fact=$known_fact_14
 @change_182 agent.change iteration=7 kind="confirmed" fact=$known_fact_15
 @change_183 agent.change iteration=7 kind="invalidated" fact=$known_fact_9
-@evidence_184 agent.evidence fact=$known_fact_13 revision=9 iteration=7 source="fs.write" observedAt=1796801617718
-@evidence_185 agent.evidence fact=$known_fact_14 revision=9 iteration=7 source="fs.write" observedAt=1796801617718
-@evidence_186 agent.evidence fact=$known_fact_15 revision=9 iteration=7 source="fs.write" observedAt=1796801617718
+@evidence_184 agent.evidence fact=$known_fact_13 revision=9 iteration=7 source="fs.write" observedAt=1796860933046
+@evidence_185 agent.evidence fact=$known_fact_14 revision=9 iteration=7 source="fs.write" observedAt=1796860933046
+@evidence_186 agent.evidence fact=$known_fact_15 revision=9 iteration=7 source="fs.write" observedAt=1796860933046
 @completion agent.completion execution="demo_11_csv_total_report" status="solved" detail=""

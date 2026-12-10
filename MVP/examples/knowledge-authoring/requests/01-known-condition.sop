@@ -1,0 +1,3 @@
+@task semantic-goal.task concept="answer" agent=assistant theme=$query topic="condition" given=$external
+@query semantic-goal.query concept="equipment" theme="pump-17"
+@external semantic-goal.preference concept="knowledge" property="store" theme="external"

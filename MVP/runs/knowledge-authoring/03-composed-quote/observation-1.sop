@@ -1,0 +1,2 @@
+@observation kb.observation operation="knowledge_03-composed-quote_operation_1" tool="service.calculate" outcome="ok"
+@fact_1 kb.fact concept="service-estimate" equipmentId="pump-17" cents=12000 polarity="positive"

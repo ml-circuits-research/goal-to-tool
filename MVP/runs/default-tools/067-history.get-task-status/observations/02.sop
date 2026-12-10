@@ -1,0 +1,14 @@
+@observation kb.observation operation="default_067_history_get_task_status_operation_2" tool="history.get-task-status" outcome="ok"
+@fact_1 kb.fact concept="cognition-result" polarity="positive" tool="history.get-task-status" input=$native_value_1 status="ok" complete=true usable=true epistemic="observed" value=$native_value_3 evidence=$native_value_8 summary="Turn 1 ended with status solved."
+@native_value_1 semantic-goal.info concept="value-record" quantity=1 theme=$native_value_2
+@native_value_2 semantic-goal.info concept="value-field" property="turn" theme=1
+@native_value_3 semantic-goal.info concept="value-record" quantity=3 theme=$native_value_4 theme=$native_value_5 theme=$native_value_6
+@native_value_4 semantic-goal.info concept="value-field" property="turn" theme=1
+@native_value_5 semantic-goal.info concept="value-field" property="status" theme="solved"
+@native_value_6 semantic-goal.info concept="value-field" property="completed" theme=$native_value_7
+@native_value_7 semantic-goal.info concept="boolean" property="true"
+@native_value_8 semantic-goal.info concept="value-list" quantity=1 theme=$native_value_9
+@native_value_9 semantic-goal.info concept="value-item" quantity=1 theme=$native_value_10
+@native_value_10 semantic-goal.info concept="value-record" quantity=2 theme=$native_value_11 theme=$native_value_12
+@native_value_11 semantic-goal.info concept="value-field" property="turn" theme=1
+@native_value_12 semantic-goal.info concept="value-field" property="kind" theme="archived-status"

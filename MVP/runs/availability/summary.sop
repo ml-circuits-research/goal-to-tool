@@ -1,0 +1,9 @@
+@composed availability.case name="composed" status="solved" calls=3 duration=90 text="The earliest available slot is from 09:00 to 10:30." begin=540 finish=630
+@unseen-later availability.case name="unseen-later" status="solved" calls=3 duration=75 text="The earliest available slot is from 20:30 to 21:45." begin=1230 finish=1305
+@adjacent availability.case name="adjacent" status="solved" calls=3 duration=60 text="The earliest available slot is from 00:30 to 01:30." begin=30 finish=90
+@full-day availability.case name="full-day" status="solved" calls=3 duration=1440 text="The earliest available slot is from 00:00 to 24:00." begin=0 finish=1440
+@fragmented availability.case name="fragmented" status="tool_stopped" calls=2 duration=30 text="No continuous availability window is long enough for the requested duration." reason="no-fitting-slot"
+@empty availability.case name="empty" status="tool_stopped" calls=2 duration=15 text="No continuous availability window is long enough for the requested duration." reason="no-fitting-slot"
+@invalid-duration availability.case name="invalid-duration" status="tool_stopped" calls=2 duration=0 text="The requested duration must be an integer from 1 to 1440 minutes." reason="invalid-duration"
+@invalid-window availability.case name="invalid-window" status="tool_stopped" calls=1 duration=15 text="Each availability window must have integer boundaries within 0 to 1440 and a finish after its begin." reason="invalid-window"
+@outside-day availability.case name="outside-day" status="tool_stopped" calls=1 duration=15 text="Each availability window must have integer boundaries within 0 to 1440 and a finish after its begin." reason="invalid-window"

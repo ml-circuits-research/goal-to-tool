@@ -1,0 +1,12 @@
+@call_1 default-demo.call order=1 tool="guidance.progress-assess" operation="default_096_guidance_progress_assess_operation_1" arguments=$call_value_1
+@call_value_1 semantic-goal.info concept="value-record" quantity=1 theme=$call_value_2
+@call_value_2 semantic-goal.info concept="value-field" property="input" theme=$call_value_3
+@call_value_3 semantic-goal.info concept="value-record" quantity=2 theme=$call_value_4 theme=$call_value_8
+@call_value_4 semantic-goal.info concept="value-field" property="before" theme=$call_value_5
+@call_value_5 semantic-goal.info concept="value-record" quantity=2 theme=$call_value_6 theme=$call_value_7
+@call_value_6 semantic-goal.info concept="value-field" property="expanded" theme=0
+@call_value_7 semantic-goal.info concept="value-field" property="unresolved" theme=2
+@call_value_8 semantic-goal.info concept="value-field" property="after" theme=$call_value_9
+@call_value_9 semantic-goal.info concept="value-record" quantity=2 theme=$call_value_10 theme=$call_value_11
+@call_value_10 semantic-goal.info concept="value-field" property="expanded" theme=3
+@call_value_11 semantic-goal.info concept="value-field" property="unresolved" theme=1

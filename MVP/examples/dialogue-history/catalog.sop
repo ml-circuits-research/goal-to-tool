@@ -1,0 +1,174 @@
+@file fact.spec concept="file" mode="state"
+@file_path fact.slot fact=$file role="path" datatype="string" required=true
+@file_label fact.slot fact=$file role="label" datatype="string" required=true
+@file_content fact.slot fact=$file role="content" datatype="string" required=true
+@file_key fact.key fact=$file role="path" order=1
+@file_path_role query.role concept="file" semantic="theme" field="path"
+@file_name_role query.role concept="file" semantic="name" field="label"
+@file_content_role query.role concept="file" semantic="topic" field="content"
+@file_value query.binding concept="file" role="path"
+
+@counted fact.spec concept="word-count" mode="state"
+@counted_path fact.slot fact=$counted role="path" datatype="string" required=true
+@counted_total fact.slot fact=$counted role="total" datatype="integer" required=true
+@counted_key fact.key fact=$counted role="path" order=1
+@report fact.spec concept="count-report" mode="receipt"
+@report_path fact.slot fact=$report role="path" datatype="string" required=true
+@report_total fact.slot fact=$report role="total" datatype="integer" required=true
+@report_text fact.slot fact=$report role="text" datatype="string" required=true
+@copied fact.spec concept="copied" mode="receipt"
+@copied_source fact.slot fact=$copied role="sourcePath" datatype="string" required=true
+@copied_target fact.slot fact=$copied role="targetPath" datatype="string" required=true
+@number_option fact.spec concept="number-option" mode="state"
+@number_option_name fact.slot fact=$number_option role="name" datatype="string" required=true
+@number_option_value fact.slot fact=$number_option role="value" datatype="integer" required=true
+@number_option_key fact.key fact=$number_option role="name" order=1
+@double_result fact.spec concept="double-result" mode="receipt"
+@double_input fact.slot fact=$double_result role="input" datatype="integer" required=true
+@double_total fact.slot fact=$double_result role="total" datatype="integer" required=true
+
+@count_intent goal.intent concept="count-words"
+@count_wanted kb.pattern concept="count-report" path=?theme
+@count_want goal.want intent=$count_intent order=1 pattern=$count_wanted
+@copy_intent goal.intent concept="copy-file"
+@copy_wanted kb.pattern concept="copied" sourcePath=?theme targetPath=?destination
+@copy_want goal.want intent=$copy_intent order=1 pattern=$copy_wanted
+@double_intent goal.intent concept="double"
+@double_wanted kb.pattern concept="double-result" input=?quantity
+@double_want goal.want intent=$double_intent order=1 pattern=$double_wanted
+
+@lookup tool.spec name="file.lookup" handler="file.lookup" kind="read" cost=3 retries=0 idempotent=true
+@lookup_label tool.param tool=$lookup name="label" variable=?label datatype="string" required=true
+@lookup_path tool.output tool=$lookup name="path" variable=?path datatype="string"
+@lookup_content tool.output tool=$lookup name="content" variable=?content datatype="string"
+@looked_up kb.pattern concept="file" path=?path label=?label content=?content
+@lookup_provides tool.provide tool=$lookup pattern=$looked_up
+@lookup_ok tool.outcome tool=$lookup name="ok" action="continue" applied="none"
+@lookup_seen tool.observe outcome=$lookup_ok pattern=$looked_up required=true
+
+@count tool.spec name="words.count" handler="words.count" kind="pure" cost=1 retries=0 idempotent=true
+@count_path tool.param tool=$count name="path" variable=?path datatype="string" required=true
+@count_content tool.param tool=$count name="content" variable=?content datatype="string" required=true
+@count_total tool.output tool=$count name="total" variable=?total datatype="integer"
+@known_file kb.pattern concept="file" path=?path content=?content
+@count_need tool.need tool=$count order=1 pattern=$known_file
+@count_result kb.pattern concept="word-count" path=?path total=?total
+@count_provide tool.provide tool=$count pattern=$count_result
+@count_ok tool.outcome tool=$count name="ok" action="continue" applied="none"
+@count_seen tool.observe outcome=$count_ok pattern=$count_result required=true
+
+@render tool.spec name="answer.count" handler="answer.count" kind="pure" cost=1 retries=0 idempotent=true
+@render_path tool.param tool=$render name="path" variable=?path datatype="string" required=true
+@render_total tool.param tool=$render name="total" variable=?total datatype="integer" required=true
+@render_text tool.output tool=$render name="text" variable=?text datatype="string"
+@render_need tool.need tool=$render order=1 pattern=$count_result
+@render_result kb.pattern concept="count-report" path=?path total=?total text=?text
+@render_provide tool.provide tool=$render pattern=$render_result
+@render_ok tool.outcome tool=$render name="ok" action="continue" applied="none"
+@render_seen tool.observe outcome=$render_ok pattern=$render_result required=true
+
+@copy tool.spec name="file.copy" handler="file.copy" kind="write" cost=1 retries=0 idempotent=true
+@copy_source tool.param tool=$copy name="source" variable=?path datatype="string" required=true
+@copy_target tool.param tool=$copy name="target" variable=?target datatype="string" required=true
+@copy_content tool.param tool=$copy name="content" variable=?content datatype="string" required=true
+@copy_label tool.param tool=$copy name="label" variable=?label datatype="string" required=true
+@copy_need tool.need tool=$copy order=1 pattern=$looked_up
+@copy_receipt kb.pattern concept="copied" sourcePath=?path targetPath=?target
+@copy_new_file kb.pattern concept="file" path=?target label=?label content=?content
+@copy_provide tool.provide tool=$copy pattern=$copy_receipt
+@copy_ok tool.outcome tool=$copy name="ok" action="continue" applied="yes"
+@copy_seen tool.observe outcome=$copy_ok pattern=$copy_receipt required=true
+@copy_file_seen tool.observe outcome=$copy_ok pattern=$copy_new_file required=true
+
+@double tool.spec name="number.double" handler="number.double" kind="pure" cost=1 retries=0 idempotent=true
+@double_value tool.param tool=$double name="value" variable=?value datatype="integer" required=true
+@double_output tool.output tool=$double name="total" variable=?total datatype="integer"
+@doubled kb.pattern concept="double-result" input=?value total=?total
+@double_provide tool.provide tool=$double pattern=$doubled
+@double_ok tool.outcome tool=$double name="ok" action="continue" applied="none"
+@double_seen tool.observe outcome=$double_ok pattern=$doubled required=true
+
+# History is an explicit source. These facts describe past evidence, never current file state.
+@history_turn_type type.spec name="HistoryTurn" kind="scalar" base="integer" minimum=1
+@history_count_concept type.spec name="HistoryCountConcept" kind="scalar" base="string"
+@history_count_concept_1 type.enum of=$history_count_concept value="count-report"
+@history_count_concept_2 type.enum of=$history_count_concept value="word-count"
+@history_count fact.spec concept="historical-count" mode="receipt"
+@history_count_turn fact.slot fact=$history_count role="turn" datatype="HistoryTurn" required=true
+@history_count_concept_slot fact.slot fact=$history_count role="observedConcept" datatype="HistoryCountConcept" required=true
+@history_count_path fact.slot fact=$history_count role="path" datatype="string" required=true
+@history_count_total fact.slot fact=$history_count role="total" datatype="integer" required=true
+@history_count_operation fact.slot fact=$history_count role="sourceOperation" datatype="string" required=true
+
+@history_request fact.spec concept="historical-request" mode="receipt"
+@history_request_turn fact.slot fact=$history_request role="turn" datatype="HistoryTurn" required=true
+@history_request_original fact.slot fact=$history_request role="originalCircuit" datatype="string" required=true
+@history_request_effective fact.slot fact=$history_request role="effectiveCircuit" datatype="string" required=true
+@history_request_requested fact.slot fact=$history_request role="requestedConcept" datatype="string" required=true
+@history_request_executed fact.slot fact=$history_request role="effectiveConcept" datatype="string" required=true
+@history_request_status fact.slot fact=$history_request role="status" datatype="string" required=true
+
+@history_report fact.spec concept="history-report" mode="receipt"
+@history_report_turn fact.slot fact=$history_report role="turn" datatype="HistoryTurn" required=true
+@history_report_kind fact.slot fact=$history_report role="kind" datatype="string" required=true
+@history_report_topic fact.slot fact=$history_report role="topic" datatype="string" required=true
+@history_report_entity fact.slot fact=$history_report role="entity" datatype="string" required=true
+@history_report_text fact.slot fact=$history_report role="text" datatype="string" required=true
+
+@history_recall_count goal.intent concept="recall-result"
+@history_wanted_count kb.pattern concept="history-report" turn=?quantity kind="count" topic=?topic entity=?theme
+@history_want_count goal.want intent=$history_recall_count order=1 pattern=$history_wanted_count
+@history_recall_request goal.intent concept="recall-request"
+@history_wanted_request kb.pattern concept="history-report" turn=?quantity kind="request" topic="request" entity="turn"
+@history_want_request goal.want intent=$history_recall_request order=1 pattern=$history_wanted_request
+
+@history_lookup_count tool.spec name="history.lookup-count" handler="history.lookup-count" kind="read" cost=1 retries=0 idempotent=true
+@history_lookup_count_turn tool.param tool=$history_lookup_count name="turn" variable=?turn datatype="HistoryTurn" required=true
+@history_lookup_count_concept tool.param tool=$history_lookup_count name="concept" variable=?observed datatype="HistoryCountConcept" required=true
+@history_lookup_count_path tool.param tool=$history_lookup_count name="path" variable=?path datatype="string" required=true
+@history_lookup_count_total tool.output tool=$history_lookup_count name="total" variable=?total datatype="integer"
+@history_lookup_count_operation tool.output tool=$history_lookup_count name="operation" variable=?operation datatype="string"
+@history_count_result kb.pattern concept="historical-count" turn=?turn observedConcept=?observed path=?path total=?total sourceOperation=?operation
+@history_lookup_count_provide tool.provide tool=$history_lookup_count pattern=$history_count_result
+@history_lookup_count_found tool.outcome tool=$history_lookup_count name="found" action="continue" applied="none"
+@history_lookup_count_seen tool.observe outcome=$history_lookup_count_found pattern=$history_count_result required=true
+@history_lookup_count_missing tool.outcome tool=$history_lookup_count name="not-found" action="stop" applied="none"
+
+@history_render_count tool.spec name="history.render-count" handler="history.render-count" kind="pure" cost=1 retries=0 idempotent=true
+@history_render_count_turn tool.param tool=$history_render_count name="turn" variable=?turn datatype="HistoryTurn" required=true
+@history_render_count_concept tool.param tool=$history_render_count name="concept" variable=?observed datatype="HistoryCountConcept" required=true
+@history_render_count_path tool.param tool=$history_render_count name="path" variable=?path datatype="string" required=true
+@history_render_count_total tool.param tool=$history_render_count name="total" variable=?total datatype="integer" required=true
+@history_render_count_text tool.output tool=$history_render_count name="text" variable=?text datatype="string"
+@history_count_for_render kb.pattern concept="historical-count" turn=?turn observedConcept=?observed path=?path total=?total
+@history_render_count_need tool.need tool=$history_render_count order=1 pattern=$history_count_for_render
+@history_count_report kb.pattern concept="history-report" turn=?turn kind="count" topic=?observed entity=?path text=?text
+@history_render_count_provide tool.provide tool=$history_render_count pattern=$history_count_report
+@history_render_count_ok tool.outcome tool=$history_render_count name="ok" action="continue" applied="none"
+@history_render_count_seen tool.observe outcome=$history_render_count_ok pattern=$history_count_report required=true
+
+@history_lookup_request tool.spec name="history.lookup-request" handler="history.lookup-request" kind="read" cost=1 retries=0 idempotent=true
+@history_lookup_request_turn tool.param tool=$history_lookup_request name="turn" variable=?turn datatype="HistoryTurn" required=true
+@history_lookup_request_original tool.output tool=$history_lookup_request name="original" variable=?original datatype="string"
+@history_lookup_request_effective tool.output tool=$history_lookup_request name="effective" variable=?effective datatype="string"
+@history_lookup_request_requested tool.output tool=$history_lookup_request name="requested" variable=?requested datatype="string"
+@history_lookup_request_executed tool.output tool=$history_lookup_request name="executed" variable=?executed datatype="string"
+@history_lookup_request_status tool.output tool=$history_lookup_request name="status" variable=?status datatype="string"
+@history_request_result kb.pattern concept="historical-request" turn=?turn originalCircuit=?original effectiveCircuit=?effective requestedConcept=?requested effectiveConcept=?executed status=?status
+@history_lookup_request_provide tool.provide tool=$history_lookup_request pattern=$history_request_result
+@history_lookup_request_found tool.outcome tool=$history_lookup_request name="found" action="continue" applied="none"
+@history_lookup_request_seen tool.observe outcome=$history_lookup_request_found pattern=$history_request_result required=true
+@history_lookup_request_missing tool.outcome tool=$history_lookup_request name="not-found" action="stop" applied="none"
+
+@history_render_request tool.spec name="history.render-request" handler="history.render-request" kind="pure" cost=1 retries=0 idempotent=true
+@history_render_request_turn tool.param tool=$history_render_request name="turn" variable=?turn datatype="HistoryTurn" required=true
+@history_render_request_requested tool.param tool=$history_render_request name="requested" variable=?requested datatype="string" required=true
+@history_render_request_executed tool.param tool=$history_render_request name="executed" variable=?executed datatype="string" required=true
+@history_render_request_status tool.param tool=$history_render_request name="status" variable=?status datatype="string" required=true
+@history_render_request_text tool.output tool=$history_render_request name="text" variable=?text datatype="string"
+@history_request_for_render kb.pattern concept="historical-request" turn=?turn requestedConcept=?requested effectiveConcept=?executed status=?status
+@history_render_request_need tool.need tool=$history_render_request order=1 pattern=$history_request_for_render
+@history_request_report kb.pattern concept="history-report" turn=?turn kind="request" topic="request" entity="turn" text=?text
+@history_render_request_provide tool.provide tool=$history_render_request pattern=$history_request_report
+@history_render_request_ok tool.outcome tool=$history_render_request name="ok" action="continue" applied="none"
+@history_render_request_seen tool.observe outcome=$history_render_request_ok pattern=$history_request_report required=true

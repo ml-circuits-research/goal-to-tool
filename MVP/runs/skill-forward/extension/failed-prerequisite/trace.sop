@@ -1,0 +1,3 @@
+@event_1 agent.event order=1 kind="planned" iteration=0 operation="skill_forward_failed_prerequisite_operation_1" tool="learning.weighted-mean" beliefRevision=1 detail="observation_frontier"
+@event_2 agent.event order=2 kind="invoked" iteration=0 operation="skill_forward_failed_prerequisite_operation_1" tool="learning.weighted-mean"
+@event_3 agent.event order=3 kind="observed" iteration=0 operation="skill_forward_failed_prerequisite_operation_1" tool="learning.weighted-mean" outcome="invalid" added=1 removed=0 beliefRevision=2

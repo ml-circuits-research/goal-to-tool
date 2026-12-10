@@ -1,0 +1,9 @@
+@call_1 default-demo.call order=1 tool="words.count" operation="file_chat_19_turn_2_attempt_1_operation_1" arguments=$call_value_1
+@call_2 default-demo.call order=2 tool="answer.count" operation="file_chat_19_turn_2_attempt_1_operation_2" arguments=$call_value_5
+@call_value_1 semantic-goal.info concept="value-record" quantity=2 theme=$call_value_2 theme=$call_value_3
+@call_value_2 semantic-goal.info concept="value-field" property="path" theme="notes.txt"
+@call_value_3 semantic-goal.info concept="value-field" property="content" theme=$call_value_4
+@call_value_4 semantic-goal.attachment concept="text" text="one two three"
+@call_value_5 semantic-goal.info concept="value-record" quantity=2 theme=$call_value_6 theme=$call_value_7
+@call_value_6 semantic-goal.info concept="value-field" property="path" theme="notes.txt"
+@call_value_7 semantic-goal.info concept="value-field" property="total" theme=3

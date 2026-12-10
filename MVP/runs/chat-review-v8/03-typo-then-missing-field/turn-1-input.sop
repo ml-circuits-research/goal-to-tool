@@ -1,0 +1,1 @@
+@input semantic-goal.attachment concept="text" text="@task semantic-goal.task concept=\"math.integer.gdc\" agent=assistant theme=$problem_1\n@problem_1 semantic-goal.info concept=\"value-record\" quantity=1 theme=$problem_2\n@problem_2 semantic-goal.info concept=\"value-field\" property=\"a\" theme=84\n"

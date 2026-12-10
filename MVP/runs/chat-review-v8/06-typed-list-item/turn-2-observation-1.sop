@@ -1,0 +1,18 @@
+@observation kb.observation operation="chat_review_6_turn_1_attempt_2_operation_1" tool="math.statistics.describe" outcome="ok"
+@fact_1 kb.fact concept="cognition-result" polarity="positive" tool="math.statistics.describe" input=$native_value_1 status="ok" complete=true usable=true epistemic="summary" value=$native_value_7 evidence=$native_value_16 summary="Descriptive statistics were computed for 3 observations."
+@native_value_1 semantic-goal.info concept="value-record" quantity=1 theme=$native_value_2
+@native_value_2 semantic-goal.info concept="value-field" property="values" theme=$native_value_3
+@native_value_3 semantic-goal.info concept="value-list" quantity=3 theme=$native_value_4 theme=$native_value_5 theme=$native_value_6
+@native_value_4 semantic-goal.info concept="value-item" quantity=1 theme=1
+@native_value_5 semantic-goal.info concept="value-item" quantity=2 theme=2
+@native_value_6 semantic-goal.info concept="value-item" quantity=3 theme=3
+@native_value_7 semantic-goal.info concept="value-record" quantity=7 theme=$native_value_8 theme=$native_value_9 theme=$native_value_10 theme=$native_value_11 theme=$native_value_12 theme=$native_value_13 theme=$native_value_15
+@native_value_8 semantic-goal.info concept="value-field" property="count" theme=3
+@native_value_9 semantic-goal.info concept="value-field" property="mean" theme=2
+@native_value_10 semantic-goal.info concept="value-field" property="median" theme=2
+@native_value_11 semantic-goal.info concept="value-field" property="minimum" theme=1
+@native_value_12 semantic-goal.info concept="value-field" property="maximum" theme=3
+@native_value_13 semantic-goal.info concept="value-field" property="variancePopulation" theme=$native_value_14
+@native_value_14 semantic-goal.info concept="number" property="0.6666666666666666"
+@native_value_15 semantic-goal.info concept="value-field" property="varianceSample" theme=1
+@native_value_16 semantic-goal.info concept="value-list" quantity=0

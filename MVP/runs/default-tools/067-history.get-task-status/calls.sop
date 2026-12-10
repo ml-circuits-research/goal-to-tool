@@ -1,0 +1,18 @@
+@call_1 default-demo.call order=1 tool="history.get-request" operation="default_067_history_get_task_status_operation_1" arguments=$call_value_1
+@call_2 default-demo.call order=2 tool="history.get-task-status" operation="default_067_history_get_task_status_operation_2" arguments=$call_value_5
+@call_value_1 semantic-goal.info concept="value-record" quantity=1 theme=$call_value_2
+@call_value_2 semantic-goal.info concept="value-field" property="input" theme=$call_value_3
+@call_value_3 semantic-goal.info concept="value-record" quantity=1 theme=$call_value_4
+@call_value_4 semantic-goal.info concept="value-field" property="turn" theme=1
+@call_value_5 semantic-goal.info concept="value-record" quantity=2 theme=$call_value_6 theme=$call_value_9
+@call_value_6 semantic-goal.info concept="value-field" property="input" theme=$call_value_7
+@call_value_7 semantic-goal.info concept="value-record" quantity=1 theme=$call_value_8
+@call_value_8 semantic-goal.info concept="value-field" property="turn" theme=1
+@call_value_9 semantic-goal.info concept="value-field" property="evidence_request" theme=$call_value_10
+@call_value_10 semantic-goal.info concept="value-record" quantity=4 theme=$call_value_11 theme=$call_value_12 theme=$call_value_14 theme=$call_value_16
+@call_value_11 semantic-goal.info concept="value-field" property="turn" theme=1
+@call_value_12 semantic-goal.info concept="value-field" property="original" theme=$call_value_13
+@call_value_13 semantic-goal.attachment concept="text" text="@g semantic-goal.task concept=\"count-wrods\" agent=assistant theme=\"notes.txt\"\n"
+@call_value_14 semantic-goal.info concept="value-field" property="effective" theme=$call_value_15
+@call_value_15 semantic-goal.attachment concept="text" text="@g semantic-goal.task concept=\"count-words\" agent=assistant theme=\"notes.txt\"\n"
+@call_value_16 semantic-goal.info concept="value-field" property="status" theme="solved"

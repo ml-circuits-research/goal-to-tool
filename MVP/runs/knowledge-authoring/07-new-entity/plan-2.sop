@@ -1,0 +1,12 @@
+@plan_8 agent.plan execution="knowledge_07-new-entity" revision=8 beliefRevision=5 complete=true cost=2 reason="achieve_task"
+@p8_call_1 agent.call plan=$plan_8 tool="budget.compare" contract="compare" ready=true selected=true operation="knowledge_07-new-entity_operation_2"
+@p8_call_1_arg_equipmentId agent.argument call=$p8_call_1 name="equipmentId" value="pump-21"
+@p8_call_1_arg_cents agent.argument call=$p8_call_1 name="cents" value=6000
+@p8_call_1_arg_maxCents agent.argument call=$p8_call_1 name="maxCents" value=7000
+@p8_call_1_output_withinBudget agent.output call=$p8_call_1 name="withinBudget" datatype="boolean"
+@p8_call_2 agent.call plan=$plan_8 tool="quote.render" contract="render_quote" ready=false selected=false
+@p8_call_2_arg_equipmentId agent.argument call=$p8_call_2 name="equipmentId" value="pump-21"
+@p8_call_2_arg_cents agent.argument call=$p8_call_2 name="cents" value=6000
+@p8_call_2_arg_withinBudget agent.argument call=$p8_call_2 name="withinBudget" value=$p8_call_1_output_withinBudget
+@p8_call_2_output_text agent.output call=$p8_call_2 name="text" datatype="string"
+@p8_call_2_depends_0 agent.dependency before=$p8_call_1 after=$p8_call_2

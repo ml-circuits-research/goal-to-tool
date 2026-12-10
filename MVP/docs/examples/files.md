@@ -148,8 +148,8 @@ Fiecare fișier `iterations/NNN.plan.sop` conține circuitul compilat la acea it
 
 ```sop
 @task semantic-goal.task concept="write" agent=assistant theme=$upper destination="/out/upper.txt"
-@upper semantic-goal.query concept="upper" property="asked" theme=$source_text
-@source_text semantic-goal.query concept="content" property="asked" theme="/docs/input.txt"
+@upper semantic-goal.query concept="upper" theme=$source_text
+@source_text semantic-goal.query concept="content" theme="/docs/input.txt"
 ```
 
 **Rezultat:** `solved`; 7 apeluri. 
@@ -172,7 +172,7 @@ Fiecare fișier `iterations/NNN.plan.sop` conține circuitul compilat la acea it
 
 ```sop
 @task semantic-goal.task concept="write" agent=assistant theme=$sorted destination="/docs/sorted.txt"
-@sorted semantic-goal.query concept="sorted" property="asked" theme="/docs/lines.txt"
+@sorted semantic-goal.query concept="sorted" theme="/docs/lines.txt"
 ```
 
 **Rezultat:** `solved`; 5 apeluri. 
@@ -230,7 +230,7 @@ Fiecare fișier `iterations/NNN.plan.sop` conține circuitul compilat la acea it
 
 ```sop
 @task semantic-goal.task concept="write" agent=assistant theme=$formatted destination="/reports/total.txt"
-@formatted semantic-goal.query concept="formatted" property="asked" theme=$total
+@formatted semantic-goal.query concept="formatted" theme=$total
 @total semantic-goal.query concept="total" quantity=asked theme="/docs/sales.csv" topic="amount"
 ```
 

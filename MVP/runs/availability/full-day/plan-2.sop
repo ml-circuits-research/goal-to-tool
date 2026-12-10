@@ -1,0 +1,29 @@
+@plan_1 agent.plan execution="availability-full-day" revision=1 beliefRevision=1 complete=true cost=2 reason="achieve_task"
+@p1_call_1 agent.call plan=$plan_1 tool="availability.choose" contract="choose" ready=true selected=true operation="availability-full-day_operation_2"
+@p1_call_1_arg_inputWindows agent.argument call=$p1_call_1 name="inputWindows" value=$p1_value_1
+@p1_call_1_arg_windows agent.argument call=$p1_call_1 name="windows" value=$p1_value_6
+@p1_call_1_arg_duration agent.argument call=$p1_call_1 name="duration" value=1440
+@p1_call_1_output_begin agent.output call=$p1_call_1 name="begin" datatype="DayMinute"
+@p1_call_1_output_finish agent.output call=$p1_call_1 name="finish" datatype="DayMinute"
+@p1_call_2 agent.call plan=$plan_1 tool="availability.render" contract="render" ready=false selected=false
+@p1_call_2_arg_inputWindows agent.argument call=$p1_call_2 name="inputWindows" value=$p1_value_11
+@p1_call_2_arg_duration agent.argument call=$p1_call_2 name="duration" value=1440
+@p1_call_2_arg_begin agent.argument call=$p1_call_2 name="begin" value=$p1_call_1_output_begin
+@p1_call_2_arg_finish agent.argument call=$p1_call_2 name="finish" value=$p1_call_1_output_finish
+@p1_call_2_output_text agent.output call=$p1_call_2 name="text" datatype="string"
+@p1_call_2_depends_0 agent.dependency before=$p1_call_1 after=$p1_call_2
+@p1_value_1 semantic-goal.info concept="value-list" quantity=1 theme=$p1_value_2
+@p1_value_2 semantic-goal.info concept="value-item" quantity=1 theme=$p1_value_3
+@p1_value_3 semantic-goal.info concept="value-record" quantity=2 theme=$p1_value_4 theme=$p1_value_5
+@p1_value_4 semantic-goal.info concept="value-field" property="begin" theme=0
+@p1_value_5 semantic-goal.info concept="value-field" property="finish" theme=1440
+@p1_value_6 semantic-goal.info concept="value-list" quantity=1 theme=$p1_value_7
+@p1_value_7 semantic-goal.info concept="value-item" quantity=1 theme=$p1_value_8
+@p1_value_8 semantic-goal.info concept="value-record" quantity=2 theme=$p1_value_9 theme=$p1_value_10
+@p1_value_9 semantic-goal.info concept="value-field" property="begin" theme=0
+@p1_value_10 semantic-goal.info concept="value-field" property="finish" theme=1440
+@p1_value_11 semantic-goal.info concept="value-list" quantity=1 theme=$p1_value_12
+@p1_value_12 semantic-goal.info concept="value-item" quantity=1 theme=$p1_value_13
+@p1_value_13 semantic-goal.info concept="value-record" quantity=2 theme=$p1_value_14 theme=$p1_value_15
+@p1_value_14 semantic-goal.info concept="value-field" property="begin" theme=0
+@p1_value_15 semantic-goal.info concept="value-field" property="finish" theme=1440

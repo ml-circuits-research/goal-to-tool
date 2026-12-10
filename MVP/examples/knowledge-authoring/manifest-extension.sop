@@ -1,0 +1,7 @@
+@package knowledge.package name="maintenance-new-entity" version="1" catalog="catalog.sop" policy="reject-conflict"
+@registry knowledge.source name="asset-registry" uri="urn:example:asset-registry:new-entity" license="Synthetic demonstration data"
+@budgets knowledge.source name="budget-office" uri="urn:example:budget-office:new-entity" license="Synthetic demonstration data"
+@new_equipment knowledge.dataset source=$registry path="updates/new-equipment.sop" format="sop" observedAt=1796803200000
+@new_budget knowledge.dataset source=$budgets path="updates/new-budget.sop" format="sop" observedAt=1796803200000
+@new_pattern kb.pattern concept="equipment" equipmentId="pump-21" modelId="P-200" condition="service-needed"
+@new_check knowledge.check name="new-entity-available" pattern=$new_pattern min=1 max=1

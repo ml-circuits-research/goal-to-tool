@@ -1,0 +1,43 @@
+# knowledge-import-reports profile v8
+@knowledge_reports_schema_knowledge_report schema name="knowledge.report" closed=true
+@knowledge_reports_schema_knowledge_report_command slot schema=$knowledge_reports_schema_knowledge_report name="command" kind="string" required=true order=1
+@knowledge_reports_schema_knowledge_report_status slot schema=$knowledge_reports_schema_knowledge_report name="status" kind="string" required=true order=2
+@knowledge_reports_schema_knowledge_report_name slot schema=$knowledge_reports_schema_knowledge_report name="name" kind="string" required=false order=3
+@knowledge_reports_schema_knowledge_report_version slot schema=$knowledge_reports_schema_knowledge_report name="version" kind="string" required=false order=4
+@knowledge_reports_schema_knowledge_report_facts slot schema=$knowledge_reports_schema_knowledge_report name="facts" kind="number" required=false order=5
+@knowledge_reports_schema_knowledge_report_datasets slot schema=$knowledge_reports_schema_knowledge_report name="datasets" kind="number" required=false order=6
+@knowledge_reports_schema_knowledge_report_warnings slot schema=$knowledge_reports_schema_knowledge_report name="warnings" kind="number" required=false order=7
+@knowledge_reports_schema_knowledge_report_snapshot slot schema=$knowledge_reports_schema_knowledge_report name="snapshot" kind="string" required=false order=8
+@knowledge_reports_schema_knowledge_report_previousSnapshot slot schema=$knowledge_reports_schema_knowledge_report name="previousSnapshot" kind="string" required=false order=9
+@knowledge_reports_schema_knowledge_report_generation slot schema=$knowledge_reports_schema_knowledge_report name="generation" kind="number" required=false order=10
+@knowledge_reports_schema_knowledge_report_imported slot schema=$knowledge_reports_schema_knowledge_report name="imported" kind="number" required=false order=11
+@knowledge_reports_schema_knowledge_report_policy slot schema=$knowledge_reports_schema_knowledge_report name="policy" kind="string" required=false order=12
+@knowledge_reports_schema_knowledge_report_digest slot schema=$knowledge_reports_schema_knowledge_report name="digest" kind="string" required=false order=13
+@knowledge_reports_schema_knowledge_report_error slot schema=$knowledge_reports_schema_knowledge_report name="error" kind="string" required=false order=14
+@knowledge_reports_schema_knowledge_report_detail slot schema=$knowledge_reports_schema_knowledge_report name="detail" kind="string" required=false order=15
+@knowledge_reports_schema_knowledge_count schema name="knowledge.count" closed=true
+@knowledge_reports_schema_knowledge_count_report slot schema=$knowledge_reports_schema_knowledge_count name="report" kind="ref" required=true order=1
+@knowledge_reports_schema_knowledge_count_kind slot schema=$knowledge_reports_schema_knowledge_count name="kind" kind="string" required=true order=2
+@knowledge_reports_schema_knowledge_count_count slot schema=$knowledge_reports_schema_knowledge_count name="count" kind="number" required=true order=3
+@knowledge_reports_schema_knowledge_decision schema name="knowledge.decision" closed=true
+@knowledge_reports_schema_knowledge_decision_report slot schema=$knowledge_reports_schema_knowledge_decision name="report" kind="ref" required=true order=1
+@knowledge_reports_schema_knowledge_decision_index slot schema=$knowledge_reports_schema_knowledge_decision name="index" kind="number" required=true order=2
+@knowledge_reports_schema_knowledge_decision_identity slot schema=$knowledge_reports_schema_knowledge_decision name="identity" kind="string" required=true order=3
+@knowledge_reports_schema_knowledge_decision_kind slot schema=$knowledge_reports_schema_knowledge_decision name="kind" kind="string" required=true order=4
+@knowledge_reports_schema_knowledge_decision_reason slot schema=$knowledge_reports_schema_knowledge_decision name="reason" kind="string" required=true order=5
+@knowledge_reports_schema_knowledge_notice schema name="knowledge.notice" closed=true
+@knowledge_reports_schema_knowledge_notice_report slot schema=$knowledge_reports_schema_knowledge_notice name="report" kind="ref" required=true order=1
+@knowledge_reports_schema_knowledge_notice_code slot schema=$knowledge_reports_schema_knowledge_notice name="code" kind="string" required=true order=2
+@knowledge_reports_schema_knowledge_notice_message slot schema=$knowledge_reports_schema_knowledge_notice name="message" kind="string" required=true order=3
+@knowledge_reports_schema_knowledge_check-result schema name="knowledge.check-result" closed=true
+@knowledge_reports_schema_knowledge_check-result_report slot schema=$knowledge_reports_schema_knowledge_check-result name="report" kind="ref" required=true order=1
+@knowledge_reports_schema_knowledge_check-result_name slot schema=$knowledge_reports_schema_knowledge_check-result name="name" kind="string" required=true order=2
+@knowledge_reports_schema_knowledge_check-result_status slot schema=$knowledge_reports_schema_knowledge_check-result name="status" kind="string" required=true order=3
+@knowledge_reports_schema_knowledge_check-result_min slot schema=$knowledge_reports_schema_knowledge_check-result name="min" kind="number" required=true order=4
+@knowledge_reports_schema_knowledge_check-result_max slot schema=$knowledge_reports_schema_knowledge_check-result name="max" kind="number" required=false order=5
+@knowledge_reports_schema_knowledge_check-result_count slot schema=$knowledge_reports_schema_knowledge_check-result name="count" kind="number" required=true order=6
+@knowledge_reports_schema_knowledge_check-result_complete slot schema=$knowledge_reports_schema_knowledge_check-result name="complete" kind="boolean" required=true order=7
+@knowledge_reports_schema_knowledge_check-result_examined slot schema=$knowledge_reports_schema_knowledge_check-result name="examined" kind="number" required=true order=8
+@knowledge_reports_schema_knowledge_check-result_pages slot schema=$knowledge_reports_schema_knowledge_check-result name="pages" kind="number" required=true order=9
+@knowledge_reports_schema_knowledge_check-result_snapshot slot schema=$knowledge_reports_schema_knowledge_check-result name="snapshot" kind="string" required=false order=10
+@knowledge_reports_schema_knowledge_check-result_detail slot schema=$knowledge_reports_schema_knowledge_check-result name="detail" kind="string" required=false order=11

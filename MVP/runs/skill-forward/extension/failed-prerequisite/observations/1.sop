@@ -1,0 +1,15 @@
+@observation kb.observation operation="skill_forward_failed_prerequisite_operation_1" tool="learning.weighted-mean" outcome="invalid"
+@fact_1 kb.fact concept="cognition-result" polarity="positive" tool="learning.weighted-mean" input=$native_value_1 status="invalid" complete=false usable=false epistemic="observed" value=$native_value_9 evidence=$native_value_13 summary="A finite positive weight sum is required"
+@native_value_1 semantic-goal.info concept="value-record" quantity=2 theme=$native_value_2 theme=$native_value_8
+@native_value_2 semantic-goal.info concept="value-field" property="samples" theme=$native_value_3
+@native_value_3 semantic-goal.info concept="value-list" quantity=1 theme=$native_value_4
+@native_value_4 semantic-goal.info concept="value-item" quantity=1 theme=$native_value_5
+@native_value_5 semantic-goal.info concept="value-record" quantity=2 theme=$native_value_6 theme=$native_value_7
+@native_value_6 semantic-goal.info concept="value-field" property="value" theme=3
+@native_value_7 semantic-goal.info concept="value-field" property="weight" theme=0
+@native_value_8 semantic-goal.info concept="value-field" property="threshold" theme=1
+@native_value_9 semantic-goal.info concept="value-record" quantity=2 theme=$native_value_10 theme=$native_value_11
+@native_value_10 semantic-goal.info concept="value-field" property="errorType" theme="RangeError"
+@native_value_11 semantic-goal.info concept="value-field" property="message" theme=$native_value_12
+@native_value_12 semantic-goal.attachment concept="text" text="A finite positive weight sum is required"
+@native_value_13 semantic-goal.info concept="value-list" quantity=0
