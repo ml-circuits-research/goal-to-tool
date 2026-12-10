@@ -155,8 +155,9 @@ export const relationalIntentTools = [
 export function lowerRelationalIntent(sop,{text,syntax,wholeQuestion,syntaxAssist=true}={}) {
     if (!wholeQuestion || typeof text==='string' && unrepresentedPolarity.test(text)) return null;
     const semantic=groundRelationalSemantic(sop);
-    const projected=semantic.status==='grounded' ? semantic :
-        syntaxAssist && syntax ? groundRelationalProof(sop,{text,syntax}) : null;
+    const possession=semantic.evidence?.projection==='semantic-possession' && typeof text==='string';
+    const projected=semantic.status==='grounded' && !possession ? semantic :
+        syntax && (syntaxAssist || possession) ? groundRelationalProof(sop,{text,syntax}) : null;
     return projected?.status==='grounded' ? {requestText:relationalRequest(projected.input),evidence:projected.evidence} : null;
 }
 

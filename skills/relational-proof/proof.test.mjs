@@ -339,3 +339,76 @@ test('complete typed property chains need no original surface or syntax to proje
         sop+'\n@extra semantic-goal.query concept="footprint"',
     ]) equal(groundRelationalSemantic(invalid).status,'unmatched');
 });
+
+const materialQuery='@g semantic-goal.query concept="material" property=$h\n' +
+    '@h semantic-goal.query concept="have" tense=present agent=$case\n' +
+    '@case semantic-goal.query concept="case" possessor="chronometer"';
+const materialSyntax='@a syntax.nominal dependent="Which" head="material"\n' +
+    '@h syntax.clause form=interrogative auxiliary="does" verb="have" subject=$n complement=$a\n' +
+    '@n syntax.nominal dependent="the" head="case"\n' +
+    '@r syntax.relation marker="of" from=$n to=$o\n' +
+    '@o syntax.nominal dependent="the" head="chronometer"';
+const materialText='Which material does the case of the chronometer have?';
+const materialPath={entity:'chronometer',attributes:['case','material']};
+
+test('an attributed possession query follows owner before requested property',()=>{
+    deepEqual(groundRelationalSemantic(materialQuery).input,materialPath);
+    deepEqual(groundRelationalProof(materialQuery,{text:materialText,syntax:materialSyntax}).input,materialPath);
+    const postposed=materialSyntax.replace(
+        'form=interrogative auxiliary="does" verb="have"','form=declarative verb="has"');
+    deepEqual(groundRelationalProof(materialQuery,{
+        text:'The case of the chronometer has which material?',syntax:postposed
+    }).input,materialPath);
+    const possessive=materialSyntax.replace('dependent="the" head="case"','head="case"').replace('marker="of"',"marker=\"'s\"");
+    deepEqual(groundRelationalProof(materialQuery,{
+        text:'Which material does the chronometer’s case have?',syntax:possessive
+    }).input,materialPath);
+});
+
+test('a detached WH nominal is recovered only as the exact witnessed possession complement',()=>{
+    const parts=['@g semantic-goal.query concept="material"',
+        '@h semantic-goal.query concept="have" tense=present polarity=asked agent=$case\n' +
+        '@case semantic-goal.query concept="case" possessor="chronometer"'];
+    const syntax=materialSyntax.replace(' subject=$n complement=$a',' subject=$n') +
+        '\n@f syntax.clause form=fragment complement=$a';
+    const result=groundRelationalProof(parts,{text:materialText,syntax});
+    deepEqual(result.input,materialPath);
+    deepEqual(result.evidence.originalSemanticGoals,parts);
+    equal(groundRelationalProof(parts,{text:materialText,syntax:materialSyntax}).status,'unmatched');
+    equal(groundRelationalProof(parts,{text:materialText,syntax,syntaxAssist:false}).status,'unmatched');
+    equal(groundRelationalProof([parts[0].replace('material','color'),parts[1]],{
+        text:materialText,syntax
+    }).status,'unmatched');
+});
+
+test('scope, extra arguments and reversed possession cannot qualify as a property read',()=>{
+    for(const surface of [
+        'Which material does the case of the chronometer usually have?',
+        'Which material does the case of the chronometer have today?',
+        'Which material does the case of the chronometer have or lack?',
+        'Which material does the case of the chronometer have? Remove that item.',
+        'Which material has the case of the chronometer?'
+    ]) equal(groundRelationalProof(materialQuery,{text:surface,syntax:materialSyntax}).status,'unmatched');
+    for(const sop of [
+        materialQuery.replace('agent=$case','theme=$case'),
+        materialQuery.replace('tense=present','tense=past'),
+        materialQuery.replace('tense=present','tense=present polarity=asked'),
+        materialQuery.replace('agent=$case','agent=$case manner="usually"'),
+        materialQuery.replace('concept="case"','concept="case" condition=$g')
+    ]) equal(groundRelationalSemantic(sop).status,'unmatched');
+    equal(groundRelationalProof(materialQuery.replace('concept="material"','concept="color"'),{
+        text:materialText,syntax:materialSyntax
+    }).status,'unmatched');
+    equal(groundRelationalProof(materialQuery,{text:'The case of the chronometer has material.',
+        syntax:materialSyntax}).status,'unmatched');
+});
+
+test('lexical modifiers remain part of the requested catalog attribute',()=>{
+    const sop=materialQuery.replace('concept="material"','concept="composition" property="alloy"');
+    const syntax=materialSyntax.replace('dependent="Which" head="material"','dependent="Which" dependent="alloy" head="composition"');
+    const text='Which alloy composition does the case of the chronometer have?';
+    deepEqual(groundRelationalProof(sop,{text,syntax}).input,{
+        entity:'chronometer',attributes:['case','alloy composition']
+    });
+    equal(groundRelationalProof(sop.replace(' property="alloy"',''),{text,syntax}).status,'unmatched');
+});

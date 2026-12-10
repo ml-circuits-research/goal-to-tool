@@ -41,14 +41,19 @@ export function readRelationalSyntax(text,syntax,validatePart,maxHops) {
     const byId=new Map(wires.map(wire=>[wire.id.$ref,wire]));
     if (byId.size!==wires.length) return null;
     const clauses=wires.filter(wire=>wire.type==='syntax.clause');
-    if (clauses.length!==1) return null;
-    const clause=clauses[0];
+    const [clause]=clauses.filter(wire=>wire.form!=='fragment');
+    const fragments=clauses.filter(wire=>wire.form==='fragment');
+    if (clauses.length-fragments.length!==1 || fragments.length>1) return null;
     if (!only(clause,['form','verb','subject','complement','auxiliary']) ||
         typeof clause.verb!=='string' || clause.auxiliary!==undefined && typeof clause.auxiliary!=='string') return null;
-    const roles=[...(clause.subject?[clause.subject.$ref]:[]),...many(clause.complement).map(ref=>ref?.$ref)];
+    const verb=normalize(clause.verb), auxiliary=clause.auxiliary===undefined?undefined:normalize(clause.auxiliary);
+    const possession=['have','has'].includes(verb);
+    const subject=clause.subject?.$ref, complements=many(clause.complement).map(ref=>ref?.$ref);
+    const roles=[...(subject?[subject]:[]),...complements];
     const parents=roles.filter(id=>wires.some(wire=>wire.type==='syntax.relation'&&wire.from?.$ref===id));
     if (new Set(roles).size!==roles.length || parents.length!==1) return null;
     const root=parents[0], other=roles.filter(id=>id!==root);
+    if (fragments.length && !possession) return null;
     const used=new Set([clause.id.$ref]), path=[];
     const coverage=cover(text,wires);
     if (!coverage) return null;
@@ -83,10 +88,31 @@ export function readRelationalSyntax(text,syntax,validatePart,maxHops) {
         return left&&touches(left,connector)&&touches(connector,right) ? {start:left.start,end:right.end} : null;
     }
     const property=read(root);
+    if (!property) return null;
+    if (possession) {
+        if (root!==subject || path.length<2 || punctuation!=='?' ||
+            !['interrogative','declarative'].includes(clause.form)) return null;
+        const [fragment]=fragments;
+        const detached=fragment?.complement?.$ref;
+        if (fragment && (!only(fragment,['form','complement']) || !detached || other.length)) return null;
+        if (!fragment && other.length!==1) return null;
+        const asked=nominal(detached??other[0],['head','dependent']);
+        if (!asked) return null;
+        if (fragment) used.add(fragment.id.$ref);
+        const [determiner,...modifiers]=many(asked.wire.dependent);
+        if (!determiner || !['what','which'].includes(normalize(determiner))) return null;
+        const attribute=[...modifiers,asked.wire.head].join(' ');
+        const spans=assigned.get(clause.id.$ref);
+        const [verbSpan]=spans.get('verb')??[], [auxiliarySpan]=spans.get('auxiliary')??[];
+        const inverted=clause.form==='interrogative' && verb==='have' && ['do','does'].includes(auxiliary) &&
+            asked.start===0 && touches(asked,auxiliarySpan) && touches(auxiliarySpan,property) && touches(property,verbSpan);
+        const postposed=!auxiliary && property.start===0 && touches(property,verbSpan) && touches(verbSpan,asked);
+        if (!(inverted||postposed) || !validatePart(attribute) || used.size!==wires.length) return null;
+        return {witness:[...path.reverse(),attribute],possession:true,split:Boolean(fragment)};
+    }
     const arguments_=other.map(id=>nominal(id,['head']));
-    if (!property || arguments_.some(value=>!value) || used.size!==wires.length || path.length<3) return null;
-    return {witness:path.reverse(), form:clause.form, punctuation,
-        verb:normalize(clause.verb), auxiliary:clause.auxiliary===undefined?undefined:normalize(clause.auxiliary),
+    if (arguments_.some(value=>!value) || used.size!==wires.length || path.length<3) return null;
+    return {witness:path.reverse(), form:clause.form, punctuation,verb,auxiliary,
         arguments:arguments_.map(({wire})=>({
-            role:wire.id.$ref===clause.subject?.$ref?'subject':'complement',word:normalize(wire.head)}))};
+            role:wire.id.$ref===subject?'subject':'complement',word:normalize(wire.head)}))};
 }

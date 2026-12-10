@@ -215,3 +215,52 @@ test('the native lowerer uses meaning first and offers explicit syntax assistanc
     const solved=await create().submitText(assisted.requestText);
     assert.deepEqual(readReferenceIntentResult(solved).value.values,['s']);
 });
+
+test('possession WH lowering invokes only the two typed reads and cites their terminal value', async()=>{
+    const text='Which material does the case of the chronometer have?';
+    const ordinary='@g semantic-goal.query concept="material" property=$h\n' +
+        '@h semantic-goal.query concept="have" tense=present agent=$n\n' +
+        '@n semantic-goal.query concept="case" possessor="chronometer"';
+    const split=['@g semantic-goal.query concept="material"',
+        '@h semantic-goal.query concept="have" tense=present polarity=asked agent=$n\n' +
+        '@n semantic-goal.query concept="case" possessor="chronometer"'];
+    const syntax='@a syntax.nominal dependent="Which" head="material"\n' +
+        '@h syntax.clause form=interrogative auxiliary="does" verb="have" subject=$n complement=$a\n' +
+        '@n syntax.nominal dependent="the" head="case"\n' +
+        '@r syntax.relation marker="of" from=$n to=$o\n' +
+        '@o syntax.nominal dependent="the" head="chronometer"';
+    const separated=syntax.replace(' subject=$n complement=$a',' subject=$n') +
+        '\n@f syntax.clause form=fragment complement=$a';
+    const chronometer='k.example.chronometer', caseType='k.example.case';
+    const calls=[];
+    const fixture={
+        async lookup(selector) {
+            calls.push(selector);
+            const outer=selector.attribute==='case';
+            const type=outer?chronometer:caseType, id=outer?'clock-9':'case-9';
+            const values=[{id:id+'-fact',url:'https://example.org/'+id,value:outer?'harbor case':'brass'}];
+            return {status:'ok',entity:{id,type,name:selector.entity},attribute:selector.attribute,
+                schemaSlot:'declared',values,citations:values,targetTypes:outer?[caseType]:[],bytes:1};
+        }
+    };
+    assert.equal(lowerRelationalIntent(ordinary,{text,wholeQuestion:true}),null);
+    assert.ok(lowerRelationalIntent(ordinary,{wholeQuestion:true}));
+    assert.equal(lowerRelationalIntent(ordinary,{text:text.replace(' have?', ' usually have?'),
+        syntax,wholeQuestion:true}),null);
+    assert.equal(lowerRelationalIntent(split,{text,syntax:separated,wholeQuestion:true,syntaxAssist:false}),null);
+    const direct=lowerRelationalIntent(ordinary,{text,syntax,wholeQuestion:true});
+    const recovered=lowerRelationalIntent(split,{text,syntax:separated,wholeQuestion:true});
+    assert.equal(direct.requestText,recovered.requestText);
+    assert.deepEqual(recovered.evidence.originalSemanticGoals,split);
+    const session=create({worldCatalog:fixture});
+    const response=await session.submitText(recovered.requestText);
+    assert.deepEqual(calls.map(({entity,attribute,type})=>[entity,attribute,type]),[
+        ['chronometer','case',undefined],['harbor case','material',caseType]
+    ]);
+    assert.deepEqual(response.result.calls.map(call=>call.handler),[
+        'knowledge.relational.read','knowledge.relational.read','knowledge.relational.finish'
+    ]);
+    const observation=readReferenceIntentResult(response);
+    assert.deepEqual(observation.value.values,['brass']);
+    assert.deepEqual(observation.value.citations.map(row=>row.id),['clock-9-fact','case-9-fact']);
+});

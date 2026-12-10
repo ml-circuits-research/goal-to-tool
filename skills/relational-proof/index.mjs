@@ -61,13 +61,44 @@ function nominalLabel(wire, ownerRole) {
 
 const unmatched = () => ({status:'unmatched'});
 
-function projectRelationalMeaning(sop,{allowWhole=false}={}) {
+function checkedQuery(sop) {
     if (typeof sop!=='string' || sop.length>8192) return null;
     const check=checkSemanticGoal(sop);
     if (!check.ok) return null;
     const wires=new Map(check.wires.map(wire=>[wire.id,wire]));
-    let cursor=wires.get(check.root), envelope;
-    if (cursor?.type!=='semantic-goal.query') return null;
+    const root=wires.get(check.root);
+    return root?.type==='semantic-goal.query' ? {root,wires} : null;
+}
+
+function presentPossessor(wire,{split=false}={}) {
+    if (wire?.type!=='semantic-goal.query' || wire.attrs.concept!=='have' ||
+        wire.attrs.tense!=='present' || !wire.attrs.agent?.$ref ||
+        wire.slots.length!==(split?4:3) || (split && wire.attrs.polarity!=='asked')) return null;
+    return wire.attrs.agent.$ref;
+}
+
+function propertyLabel(wire,relation) {
+    if (!wire) return undefined;
+    return nominalLabel({...wire,slots:wire.slots.filter(slot=>slot!==relation)});
+}
+
+function projectRelationalMeaning(sop,{allowWhole=false}={}) {
+    const checked=checkedQuery(sop);
+    if (!checked) return null;
+    const {wires}=checked;
+    let cursor=checked.root, envelope;
+    const links=cursor.slots.filter(slot=>slot.key==='property' && slot.kind==='ref');
+    if (links.length) {
+        if (links.length!==1) return null;
+        const [link]=links;
+        const have=wires.get(link.value.$ref);
+        const possessor=presentPossessor(have);
+        const property=propertyLabel(cursor,link);
+        if (!possessor || !validPart(property)) return null;
+        wires.delete(cursor.id);
+        wires.delete(have.id);
+        return walkOwnership(wires,wires.get(possessor),[property],'possession',allowWhole);
+    }
     if (cursor.attrs.concept==='tell') {
         if (cursor.attrs.agent!=='assistant' || cursor.attrs.recipient!=='user' ||
             cursor.slots.length!==4 || !cursor.attrs.theme?.$ref) return null;
@@ -83,7 +114,10 @@ function projectRelationalMeaning(sop,{allowWhole=false}={}) {
         wires.delete(cursor.id);
         cursor=wires.get(owner.value.$ref);
     }
-    const attributes=[];
+    return walkOwnership(wires,cursor,[],envelope,allowWhole);
+}
+
+function walkOwnership(wires,cursor,attributes,envelope,allowWhole) {
     while (cursor && attributes.length<maxHops) {
         const owners=cursor.slots.filter(slot=>slot.key==='possessor'||allowWhole&&slot.key==='whole');
         if (owners.length!==1) return null;
@@ -105,13 +139,25 @@ function projectRelationalMeaning(sop,{allowWhole=false}={}) {
     return null;
 }
 
+function projectPossessionFragments(sops) {
+    if (sops.length!==2) return null;
+    const fragments=sops.map(checkedQuery);
+    if (fragments.some(fragment=>!fragment)) return null;
+    const [property,participant]=fragments[0].root.attrs.concept==='have' ? fragments.reverse() : fragments;
+    const label=property.wires.size===1 && nominalLabel(property.root);
+    const possessor=presentPossessor(participant.root,{split:true});
+    if (!validPart(label) || !possessor) return null;
+    participant.wires.delete(participant.root.id);
+    return walkOwnership(participant.wires,participant.wires.get(possessor),[label],'possession',true);
+}
+
 const plan = (sop,entity,attributes,projection) => ({status:'grounded',tool:catalogTool,skill:'relational-proof',
-    input:{entity,attributes},evidence:{originalSemanticGoal:sop,projection}});
+    input:{entity,attributes},evidence:{...(Array.isArray(sop) ? {originalSemanticGoals:sop} : {originalSemanticGoal:sop}),projection}});
 
 /** A trusted complete semantic circuit is sufficient without the reader's syntax or original text. */
 export function groundRelationalSemantic(sop) {
     const projected=projectRelationalMeaning(sop);
-    return projected ? plan(sop,projected.entity,projected.attributes,'semantic') : unmatched();
+    return projected ? plan(sop,projected.entity,projected.attributes,projected.envelope==='possession'?'semantic-possession':'semantic') : unmatched();
 }
 
 /** Independently corroborate an upstream meaning with the surface and supplied syntax. */
@@ -119,9 +165,14 @@ export function groundRelationalProof(sop,{text,syntax,syntaxAssist=true}={}) {
     if (!syntaxAssist) return groundRelationalSemantic(sop);
     const syntaxPath=readRelationalSyntax(text,syntax,validPart,maxHops);
     const witness=syntaxPath?.witness ?? (!syntax ? textPath(text) : null);
-    const projected=witness && projectRelationalMeaning(sop,{allowWhole:Boolean(syntaxPath)});
-    if (!projected) return unmatched();
-    if (syntaxPath) {
+    const split=Array.isArray(sop);
+    const projected=witness && (split
+        ? syntaxPath?.possession && syntaxPath.split && projectPossessionFragments(sop)
+        : projectRelationalMeaning(sop,{allowWhole:Boolean(syntaxPath)}));
+    if (!projected || Boolean(syntaxPath?.possession)!==(projected.envelope==='possession')) return unmatched();
+    if (syntaxPath?.possession) {
+        if (syntaxPath.split!==split) return unmatched();
+    } else if (syntaxPath) {
         const {arguments:participants,verb,auxiliary,form,punctuation}=syntaxPath;
         if (projected.envelope==='tell') {
             const subject=participants.find(role=>role.role==='subject');
