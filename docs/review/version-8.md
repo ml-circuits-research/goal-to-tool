@@ -1,80 +1,80 @@
-# Review v8: fluența conversației și inputul imperfect
+# Review v8: conversation fluency and imperfect input
 
-## Verdictul și domeniul verificării
+## Verdict and scope of verification
 
-V8 este potrivit pentru un demo de chat în domeniile ale căror intenții, fapte și tooluri sunt descrise. Reviewul a urmărit traseele incomplete și întrerupte ale dialogului, presupunând o traducere din limbaj natural în semantic-goal. Nucleul păstrează planificarea simbolică și cele 100 de tooluri; nu introduce un LLM ascuns pentru a compensa lipsa semanticii declarate.
+V8 is suitable for a chat demo in domains whose intents, facts, and tools are described. The review targeted incomplete and interrupted dialogue traces, assuming a translation from natural language into semantic-goal. The core retains symbolic planning and the 100 tools; it does not introduce a hidden LLM to compensate for the lack of declared semantics.
 
-Evaluarea s-a făcut prin reproducerea defectelor în versiunea anterioară, corectarea lor și teste de regresie. Reviewul interpretării, dialogului și sesiunii/browserului a fost împărțit între agenți, urmat de verificări încrucișate și de demonstrația integrată. Verificările încrucișate au găsit defecte suplimentare pe care testele izolate nu le acopereau: metadatele interne expirau inutil întrebările, un task reluat se includea în propriul istoric, iar raportarea sumară putea pierde frontiera.
+Evaluation was done by reproducing the defects in the previous version, fixing them, and running regression tests. The review of interpretation, dialogue, and session/browser was split among agents, followed by cross-checks and the integrated demonstration. The cross-checks found additional defects that isolated tests did not cover: internal metadata unnecessarily expired queries, a resumed task was included in its own history, and summary reporting could lose the frontier.
 
-## Defecte concrete remediate
+## Concrete defects remediated
 
-| Defect observat | Efect în chat | Remediu |
+| Observed defect | Effect in chat | Remediation |
 |---|---|---|
-| `semantic-goal.answer` intra pe ramura unui task nou | Răspunsul nu completa întrebarea | Rutare către clarificarea activă în ambele API-uri ale sesiunii |
-| Numele toolului era citit din original, după o corectare | Calcul reușit, răspunsul său nu era afișat | Receipt potrivit cu toolul și inputul efectiv |
-| Tipul recordului era verificat prea târziu pentru clarificare | Un câmp lipsă devenea „nu există plan” | Preflight din `interpretation.slot` și tipurile declarate |
-| Concept greșit și argument lipsă în aceeași cerere | Nici corectarea, nici întrebarea nu apăreau | Păstrează interpretarea recognoscibilă și cere informația în etapa următoare |
-| Greșeli mici în roluri | Refuz structural fără alternativă | Propuneri limitate către argumente declarate absente, cu confirmare |
-| Răspunsuri CNL rigide | `yes`, `1` ori o valoare simplă nu erau acceptate | Forme scurte limitate, validate în contextul întrebării |
-| `asked` putea fi confundat cu text | Necunoscutul putea ajunge ca argument literal | Distincție lexicală între atom și șirul citat |
-| Întrebarea despre un subtask putea avea circuit gol | Interfața primea text fără întrebare SG validă | Întrebări standalone cu dependențele necesare |
-| Context invalid adăugat împreună cu context bun | Risc de retenție parțială înainte de refuz | Validare și commit atomic al contextului |
-| `info` sau salut standalone | Mesajele erau tratate drept taskuri invalide | Ture de context și acknowledgement fără apeluri |
-| Repetarea reviziei interne a workspace-ului | O mulțumire expira inutil întrebarea | Sincronizare numai când revizia se schimbă |
-| Tura reluată rămânea `needs_input` în timpul apelului | Toolul de istoric își vedea propria cerere ca mesaj anterior | Marchează tura activă înainte de execuție |
-| Căutarea clarificată era executată, fără job păstrat | `Continue` nu avea ce relua | Adoptă frontiera observată fără apel repetat |
-| Bugetul sau eroarea de graf deveneau `progress` | Răspunsul sugera lucru realizat fără dovadă | Păstrează starea reală și cere observație pentru progres |
-| `execution.report="summary"` elimina faptele publice | Succesul rendererului putea părea succesul problemei | Extrage receipt-ul din snapshotul confirmat al executivului |
-| Rescrierea inputului ștergea carrier-e partajate | Continuarea rupea referințele unui subtask | Elimină numai carrier-ele devenite inaccesibile |
-| Reluarea unei execuții păstrate putea dubla contabilitatea | UI arăta apeluri vechi ca apeluri noi | Urmărire per identitate de execuție și `newCalls` |
-| Prefix fix pentru carrier-ele continuării | Coliziuni inutile cu input valid | Prefix proaspăt, fără schimbarea identităților existente |
-| Traversarea întrebărilor depășea limita pe frați | Cost inutil pe input mare | Propagă epuizarea bugetului fără diagnostic fals de tip |
-| `unit="ms"` respins pentru o durată | Formalizare uzuală respinsă cu mesaj despre prospețime | Aliasuri exacte publicate în registru și diagnostic pentru controlul corect |
+| `semantic-goal.answer` entered the branch of a new task | The response did not complete the question | Routing toward active clarification in both session APIs |
+| The tool name was read from the original, after a correction | Calculation succeeded, its response was not displayed | Receipt matching the tool and the actual input |
+| Record type was validated too late for clarification | A missing field became "no plan exists" | Preflight from `interpretation.slot` and declared types |
+| Wrong concept and missing argument in the same request | Neither the correction nor the question surfaced | Keep the recognizable interpretation and request the information in the next turn |
+| Minor errors in roles | Structural refusal without an alternative | Limited proposals toward declared absent arguments, with confirmation |
+| Rigid NL responses | `yes`, `1` or a plain value were not accepted | Short forms limited, validated in the context of the question |
+| `asked` could be confused with text | Unknown could reach as a literal argument | Lexical distinction between atom and quoted string |
+| Question about a subtask could have an empty circuit | Interface accepted text without a valid SG question | Standalone questions with required dependencies |
+| Invalid context added together with good context | Risk of partial retention before refusal | Validation and atomic commit of context |
+| `info` or standalone greeting | Messages were treated as invalid tasks | Context turns and acknowledgement without calls |
+| Repeating internal workspace review | A thank-you unnecessarily expired the question | Sync only when the revision changes |
+| The resumed turn remained `needs_input` during the call | The history tool saw its own request as a prior message | Mark the active turn before execution |
+| The clarified search was executed, with no job retained | `Continue` had nothing to resume | Adopt the observed frontier without a repeated call |
+| The budget or graph error became `progress` | The response suggested work done without evidence | Preserve the actual state and request observation for progress |
+| `execution.report="summary"` removed the public facts | The renderer's success could appear as the issue's success | Extract the receipt from the executive's confirmed snapshot |
+| Rewriting the input erased shared carriers | Continuation broke a subtask's references | Remove only the carriers that became inaccessible |
+| Resuming a retained execution could double the accounting | The UI showed old calls as new calls | Tracking per execution identity and `newCalls` |
+| Fixed prefix for continuation carriers | Unnecessary collisions with valid input | Fresh prefix, without changing existing identities |
+| Traversing the questions exceeded the per-branch limit | Unnecessary cost on large input | Propagate budget exhaustion without a false type diagnostic |
+| `unit="ms"` rejected for a duration | Common formalization rejected with a freshness message | Exact aliases published in the registry and diagnostic for correct control |
 
-## Ce înseamnă toleranță în această implementare
+## What tolerance means in this implementation
 
-Motorul caută o interpretare apropiată folosind vocabularul și contractele efectiv încărcate. Fiecare candidat are circuit, modificări, explicație și rezultat de probă fără tooluri. O greșeală de scriere este un candidat neechivalent; nu acordă singură autorizația executării variantei propuse. O valoare lipsă este cerută, nu inventată.
+The engine searches for a close interpretation using the vocabulary and contracts actually loaded. Each candidate has circuit, changes, explanation, and a tool-free trial result. A typo is a non-equivalent candidate; it does not by itself authorize executing the proposed variant. A missing value is required, not invented.
 
-La completarea unui record se păstrează câmpurile valide. La înlocuirea unui carrier se păstrează utilizatorii lui existenți. Preferințele, legăturile, identitățile, polaritatea și distincția dintre literal și necunoscut nu sunt șterse pentru a găsi un plan. Restaurarea validează din nou relația dintre original și interpretarea efectivă.
+When completing a record, valid fields are preserved. When replacing a carrier, its existing users are preserved. Preferences, bindings, identities, polarity, and the distinction between literal and unknown are not erased to find a plan. Restoration revalidates the relationship between the original and the effective interpretation.
 
-Un input greșit dar recognoscibil poate necesita mai multe replici. De exemplu: confirmarea lui `math.integer.gdc → math.integer.gcd`, apoi întrebarea despre `theme/b`, apoi un apel real cu valorile confirmate. Nu este necesar ca prima corectare să furnizeze deja toate datele unui plan complet.
+A wrong but recognizable input may require multiple turns. For example: confirming `math.integer.gdc → math.integer.gcd`, then asking about `theme/b`, then an actual call with the confirmed values. The first correction is not required to already provide all the data of a complete plan.
 
-## Dovezile livrate
+## Delivered evidence
 
-Suită completă: **650 de teste trecute, zero eșuate și zero omise**, dintre care 58 adăugate în acest review. Catalogul implicit a trecut din nou toate cele 100 de cazuri, prin 131 de apeluri reale.
+Full suite: **650 tests passed, zero failed, and zero skipped**, of which 58 were added in this review. The default catalog again passed all 100 cases, through 131 actual calls.
 
-[Demonstrația de fluență](../../runs/chat-review-v8/summary.sop) are **20/20 scenarii verificate, 38 de mesaje și 20 de apeluri reale**. Include și refuzuri corecte, răspunsuri invalide, cunoaștere necunoscută și buget epuizat; „scenariu trecut” nu înseamnă că toate cererile au fost executate.
+[Fluency demonstration](../../runs/chat-review-v8/summary.sop) has **20/20 verified scenarios, 38 messages, and 20 actual calls**. It also includes correct refusals, invalid responses, unknown knowledge, and exhausted budget; "scenario passed" does not mean that all requests were executed.
 
-Fiecare director păstrează inputul, răspunsul, întrebarea SG, reinterpretările când există și observațiile apelurilor. Cazurile de restart includ snapshotul. Scriptul poate fi rulat independent:
+Each directory retains the input, the response, the SG question, reinterpretations when present, and call observations. Restart cases include the snapshot. The script can be run independently:
 
 ```sh
 node scripts/chat-fluency-demo.mjs
 ```
 
-Testele noi sunt separate pe responsabilități:
+The new tests are separated by responsibility:
 
-| Fișier | Ce verifică |
+| File | What it verifies |
 |---|---|
-| [v8-input-clarification](../../tests/v8-input-clarification.test.mjs) | Câmpuri, liste, tipuri, carrier-e partajate, răspunsuri și restart real |
-| [v8-interpretation](../../tests/v8-interpretation.test.mjs) | Greșeli de concept/rol, probe fără efecte, evidență pozitivă, păstrarea restricțiilor |
-| [v8-dialogue](../../tests/v8-dialogue.test.mjs) | Clarificări succesive, context, refuzuri, istoric și snapshot |
-| [v8-thinking-chat](../../tests/v8-thinking-chat.test.mjs) | Integrarea cu tooluri, progres, reluare, raport sumar și interfața browserului |
-| [v8-control-units](../../tests/v8-control-units.test.mjs) | Conversii exacte ale unităților declarate și respingerea unităților ambigue |
+| [v8-input-clarification](../../tests/v8-input-clarification.test.mjs) | Fields, lists, types, shared carriers, responses, and real restart |
+| [v8-interpretation](../../tests/v8-interpretation.test.mjs) | Concept/role errors, probes without effects, positive evidence, preservation of constraints |
+| [v8-dialogue](../../tests/v8-dialogue.test.mjs) | Successive clarifications, context, refusals, history, and snapshot |
+| [v8-thinking-chat](../../tests/v8-thinking-chat.test.mjs) | Tool integration, progress, resumption, summary report, and browser interface |
+| [v8-control-units](../../tests/v8-control-units.test.mjs) | Exact conversions of declared units and rejection of ambiguous units |
 
-[Verificarea livrării](verification.md) conține totalul final al suitei și verificarea pachetului. Testele interfeței folosesc un DOM de test cu motorul real; nu constituie o evaluare vizuală manuală într-un browser și nici un studiu al fluenței cu participanți umani.
+[Delivery verification](verification.md) contains the final total of the suite and package verification. Interface tests use a test DOM with the real engine; they do not constitute a manual visual evaluation in a browser, nor a fluency study with human participants.
 
-## Limite rămase relevante pentru demo
+## Remaining limits relevant for demo
 
-1. **O interpretare bine tipată poate avea sensul greșit.** Nu se poate detecta universal că utilizatorul intenționa 84, dar traducătorul a produs 48. Nu se rescrie o negație ori un argument valid numai pentru că altă variantă ar fi executabilă.
-2. **Cunoașterea trebuie să aibă semantică declarată.** Un concept nou de domeniu sau o întrebare rădăcină necesită schema/proiecția și taskul de răspuns al aplicației. Cele 100 de tooluri nu introduc automat o ontologie universală.
-3. **Clarificarea referințelor are o acoperire finită.** Query-urile cu filtre literale pot produce meniuri. Reinterpretarea arbitrară a query-urilor imbricate și a pronumelor aparține traducătorului ori unei extensii declarate.
-4. **Există o interacțiune de clarificare activă.** Istoricul păstrează subiectele, dar o cerere nouă nu creează automat o stivă de clarificări suspendate.
-5. **Continuarea algoritmică este specificată explicit.** Frontiera pentru drumuri este implementată; alte solvere au nevoie de starea lor de continuare. Jurnalul executivului și `Resume` au alt rol decât `Continue`.
-6. **Răspunsurile CNL sunt deterministe.** Datele concrete și dovezile sunt disponibile; stilul unui partener lingvistic liber necesită stratul de prezentare al aplicației. Un rezultat rezumat nu trebuie confundat cu lipsa valorii observate.
-7. **Timpul este limitat cooperativ.** Hostul poate impune o limită tare prin izolare. Căutarea interpretărilor și operațiile sincrone nu oferă o garanție universală de latență dintr-o singură preferință.
+1. **A well-typed interpretation can have the wrong meaning.** It cannot be universally detected that the user intended 84, but the translator produced 48. A negation or a valid argument is not rewritten just because another variant would be executable.
+2. **Knowledge must have declared semantics.** A new domain concept or a root question requires the schema/projection and the application's response task. The 100 tools do not automatically introduce a universal ontology.
+3. **Reference resolution has finite coverage.** Queries with literal filters can produce menus. Arbitrary reinterpretation of nested queries and pronouns belongs to the translator or a declared extension.
+4. **There is active clarification interaction.** History retains subjects, but a new request does not automatically create a stack of suspended clarifications.
+5. **Algorithmic continuation is explicitly specified.** The frontier for paths is implemented; other solvers need their own continuation state. The executive log and `Resume` have a different role than `Continue`.
+6. **NL answers are deterministic.** Concrete data and evidence are available; the style of a free language partner requires the application's presentation layer. A summarized result must not be confused with the absence of the observed value.
+7. **Time is cooperatively bounded.** The host can impose a hard limit through isolation. Interpretation search and synchronous operations do not provide a universal latency guarantee from a single preference.
 
-Pentru primul demo aș folosi [ghidul de chat](../guides/chat-demo.md), câteva familii explicate de probleme și cazuri intenționat imperfecte. Acest lucru permite observarea contribuției motorului: recuperează context declarat, cere informația care lipsește, execută pașii justificați și păstrează progresul verificat.
+For the first demo I would use the [chat guide](../guides/chat-demo.md), a few families explained by problems and intentionally imperfect cases. This makes it possible to observe the engine's contribution: it retrieves declared context, requests missing information, executes justified steps, and retains verified progress.
 
-## Compatibilitate
+## Compatibility
 
-Schema upstream semantic-goal și numărul de tooluri sunt neschimbate. Schema `dialogue.pending` adaugă opțional `inputPath`; întrebările istorice fără acest câmp sunt în continuare citite. Snapshoturile rămân legate de identitatea exactă a catalogului și a sesiunii. Modelul neuronal, datele și măsurătorile pe un milion de fapte provin din v7; nu au fost reantrenate sau remăsurate pentru această iterație.
+The upstream semantic-goal schema and the number of tools are unchanged. The `dialogue.pending` schema optionally adds `inputPath`; historical queries without this field are still read. Snapshots remain tied to the exact identity of the catalog and the session. The neural model, data, and measurements on one million facts come from v7; they have not been retrained or remeasured for this iteration.

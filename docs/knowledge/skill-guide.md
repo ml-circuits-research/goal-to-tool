@@ -1,40 +1,40 @@
-# Skill pentru coding agent: SOP Knowledge Authoring
+# Skill for coding agent: SOP Knowledge Authoring
 
-Skillul livrat este în [skills/sop-add-knowledge/SKILL.md](../../skills/sop-add-knowledge/SKILL.md). El este o procedură pentru agentul care pregătește și verifică proiectul; nu intră în bucla simbolică de execuție. Instrucțiunile sale sunt în engleză pentru reutilizare de către coding agents, iar ghidurile proiectului sunt în română.
+The delivered skill is in [skills/sop-add-knowledge/SKILL.md](../../skills/sop-add-knowledge/SKILL.md). It is a procedure for the agent that prepares and verifies the project; it does not enter the symbolic execution loop. Its instructions are in English for reuse by coding agents, while the project guides are in Romanian.
 
-## Ce sarcină îi dai
+## What task you give it
 
-Un exemplu de cerere completă:
+An example of a complete request:
 
-> Folosește skillul SOP Knowledge Authoring din `skills/sop-add-knowledge/SKILL.md`. Adaugă exportul CSV al inventarului din directorul indicat, păstrând sursa și momentul observației. Refolosește conceptele existente și explică maparea fiecărei coloane. Pregătește un pachet, importă într-o bază temporară și demonstrează cererea semantic-goal cerută, inclusiv un caz fără premise suficiente. Nu modifica baza de producție în această sarcină.
+> Use the SOP Knowledge Authoring skill from `skills/sop-add-knowledge/SKILL.md`. Add the CSV inventory export from the indicated directory, preserving the source and the observation time. Reuse existing concepts and explain the mapping of each column. Prepare a package, import into a temporary database, and demonstrate the required semantic-goal request, including a case without sufficient premises. Do not modify the production database in this task.
 
-Dacă importul în baza țintă este deja autorizat, spune calea bazei și domeniul schimbării. Skillul cere preview și verificarea conținutului/snapshotului, fără să transforme aceste verificări într-o aprobare repetată a aceleiași acțiuni.
+If the import into the target database is already authorized, state the database path and the scope of the change. The skill requires preview and verification of content/snapshot, without turning these verifications into a repeated approval of the same action.
 
-## Ce trebuie să producă
+## What it must produce
 
-| Rezultat | De ce este necesar |
+| Result | Why it is necessary |
 |---|---|
-| Contractul sursei: identități, câmpuri, unități, timp, proveniență | Împiedică echivalarea arbitrară a unor etichete asemănătoare. |
-| Manifest, mapări și date canonice | Permite repetarea importului cu aceeași semantică. |
-| Reguli sau contracte suplimentare, numai dacă lipsesc | Face explicită legătura de la date la condițiile unui tool sau scop. |
-| Rapoarte `validate`, `preview`, `import`, `check` | Arată ce a fost verificat și ce modificări s-au aplicat. |
-| Cerere semantic-goal, planuri, observații și teste | Arată folosirea efectivă a cunoașterii și oprirea corectă când lipsește o premisă. |
-| Documentarea modificării în `docs/knowledge/` | Permite altui agent sau inginer să revizuiască sensul și să continue. |
+| Source contract: identities, fields, units, time, provenance | Prevents arbitrary equivalence of similar labels. |
+| Manifest, mappings, and canonical data | Allows repeating the import with the same semantics. |
+| Additional rules or contracts, only if missing | Makes explicit the link from data to the conditions of a tool or goal. |
+| Reports `validate`, `preview`, `import`, `check` | Show what was verified and what changes were applied. |
+| Semantic-goal request, plans, observations, and tests | Show the effective use of knowledge and correct stopping when a premise is missing. |
+| Documenting the change in `docs/knowledge/` | Allows another agent or engineer to review the intent and continue. |
 
-Skillul nu cere un tool nou pentru fiecare întrebare. Întâi caută dacă noile date se potrivesc catalogului existent. Adaugă o regulă sau un contract numai când relația necesară lipsește. Pentru o capacitate în afara fragmentului logic, cere o implementare explicită a algoritmului ori o extensie a motorului; nu ascunde acea capacitate într-un text descriptiv.
+The skill does not require a new tool for each question. First it checks whether the new data fits the existing catalog. Add a rule or a contract only when the required relationship is missing. For a capability outside the logical fragment, request an explicit algorithm implementation or an engine extension; do not hide that capability in descriptive text.
 
-## Cum îl reutilizezi
+## How to reuse it
 
-Poți indica direct fișierul unui coding agent capabil să citească instrucțiuni locale. Dacă mediul tău are un mecanism de instalare a skillurilor, copiază întregul director `sop-add-knowledge`, inclusiv `references/` și `agents/`, conform acelui mecanism. Numele skillului este `sop-add-knowledge`. Nu presupune că simpla existență a unui director în `docs/` îl instalează automat în orice agent.
+You can point directly to the file of a coding agent that can read local instructions. If your environment has a skill installation mechanism, copy the entire `sop-add-knowledge` directory, including `references/` and `agents/`, according to that mechanism. The skill name is `sop-add-knowledge`. Do not assume that the mere existence of a directory in `docs/` automatically installs it in any agent.
 
-Skillul verifică mai întâi că lucrează cu o versiune care include `scripts/knowledge.mjs` și `src/knowledge-package.mjs`. Nu trebuie aplicate comenzi v5 unei copii v4 fără această verificare. Documentația detaliată este în [procedură](workflow.md), [schema pachetului](package-schema.md) și [surse](sources.md).
+The skill first verifies that it is working with a version that includes `scripts/knowledge.mjs` and `src/knowledge-package.mjs`. v5 commands must not be applied to a v4 copy without this check. Detailed documentation is in [procedure](workflow.md), [package schema](package-schema.md) and [sources](sources.md).
 
-## Funcții și comenzi existente în v6
+## Functions and commands existing in v6
 
-Skillul include acum procedura [din sursă în contract și binding](../../skills/sop-add-knowledge/references/tool-bindings.md). Pentru o astfel de sarcină, poți cere:
+The skill now includes the [source-to-contract-to-binding procedure](../../skills/sop-add-knowledge/references/tool-bindings.md). For such a task, you can request:
 
-> Folosește sop-add-knowledge pe acest proiect. Citește modulul și documentația API indicate. Integrează funcțiile prin contracte și bindinguri SOP, fără ramuri în motor după numele toolului. Declarează premisele, unitățile, identitățile rezultatelor și toate outcome-urile relevante. Demonstrează o cerere semantic-goal care compune cel puțin două funcții, o intrare nouă și cazuri negative. Pentru dialog, adaugă etichete CNL, surse de argumente și echivalențe justificate. Păstrează toate ghidurile în docs/ și urmele în SOP.
+> Use sop-add-knowledge on this project. Read the indicated module and API documentation. Integrate the functions through SOP contracts and bindings, without branches in the engine by tool name. Declare the premises, units, result identities and all relevant outcomes. Demonstrate a semantic-goal request that composes at least two functions, a new input and negative cases. For dialogue, add CNL labels, argument sources and justified equivalences. Keep all guides in docs/ and the traces in SOP.
 
-Autorul produce separat semantica `tool.*`, legarea interfeței `binding.*` și cererile de acceptare. Circuitele `agent.call` sunt produse de executiv. Funcțiile obișnuite pot întoarce valori native; binderul le transformă în observații validate. Pentru un protocol în afara fragmentului generic, skillul cere un adaptor înregistrat și testează granița sa, fără a pretinde că schema singură execută acel protocol.
+The author separately produces the `tool.*` semantics, the `binding.*` interface binding and the acceptance requests. The `agent.call` circuits are produced by the executive. Ordinary functions may return native values; the binder transforms them into validated observations. For a protocol outside the generic fragment, the skill requires a registered adapter and tests its boundary, without claiming that the schema alone executes that protocol.
 
-[Integrarea disponibilității](availability/README.md) este rezultatul aplicării skillului într-un context separat, pornind de la trei funcții și documentația lor. Agentul a autorat contractele, bindingurile, importul și nouă scenarii; nucleul nu a fost modificat. Exemplul demonstrează procedura pe un domeniu nou, cu rezultate verificate independent. [Istoricul conversației](../dialogue/history-tools.md) arată cum se poate expune și arhiva prin tooluri declarate, păstrând diferența dintre dovezi istorice și stare actuală.
+[Availability integration](availability/README.md) is the result of applying the skill in a separate context, starting from three functions and their documentation. The agent authored the contracts, bindings, import and nine scenarios; the core was not modified. The example demonstrates the procedure on a new domain, with independently verified results. [Conversation history](../dialogue/history-tools.md) shows how the transcript can also be exposed through declared tools, preserving the distinction between historical evidence and current state.

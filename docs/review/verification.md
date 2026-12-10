@@ -1,50 +1,50 @@
-# Verificarea livrării v8
+# v8 delivery verification
 
-Verificare executată la 10 decembrie 2026, cu Node **v24.22.3**, Linux x64. Suita finală are **650 de teste trecute, zero eșuate și zero omise**, în aproximativ **10,47 s** pe acest mediu. [Ieșirea runnerului](test-output.txt) este păstrată integral. Numerele versiunilor anterioare din `docs/review/version-*.md` sunt istorice.
+Verification run on 10 December 2026, with Node **v24.22.3**, Linux x64. The final suite has **650 tests passed, zero failed and zero skipped**, in approximately **10,47 s** on this environment. [The runner output](test-output.txt) is kept in full. The earlier version numbers in `docs/review/version-*.md` are historical.
 
 ```sh
 node --test tests/*.test.mjs
 ```
 
-## Dovezi principale
+## Main proofs
 
-V8 adaugă **58 de teste** peste cele 592 din v7. Catalogul complet a fost executat din nou. Modelul neuronal și benchmarkul pe un milion de fapte sunt păstrate din v7; această iterație nu pretinde o nouă antrenare sau o nouă măsurătoare de scalare.
+V8 adds **58 tests** on top of the 592 from v7. The full catalog was run again. The neural model and the one-million-fact benchmark are carried over from v7; this iteration does not claim a new training run or a new scaling measurement.
 
-| Verificare | Rezultat și artefact |
+| Verification | Result and artifact |
 |---|---|
-| Fluență și input imperfect, v8 | [20/20 scenarii, 38 de mesaje, 20 de apeluri](../../runs/chat-review-v8/summary.sop) |
-| Clarificări tipate, v8 | [11 teste](../../tests/v8-input-clarification.test.mjs) |
-| Reinterpretări și restricții, v8 | [12 teste](../../tests/v8-interpretation.test.mjs) |
-| Protocol conversațional și context, v8 | [17 teste](../../tests/v8-dialogue.test.mjs) |
-| Sesiune și interfață, v8 | [17 teste](../../tests/v8-thinking-chat.test.mjs) |
-| Unități de durată, v8 | [Un test cu toate echivalențele declarate](../../tests/v8-control-units.test.mjs) |
-| Catalogul implicit complet | [100/100 rezultate, 131 apeluri](../../runs/default-tools/summary.sop), cu cereri, planuri, observații și progres |
-| Algoritmi de reasoning | [78 de teste](../../tests/v7-reasoning.test.mjs), cu comparații independente și cazuri negative |
-| Operații conversaționale | [19 teste](../../tests/v7-conversation.test.mjs), cu CAS, replay, proveniență și invalidare |
-| Review independent al buclei | [11 regresii](../../tests/v7-root-review.test.mjs), inclusiv deadline după checkpoint și efect incert |
-| Controlul tranșelor și reluarea | [Ghidare](../../tests/v7-guidance.test.mjs), [timp](../../tests/v7-time-budget.test.mjs), [demo cu șase ture](../../runs/thinking/transcript.sop) |
-| Model antrenat și pipeline offline | [16 teste](../../tests/v7-intuition.test.mjs), splituri, încărcare, etichete, grupuri, promovare și izolarea outputurilor |
-| Retrieval extern | [15 teste](../../tests/v7-relevance-store.test.mjs), SQLite real, protocol remote, limite și continuări |
-| Polaritate între store, model și prover | [Două teste](../../tests/v7-relevance-horn.test.mjs), premise negative și suport verificabil |
-| Browser | [Interfața v7](../../tests/v7-thinking-browser.test.mjs), folosind aceleași module și motor; test DOM funcțional, nu captură vizuală |
-| Extensie creată independent din sursă | [24 de teste](../../tests/v7-extension-skill.test.mjs), 15 scenarii și 16 apeluri; defaultul rămâne 100 |
-| Scalare | [1.000.000 de fapte reale în SQLite](../../runs/review-v7/scaling-1000000.sop), ranking și dovadă independentă |
+| Fluency and imperfect input, v8 | [20/20 scenarios, 38 messages, 20 calls](../../runs/chat-review-v8/summary.sop) |
+| Typed clarifications, v8 | [11 tests](../../tests/v8-input-clarification.test.mjs) |
+| Reinterpretations and constraints, v8 | [12 tests](../../tests/v8-interpretation.test.mjs) |
+| Conversation protocol and context, v8 | [17 tests](../../tests/v8-dialogue.test.mjs) |
+| Session and interface, v8 | [17 tests](../../tests/v8-thinking-chat.test.mjs) |
+| Duration units, v8 | [A test with all declared equivalences](../../tests/v8-control-units.test.mjs) |
+| Complete default catalog | [100/100 results, 131 calls](../../runs/default-tools/summary.sop), with requests, plans, observations, and progress |
+| Reasoning algorithms | [78 tests](../../tests/v7-reasoning.test.mjs), with independent comparisons and negative cases |
+| Conversation operations | [19 tests](../../tests/v7-conversation.test.mjs), with CAS, replay, provenance, and invalidation |
+| Independent review of the loop | [11 regressions](../../tests/v7-root-review.test.mjs), including deadline after checkpoint and uncertain effect |
+| Chunk control and resumption | [Guidance](../../tests/v7-guidance.test.mjs), [time](../../tests/v7-time-budget.test.mjs), [demo with six turns](../../runs/thinking/transcript.sop) |
+| Trained model and offline pipeline | [16 tests](../../tests/v7-intuition.test.mjs), splits, loading, labels, groups, promotion, and output isolation |
+| External retrieval | [15 tests](../../tests/v7-relevance-store.test.mjs), real SQLite, remote protocol, limits, and continuations |
+| Polarity between store, model, and prover | [Two tests](../../tests/v7-relevance-horn.test.mjs), negative premises and verifiable support |
+| Browser | [The v7 interface](../../tests/v7-thinking-browser.test.mjs), using the same modules and engine; functional DOM testing, not visual capture |
+| Extension created independently from source | [24 tests](../../tests/v7-extension-skill.test.mjs), 15 scenarios and 16 calls; the default remains 100 |
+| Scaling | [1.000.000 real facts in SQLite](../../runs/review-v7/scaling-1000000.sop), ranking and independent proof |
 
-Numerele unor rânduri includ subteste și nu trebuie adunate cu totalul bibliotecii istorice fără structura runnerului. Fișierul integral este autoritatea pentru numărul total.
+Numbers for some rows include subtests and must not be added to the historical library total without the runner structure. The full file is the authority for the total count.
 
-## Corectitudine algoritmică
+## Algorithmic correctness
 
-Testele Horn compară închiderea cu modelele booleene ale problemelor finite. Testele de graf compară distanțele cu relaxare independentă, componentele cu accesibilitatea reciprocă, articulațiile cu eliminarea nodurilor, iar arborii de acoperire cu enumerarea arborilor mici. CSP și matching sunt comparate cu enumerarea atribuirilor. Soluțiile liniare sunt substituite în ecuațiile inițiale; intervalele sunt comparate cu o grilă temporală independentă.
+The Horn tests compare closure against Boolean models of finite problems. The graph tests compare distances against independent relaxation, components against mutual reachability, articulation points against node removal, and covering trees against enumeration of small trees. CSP and matching are compared against enumeration of assignments. Linear solutions are substituted into the original equations; intervals are compared against an independent time grid.
 
-Testele de compunere verifică valorile consumate ale dependențelor, nu doar ordinea numelor. Rezultatele incomplete nu satisfac obiective stricte. Chitanțele citirilor conversaționale sunt invalidate când workspaceul se schimbă. Reviziile păstrează restricțiile și istoricul. Întrebările și răspunsurile citite din arhivă nu sunt executate.
+The composition tests verify the consumed values of dependencies, not just the order of names. Incomplete results do not satisfy strict goals. Conversational read receipts are invalidated when the workspace changes. Revisions preserve constraints and history. Questions and answers read from the archive are not executed.
 
-## Model și date
+## Model and data
 
-Prima antrenare folosește 360 de probleme train și 90 de validare. Cele 120 de probleme test nu sunt transmise fitului. Generatorul produce premise și martori verificabili, iar evaluatorul compară șase metode de selecție. MLP-ul și baseline-ul liniar au același rezultat pe testul livrat; gate-ul nu promovează MLP-ul. Cele 120 de variante negative produc zero acceptări false în raportul livrat.
+The first training run uses 360 train and 90 validation problems. The 120 test problems are not passed to the fit. The generator produces verifiable premises and witnesses, and the evaluator compares six selection methods. The MLP and the linear baseline have the same result on the shipped test; the gate does not promote the MLP. The 120 negative variants produce zero false acceptances in the shipped report.
 
-Aceste teste verifică cele trei fragmente documentate și fluxul de extindere. [Documentația antrenării](../intuition/training.md) explică schimbarea controlată de adâncime/configurație, etichetele și limitările statistice.
+These tests verify the three documented fragments and the extension flow. [The training documentation](../intuition/training.md) explains the controlled depth/configuration change, the labels and the statistical limitations.
 
-## Regenerare
+## Regeneration
 
 ```sh
 node scripts/chat-fluency-demo.mjs
@@ -59,8 +59,8 @@ node scripts/build-control-options.mjs
 node scripts/verify-package.mjs
 ```
 
-Pentru refit efectiv, `node scripts/intuition-train.mjs` necesită Python cu NumPy. Inferența și bucla simbolică nu au acea dependență. Un dataset și director de model proprii se furnizează conform [procedurii offline](../intuition/collection.md).
+For an effective refit, `node scripts/intuition-train.mjs` requires Python with NumPy. Inference and the symbolic loop do not have that dependency. A custom dataset and model directory are provided according to the [offline procedure](../intuition/collection.md).
 
-Verifierul pachetului compară schemele generate cu modulele sursă, verifică registrul controalelor, parsează SOP, verifică tipurile recunoscute și legăturile locale din documentație și confirmă hashul schemei upstream. Respinge fișiere publice JSON și documentație Markdown în afara `docs/`. Această verificare de consistență completează testele comportamentale.
+The package verifier compares the generated schemas against the source modules, checks the control registry, parses SOP, verifies recognized types and local links in the documentation, and confirms the upstream schema hash. It rejects public JSON files and Markdown documentation outside `docs/`. This consistency check complements the behavioral tests.
 
-Numerele finale de consistență sunt în [raportul pachetului](package-check.txt). Acesta verifică 28 de profile generate și 46 de controale, împreună cu toate fișierele SOP și legăturile documentației livrate.
+The final consistency numbers are in the [package report](package-check.txt). It verifies 28 generated profiles and 46 controls, together with all shipped SOP files and documentation links.

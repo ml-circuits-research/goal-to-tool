@@ -1,35 +1,35 @@
-# Memorie, corecții și persistență
+# Memory, corrections and persistence
 
-## Trei categorii distincte
+## Three distinct categories
 
-| Categorie | Conținut | Participare la cererea nouă |
+| Category | Content | Participation in the new request |
 |---|---|---|
-| Arhiva conversației | Cereri originale/efective, întrebări, răspunsuri, observații acceptate sau respinse, rapoarte | Păstrată integral și inspectabilă; nu execută automat taskuri istorice. |
-| Context activ | Afirmații canonice încă valabile, preferințe persistente, observații a căror retenție este declarată | Folosit pentru query, inferență și planificare. |
-| Starea tentativei curente | Rezultate intermediare, receipturi și legături necesare continuării aceluiași task | Păstrată în timpul clarificării; nu devine automat un rezultat pentru un task nou. |
+| Conversation archive | Original/effective requests, questions, answers, accepted or rejected observations, reports | Retained in full and inspectable; does not automatically execute historical tasks. |
+| Active context | Canonical statements still valid, persistent preferences, observations whose retention is declared | Used for query, inference and planning. |
+| Current tentative state | Intermediate results, receipts and links needed to continue the same task | Retained during clarification; does not automatically become a result for a new task. |
 
-`semantic-goal.info` din context și din `given` este o afirmație. Un `semantic-goal.task` afirmă o cerere, nu faptul că rezultatul există. O propunere de reinterpretare este ipotetică până la alegere. O observație respinsă rămâne în arhivă cu `accepted=false`, fără a deveni cunoaștere.
+`semantic-goal.info` from context and from `given` is a statement. A `semantic-goal.task` asserts a request, not the fact that the result exists. A reinterpretation proposal is hypothetical until a choice is made. A rejected observation remains in the archive with `accepted=false`, without becoming knowledge.
 
-## Retenția stărilor observate
+## Retention of observed states
 
 ```sop
 @files dialogue.memory concept="file" scope="session"
 @counts dialogue.memory concept="word-count" scope="turn"
 ```
 
-`scope=session` permite reutilizarea unui fapt de stare observat în cererile următoare. Este potrivit, de exemplu, pentru existența și conținutul unui fișier observat, cu evidența și timpul său. Preferințele de prospețime pot totuși să-l facă neeligibil.
+`scope=session` allows reuse of an observed state fact in subsequent requests. It is suitable, for example, for the existence and content of an observed file, with its metadata and timestamp. Freshness preferences can still make it ineligible.
 
-`scope=turn` este implicit pentru rezultatele toolurilor care nu au o declarație. Este potrivit pentru rezultate calculate care trebuie recalculate când intrările se schimbă. În exemplu, o numărare de cuvinte nu rămâne activă după ce utilizatorul corectează conținutul fișierului. Rezultatul vechi rămâne în arhivă.
+`scope=turn` is the default for tool results that have no declaration. It is suitable for computed results that must be recomputed when inputs change. In the example, a word count does not remain valid after the user corrects the file content. The old result remains in the archive.
 
-Receipturile de finalizare și concluziile inferate nu acceptă `scope=session`. Un receipt vechi nu trebuie să facă un task nou să pară deja executat. Concluziile se recalculează din premisele curente. În schimb, pe durata clarificării aceluiași task, receipturile confirmate rămân disponibile pentru a nu repeta o operație deja făcută.
+Completion receipts and inferred conclusions do not support `scope=session`. An old receipt must not make a new task appear already executed. Conclusions are recomputed from current premises. Instead, during the clarification of the same task, confirmed receipts remain available so that an already performed operation is not repeated.
 
-Când un tool înlocuiește sau invalidează un fapt, sesiunea elimină vechea afirmație chiar dacă noua valoare are `scope=turn` sau bugetul nu permite păstrarea ei. „Nu păstrăm valoarea nouă” nu înseamnă „continuăm să credem valoarea despre care știm că este veche”. Acest caz și ștergerea fără înlocuire au teste dedicate.
+When a tool replaces or invalidates a fact, the session removes the old assertion even if the new value has `scope=turn` or the budget does not allow keeping it. "We do not keep the new value" does not mean "we continue to believe the value we know is old". This case and deletion without replacement have dedicated tests.
 
-Executivul transmite intern snapshotul confirmat prin `onState`, independent de `execution.report`. Astfel, raportul `summary` nu împiedică actualizarea corectă a memoriei și nu face să reapară un fapt invalidat.
+The executive internally transmits the confirmed snapshot via `onState`, independently of `execution.report`. Thus, the `summary` report does not prevent correct memory updates and does not cause an invalidated fact to reappear.
 
-## Corecții
+## Corrections
 
-O corecție se exprimă prin schema upstream existentă:
+A correction is expressed through the existing upstream schema:
 
 ```sop
 @fix semantic-goal.correction concept="replace" theme=$new
@@ -37,37 +37,37 @@ O corecție se exprimă prin schema upstream existentă:
 @body semantic-goal.attachment concept="text" text="now there are four"
 ```
 
-`replace` este o convenție explicită a API-ului de conversație. `theme` trebuie să indice un `info` valid, iar identitatea canonică a acestuia trebuie să existe deja. În catalogul exemplului, identitatea este `file.path`; noul fapt înlocuiește starea lui `notes.txt`. Un fișier cu altă cale rămâne altă entitate și poate produce ambiguitate.
+`replace` is an explicit convention of the conversation API. `theme` must point to a valid `info`, and its canonical identity must already exist. In the example catalog, the identity is `file.path`; the new fact replaces the state of `notes.txt`. A file with a different path remains a different entity and can produce ambiguity.
 
-Se poate furniza și o nouă afirmație obișnuită cu aceeași identitate. Integrarea atomică păstrează regula de înlocuire a stării. Wrapperul `correction` explicitează faptul că utilizatorul corectează o identitate existentă și este păstrat în istoricul conversației.
+A new ordinary assertion with the same identity can also be provided. Atomic integration preserves the state replacement rule. The `correction` wrapper makes explicit that the user is correcting an existing identity and is kept in the conversation history.
 
-Nu există o comandă textuală ascunsă în `attachment`. Câmpul `text` transportă date. Numai proiecțiile și regulile declarate le pot folosi ca valori.
+There is no hidden textual command in `attachment`. The `text` field carries data. Only projections and declared rules can use them as values.
 
-## Snapshotul conversației
+## Conversation snapshot
 
-[Schema dialogue](../../schemas/dialogue.sop) separă:
+The [dialogue schema](../../schemas/dialogue.sop) distinguishes the following records.
 
-- `dialogue.session`: identitatea, versiunea, revizia și contractele exacte.
-- `dialogue.context`: starea canonică și preferințele persistente, ca texte SOP.
-- `dialogue.turn`: cererea originală, cererea efectivă, statusul, rapoartele și costul cumulat.
-- `dialogue.observation`: observația originală și acceptarea ei de către executiv.
-- `dialogue.exchange`: întrebările și răspunsurile exacte, inclusiv reinterpretările automate.
-- `dialogue.execution`: contabilitatea fiecărei tentative, pentru bugete care supraviețuiesc clarificării și restartului.
-- `dialogue.pending` și `dialogue.choice`: întrebarea încă deschisă.
-- `dialogue.suspended`: identitatea execuției care trebuie reluată sau reconciliată.
+- `dialogue.session`: the exact identity, version, revision, and contracts.
+- `dialogue.context`: the canonical state and persistent preferences, as SOP texts.
+- `dialogue.turn`: the original request, the effective request, status, reports, and cumulative cost.
+- `dialogue.observation`: the original observation and its acceptance by the executive.
+- `dialogue.exchange`: the exact questions and answers, including automatic reinterpretations.
+- `dialogue.execution`: the accounting of each attempt, for budgets that survive clarification and restart.
+- `dialogue.pending` and `dialogue.choice`: the still open question.
+- `dialogue.suspended`: the identity of the execution that must be resumed or reconciled.
 
-`restoreText` cere o sesiune nouă, același `sessionId` și aceleași texte de contract. Verifică schemele, faptele, referințele relevante, contabilitatea și relația dintre cererea originală și propuneri. CNL este reconstruit din circuite.
+`restoreText` requires a new session, the same `sessionId`, and the same contract texts. It verifies the schemas, facts, relevant references, accounting, and the relationship between the original request and proposals. CNL is reconstructed from circuits.
 
-Snapshotul este un artefact de stare al aplicației, destinat stocării controlate de host. Nu este un certificat semnat al adevărului observațiilor și nu autentifică sursele. Nu încărca un snapshot străin ca memorie deja autorizată. Importul de cunoaștere externă folosește [procedura de pachete](../knowledge/workflow.md), cu politici și proveniență separate.
+The snapshot is a state artifact of the application, intended for controlled storage by the host. It is not a signed certificate of the truth of observations and does not authenticate sources. Do not load a foreign snapshot as already authorized memory. External knowledge import uses the [package procedure ](../knowledge/workflow.md), with separate policies and provenance.
 
-## Restart și efecte incerte
+## Restart and uncertain effects
 
-Snapshotul conversației și jurnalul executivului au scopuri diferite. Primul păstrează dialogul și selecțiile; al doilea păstrează operația trimisă și reconcilierea. Pentru un apel de scriere al cărui rezultat nu este confirmat, `resume` necesită jurnalul original. Nu se generează o operație nouă prin simpla restaurare a conversației.
+The conversation snapshot and the executive journal have different purposes. The first preserves the dialogue and selections; the second preserves the submitted operation and reconciliation. For a write call whose result is not confirmed, `resume` requires the original journal. A new operation is not generated by simply restoring the conversation.
 
-Un restart între o întrebare și răspuns este demonstrat în [simularea 14](../../runs/dialogue/14-restored-question). Un restart între apel și observație rămâne responsabilitatea mecanismului documentat în [persistența executivului](../architecture/persistence.md). `resume` impune existența checkpointului original. Un jurnal gol nu pornește o nouă scriere cu identitatea veche; statusul rămâne `needs_checkpoint`, costurile deja cunoscute rămân în contabilitate și sesiunea nu acceptă un task înlocuitor.
+A restart between a question and an answer is demonstrated in the [simulation 14](../../runs/dialogue/14-restored-question). A restart between call and observation remains the responsibility of the mechanism documented in [executive persistence ](../architecture/persistence.md). `resume` requires the existence of the original checkpoint. An empty journal does not start a new write with the old identity; the status remains `needs_checkpoint`, already known costs remain in the accounting, and the session does not accept a replacement task.
 
-## Limite explicite și scalare
+## Explicit limits and scaling
 
-Implicit, o sesiune permite 1.000 de taskuri, 10.000 de fapte active și un snapshot de cel mult 16 MiB. Bugetele sunt configurabile de host. Depășirea lor produce un rezultat explicit; istoricul nu este tăiat arbitrar pentru a lăsa impresia că motorul vede tot.
+By default, a session allows 1.000 tasks, 10.000 active facts, and a snapshot of at most 16 MiB. The budgets are host-configurable. Exceeding them produces an explicit result; the history is not arbitrarily truncated to give the impression that the engine sees everything.
 
-O bază cu milioane sau miliarde de fire trebuie să rămână în store extern, accesat prin indicii și paginare. Arhiva conversației și checkpointurile curente sunt încă serializări complete la export. V6 nu implementează un jurnal conversațional distribuit sau compacție incrementală a întregului istoric.
+A base with millions or billions of wires must remain in an external store, accessed through indexes and pagination. The conversation archive and current checkpoints are still full serializations on export. V6 does not implement a distributed conversation journal or incremental compaction of the entire history.

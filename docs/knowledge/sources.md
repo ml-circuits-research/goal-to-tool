@@ -1,100 +1,100 @@
-# Surse externe și import în masă
+# External sources and bulk import
 
-## 1. Ce este implementat și ce este procedură de integrare
+## 1. What is implemented and what is an integration procedure
 
-V5 citește pachete locale cu **CSV și fapte SOP native**. Declară sursele, convertește tipuri scalare, aplică dicționare explicite, validează schemele și verifică înlocuirile în SQLite. Nu descarcă automat URI-ul sursei și nu include un parser RDF/OWL sau un conector SQL generic.
+V5 reads local packages with **CSV and native SOP facts**. Declare the sources, convert scalar types, apply explicit dictionaries, validate schemas and verify replacements in SQLite. It does not automatically download the source URI and does not include an RDF/OWL parser or a generic SQL connector.
 
-| Sursă | Intrare disponibilă astăzi | Pregătirea necesară |
+| Source | Input available today | Required preparation |
 |---|---|---|
-| CSV | Direct, prin `knowledge.dataset format="csv"`. | Mapping al coloanelor, valori canonice, tipuri și timestamp justificat. |
-| Export SOP | Direct, prin `format="sop"`. | Fapte conforme catalogului și, când sunt cunoscute, dovezi `kb.evidence`. |
-| Bază SQL de business | Export CSV ori generator SOP într-un adaptor separat. | Query de extracție, identitate stabilă, snapshot și conversii de tip/unitate. |
-| RDF/SKOS | Transformare într-un adaptor separat, apoi CSV/SOP. | Interpretarea predicatelor, dicționar IRI → ID canonic și alegerea relațiilor necesare. |
-| Ontologie OWL | Proiecție explicită într-un adaptor sau un reasoner extern. | Clasificarea axiomelor suportate, traduceri justificate și evidența celor neacoperite. |
-| Documente text | Formalizare înaintea acestui pipeline. | Un agent poate propune fapte și reguli, apoi acestea trec prin revizie și testele de acceptare. |
+| CSV | Directly, via `knowledge.dataset format="csv"`. | Column mapping, canonical values, types and justified timestamp. |
+| SOP export | Directly, via `format="sop"`. | Facts conforming to the catalog and, when known, evidence `kb.evidence`. |
+| Business SQL database | CSV export or SOP generator in a separate adapter. | Extraction query, stable identity, snapshot and type/unit conversions. |
+| RDF/SKOS | Transformation in a separate adapter, then CSV/SOP. | Interpretation of predicates, IRI → canonical ID dictionary and choice of the required relationships. |
+| OWL Ontology | Explicit projection into an adapter or an external reasoner. | Classification of supported axioms, justified translations, and evidence of what is not covered. |
+| Text documents | Formalization prior to this pipeline. | An agent may propose facts and rules, and these then go through review and the acceptance tests. |
 
-Rețetele de mai jos descriu cum proiectăm adaptoarele suplimentare. Ele nu adaugă în mod implicit funcționalități la CLI-ul livrat.
+The recipes below describe how we design additional adapters. They do not add functionality to the shipped CLI by default.
 
-## 2. SQL: exportă sensul și identitatea
+## 2. SQL: export meaning and identity
 
-Pentru fiecare tabel sau view ales, stabilește o mapare la conceptele canonice. Nu utiliza automat cheia surrogate a unui tabel ca identificator universal: două baze pot avea aceeași valoare numerică pentru entități diferite. Folosește o cheie de business justificată sau un ID cu spațiu de nume stabil în registrul de identități.
+For each selected table or view, establish a mapping to the canonical concepts. Do not automatically use a table's surrogate key as a universal identifier: two databases can hold the same numeric value for different entities. Use a justified business key or a namespaced ID in the identity registry.
 
-Un export util pentru exemplu conține `Asset`, `Model`, `State`, fără a îngloba un dump întreg într-un câmp text. Regula de conversie `PUMP-A → pump-17` trebuie să fie stabilă între revizii. Dacă sursa își schimbă cheia, păstrează maparea istorică și verifică explicit continuitatea entității.
+A useful example export contains `Asset`, `Model`, `State`, without embedding an entire dump in a text field. The conversion rule `PUMP-A → pump-17` must be stable across revisions. If the source changes its key, keep the historical mapping and explicitly verify entity continuity.
 
-Extrage loturile dintr-un snapshot coerent sau păstrează versiunea sursei. Un adaptor trebuie să distingă `NULL`, șirul gol, valoarea necunoscută și valoarea zero. Pipeline-ul actual nu inventează valori pentru câmpuri obligatorii: exportatorul fie produce o valoare justificată, fie omite/respinge înregistrarea și raportează decizia în pregătirea sursei.
+Extract batches from a coherent snapshot or keep the source version. An adapter must distinguish `NULL`, the empty string, the unknown value, and the zero value. The current pipeline does not invent values for mandatory fields: the exporter either produces a justified value, or omits/rejects the record and reports the decision in source preparation.
 
-Tratează ștergerile separat. Un export mai mic nu dovedește că obiectele lipsă au fost șterse din lume. V5 nu face reconcilierea automată a unui snapshot de sursă prin ștergerea tuturor faptelor absente; un protocol de retractare trebuie proiectat explicit înainte de a folosi exporturi de tip snapshot ca sursă de ștergeri.
+Treat deletions separately. A smaller export does not prove that the missing objects were deleted from the world. V5 does not perform automatic reconciliation of a source snapshot by deleting all absent facts; a retraction protocol must be designed explicitly before using snapshot-type exports as a source of deletions.
 
-## 3. RDF: păstrează identitatea, normalizează vocabularul la graniță
+## 3. RDF: preserve identity, normalize vocabulary at the boundary
 
-RDF reprezintă afirmații prin triple; nodurile pot folosi IRI-uri, literali sau blank nodes. IRI-urile au semnificație de identificatori globali, în timp ce blank nodes nu trebuie tratați ca identificatori globali stabili între două exporturi. Sursa normativă este [RDF 1.1 Concepts and Abstract Syntax, secțiunile 1.1–1.3 și 3](https://www.w3.org/TR/rdf11-concepts/).
+RDF represents statements through triples; nodes can use IRIs, literals, or blank nodes. IRIs carry the meaning of global identifiers, while blank nodes must not be treated as stable global identifiers across two exports. The normative source is [RDF 1.1 Concepts and Abstract Syntax, sections 1.1–1.3 and 3](https://www.w3.org/TR/rdf11-concepts/).
 
-Procedura propusă pentru un adaptor este:
+The proposed procedure for an adapter is:
 
-1. Citește serializarea RDF cu un parser al formatului respectiv; nu împărți textul după spații.
-2. Selectează predicatele de care au nevoie query-urile, regulile și toolurile domeniului.
-3. Mapează fiecare entitate la un ID canonic stabil și fiecare predicat utilizat la o relație ori un câmp declarat în `fact.spec`.
-4. Păstrează IRI-ul original, formatul sursei și mappingul în stratul de proveniență/configurare al adaptorului. Emite în baza operațională ID-urile și conceptele canonice.
-5. Convertește literalii și unitățile conform schemei; respinge valorile fără o conversie justificată.
-6. Produce pachete SOP/CSV și rulează aceleași verificări de import și acceptare ca pentru date locale.
+1. Read the RDF serialization with a parser for that format; do not split the text by spaces.
+2. Select the predicates needed by queries, rules, and domain tools.
+3. Map each entity to a stable canonical ID and each used predicate to a relation or a field declared in `fact.spec`.
+4. Keep the original IRI, the source format, and the mapping in the adapter's provenance/configuration layer. Emit the canonical IDs and concepts into the operational database.
+5. Convert literals and units according to the schema; reject values without a justified conversion.
+6. Produce SOP/CSV packages and run the same import and acceptance checks as for local data.
 
-Nu este necesar ca un tool de deviz să primească URI-ul unui predicat. El primește `equipmentId`, `minutes` și `rateCentsPerHour`. Relația dintre vocabularul extern și aceste câmpuri este o decizie a adaptorului, verificată înainte de publicarea datelor. URI-ul nu este apelat în timpul planificării pentru a obține automat sensul predicatului.
+A quoting tool does not need to receive a predicate URI. It receives `equipmentId`, `minutes`, and `rateCentsPerHour`. The relationship between the external vocabulary and these fields is an adapter decision, verified before data publication. The URI is not called during planning to automatically obtain the meaning of the predicate.
 
-O mapare unificată nu presupune că orice predicat extern devine un câmp al aceluiași obiect. Relațiile cu mai mulți participanți, temporalitatea și calificatorii pot cere concepte distincte. Definirea acestor concepte păstrează semantica; eliminarea participanților pentru a simplifica forma ar schimba afirmația.
+A unified mapping does not assume that every external predicate becomes a field of the same object. Relations with multiple participants, temporality, and qualifiers may require distinct concepts. Defining these concepts preserves the semantics; removing participants to simplify the shape would change the statement.
 
-## 4. SKOS: nu confunda etichetele, ierarhia și identitatea
+## 4. SKOS: do not confuse labels, hierarchy, and identity
 
-SKOS distinge etichetele lexicale, legăturile ierarhice și mapările dintre scheme. `broader` și `narrower` nu sunt declarate tranzitive; `broaderTransitive` are alt rol. `closeMatch` și `exactMatch` nu sunt sinonime pentru identitatea individuală `owl:sameAs`. `exactMatch` are o semantică de corespondență între concepte pentru utilizări de regăsire, nu o autorizație generală de a uni toate obiectele operaționale. Vezi [SKOS Reference, secțiunile 5, 8.6.6 și 10.6.8](https://www.w3.org/TR/skos-reference/).
+SKOS distinguishes lexical labels, hierarchical links, and mappings between schemes. `broader` and `narrower` are not declared transitive; `broaderTransitive` has a different role. `closeMatch` and `exactMatch` are not synonyms for individual identity `owl:sameAs`. `exactMatch` has a correspondence semantics between concepts for retrieval uses, not a general authorization to merge all operational objects. See [SKOS Reference, sections 5, 8.6.6, and 10.6.8](https://www.w3.org/TR/skos-reference/).
 
-În adaptorul nostru, păstrează patru categorii separate:
+In our adapter, keep four separate categories:
 
-| Informație de sursă | Tratament în domeniul canonic |
+| Source information | Canonical domain treatment |
 |---|---|
-| O etichetă alternativă | Alias lexical pentru găsirea unui concept, fără a deduce identitatea altor entități cu aceeași etichetă. |
-| O relație mai general/mai specific | Relație direcțională, cu propriul concept și reguli numai dacă domeniul le declară. |
-| O corespondență între scheme | Candidat de aliniere; verifică dacă substituția este valabilă pentru câmpurile consumate de tooluri. |
-| Două chei care identifică aceeași resursă reală | Mapare de identitate acceptată explicit și testată pentru coliziuni. |
+| An alternative label | Lexical alias for finding a concept, without inferring the identity of other entities with the same label. |
+| A broader/narrower relation | Directional relation, with own concept and rules only if the domain declares them. |
+| A correspondence between schemas | Alignment candidate; verify whether the substitution is valid for the fields consumed by tools. |
+| Two keys identifying the same real-world resource | Explicitly accepted identity mapping, tested for collisions. |
 
-Exemplu: „pompă” și „echipament” nu sunt două valori interschimbabile ale `modelId`. O relație de categorie poate ajuta un query de clasificare, dar nu permite folosirea procedurii unui model de pompă pentru orice echipament. Doar o regulă de compatibilitate suficient de precisă ar permite acea substituție.
+Example: „pump” and „equipment” are not two interchangeable values of `modelId`. A category relation may help a classification query, but it does not allow using a pump model's procedure for any equipment. Only a compatibility rule precise enough would allow that substitution.
 
-Pipeline-ul `knowledge.value` este un dicționar de conversie local unui câmp. Nu implementează de la sine întregul sistem SKOS. Adaptorul poate construi acel dicționar din echivalări deja acceptate, păstrând separat justificarea lor.
+The `knowledge.value` pipeline is a local field conversion dictionary. It does not by itself implement the entire SKOS system. The adapter can build that dictionary from already accepted equivalences, keeping their justification separate.
 
-## 5. OWL: declară exact ce ai tradus
+## 5. OWL: declare exactly what you translated
 
-OWL oferă clase, proprietăți, indivizi și axiome cu o semantică formală. Lipsa unei afirmații într-o ontologie nu este, în general, o demonstrație a falsității ei. Aceste distincții sunt explicate în [OWL 2 Primer, secțiunile 2–6](https://www.w3.org/TR/owl2-primer/).
+OWL provides classes, properties, individuals and axioms with a formal semantics. The absence of an assertion in an ontology is generally not a proof of its falsity. These distinctions are explained in [OWL 2 Primer, sections 2–6](https://www.w3.org/TR/owl2-primer/).
 
-Pentru acest motor, inventariază axiomă cu axiomă proiecția acceptată:
+For this engine, inventory the accepted projection axiom by axiom:
 
-| Conținut | Tratament propus |
+| Content | Proposed treatment |
 |---|---|
-| Afirmații concrete despre entități | Fapte canonice, după validarea identității și a tipurilor. |
-| O incluziune simplă folosită pentru clasificare | Regulă pozitivă între concepte declarate, cu test pentru consecințele acceptate. |
-| O relație tranzitivă relevantă | Reguli recursive cu toate variabilele concluziei legate în premise și cu bugete de inferență. |
-| Egalitate între indivizi | Revizie explicită a identităților și a tuturor referințelor dependente; nu simplă redenumire a unei etichete. |
-| Cardinalități, existențiale sau alte construcții neacoperite | Păstrează ca neacoperite ori delegă unui reasoner cu un contract de tool și proveniența concluziilor. |
+| Concrete assertions about entities | Canonical facts, after identity and type validation. |
+| A simple inclusion used for classification | Positive rule between declared concepts, with a test for accepted consequences. |
+| A relevant transitive relation | Recursive rules with all conclusion variables bound in premises and with inference budgets. |
+| Equality between individuals | Explicit revision of identities and all dependent references; not a simple renaming of a label. |
+| Cardinalities, existential or other uncovered constructs | Keep as uncovered or delegate to a reasoner with a tool contract and provenance of conclusions. |
 
-Acesta este un plan de proiecție într-un profil restrâns, nu un compilator OWL complet. Nu transforma lipsa unei triple în `polarity="negative"`. Nu genera un individ concret doar pentru că o axiomă spune că există ceva. Dacă un reasoner extern furnizează o concluzie, descrie exact premisele, versiunea ontologiei și ce garantează verificarea lui.
+This is a projection plan in a constrained profile, not a full OWL compiler. Do not turn the absence of a triple into `polarity="negative"`. Do not generate a concrete individual just because an axiom says something exists. If an external reasoner provides a conclusion, describe exactly the premises, the ontology version, and what its verification guarantees.
 
-O regulă importată trebuie să respecte [fragmentul executat de motor](semantics.md): concluzie cu variabile din premise, gărzi suportate și un concept derivat declarat. Un agent poate ajuta la redactare, dar fiecare familie de traduceri cere exemple pozitive și contraexemple. Conținutul care nu poate fi proiectat fidel rămâne declarat neacoperit; nu este introdus sub forma unei reguli aproximative fără marcaj.
+An imported rule must conform to [the fragment executed by the engine](semantics.md): conclusion with variables from premises, supported guards, and a declared derived concept. An agent can help with drafting, but each translation family requires positive examples and counterexamples. Content that cannot be projected faithfully remains declared uncovered; it is not introduced as an approximate rule without a marker.
 
-## 6. Loturi mari și publicații coerente
+## 6. Large batches and coherent publications
 
-Un pachet v5 are implicit cel mult 10.000 de fapte și 16 MiB de text total. Împarte corpusul în loturi reproductibile, de exemplu după o cheie stabilă sau după domeniu. Menține un registru al loturilor cu identificatorul sursei, versiunea, digestul, intervalul cheilor și rezultatul importului; acest registru aparține procesului de ingestie, nu este un nou tip de fir executat de CLI.
+A v5 package has at most 10.000 facts and 16 MiB of total text by default. Split the corpus into reproducible batches, for example by a stable key or by domain. Maintain a batch registry with the source identifier, version, digest, key range, and import result; this registry belongs to the ingestion process, it is not a new kind of wire executed by the CLI.
 
-Fluxul pentru un corpus mare este:
+The flow for a large corpus is:
 
-1. Extrage și normalizează un lot bounded.
-2. Validează-l și calculează previzualizarea pentru generația curentă a bazei.
-3. Aplică lotul cu digestul și snapshotul verificate; reia exact același lot după o întrerupere și verifică deciziile de replay.
-4. Rulează verificările stocate și testele de acceptare relevante; înregistrează rezultatul.
-5. Publică versiunea de date numai când setul de loturi care definește acea versiune este complet verificat.
+1. Extract and normalize a bounded batch.
+2. Validate it and compute the preview for the current generation of the database.
+3. Apply the batch with the verified digest and snapshot; resume the exact same batch after an interruption and verify the replay decisions.
+4. Run the stored verifications and the relevant acceptance tests; record the result.
+5. Publish the data version only when the set of batches defining that version is fully verified.
 
-Fiecare lot este atomic, dar corpusul întreg nu este. Dacă execuțiile citesc baza în timpul importurilor, generația se schimbă și traversările începute pe generația veche pot primi `stale_cursor`. Pentru o publicație coerentă a unui corpus întreg, gazda poate pregăti o bază nouă izolată și poate comuta explicit consumatorii după verificare. Mecanismul de publicare și comutare nu este implementat de aceste comenzi; nu se pretinde că un singur `import` realizează o migrare distribuită.
+Each batch is atomic, but the entire corpus is not. If executions read the database during imports, the generation changes and traversals started on the old generation may receive `stale_cursor`. For a coherent publication of an entire corpus, the host can prepare a new isolated database and explicitly switch consumers after verification. The publication and switching mechanism is not implemented by these commands; a single `import` is not claimed to perform a distributed migration.
 
-Nu include toate faptele importate în `contextText` sau `domainContextText`. În execuție se furnizează `knowledgeStore`, iar analiza de retrieval cere selectori legați de scop și de precondiții. Păstrează indexuri și chei utile query-urilor reale. Un câmp fără constante selective sau o cerere de enumerare foarte mare poate consuma bugetul chiar dacă rezultatul final este mic.
+Do not include all imported facts in `contextText` or `domainContextText`. At runtime `knowledgeStore` is provided, and retrieval analysis requires selectors bound to scope and preconditions. Keep indexes and keys useful for real queries. A field without selective constants or a request for very large enumeration can consume the budget even if the final result is small.
 
-## 7. Dovezi pentru acceptarea unei surse noi
+## 7. Evidence for accepting a new source
 
-Verifică măcar un query pe cheie, un query pe o relație, un join între două surse, o actualizare repetată, un conflict și o cerere semantic-goal care consumă informația nouă. Compară rezultatele cu un set independent extras din sursă. Pentru reguli, adaugă un contraexemplu și o retragere a suportului. Pentru tooluri cu efecte, păstrează separat testele de reconciliere și idempotency.
+Verify at least one key-based query, one relation-based query, a join between two sources, a repeated update, a conflict, and a semantic-goal request that consumes the new information. Compare the results with an independent set extracted from the source. For rules, add a counterexample and a support retraction. For tools with effects, keep reconciliation and idempotency tests separate.
 
-Scalarea se măsoară pe distribuția reală a cheilor și pe query-urile reale, cu persistență și concurență dacă acestea sunt cerute de aplicație. Importul reușit al unui milion de rânduri nu demonstrează singur eficiența tuturor combinațiilor de reguli și planuri.
+Scaling is measured on the real key distribution and on real queries, with persistence and concurrency if required by the application. The successful import of one million rows does not by itself demonstrate the efficiency of all combinations of rules and plans.

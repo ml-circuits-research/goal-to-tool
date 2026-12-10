@@ -1,10 +1,10 @@
-# Cum sunt generate și verificate reinterpretările
+# How reinterpretations are generated and verified
 
-V8 separă două operații concrete: repararea propusă a unei interpretări și completarea unui argument cu tip declarat. Ambele păstrează cererea originală și produc un circuit efectiv verificabil. Niciuna nu introduce un parser liber de limbaj natural.
+V8 separates two concrete operations: repairing a proposed interpretation and completing an argument with a declared type. Both preserve the original request and produce an effectively verifiable circuit. Neither introduces a free-form natural language parser.
 
-## Declarațiile necesare
+## Required declarations
 
-Schema este în [schemas/interpretation.sop](../../schemas/interpretation.sop). Metadatele unui domeniu sunt distincte de contractele operaționale:
+The schema is in [schemas/interpretation.sop](../../schemas/interpretation.sop). Field metadata is distinct from operational contracts:
 
 ```sop
 @alias interpretation.alias kind="task" from="word-count" to="count-words" equivalent=true reason="The application defines both names as the same task."
@@ -15,98 +15,98 @@ Schema este în [schemas/interpretation.sop](../../schemas/interpretation.sop). 
 @file_name cnl.concept concept="file" label="file"
 ```
 
-`interpretation.alias` leagă două concepte. Ținta trebuie să existe în catalog. `equivalent=true` este o declarație semantică a autorului domeniului; `equivalent=false` permite numai o propunere de confirmat.
+`interpretation.alias` links two concepts. The target must exist in the catalog. `equivalent=true` is a semantic declaration by the domain author; `equivalent=false` permits only a proposal to be confirmed.
 
-`interpretation.slot` declară un argument al intenției. Cu `fromConcept/fromRole`, îi leagă valoarea de un rol al faptelor eligibile; tipul provine din `fact.slot`. Cu `datatype`, cere explicit un tip existent în catalog. Acesta poate fi scalar, record sau listă. Pentru un record, clarificatorul folosește câmpurile `type.field`; pentru o listă, tipul elementelor și limitele declarate. O metadată pentru întregul rol este suficientă pentru întrebări despre câmpurile imbricate.
+`interpretation.slot` declares an intent argument. With `fromConcept/fromRole`, it binds its value to a role of eligible facts; the type comes from `fact.slot`. With `datatype`, it explicitly requires a type that exists in the catalog. This can be scalar, record, or list. For a record, the clarifier uses the fields `type.field`; for a list, the element type and declared bounds. Metadata for the entire role is sufficient for questions about nested fields.
 
-`cnl.intent`, `cnl.role` și `cnl.concept` furnizează etichetele mesajului. Semantica executabilă provine din contractele și observațiile toolurilor. O etichetă englezească nu creează o capacitate.
+`cnl.intent`, `cnl.role`, and `cnl.concept` provide the message labels. Executable semantics come from the tool contracts and observations. An English label does not create a capability.
 
-## Parcursul efectiv
+## Effective path
 
-1. Se verifică structura circuitului și intențiile declarate. Pentru argumentele literale cu tip cunoscut, clarificatorul identifică prima valoare obligatorie absentă sau nevalidă **înaintea apelurilor**. Un rol de task cu atomul `asked` este de asemenea necunoscut. Erorile de semnificație neacoperite, precum o negație de task fără interpretare declarată, rămân explicite.
-2. Dacă intrarea este executabilă, executivul rezolvă query-urile folosind contextul, store-ul și toolurile disponibile. Un query necompletat nu este înlocuit cu un șir inventat de clarificatorul literalelor.
-3. Pentru `invalid_input`, `no_capability`, `needs_input` sau `blocked`, se generează variante printr-o agendă ordonată după costul editărilor. `budget`, efectele incerte și observațiile invalide nu autorizează schimbarea intenției.
-4. Fiecare variantă trece prin checker și compilator. O variantă care corectează conceptul, dar încă are un argument obligatoriu absent, rămâne eligibilă pentru confirmare. După confirmare urmează întrebarea tipată, fără să se reia cererea de la zero.
-5. Proba construiește o stare izolată, aplică proiecțiile, politicile și inferența limitată, apoi planifică obligația curentă. Verifică și disponibilitatea bindingurilor. Nu invocă tooluri și nu consultă rețeaua.
-6. Propunerile care au un pas planificabil sunt ordonate înaintea celor care încă au nevoie de date. CNL este derivat din fiecare circuit. În `auto-equivalent`, numai o variantă echivalentă unică, dintr-o explorare completă, poate fi aplicată automat. Valorile omise și presupunerile continuă să necesite răspuns.
-7. La răspuns, se aplică numai alegerea sau valoarea confirmată. Circuitul, tipurile și politicile sunt reverificate înaintea execuției. Cererea originală, pașii consumați și observațiile anterioare rămân în același turn.
+1. The circuit structure and declared intents are verified. For literal arguments with a known type, the clarifier identifies the first missing or invalid required value **before calls**. A task role with the atom `asked` is likewise unknown. Uncovered semantic errors, such as a task negation without a declared interpretation, remain explicit.
+2. If the input is executable, the executive resolves queries using the context, store, and available tools. An uncompleted query is not replaced with an invented string by the literal clarifier.
+3. For `invalid_input`, `no_capability`, `needs_input`, or `blocked`, variants are generated by an agenda ordered by edit cost. `budget`, uncertain effects, and invalid observations do not authorize changing the intent.
+4. Each variant passes through the checker and compiler. A variant that corrects the concept but still has a missing required argument remains eligible for confirmation. After confirmation, the typed question follows, without restarting the request from scratch.
+5. The probe builds an isolated state, applies projections, policies, and limited inference, then plans the current obligation. It also verifies binding availability. It does not invoke tools or access the network.
+6. Proposals that have a plannable step are ordered ahead of those that still need data. CNL is derived from each circuit. In `auto-equivalent`, only a single equivalent variant, from a complete exploration, can be applied automatically. Omitted values and assumptions still require a response.
+7. On response, only the confirmed choice or value is applied. The circuit, types, and policies are reverified before execution. The original request, consumed steps, and previous observations remain in the same turn.
 
-Catalogul pregătit este reutilizat între probe, fiecare probă primind o instanță izolată a politicilor. Aceasta evită reparsarea repetată a celor 100 de contracte la fiecare alegere.
+The prepared catalog is reused across probes, each probe receiving an isolated instance of the policies. This avoids reparsing the 100 contracts on every choice.
 
-## Transformări implementate
+## Implemented transformations
 
-| Transformare | Condiție | Decizie |
+| Transformation | Condition | Decision |
 |---|---|---|
-| Ordinea rolurilor | Eroare exclusiv de ordine sau ordine canonizată după o reparare confirmată | Valorile și tipurile lexicale sunt păstrate. Canonizarea singură este echivalentă. |
-| Alias de concept | Declarație `interpretation.alias` | Automat numai dacă este declarat echivalent și modul permite. |
-| Concept necunoscut apropiat | Nume declarat, distanță de editare cel mult 2 | Cere confirmare, inclusiv la o simplă diferență de majuscule. |
-| Cheie de rol necunoscută apropiată | Argument declarat al taskului, distanță cel mult 2, fără coliziune cu un rol existent | Propune redenumirea cheii; păstrează exact valoarea. Cere confirmare. |
-| Argument omis | Slot declarat și fapt eligibil sau tip cunoscut | Propune valori din evidență ori pune o întrebare tipată. |
-| Câmp literal absent sau cu tip greșit | `interpretation.slot` și schema tipului | Cere poziția exactă; nu convertește automat tipul și nu modifică frații valizi. |
-| Agent omis | Task cunoscut fără `agent` | Propune `assistant` cu confirmare. Nu schimbă `agent=user`. |
-| Query ambiguu | Potriviri reale și binding declarat | Cere alegerea unei valori și păstrează filtrele query-ului. |
+| Role ordering | Error exclusively of ordering or canonicalized ordering after a confirmed repair | Lexical values and types are preserved. Canonization alone is equivalent. |
+| Concept alias | `interpretation.alias` declaration | Automatically only if declared equivalent and the mode permits. |
+| Nearby unknown concept | Declared name, edit distance at most 2 | Requires confirmation, including for a mere case difference. |
+| Nearby unknown role key | Declared task argument, distance at most 2, no collision with an existing role | Propose renaming the key; preserve the exact value. Ask for confirmation. |
+| Omitted argument | Declared slot and eligible fact or known type | Propose values from evidence or ask a typed question. |
+| Missing literal field or wrong type | `interpretation.slot` and the type schema | Ask for the exact position; do not auto-convert the type and do not alter valid siblings. |
+| Omitted agent | Known task without `agent` | Propose `assistant` with confirmation. Do not change `agent=user`. |
+| Ambiguous query | Real matches and declared binding | Ask to choose a value and preserve the query filters. |
 
-O cheie semantică deja validă, precum `source`, nu este schimbată în `destination` doar pentru că astfel s-ar putea executa toolul. Negația, entitățile, preferințele și condițiile nu sunt relaxate pentru a obține un plan. Referințele rupte și erorile structurale fără o transformare permisă primesc diagnosticul lor.
+A semantic key already valid, such as `source`, is not changed to `destination` merely so that the tool could run. Negation, entities, preferences, and conditions are not relaxed to obtain a plan. Broken references and structural errors without a permitted transformation receive their diagnostic.
 
-### Corecție de concept urmată de o valoare
+### Concept correction followed by a value
 
 ```sop
 @g semantic-goal.task concept="doubl" agent=assistant
 ```
 
-Dacă domeniul declară `double(quantity)`, se propune conceptul `double`. Răspunsul `Yes.` confirmă numai această reinterpretare. Urmează întrebarea pentru întregul lipsă; răspunsul semantic este:
+If the domain declares `double(quantity)`, the concept `double` is proposed. The response `Yes.` confirms only this reinterpretation. Then ask the question for the entire missing part; the semantic answer is:
 
 ```sop
 @answer semantic-goal.answer concept="answer" theme=12
 ```
 
-Circuitul efectiv devine:
+The effective circuit becomes:
 
 ```sop
 @g semantic-goal.task concept="double" quantity=12 agent=assistant
 ```
 
-Niciun tool nu este apelat înaintea completării. Exportul și restaurarea pot avea loc între oricare dintre cele două întrebări. În cazul aliasului declarat echivalent `word-count` → `count-words`, modul `auto-equivalent` poate face normalizarea și cere direct argumentul lipsă.
+No tool is invoked before completion. Export and restore may occur between either of the two questions. In the case of the declared equivalent alias `word-count` → `count-words`, the `auto-equivalent` mode can perform the normalization and directly ask for the missing argument.
 
-### Alegerea unui obiect
+### Choosing an object
 
 ```sop
 @g semantic-goal.task concept="count-words" agent=assistant theme=$f
 @f semantic-goal.query concept="file" theme=asked
 ```
 
-După alegerea unui fișier eligibil:
+After choosing an eligible file:
 
 ```sop
 @g semantic-goal.task concept="count-words" agent=assistant theme=$f
 @f semantic-goal.query concept="file" theme="notes.txt"
 ```
 
-Bindingul `file` → `path` spune ce valoare furnizează query-ul concret. Se păstrează celelalte filtre, sursa și prospețimea cerută. Dacă două valori sunt eligibile, un simplu `Yes` nu decide între ele.
+The binding `file` → `path` states what value the concrete query provides. The other filters, source, and requested freshness are preserved. If two values are eligible, a simple `Yes` does not decide between them.
 
-## Clarificarea datelor structurate
+## Clarifying structured data
 
-[src/input-clarification.mjs](../../lib/input-clarification.mjs) inspectează numai argumente literale ale unor sloturi declarate. Nu interpretează obiectele sau query-urile din domeniu ca recorduri literale. Produce o întrebare cu `wire`, `role`, `datatype` și `inputPath`; exemplul complet pentru `theme/b` se află în [protocol](protocol.md).
+[src/input-clarification.mjs](../../lib/input-clarification.mjs) inspects only literal arguments of declared slots. It does not interpret objects or domain queries as literal records. Produces a question with `wire`, `role`, `datatype` and `inputPath`; the full example for `theme/b` is in [protocol](protocol.md).
 
-La răspuns, poziția este recalculată din cererea curentă. Un câmp valid vecin nu poate fi modificat ca efect secundar al completării. Transportatorii literali vechi sunt eliminați numai dacă au devenit inaccesibili; dacă o preferință sau alt task îi referă, acea valoare rămâne intactă. Un câmp necunoscut al unui record închis nu este șters automat. Traversarea este limitată la 4.096 de noduri și adâncime 32.
+On response, the position is recalculated from the current request. A valid adjacent field cannot be modified as a side effect of completion. Stale literal carriers are removed only if they have become inaccessible; if a preference or another task refers to them, that value remains intact. An unknown field of a closed record is not automatically erased. Traversal is limited to 4.096 nodes and depth 32.
 
-Validarea de tip nu înlocuiește validarea semantică a algoritmului: doi întregi pot respecta schema, dar încălca o condiție proprie problemei. Acea condiție trebuie declarată sau verificată de tool, iar rezultatul observat rămâne autoritatea pentru continuarea execuției.
+Type validation does not replace semantic validation of the algorithm: two integers can satisfy the schema yet violate a problem-specific condition. That condition must be declared or verified by the tool, and the observed result remains the authority for continuing execution.
 
-## Bugete și sensul unei probe
+## Budgets and the meaning of a probe
 
-Implicit: 8 variante, 2 editări pe variantă, 16 probe, 128 ramuri și 2.000 de comparații de vocabular. Distanța de editare este limitată la tokenuri de 256 de caractere. O probă are cel mult 16 runde de inferență, 10.000 de potriviri, 1.000 de concluzii și 1.500 de expandări, reduse de preferințele mai restrictive.
+Defaults: 8 variants, 2 edits per variant, 16 probes, 128 branches and 2.000 vocabulary comparisons. Edit distance is limited to tokens of 256 characters. A probe has at most 16 inference rounds, 10.000 matches, 1.000 conclusions and 1.500 expansions, reduced by more restrictive preferences.
 
-`probe="planned"` descrie următoarea obligație în modelul disponibil; nu demonstrează efectele viitoare ale toolurilor. `probe="needs_input"` poate indica un concept corectat pentru care încă lipsește un rol obligatoriu. `complete=false` indică oprirea generării la un buget. O singură variantă rămasă vizibilă după trunchiere nu justifică automatizarea.
+`probe="planned"` describes the next obligation in the available model; it does not demonstrate future effects of tools. `probe="needs_input"` may indicate a corrected concept for which a mandatory role is still missing. `complete=false` indicates stopping generation at a budget. A single variant remaining visible after truncation does not justify automation.
 
-## CNL și verificarea la restaurare
+## CNL and verification on restore
 
-Pentru un candidat concret:
+For a concrete candidate:
 
 ```text
 Did you mean the following request? Please count words with file "notes.txt".
 Reply: Yes, No, or Choose 1.
 ```
 
-Pentru un câmp lipsă, se afișează direct întrebarea de valoare. Preferințele locale apar în formularea `Keep ...`. Valorile structurate sunt redate prin `record(...)` și `list(...)`, cu trimitere la circuit când sunt mari.
+For a missing field, the value question is displayed directly. Local preferences appear in the `Keep ...` formulation. Structured values are rendered via `record(...)` and `list(...)`, with a reference to the circuit when they are large.
 
-La restaurare, mesajele și fezabilitatea variantelor sunt recalculate. Se verifică relația dintre original și circuitul efectiv, inclusiv completările tipate și păstrarea constrângerilor. Textul CNL stocat nu autorizează execuția. Formatul precis al răspunsurilor, refuzurilor și reviziilor de context este în [protocol](protocol.md).
+On restore, messages and variant feasibility are recalculated. The relationship between the original and the actual circuit is verified, including typed completions and constraint preservation. The stored CNL text does not authorize execution. The exact format of responses, refusals and context revisions is in [protocol](protocol.md).

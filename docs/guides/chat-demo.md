@@ -1,10 +1,10 @@
-# Integrarea într-un demo de chat
+# Integration into a chat demo
 
-V8 verifică dialogul dintre o analiză semantic-goal deja produsă și execuția toolurilor. Acest ghid presupune că aplicația deține traducătorul din limbaj natural. Nucleul nu folosește un LLM pentru planificare, clarificări sau execuție.
+V8 verifies the dialogue between an already produced semantic-goal analysis and tool execution. This guide assumes that the application holds the natural-language translator. The core does not use an LLM for planning, clarifications, or execution.
 
-## 1. Pornire și verificare
+## 1. Startup and verification
 
-Din directorul proiectului:
+From the project directory:
 
 ```sh
 node --test tests/*.test.mjs
@@ -12,11 +12,11 @@ node scripts/chat-fluency-demo.mjs
 node scripts/serve.mjs
 ```
 
-Deschide `http://127.0.0.1:8080/browser/thinking.html`. Editorul primește SOP; câmpul de răspuns acceptă SOP și comenzile CNL afișate. Catalogul are aceleași 100 de implementări. Panoul rezultatului arată valoarea observată în SOP chiar dacă rezumatul englezesc al toolului este scurt. Întrebarea curentă, circuitul original, circuitul efectiv, apelurile și istoricul sunt inspectabile.
+Open `http://127.0.0.1:8080/browser/thinking.html`. The editor receives the SOP; the response field accepts SOP and the displayed CNL commands. The catalog has the same 100 of implementations. The result panel shows the value observed in the SOP even if the tool's English summary is brief. The current question, the original circuit, the effective circuit, the calls, and the history are inspectable.
 
-Pentru o conversație despre fișiere, cu afirmații și referințe de domeniu, folosește și `http://127.0.0.1:8080/browser/dialogue.html`. Acolo sunt declarate explicit conceptele `file`, `word-count`, operațiile și proiecțiile rolurilor.
+For a conversation about files, with assertions and domain references, also use `http://127.0.0.1:8080/browser/dialogue.html`. The `file`, `word-count` concepts, the operations, and the role projections are explicitly declared there.
 
-Integrarea minimă în aplicație:
+Minimal integration into the application:
 
 ```js
 import {createThinkingSession} from './src/thinking-session.mjs';
@@ -28,21 +28,21 @@ renderQuestion(response.question);
 renderConfirmedValue(response.observation?.value);
 ```
 
-Păstrează aceeași sesiune pentru aceeași conversație. Dacă aplicația adaugă tooluri, furnizează definițiile și catalogul compilat la construirea sesiunii, conform [ghidului de extensie](../default-tools/extending.md). Gazda trebuie să serializeze mesajele unei sesiuni; două operații concurente asupra aceleiași conversații sunt o eroare de integrare.
+Keep the same session for the same conversation. If the application adds tools, provide the definitions and the compiled catalog when building the session, according to the [extension guide](../default-tools/extending.md). The host must serialize the messages of a session; two concurrent operations on the same conversation are an integration error.
 
-## 2. Contractul traducătorului
+## 2. The translator contract
 
-O cerere executabilă are un task principal, adresat lui `assistant`. Argumentele pot fi literali sau query-uri legate de context. Subtaskurile folosesc `depends`; preferințele locale rămân legate prin `given`. Traducătorul păstrează negația, unitățile, identitățile și restricțiile. Dacă nu știe o valoare, folosește un query sau un slot necunoscut; nu inventează o valoare plauzibilă.
+An executable request has a main task, addressed to `assistant`. Arguments can be literals or context-bound queries. Subtasks use `depends`; local preferences remain bound through `given`. The translator preserves negation, units, identities, and constraints. If it does not know a value, it uses a query or an unknown slot; it does not invent a plausible value.
 
-Pentru catalogul implicit, intențiile cognitive au nume declarate, precum `math.integer.gcd`, și un argument `theme` care transportă datele problemei. Aplicația poate declara alte intenții, de exemplu `calculate-divisor`, și legătura lor cu aceeași condiție de rezultat. Asemănarea în limbaj natural dintre un verb și numele unui tool nu constituie singură o asemenea legătură.
+For the default catalog, cognitive intents have declared names, such as `math.integer.gcd`, and an `theme` argument that carries the problem data. The application can declare other intents, for example `calculate-divisor`, and their link to the same result condition. Similarity in natural language between a verb and the name of a tool does not by itself constitute such a link.
 
-Un query rădăcină, precum o întrebare izolată despre o capitală, nu este încă un task executabil al acestui API. Aplicația declară un task de răspuns și cum consumă valoarea query-ului. În catalogul implicit nu există automat ontologia tuturor întrebărilor factuale.
+A root query, such as an isolated question about a capital, is not yet an executable task of this API. The application declares a task for the answer and how it consumes the query value. In the default catalog, the ontology of all factual questions does not exist automatically.
 
-Afirmațiile independente, preferințele și corecțiile recunoscute pot fi trimise ca ture de context. Ele nu declanșează tooluri. Pentru o afirmație de domeniu sunt necesare `fact.spec`, tipurile și proiecțiile `query.role`. Un concept necunoscut produce un diagnostic și rămâne în istoricul mesajului; nu este transformat într-o premisă cu semantică inventată.
+Independent assertions, preferences, and recognized corrections can be sent as context turns. They do not trigger tools. For a domain assertion, `fact.spec`, the types, and the `query.role` projections are required. An unknown concept produces a diagnostic and remains in the message history; it is not turned into a premise with invented semantics.
 
-## 3. Exemplu complet: greșeală mică și informație lipsă
+## 3. Complete example: small error and missing information
 
-Traducătorul produce o greșeală în concept și omite al doilea număr:
+The translator produces an error in a concept and omits the second number:
 
 ```sop
 @task semantic-goal.task concept="math.integer.gdc" agent=assistant theme=$problem
@@ -50,36 +50,36 @@ Traducătorul produce o greșeală în concept și omite al doilea număr:
 @a semantic-goal.info concept="value-field" property="a" theme=84
 ```
 
-Motorul propune `math.integer.gcd`, deoarece este un concept declarat aflat la distanță mică de editare. Această propunere cere confirmare; până atunci sunt zero apeluri. Răspunsul poate fi `Yes.` sau:
+The engine proposes `math.integer.gcd`, since it is a declared concept at a small edit distance. This proposal requires confirmation; until then there are zero calls. The answer can be `Yes.` or:
 
 ```sop
 @answer semantic-goal.answer concept="answer" theme=1
 ```
 
-Pentru o întrebare cu variante numerotate, `theme=1` selectează prima variantă afișată. Dacă există două variante, un simplu `Yes.` nu alege una arbitrar.
+For a question with numbered options, `theme=1` selects the first displayed option. If there are two options, a simple `Yes.` does not choose one arbitrarily.
 
-După confirmarea conceptului, schema argumentului indică lipsa câmpului `b`. Sistemul întreabă:
+After the concept is confirmed, the argument schema indicates the missing `b` field. The system asks:
 
 ```text
 Which integer value should I use for theme/b in math integer gcd?
 Reply with that value or a semantic-goal.answer circuit.
 ```
 
-Circuitul efectiv al întrebării este:
+The effective circuit of the question is:
 
 ```sop
 @argument_question semantic-goal.query concept="argument-value" name="theme/b" property="integer" theme=asked topic="math.integer.gcd"
 ```
 
-`argument-value` este conceptul protocolului de clarificare. Acest circuit descrie întrebarea; nu este introdus ca fapt și nu devine un tool nou. Metadatele întrebării păstrează firul, rolul, calea și tipul cerut.
+`argument-value` is the clarification protocol concept. This circuit describes the question; it is not introduced as a fact and does not become a new tool. The question metadata preserves the wire, the role, the path, and the requested type.
 
-Utilizatorul răspunde:
+The user replies:
 
 ```sop
 @answer semantic-goal.answer concept="answer" theme=30
 ```
 
-Circuitul efectiv devine:
+The effective circuit becomes:
 
 ```sop
 @task semantic-goal.task concept="math.integer.gcd" agent=assistant theme=$clarified_input_1
@@ -88,34 +88,34 @@ Circuitul efectiv devine:
 @clarified_input_3 semantic-goal.info concept="value-field" property="b" theme=30
 ```
 
-Se execută un singur apel, cu 84 și 30. Rezultatul este 6, cu martorul Bézout `84 × (−1) + 30 × 3 = 6`. Originalul cu `gdc` rămâne în istoric. Dacă sesiunea este salvată după prima întrebare sau între completarea lui `a` și `b`, restaurarea păstrează aceeași interacțiune și aceleași restricții.
+A single call is executed, with 84 and 30. The result is 6, with the Bézout witness `84 × (−1) + 30 × 3 = 6`. The original with `gdc` remains in the history. If the session is saved after the first question or between the completion of `a` and `b`, restoration preserves the same interaction and the same constraints.
 
-Dovada reproductibilă este în [execuțiile de chat](../../runs/chat-review-v8/summary.sop), mai ales cazurile `typo-then-missing-field` și `clarification-restart`.
+The reproducible proof is in the [chat runs](../../runs/chat-review-v8/summary.sop), especially cases `typo-then-missing-field` and `clarification-restart`.
 
-## 4. Toleranța implementată
+## 4. Implemented tolerance
 
-| Intrare imperfectă | Comportament |
+| Imperfect input | Behavior |
 |---|---|
-| Alias declarat echivalent | `auto-equivalent` îl poate normaliza; `ask` oferă alegerea. |
-| Ordinea rolurilor diferă, valorile sunt păstrate | Poate canoniza ordinea conform modului configurat. |
-| Concept necunoscut cu literă greșită | Propune concepte declarate apropiate, sub buget; cere confirmare. |
-| Rol necunoscut apropiat de un argument declarat lipsă | Propune redenumirea; nu suprascrie alt rol și nu modifică valoarea. |
-| Concept corect, argument absent | Cere valoarea tipată. |
-| Record incomplet | Cere primul câmp necesar cunoscut din schemă, apoi următorul. |
-| Valoare cu tip greșit | Cere înlocuirea exactă; nu transformă automat `"30"` în 30. |
-| Element cu tip greșit într-o listă declarată | Cere acel element, păstrând vecinii. |
-| Atomul `asked` într-un argument de task | Îl tratează ca necunoscut. Șirul citat `"asked"` rămâne text. |
-| Două entități eligibile pentru un query simplu | Prezintă alternative susținute de fapte; nu alege după ordinea stocării. |
-| Răspuns de tip greșit | Păstrează întrebarea și cere un răspuns compatibil. |
-| `No.` sau `Cancel.` la clarificare | Închide interacțiunea fără apel, păstrând cererea în istoric. |
-| Context nou în timpul clarificării | Reface întrebarea pe contextul actual; un răspuns la identitatea veche nu ocolește verificarea. |
-| Salut sau mulțumire | Înregistrează o recunoaștere fără execuție și păstrează clarificarea relevantă. |
+| Alias declared equivalent | `auto-equivalent` can normalize it; `ask` provides the choice. |
+| Role order differs, values are preserved | Can canonicalize the order according to the configured mode. |
+| Unknown concept with wrong letter | Suggests nearby declared concepts, within budget; asks for confirmation. |
+| Unknown role close to a declared missing argument | Suggests renaming; does not overwrite another role and does not change the value. |
+| Correct concept, missing argument | Asks for the typed value. |
+| Incomplete record | Asks for the first known required field from the schema, then the next one. |
+| Value with wrong type | Asks for exact replacement; does not automatically transform `"30"` into 30. |
+| Element with wrong type in a declared list | Asks for that element, keeping the neighbors. |
+| The atom `asked` in a task argument | Treats it as unknown. The quoted string `"asked"` remains text. |
+| Two entities eligible for a simple query | Presents alternatives backed by facts; does not choose by storage order. |
+| Response with wrong type | Keeps the question and asks for a compatible response. |
+| `No.` or `Cancel.` during clarification | Closes the interaction without a call, keeping the request in history. |
+| New context during clarification | Reframe the question in the current context; an answer to the old identity does not bypass verification. |
+| Greeting or thanks | Record an acknowledgment without execution and keep the relevant clarification. |
 
-Reparația câmpurilor folosește `interpretation.slot` și tipurile declarate `type.spec` / `type.field`. Nu deduce sensul câmpurilor din descrieri în proză. Traversarea pentru întrebări tipate este limitată la 4096 de noduri și adâncime 32. Trunchierea nu declară că o valoare validă este greșită; validarea executivului rămâne activă.
+Field repair uses `interpretation.slot` and the declared types `type.spec` / `type.field`. Do not infer field meaning from prose descriptions. Traversal for typed questions is limited to 4096 nodes and depth 32. Truncation does not declare a valid value incorrect; executive validation remains active.
 
-Pentru un record deschis, câmpurile suplimentare sunt păstrate. Pentru un record închis cu un câmp necunoscut, se cere o înlocuire explicită a valorii; sistemul nu șterge automat câmpul. O clarificare nu schimbă alte câmpuri deja valide. Pentru o revizuire intenționată mai largă, trimite un nou circuit.
+For an open record, additional fields are preserved. For a closed record with an unknown field, an explicit value replacement is required; the system does not automatically delete the field. A clarification does not change other already valid fields. For a deliberately broader review, send a new wire.
 
-## 5. Politica de interpretare și bugetele
+## 5. Interpretation policy and budgets
 
 ```sop
 @task semantic-goal.task concept="math.integer.gcd" agent=assistant theme=$problem given=$mode given=$time
@@ -126,46 +126,46 @@ Pentru un record deschis, câmpurile suplimentare sunt păstrate. Pentru un reco
 @time semantic-goal.preference concept="execution" property="time-budget" quantity=200 unit="ms"
 ```
 
-`ask` este implicit. `auto-equivalent` automatizează numai echivalențe declarate și normalizări fără schimbarea sensului. Corectările bazate pe asemănare, completările din context și alegerile între entități cer confirmare. `strict` păstrează interpretarea primită și diagnostichează problema. Preferințele, restricțiile și interdicțiile rămân valabile după confirmare.
+`ask` is the default. `auto-equivalent` automates only declared equivalences and normalizations without changing meaning. Similarity-based corrections, completions from context, and choices between entities require confirmation. `strict` preserves the received interpretation and diagnoses the issue. Preferences, constraints, and prohibitions remain in effect after confirmation.
 
-Unitățile duratelor acceptă și echivalențele enumerate în registru: de exemplu `ms`, `s`, `sec`, `min`, `h`, `hr`, `d` și formele la plural. Valoarea internă este normalizată exact în milisecunde. `m` rămâne neinterpretat, deoarece nu a fost declarat ca unitate de durată; nu există ghicire după prefix.
+Duration units also accept the equivalences listed in the registry: for example `ms`, `s`, `sec`, `min`, `h`, `hr`, `d`, and plural forms. The internal value is normalized exactly to milliseconds. `m` remains uninterpreted because it has not been declared as a duration unit; there is no guessing by prefix.
 
-Bugetul `execution.time-budget` este cooperativ. Nu întrerupe forțat JavaScript sincron, un callback al gazdei sau I/O care ignoră anularea. Pentru o limită tare de timp a interfeței, gazda izolează execuția într-un Worker sau proces. Căutarea de reinterpretări are propriile limite `interpretation.max-candidates`, `max-edits`, `max-probes`; diagnosticul și întrebările nu trebuie prezentate ca având o limită totală tare de 200 ms doar pentru că execuția are această preferință.
+The `execution.time-budget` budget is cooperative. It does not forcibly interrupt synchronous JavaScript, a host callback, or I/O that ignores cancellation. For a hard interface time limit, the host isolates execution in a Worker or process. Reinterpretation search has its own limits `interpretation.max-candidates`, `max-edits`, `max-probes`; diagnostics and questions must not be presented as having a hard total limit of 200 ms just because execution has this preference.
 
-## 6. Cum folosește interfața rezultatul
+## 6. How the interface uses the result
 
-| Stare | Ce afișează și ce face gazda |
+| State | What the host displays and does |
 |---|---|
-| `solved` | Rezultatul confirmat și, dacă există, dovada. |
-| `needs_input` cu `question` | Întrebarea, alternativele și identitatea ei. Răspunsul continuă aceeași cerere. |
-| `needs_input` fără `question` | Explicația despre inputul neinterpretabil sau răspunsul fără întrebare. Cere o reformulare. |
-| `progress` | Rezultatul intermediar confirmat; oferă `Continue` numai dacă `continuationAvailable` este adevărat. |
-| `budget` | Bugetul s-a terminat. Nu afirmă progres dacă nu există o observație care îl susține. |
-| `blocked` / `no_capability` | Ce s-a stabilit și ce semnificație, premisă ori capabilitate lipsește. |
-| `remembered` / `acknowledged` | Context sau reacție înregistrată, fără apel de tool. |
-| `cancelled` | Clarificarea a fost respinsă; nu înseamnă anularea unui efect extern deja trimis. |
-| `needs_observation` / `needs_reconciliation` / alte stări suspendate | Nu lansa altă operație pentru a ascunde incertitudinea. Folosește `Resume` și jurnalul original. |
+| `solved` | The confirmed result and, if present, the evidence. |
+| `needs_input` with `question` | The question, its alternatives, and its identity. The answer continues the same request. |
+| `needs_input` without `question` | The explanation about uninterpretable input or the answer without a question. Requests a reformulation. |
+| `progress` | The confirmed intermediate result; offers `Continue` only if `continuationAvailable` is true. |
+| `budget` | The budget is exhausted. Do not claim progress if there is no observation supporting it. |
+| `blocked` / `no_capability` | What has been established and what meaning, premise, or capability is missing. |
+| `remembered` / `acknowledged` | Context or recorded reaction, without a tool call. |
+| `cancelled` | The clarification was rejected; this does not mean canceling an external effect already sent. |
+| `needs_observation` / `needs_reconciliation` / other suspended states | Do not launch another operation to hide uncertainty. Use `Resume` and the original log. |
 
-`Continue` reia o căutare de drum cu frontieră păstrată. Nu este un mecanism universal de continuare pentru toate cele 100 de tooluri. `Resume` reia executivul suspendat prin jurnal și păstrează identitatea operațiilor. Cele două comenzi au semnificații diferite.
+`Continue` resumes a path search with a preserved frontier. It is not a universal continuation mechanism for all 100 tools. `Resume` resumes the suspended executive via the log and preserves operation identity. The two commands have different meanings.
 
-Rezumatul CNL al toolului și `observation.value` sunt complementare. De exemplu, un tool poate spune că a găsit trei ture; lista concretă se află în valoarea observată. Pentru răspunsuri finale personalizate ale aplicației se declară un renderer sau un tool de răspuns. Un scor neuronal de relevanță nu devine o certitudine și nu schimbă statusul unui rezultat.
+The tool's NL summary and `observation.value` are complementary. For example, a tool may state that it found three turns; the concrete list is in the observed value. For custom application final answers, a renderer or a response tool is declared. A neural relevance score does not become a certainty and does not change the status of a result.
 
-## 7. Limitele de fluență rămase
+## 7. Remaining fluency limits
 
-**Semnificație greșită, dar bine tipată.** Dacă traducătorul scrie 48 în loc de 84, iar ambele sunt întregi validați, nu există în contract un indiciu suficient pentru a reconstitui intenția. Același lucru se aplică unui concept greșit care este totuși declarat. Corectarea trebuie să vină din context explicit, cunoaștere de domeniu sau întrebare.
+**Wrong but well-typed meaning.** If the translator writes 48 instead of 84, and both are validated integers, there is no sufficient signal in the contract to reconstruct the intent. The same applies to a wrong concept that is nonetheless declared. Correction must come from explicit context, domain knowledge, or a question.
 
-**Referințe conversaționale.** „La fel pentru celălalt” necesită ca stratul anterior să exprime persoana, obiectul, taskul sau query-ul corect. Meniul de dezambiguizare acoperă interogări cu filtre literale; nu generează toate reinterpretările unor query-uri imbricate arbitrar.
+**Conversational references.** "The same for the other one" requires the previous turn to express the correct person, object, task, or query. The disambiguation menu covers queries with literal filters; it does not generate all reinterpretations of arbitrarily nested queries.
 
-**Acoperirea domeniului.** Cele 100 de tooluri oferă operații finite, nu toate conceptele unei conversații generale. Contextul executivului, workspace-ul conversațional și arhiva au roluri distincte. Un `info` reținut de executiv nu este copiat implicit în orice colecție `memory.*`. Aplicația declară ce informație aparține fiecărei memorii și ce query o poate folosi. Vezi [memoriile conversației](../default-tools/conversation.md).
+**Domain coverage.** The 100 tools offer finite operations, not all concepts of a general conversation. The executive context, the conversational workspace, and the archive have distinct roles. A `info` retained by the executive is not implicitly copied into every `memory.*` collection. The application declares what information belongs to each memory and what query can use it. See [conversation memories](../default-tools/conversation.md).
 
-**Mai multe fire de discuție.** Există o singură clarificare activă. Un task nou înlocuiește interacțiunea de clarificare curentă; istoricul rămâne. Aplicația poate păstra taskuri în workspace, dar nu există o stivă generală care reia automat toate subiectele întrerupte.
+**Multiple threads.** There is a single active clarification. A new task replaces the current clarification interaction; history remains. The application can keep tasks in the workspace, but there is no general stack that automatically resumes all interrupted topics.
 
-**Acoperirea validării.** Tipurile declarate verifică structura. Condițiile matematice sau de domeniu pe care autorul le-a lăsat numai în implementarea toolului sunt diagnosticate după apel. Pentru a le verifica înainte, autorul descrie intervale, enumerări, precondiții sau validatoare explicite. Motorul nu inventează o corecție doar pentru a face toolul executabil.
+**Validation coverage.** Declared types check structure. Mathematical or domain conditions that the author left only in the tool implementation are diagnosed after the call. To check them beforehand, the author describes ranges, enumerations, preconditions, or explicit validators. The engine does not invent a correction just to make the tool executable.
 
-**Latență și volum.** Istoricul sesiunii este limitat; cunoașterea mare se caută prin indexuri externe. Măsurătorile SQLite din v7 rămân istorice pentru workloadul lor. Reviewul de fluență nu reprezintă un nou benchmark pe miliarde de fapte sau pe conversații umane adnotate.
+**Latency and volume.** Session history is limited; large knowledge is searched through external indexes. The SQLite measurements from v7 remain historical for their workload. The fluency review does not represent a new benchmark on billions of facts or on annotated human conversations.
 
-## 8. Criteriul pentru demonstrație
+## 8. Criterion for demonstration
 
-Un demo convingător prezintă întâi domeniile și intențiile descrise, apoi arată cereri incomplete, corecții, observații, rezultate intermediare și continuarea lor. Include cel puțin un caz pe care sistemul îl diagnostichează fără să inventeze un răspuns. Astfel, utilizatorul vede atât compunerea și raționamentul reale, cât și cum poate contribui la rezolvare.
+A convincing demo first presents the described domains and intents, then shows incomplete requests, corrections, observations, intermediate results, and their continuation. Include at least one case where the system diagnoses without inventing an answer. This way, the user sees both the real composition and reasoning, as well as how they can contribute to the resolution.
 
-Execuțiile [chat-fluency-demo](../../scripts/chat-fluency-demo.mjs) și testele `v8-*` reproduc aceste granițe. [Reviewul v8](../review/version-8.md) leagă defectele de remediile și dovezile livrate.
+The [chat-fluency-demo](../../scripts/chat-fluency-demo.mjs) executions and the `v8-*` tests reproduce these boundaries. [The v8 review](../review/version-8.md) links the defects to the delivered remedies and evidence.

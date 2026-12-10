@@ -1,32 +1,32 @@
-# Procedură pentru un coding agent: din cod și documentație în tool executabil
+# Procedure for a coding agent: from code and documentation to an executable tool
 
-Obiectivul autorului este să producă un pachet declarativ verificabil: vocabularul comun al faptelor, contractul semantic al toolului, bindingul către implementare și cereri demonstrative. Motorul nu trebuie modificat pentru un nou tool care se exprimă în acest profil.
+The author's goal is to produce a verifiable declarative package: the common vocabulary of facts, the semantic contract of the tool, the binding to the implementation, and demonstrative requests. The engine must not be modified for a new tool expressed in this profile.
 
-[Ghidul contractelor](../guides/tool-authoring.md) explică toate firele `tool.*`. [Ghidul bindingurilor](bindings.md) definește proiecția către cod. Acest document stabilește procedura care le unește.
+[Contracts guide](../guides/tool-authoring.md) explains all wires`tool.*`. [Bindings guide](bindings.md) defines the projection to code. This document establishes the procedure that unites them.
 
-## 1. Citește comportamentul care afectează execuția
+## 1. Read the behavior that affects execution
 
-Nu deduce efectele din numele funcției. Inspectează funcția/exportul/CLI și documentația disponibilă. Scrie explicit în documentația toolului următoarele decizii:
+Do not infer effects from the function name. Inspect the function/export/CLI and the available documentation. Explicitly write the following decisions in the tool documentation:
 
-| Întrebare | Decizie care trebuie să apară în pachet |
+| Question | Decision that must appear in the package |
 |---|---|
-| Ce argumente primește? | Nume, ordine, tip, unitate, limite, valori implicite și semnificația absenței versus `null`. |
-| Ce condiții sunt necesare? | Fapte sau argumente care trebuie confirmate înainte de apel, inclusiv versiuni dacă există concurență. |
-| Ce poate rezulta? | Succes, rezultat gol, refuz, conflict, eroare fără efect și efect incert. |
-| Ce schimbă în afara funcției? | Clasificare `pure`, `read` sau `write`, efecte observate și invalidări. |
-| Ce confirmă succesul? | Valori efectiv returnate, coduri documentate, receipt al operației sau citire de reconciliere. |
-| Cum se repetă? | Idempotent sau nu; cheia operației; ce rezultat confirmă că o reluare este admisibilă. |
-| Cum se oprește? | Suportul real pentru semnalul de anulare; limitele timeoutului și ale proceselor descendente. |
+| What arguments does it receive? | Names, order, type, unit, limits, default values, and the meaning of absence versus `null`. |
+| What conditions are required? | Facts or arguments that must be confirmed before the call, including versions if there is concurrency. |
+| What can result? | Success, empty result, refusal, conflict, error without effect, and uncertain effect. |
+| What does it change outside the function? | Classification `pure`, `read`, or `write`, observed effects, and invalidations. |
+| What confirms success? | Actually returned values, documented codes, operation receipt, or reconciliation read. |
+| How is it repeated? | Idempotent or not; the operation key; what result confirms that a restart is admissible. |
+| How does it stop? | The actual support for the cancellation signal; timeout limits and child process limits. |
 
-Documentează separat ipotezele care nu pot fi verificate în cod. O descriere de interfață nu confirmă adevărul datelor externe. Dacă API-ul expune doar text liber fără structură stabilă, autorul trebuie să definească și să testeze un adaptor de observație potrivit acelui text sau să păstreze textul ca attachment; nu inventează fapte din el.
+Document separately the assumptions that cannot be verified in code. An interface description does not confirm the truth of external data. If the API exposes only free text without stable structure, the author must define and test an observation adaptor suited to that text or keep the text as an attachment; do not invent facts from it.
 
-## 2. Reutilizează semantica canonică
+## 2. Reuse canonical semantics
 
-Caută mai întâi conceptele și rolurile deja existente în catalog. Dacă două tooluri manipulează aceeași cantitate, folosesc același concept, aceeași unitate și aceleași reguli de identitate. Pentru o nouă stare, declară `fact.spec`, `fact.slot` și `fact.key`. Pentru o dovadă de eveniment, folosește `mode="receipt"`. Pentru o concluzie logică, folosește `mode="derived"` și o regulă care explică suportul.
+First look for concepts and roles already existing in the catalog. If two tools manipulate the same quantity, use the same concept, the same unit and the same identity rules. For a new state, declare `fact.spec`, `fact.slot` and `fact.key`. For event evidence, use `mode="receipt"`. For a logical conclusion, use `mode="derived"` and a rule that explains the support.
 
-Separă o listă ca valoare de o mulțime de fapte: o listă tipată are o identitate și o ordine; faptele pe rând pot fi regăsite independent și trebuie legate de sursă/snapshot dacă se cere exhaustivitate. O observație goală nu dovedește automat că întreaga sursă a fost parcursă. Pentru acoperire se folosesc mecanismele documentate în [prospețime și exhaustivitate](../guides/freshness-and-coverage.md).
+Separate a list as a value from a set of facts: a typed list has an identity and an order; row-level facts can be retrieved independently and must be linked to source/snapshot if exhaustiveness is required. An empty observation does not automatically prove that the entire source was traversed. For coverage, use the mechanisms documented in [freshness and exhaustiveness](../guides/freshness-and-coverage.md).
 
-## 3. Declară întâi condiția de satisfacere a cererii
+## 3. Declare the request satisfaction condition first
 
 ```sop
 @intent goal.intent concept="quote-service"
@@ -34,11 +34,11 @@ Separă o listă ca valoare de o mulțime de fapte: o listă tipată are o ident
 @want goal.want intent=$intent order=1 pattern=$wanted
 ```
 
-Acesta este sensul cererii `quote-service theme="FAN-63"`. Nu enumeră pașii. Tipurile și rolurile lui `quote-report` trebuie declarate separat. Dacă se cere o nouă observație în locul unei dovezi deja existente, condiția de prospețime trebuie exprimată în preferințe sau în identitatea evenimentului cerut.
+This is the meaning of the request `quote-service theme="FAN-63"`. Do not enumerate the steps. The types and roles of `quote-report` must be declared separately. If a new observation is requested in place of an existing piece of evidence, the freshness condition must be expressed in preferences or in the identity of the requested event.
 
-## 4. Leagă parametrii, premisele și rezultatele
+## 4. Link parameters, premises and results
 
-Pentru calculul unui cost, ID-ul echipamentului și parametrii numerici devin `tool.param`; rezultatul numeric devine `tool.output`. Modelul echipamentului poate fi o variabilă locală care leagă echipamentul de procedură.
+For cost calculation, the equipment ID and numeric parameters become `tool.param`; the numeric result becomes `tool.output`. The equipment model can be a local variable linking the equipment to the procedure.
 
 ```sop
 @calculate tool.spec name="service.calculate" handler="service.calculate" kind="pure" cost=1 retries=0 idempotent=true
@@ -57,44 +57,44 @@ Pentru calculul unui cost, ID-ul echipamentului și parametrii numerici devin `t
 @observe tool.observe outcome=$ok pattern=$estimate required=true
 ```
 
-Acest fragment folosește schemele canonice din [catalogul complet](../../examples/tool-bindings/catalog.sop). Planificatorul poate lega costul dorit de această capacitate, apoi caută eligibilitatea și procedura. După apel, rezultatul trebuie să conțină numărul efectiv calculat. `tool.provide` este o promisiune de capacitate, nu o observație anticipată.
+This fragment uses the canonical schemas from the [full catalog](../../examples/tool-bindings/catalog.sop). The planner can link the desired cost to this capability, then look up eligibility and the procedure. After the call, the result must contain the actually computed number. `tool.provide` is a capability promise, not an anticipated observation.
 
-O variabilă `tool.local` este un martor obținut din premise; nu este un argument transmis automat funcției. Dacă alegerea unui fișier, record, provider sau proprietar trebuie să controleze ce execută toolul, declară alegerea ca `tool.param`. Dacă valoarea este cunoscută doar după apel, declar-o ca `tool.output`. Nu folosi o variabilă locală pentru a ascunde o alegere care schimbă rezultatul funcției.
+A `tool.local` variable is a witness derived from premises; it is not an argument automatically passed to the function. If the choice of a file, record, provider or owner must control what the tool executes, declare the choice as `tool.param`. If the value is known only after the call, declare it as `tool.output`. Do not use a local variable to hide a choice that changes the function's result.
 
-## 5. Descrie outcome-urile, nu doar succesul
+## 5. Describe the outcomes, not just success
 
-Pentru un tool care modifică starea:
+For a tool that modifies state:
 
-| Situație documentată | Modelare |
+| Documented situation | Modeling |
 |---|---|
-| Efect confirmat de receipt | `applied="yes"`, observații obligatorii și invalidările stării vechi. |
-| Refuz confirmat înainte de efect | `applied="none"`; retry numai dacă este justificat și limitat. |
-| Conflict de versiune | Observație nouă și replanning; versiunea veche nu rămâne premisă validă. |
-| Timeout sau conexiune pierdută după trimitere | Efect incert, păstrarea identității și reconciliere. |
+| Effect confirmed by receipt | `applied="yes"`, mandatory observations and invalidation of the old state. |
+| Refusal confirmed before effect | `applied="none"`; retry only if justified and bounded. |
+| Version conflict | New observation and replanning; the old version does not remain a valid premise. |
+| Timeout or lost connection after submission | Uncertain effect, identity preservation and reconciliation. |
 
-Un exit code 0 poate confirma că un formatter a produs text. Nu confirmă universal că un upload, o migrare sau o tranzacție a ajuns în starea dorită. Autorul trebuie să citească sensul acelui cod pentru toolul respectiv și să modeleze dovezile necesare.
+An exit code 0 can confirm that a formatter produced text. It does not universally confirm that an upload, a migration or a transaction reached the desired state. The author must read the meaning of that code for the given tool and model the necessary evidence.
 
-## 6. Scrie bindingul și înregistrează codul
+## 6. Write the binding and record the code
 
-Folosește `binding.arg` pentru ordinea parametrilor, `binding.outcome` pentru selectorii răspunsurilor și `binding.fact`/`binding.field` pentru proiecția în vocabularul comun. În cazul unei comenzi, declară `tool.argv` și înregistrează executabilul la host. [Exemplul](../../examples/tool-bindings/register.mjs) conține numai înregistrarea targeturilor, fără rescrierea algoritmilor și fără ramuri după scenariu.
+Use `binding.arg` for parameter order, `binding.outcome` for response selectors, and `binding.fact`/`binding.field` for projection into the common vocabulary. For a command, declare `tool.argv` and register the executable with the host. [Example](../../examples/tool-bindings/register.mjs) contains only target registration, without rewriting algorithms and without post-scenario branches.
 
-Dacă interfața cere un protocol special, instanțe de clase, streamuri, callbacks, autentificare, transformări structurale elaborate sau control asupra unui arbore de procese, coding agentul scrie un adaptor la marginea sistemului. Acesta se înregistrează prin `transport="adapter"`, `result="sop"`; motorul rămâne același. Nu adăuga transformări specifice aplicației în planificator sau în unificator.
+If the interface requires a special protocol, class instances, streams, callbacks, authentication, elaborate structural transformations, or control over a process tree, the coding agent writes an adapter at the edge of the system. It registers through `transport="adapter"`, `result="sop"`; the engine remains the same. Do not add application-specific transformations to the planner or the unifier.
 
-Valorile compuse se transmit prin porturi tipate și carrier-ele SOP existente. Profilul curent al catalogului nu exprimă un default compus/null direct în câmpul scalar `tool.param.default`; folosește un argument explicit sau un adaptor care are acel default documentat. Absența unui argument și o valoare `null` explicită nu sunt interschimbabile.
+Compound values are passed through typed ports and the existing SOP carriers. The current catalog profile does not express a compound/null default directly in the scalar field `tool.param.default`; use an explicit argument or an adapter that has that default documented. The absence of an argument and an explicit `null` value are not interchangeable.
 
-## 7. Demonstrează compunerea și defecțiunile relevante
+## 7. Demonstrate composition and relevant failures
 
-Validarea se face în patru straturi:
+Validation is performed in four layers:
 
-1. **Contract și binding:** încărcarea catalogului, schemele închise, țintele înregistrate și raportul `inspectToolBindings` fără lipsuri pentru toolurile activate.
-2. **Interfața reală:** cel puțin un apel direct care verifică ordinea parametrilor, tipurile și observarea rezultatului. Include refuzul/eroarea documentată și un rezultat deformat.
-3. **Compunere:** o cerere `semantic-goal` care folosește rezultatul unui tool ca premisă/argument pentru altul. Verifică faptele finale și toolurile efectiv apelate.
-4. **Controlul buclei:** o situație fără premise, una ambiguă dacă există alegeri, și o schimbare externă/eroare care cere observație sau replanning. Nu lăsa un test de succes să mascheze o cerere executată cu argumentele greșite.
+1. **Contract and binding:** catalog loading, closed schemas, registered targets, and the `inspectToolBindings` report with no gaps for the activated tools.
+2. **The real interface:** at least one direct call that verifies parameter order, types, and result observability. Include the documented refusal/error and a malformed result.
+3. **Composition:** a `semantic-goal` request that uses the result of one tool as a premise/argument for another. Verify the final facts and the tools actually called.
+4. **Loop control:** a situation without premises, an ambiguous one if choices exist, and an external change/error that requires observation or replanning. Do not let a success test mask a request executed with the wrong arguments.
 
-Nu este suficient ca fișierul să se parseze. Nici existența unui plan nu demonstrează că API-ul respectă contractul. Dovada demonstrativă trebuie să includă cererea, contextul, apelurile generate și observațiile acceptate. Toate materialele explicative rămân sub `docs/`; datele și fixture-urile rămân SOP.
+It is not sufficient for the file to parse. Nor does the existence of a plan demonstrate that the API honors the contract. The demonstrative proof must include the request, the context, the generated calls, and the accepted observations. All explanatory materials remain under `docs/`; data and fixtures remain SOP.
 
-## 8. Ce este generic și ce trebuie autorat
+## 8. What is generic and what must be authored
 
-Motorul generic realizează legarea variabilelor, regresia prin capabilități și reguli, selecția conform politicilor, compilarea apelurilor, verificarea observațiilor și replanningul. Bindingul generic acoperă apeluri poziționale/de record, argv fără shell, selectori de outcome și proiecții de date finite structurate. Codul toolului poate ascunde un algoritm complex: un solver, o analiză statică, un calcul pe graf sau un client de stocare.
+The generic engine performs variable binding, regression through capabilities and rules, selection according to policies, compilation of calls, verification of observations, and replanning. Generic binding covers positional/record calls, argv without shell, outcome selectors, and projections into finite structured data. The tool's code may hide a complex algorithm: a solver, a static analysis, a graph computation, or a storage client.
 
-Autorul furnizează semantica: ce înseamnă succes, care sunt premisele, în ce unități sunt valorile și cum se confirmă efectele. Numele, documentația sau schema parametrilor nu înlocuiesc aceste legături. Un coding agent poate pregăti acest pachet din surse și documentație, apoi exemplele executabile îi verifică interpretarea. Odată acceptat pachetul, aceleași mecanisme ale motorului îl compun cu alte tooluri care folosesc vocabularul comun.
+The author supplies the semantics: what success means, what the premises are, in what units the values are, and how effects are confirmed. Names, documentation, or the parameter schema do not replace these bindings. A coding agent can prepare this package from sources and documentation, then the executable examples verify its interpretation. Once the package is accepted, the same engine mechanisms compose it with other tools that use the common vocabulary.

@@ -1,20 +1,20 @@
-# Cum descrii semantica unui tool nou
+# How to describe the semantics of a new tool
 
-Pentru integrarea v6 pornind de la **cod și documentație existente**, începe cu [procedura coding agentului](../tools/authoring.md) și [schema bindingurilor](../tools/bindings.md). Acest ghid dezvoltă contractul semantic pe domeniul workspace și rămâne valabil pentru adaptoare scrise manual sau legate declarativ.
+For v6 integration starting from **existing code and documentation**, begin with the [coding agent procedure](../tools/authoring.md) and the [binding schema](../tools/bindings.md). This guide develops the semantic contract on the workspace domain and remains valid for hand-written or declaratively bound adapters.
 
-Pentru a compune un tool, motorul trebuie să cunoască **relația dintre datele disponibile, condițiile apelului și rezultatele observabile**. Numele parametrilor explică interfața; patternurile explică de ce apelul poate ajuta la cerere. Algoritmul intern rămâne în adaptor.
+To compose a tool, the engine must know **the relationship between the available data, the call conditions and the observable results**. Parameter names explain the interface; patterns explain why the call can help the request. The internal algorithm remains in the adapter.
 
-Acest ghid folosește un domeniu API complet: inspectarea și activarea unui workspace. [Catalogul integral](../../examples/workspace/catalog.sop) conține toate schemele, variabilele, regulile și rezultatele, fără referințe către catalogul de fișiere. [Simulatorul](../../lib/workspace-simulation.mjs) implementează starea API, iar [cele cinci cazuri](../../examples/workspace/scenarios.sop) folosesc același catalog. Nu există ramuri după identificatorul scenariului în planificator sau în adaptoare.
+This guide uses a complete API domain: inspecting and activating a workspace. [The full catalog](../../examples/workspace/catalog.sop) contains all schemas, variables, rules and results, without references to the file catalog. [The simulator](../../lib/workspace-simulation.mjs) implements the API state, and [the five cases](../../examples/workspace/scenarios.sop) use the same catalog. There are no branches on the scenario identifier in the planner or in the adapters.
 
-## 1. Începe cu condiția de satisfacere
+## 1. Start with the satisfaction condition
 
-Cererea semantică este:
+The semantic request is:
 
 ```sop
 @task semantic-goal.task concept="activate" agent=assistant theme="workspace-17"
 ```
 
-Sensul executabil al lui `activate` este declarat separat de orice tool:
+The executable sense of `activate` is declared separately from any tool:
 
 ```sop
 @activate_intent goal.intent concept="activate" description="Ensure that the specified workspace is active."
@@ -22,23 +22,23 @@ Sensul executabil al lui `activate` este declarat separat de orice tool:
 @activate_want goal.want intent=$activate_intent order=1 pattern=$activate_wanted
 ```
 
-`?theme` se leagă de `workspace-17`. Scopul devine existența unei dovezi actuale că această resursă este activă. Nu se impune apelarea unei anumite operații. Dacă starea activă este deja confirmată în context, execuția poate avea zero apeluri.
+`?theme` binds to `workspace-17`. The goal becomes the existence of actual evidence that this resource is active. Calling a specific operation is not required. If the active state is already confirmed in context, execution can have zero calls.
 
-Decizia de modelare este importantă: „asigură starea activă” și „execută acum o activare identificată” au condiții de satisfacere diferite. Pentru a doua cerere trebuie modelată o dovadă a evenimentului solicitat și identitatea lui, apoi cerută explicit în `goal.want`. Un câmp `description` nu schimbă această semantică.
+The modeling decision is important: "ensure the active state" and "execute now an identified activation" have different satisfaction conditions. For the second request, evidence of the requested event and its identity must be modeled, then explicitly required in `goal.want`. A `description` field does not change this semantics.
 
-## 2. Definește vocabularul comun
+## 2. Define the common vocabulary
 
-Un tool nu își inventează o reprezentare privată pentru informația pe care alte tooluri trebuie să o consume. În acest domeniu există cinci concepte:
+A tool does not invent a private representation for information that other tools must consume. In this domain there are five concepts:
 
-| Concept | Roluri și sens | Identitate și durată |
+| Concept | Roles and sense | Identity and duration |
 |---|---|---|
-| `workspace` | `theme`: ID; `property`: `draft` sau `active`; `quantity`: versiune; `possessor`: ID-ul contului proprietar | Stare curentă, cheia `theme` |
-| `subscription` | `theme`: cont; `property`: planul `basic` sau `pro`; `quantity`: versiunea contului | Stare curentă, cheia `theme` |
-| `eligible` | `theme`: workspace; `purpose`: operația permisă, aici `activate` | Fapt derivat, susținut de stări observate |
-| `problem` | `theme`: resursa sau operația; `property`: codul problemei | Dovadă istorică |
-| `operation` | `theme`: identitatea operației originale; `property`: `confirmed` | Confirmare istorică |
+| `workspace` | `theme`: ID; `property`: `draft` or `active`; `quantity`: version; `possessor`: the owner account ID | Current state, the `theme` key |
+| `subscription` | `theme`: account; `property`: the `basic` or `pro` plan; `quantity`: the account version | Current state, the `theme` key |
+| `eligible` | `theme`: workspace; `purpose`: the permitted operation, here `activate` | Derived fact, supported by observed states |
+| `problem` | `theme`: the resource or operation; `property`: the problem code | Historical evidence |
+| `operation` | `theme`: the identity of the original operation; `property`: `confirmed` | Historical confirmation |
 
-Schema efectivă a resursei este:
+The effective schema of the resource is:
 
 ```sop
 @workspace fact.spec concept="workspace" mode="state" description="Observed workspace snapshot; quantity is its optimistic concurrency version."
@@ -49,15 +49,15 @@ Schema efectivă a resursei este:
 @workspace_key fact.key fact=$workspace role="theme" order=1
 ```
 
-Un fapt observat `workspace` trebuie să conțină toate aceste roluri. Un selector poate cere numai ID-ul sau ID-ul și starea. Cheia spune că versiunea nouă înlocuiește informația curentă despre aceeași resursă; versiunile vechi rămân în istoric.
+An observed fact `workspace` must contain all of these roles. A selector may request only the ID or the ID and the state. The key states that the new version replaces the current information about the same resource; old versions remain in history.
 
-Tipurile nu definesc singure semantica: două câmpuri întregi pot reprezenta o versiune sau o cantitate. Sensul rolului se declară pentru fiecare concept și se păstrează între producători și consumatori. Dacă o sursă numește planul `premium`, adaptorul poate normaliza la conceptul canonic convenit; pentru o echivalare dependentă de alte fapte se declară o regulă explicită.
+Types alone do not define semantics: two integer fields can represent a version or a quantity. The meaning of the role is declared for each concept and is preserved across producers and consumers. If a source names the plan `premium`, the adapter can normalize to the agreed canonical concept; for an equivalence dependent on other facts, an explicit rule is declared.
 
-Un port poate folosi și un record, o listă, o uniune sau un tip scalar restrâns prin enumerare ori interval. Aceste tipuri se declară prin `type.spec` și câmpurile asociate. Valorile structurate sunt transportate prin fire semantic-goal auxiliare, apoi decodate în valorile native primite de adaptor. Nu trebuie transformate în text liber pentru a traversa motorul. [Referința tipurilor](../reference/schemas.md) și [testele de compunere cu date structurate](../../tests/structured.test.mjs) arată profilul executabil; definițiile recursive de tip nu sunt incluse.
+A port can also use a record, a list, a union, or a scalar type restricted by enumeration or range. These types are declared through `type.spec` and the associated fields. Structured values are carried through auxiliary semantic-goal wires, then decoded into the native values received by the adapter. They must not be converted into free text to traverse the engine. [The type reference](../reference/schemas.md) and [the composition tests with structured data](../../tests/structured.test.mjs) show the executable profile; recursive type definitions are not included.
 
-## 3. Separă intrările, ieșirile și variabilele locale
+## 3. Separate inputs, outputs, and local variables
 
-Contractul activării începe astfel:
+The activation contract starts as follows:
 
 ```sop
 @activate tool.spec name="workspace.activate" handler="workspace.activate" kind="write" cost=1 retries=0 idempotent=true description="Activate a draft workspace using an expected version; only pro owners qualify."
@@ -67,17 +67,17 @@ Contractul activării începe astfel:
 @activate_new_version tool.output tool=$activate name="newVersion" variable=?newVersion datatype="integer"
 ```
 
-Acesta este un fragment al catalogului complet; celelalte ieșiri descriu datele care pot apărea la conflict sau refuz.
+This is a fragment of the complete catalog; the other outputs describe data that can occur on conflict or refusal.
 
-`resource` și `version` sunt argumente transmise adaptorului. `owner` este o variabilă locală: se leagă din precondiții și constrânge validarea rezultatului, fără a fi un parametru API suplimentar. `newVersion` este necunoscută înaintea execuției și trebuie observată după apel.
+`resource` and `version` are arguments passed to the adapter. `owner` is a local variable: it is bound from preconditions and constrains result validation, without being an additional API parameter. `newVersion` is unknown before execution and must be observed after the call.
 
-Declarațiile distincte împiedică o confuzie frecventă: o valoare dintr-o precondiție este deja disponibilă sau trebuie obținută înainte; o valoare de ieșire este produsă de apel. Nu se declară aceeași variabilă în ambele categorii. Pentru o funcție care primește text și produce alt text, se folosesc, de exemplu, `?inputText` și `?outputText`.
+The distinct declarations prevent a common confusion: a value from a precondition is already available or must be obtained beforehand; an output value is produced by the call. The same variable is not declared in both categories. For a function that receives text and produces other text, `?inputText` and `?outputText` are used, for example.
 
-Implicit, o ieșire are `scope="call"`: toate faptele observației care o folosesc trebuie să lege aceeași valoare. Dacă o căutare întoarce mai multe rânduri și fiecare rând are alt ID sau altă cale, acea ieșire se declară `scope="row"`. O listă tipată poate reprezenta, în schimb, o singură valoare a unei ieșiri `call`. Alegerea dintre aceste două reprezentări trebuie să reflecte felul în care consumatorii folosesc rezultatul.
+By default, an output has `scope="call"`: all observations of the fact that uses it must bind the same value. If a search returns multiple rows and each row has a different ID or path, that output is declared `scope="row"`. A typed list can instead represent a single value of an output `call`. The choice between these two representations must reflect how consumers use the result.
 
-Toate datele care afectează alegerea sau executarea trebuie reprezentate în argumente ori în precondiții verificabile. Dacă adaptorul citește o resursă externă, versiunea așteptată permite detectarea schimbărilor dintre plan și execuție.
+All data that affects the choice or execution must be represented in arguments or in verifiable preconditions. If the adapter reads an external resource, the expected version allows detecting changes between plan and execution.
 
-## 4. Declară precondițiile și rezultatul posibil
+## 4. Declare the preconditions and the possible result
 
 ```sop
 @activate_draft sg.pattern concept="workspace" theme=?resource property="draft" quantity=?version possessor=?owner
@@ -88,15 +88,15 @@ Toate datele care afectează alegerea sau executarea trebuie reprezentate în ar
 @activate_provide tool.provide tool=$activate pattern=$activate_active
 ```
 
-Aceste relații permit o deducție concretă: dacă se cere `workspace-17` activ, acest tool este un candidat. Pentru apel sunt necesare o observație a stării `draft`, versiunea ei și eligibilitatea. Cererea nu trebuie să enumere aceste pregătiri.
+These relations allow a concrete deduction: if `workspace-17` active is required, this tool is a candidate. The call requires an observation of the `draft` state, its version, and eligibility. The request must not enumerate these preparations.
 
-`tool.provide` declară o capacitate posibilă. Nu garantează succesul, nu produce un fapt și nu confirmă eligibilitatea. Ea permite planificatorului să regreseze de la rezultatul dorit la condițiile necesare. La execuție, toate precondițiile trebuie găsite în memoria confirmată.
+`tool.provide` declares a possible capability. It does not guarantee success, does not produce a fact, and does not confirm eligibility. It allows the planner to regress from the desired result to the necessary conditions. At execution time, all preconditions must be found in confirmed memory.
 
-Ordinea `tool.need` stabilește ordinea rezolvării precondițiilor în implementarea curentă. Legăturile dintre variabile transmit informația între ele. Un ID necunoscut, produs de o inspectare, poate deveni ulterior argumentul unui alt apel.
+The `tool.need` order establishes the order of resolving preconditions in the current implementation. Bindings between variables transmit information among them. An unknown ID, produced by an inspection, can later become the argument of another call.
 
-## 5. Pune cunoașterea auxiliară într-o regulă
+## 5. Put auxiliary knowledge in a rule
 
-Proprietarul cu abonament `pro` face workspace-ul eligibil pentru activare:
+The `pro` subscription owner makes the workspace eligible for activation:
 
 ```sop
 @pro_eligibility rule.spec name="pro-owner-can-activate"
@@ -108,38 +108,38 @@ Proprietarul cu abonament `pro` face workspace-ul eligibil pentru activare:
 @eligibility_result rule.then rule=$pro_eligibility pattern=$rule_eligible
 ```
 
-Aplicarea regulii nu face o cerere API și nu schimbă lumea. Ea produce o consecință logică din fapte confirmate. Variabilele concluziei provin din premise; regula nu inventează un ID de cont sau workspace.
+Applying the rule does not make an API request and does not change the world. It produces a logical consequence from confirmed facts. The conclusion variables come from premises; the rule does not invent an account or workspace ID.
 
-Regula are două utilizări complementare. În căutarea înapoi, explică ce informații trebuie obținute pentru `eligible`. În inferența asupra memoriei, produce efectiv faptul derivat după confirmarea premiselor. De aceea `account.inspect` poate fi descoperit chiar dacă cererea inițială nu menționează un abonament.
+The rule has two complementary uses. In backward search, it explains what information must be obtained for `eligible`. In memory inference, it actually produces the derived fact after the premises are confirmed. That is why `account.inspect` can be discovered even if the initial request does not mention a subscription.
 
-Dovada eligibilității depinde de versiunea resursei și de abonamentul observat. Dacă proprietarul se schimbă, vechiul suport este invalidat. Pentru noul proprietar poate fi necesară o altă inspectare. Simpla păstrare permanentă a lui `eligible` ar autoriza greșit o operație.
+Eligibility proof depends on the resource version and the observed subscription. If the owner changes, the old support is invalidated. A different inspection may be required for the new owner. Simply keeping `eligible` permanently would wrongly authorize an operation.
 
-O regulă auxiliară este diferită de o preferință și de o constrângere: ea afirmă o relație adevărată în model. O preferință ordonează candidați admisibili; o constrângere interzice anumite apeluri. Costul declarat de acest catalog este o preferință numerică; regula de eligibilitate este o condiție de domeniu. Ea nu simulează o preferință printr-un fapt inventat.
+An auxiliary rule is different from a preference and from a constraint: it asserts a true relation in the model. A preference orders admissible candidates; a constraint forbids certain calls. The cost declared by this catalog is a numeric preference; the eligibility rule is a domain condition. It does not simulate a preference through an invented fact.
 
-De exemplu, următoarea declarație suplimentară interzice activarea în scopul executării unui task:
+For example, the following additional declaration forbids activation for the purpose of executing a task:
 
 ```sop
 @forbid_activation policy.forbid tool=$activate purpose="task"
 ```
 
-Aceasta este o variantă de politică, nu o linie a catalogului celor cinci demonstrații. Referința `$activate` este definită în catalogul de mai sus. Resursa poate fi eligibilă în sensul API și totuși apelul să fie inadmisibil în sesiunea respectivă. [Testele domeniului](../../tests/workspace.test.mjs) verifică această situație cu zero activări.
+This is a policy variant, not a line of the five-demonstration catalog. The reference `$activate` is defined in the catalog above. The resource may be eligible in the API sense and yet the call may be inadmissible in that particular session. [The domain tests](../../tests/workspace.test.mjs) verify this situation with zero activations.
 
-`policy.penalty` adaugă un cost nenegativ unui candidat admis, iar `policy.scope` stabilește ce categorii de tooluri sunt permise pentru `query` sau `task`. O penalitate nu anulează o interdicție. În profilul implicit, rezolvarea unui query poate folosi citiri și calcule pure; un efect de scriere trebuie justificat de scopul unui task. Referința completă a acestor câmpuri este în [scheme](../reference/schemas.md).
+`policy.penalty` adds a nonnegative cost to an admitted candidate, and `policy.scope` establishes which categories of tools are permitted for `query` or `task`. A penalty does not cancel a prohibition. In the default profile, resolving a query may use reads and pure computations; a write effect must be justified by the goal of a task. The full reference for these fields is in [scheme](../reference/schemas.md).
 
-## 6. Descrie toate rezultatele relevante ale apelului
+## 6. Describe all relevant results of the call
 
-Contractul nu se termină la cazul favorabil. Catalogul complet declară:
+The contract does not end at the favorable case. The full catalog declares:
 
-| Rezultat | Efect în lume | Observație necesară | Continuare |
+| Result | Effect in the world | Required observation | Continuation |
 |---|---|---|---|
-| `ok` | Activarea a fost aplicată | Workspace activ, versiune nouă și același proprietar | Actualizare și verificarea scopului |
-| `already` | Nicio modificare nouă | Workspace deja activ | Actualizare și verificarea scopului |
-| `conflict` | Activarea nu s-a aplicat | Starea, versiunea și proprietarul actuale | Invalidare și replanificare |
-| `denied` | Nicio modificare | Abonamentul observat și problema | Oprire explicită |
-| `missing` | Nicio modificare | Problema pentru resursa cerută | Invalidarea vechii stări și oprire |
-| `uncertain` | Efect necunoscut agentului | Nicio afirmație de succes neconfirmată | Reconciliere |
+| `ok` | The activation was applied | Workspace active, new version and same owner | Updating and verifying the goal |
+| `already` | No new change | Workspace already active | Updating and verifying the goal |
+| `conflict` | The activation was not applied | The current state, version and owner | Invalidation and replanning |
+| `denied` | No change | The observed binding and the problem | Explicit stop |
+| `missing` | No change | The problem for the requested resource | Invalidating the old state and stopping |
+| `uncertain` | Effect unknown to the agent | No unconfirmed success claim | Reconciliation |
 
-Pentru succes:
+For success:
 
 ```sop
 @activate_ok tool.outcome tool=$activate name="ok" action="continue" applied="yes"
@@ -148,27 +148,27 @@ Pentru succes:
 @activate_ok_invalidate tool.invalidate outcome=$activate_ok pattern=$activate_selector
 ```
 
-Selectorul de invalidare este legat exclusiv din intrarea `resource`. Noua stare este integrată după acceptarea întregii observații. Nu poate fi păstrată simultan și starea curentă `draft`, și starea curentă `active` pentru aceeași cheie.
+The invalidation selector is bound exclusively from the `resource` input. The new state is integrated after the entire observation is accepted. It cannot be held simultaneously with the current state `draft` and the current state `active` for the same key.
 
-La conflict se folosesc ieșiri separate pentru proprietarul și starea nou observate. Acestea nu sunt obligate să coincidă cu proprietarul vechi din precondiție. La succes, identitatea proprietarului este verificată față de acea precondiție. Această diferență este parte din semantica operației, nu un detaliu de serializare.
+On conflict, separate outputs are used for the newly observed owner and state. These are not required to coincide with the old owner from the precondition. On success, the owner identity is verified against that precondition. This distinction is part of the semantics of the operation, not a serialization detail.
 
-## 7. Scrie adaptorul la aceeași graniță semantică
+## 7. Write the adapter at the same semantic boundary
 
-Adaptorul primește ID-ul workspace-ului și versiunea așteptată. Implementarea din simulator:
+The adapter receives the workspace ID and the expected version. The simulator implementation:
 
-1. Caută resursa în tabela reală a simulatorului.
-2. Compară versiunea curentă cu cea transmisă; la diferență întoarce `conflict`, fără activare.
-3. Verifică abonamentul proprietarului efectiv, deoarece lumea se poate fi schimbat după observație.
-4. Schimbă `draft` în `active` și incrementează versiunea.
-5. Înregistrează rezultatul sub identitatea operației și emite un circuit semantic-goal.
+1. Looks up the resource in the simulator's real table.
+2. Compares the current version with the one passed in; on a mismatch it returns `conflict`, without activation.
+3. Verifies the effective owner's subscription, since the world may have changed after observation.
+4. Changes `draft` to `active` and increments the version.
+5. Records the result under the operation identity and emits a semantic-goal circuit.
 
-Nu există o funcție care primește numele scenariului și întoarce răspunsul așteptat. Fișierele de incidente injectează schimbări înaintea unui anumit apel sau pierderea răspunsului după efect. Scopul, planul și continuarea sunt calculate de motor.
+There is no function that takes the scenario name and returns the expected response. Incident files inject changes before a certain call or loss of the response after the effect. The goal, plan, and continuation are computed by the engine.
 
-Într-o integrare reală, același adaptor poate apela un endpoint cu verificare de versiune. Metoda HTTP, endpointul, autentificarea și conversia răspunsului sunt responsabilități ale adaptorului. Un singur handler generic poate deservi mai multe contracte concrete, dar fiecare operație planificabilă are nevoie de propriile relații semantice.
+In a real integration, the same adapter can call an endpoint with version checking. The HTTP method, endpoint, authentication, and response conversion are the adapter's responsibilities. A single generic handler can serve multiple concrete contracts, but each schedulable operation needs its own semantic relations.
 
-Pentru o comandă, separarea este identică: executabilul și tokenurile `argv` descriu apelarea, iar precondițiile și observațiile descriu semnificația. Un tool „execută orice comandă” care promite doar text și cod de ieșire nu spune, prin aceasta, că poate satisface un scop precum activarea unui workspace.
+For a command, the separation is identical: the executable and the `argv` tokens describe the invocation, while the preconditions and observations describe the meaning. A tool "run any command" that only promises text and an exit code does not, by that, say that it can satisfy a goal such as activating a workspace.
 
-## 8. Corelează efectele incerte cu operația originală
+## 8. Correlate uncertain effects with the original operation
 
 ```sop
 @activate_uncertain tool.outcome tool=$activate name="uncertain" action="reconcile" applied="unknown"
@@ -176,47 +176,47 @@ Pentru o comandă, separarea este identică: executabilul și tokenurile `argv` 
 @status_confirmation sg.pattern concept="operation" theme=?operation property="confirmed"
 ```
 
-Toolul de reconciliere primește identitatea activării originale, nu identitatea propriului apel. El trebuie să întoarcă acea confirmare și faptele rezultatului original. Executivul verifică ambele legături înainte de a integra succesul și invalidările sale.
+The reconciliation tool receives the identity of the original activation, not the identity of its own call. It must return that confirmation and the facts of the original result. The executive verifies both links before integrating the success and its invalidations.
 
-În simulator, registrul operațiilor împiedică reaplicarea unui efect pentru aceeași identitate. Refolosirea identității cu alte argumente este respinsă. O integrare cu servicii externe trebuie să lege identitatea de mecanismul real de deduplicare sau de registrul operațiilor. Declarația `idempotent` descrie comportamentul, dar nu fabrică o confirmare lipsă.
+In the simulator, the operation registry prevents reapplying an effect for the same identity. Reusing the identity with different arguments is rejected. An integration with external services must bind the identity to the real deduplication mechanism or the operation registry. The `idempotent` declaration describes the behavior, but does not fabricate a missing confirmation.
 
-## 9. Verifică sensul, nu doar forma catalogului
+## 9. Verify the meaning, not just the catalog shape
 
-Comenzile de verificare sunt:
+The verification commands are:
 
 ```sh
 node --test tests/workspace.test.mjs
 node scripts/workspace-demo.mjs
 ```
 
-Testele verifică separat starea efectivă a resursei, informația agentului, absența activării pentru planul `basic`, redescoperirea noului proprietar după conflict și existența unui singur efect după reconciliere. [Walkthrough-ul](../examples/workspace.md) urmărește aceleași rezultate în circuitele generate.
+The tests separately check the effective state of the resource, the agent's information, the absence of activation for plan `basic`, the rediscovery of the new owner after a conflict, and the existence of a single effect after reconciliation. [The Walkthrough](../examples/workspace.md) tracks the same results in the generated circuits.
 
-Pentru un tool nou, întrebările de revizie sunt concrete: ce fapt satisface cererea; ce argumente trebuie cunoscute; din ce observații vin; ce relații permit deducerea precondițiilor; ce schimbări invalidează informația; ce dovadă produce fiecare rezultat; și cum este identificat un efect dacă răspunsul se pierde. Dacă aceste întrebări au răspunsuri declarative compatibile, motorul poate compune toolul cu ceilalți producători și consumatori ai aceluiași vocabular.
+For a new tool, the review questions are concrete: which fact satisfies the request; which arguments must be known; from which observations they come; which relations allow the preconditions to be deduced; which changes invalidate the information; which evidence each result produces; and how an effect is identified if the response is lost. If these questions have compatible declarative answers, the engine can compose the tool with the other producers and consumers of the same vocabulary.
 
-O interfață arbitrară și o logică arbitrară sunt două cerințe diferite. Un solver, un optimizator sau o comandă de calcul poate primi date structurate și întoarce rezultate declarate, fără ca nucleul să îi implementeze algoritmul. Regula auxiliară explică relații în profilul logic al motorului; adaptorul execută calculul care depășește acel profil. Dacă folosirea unui rezultat cere o verificare suplimentară, un tool verificator poate produce faptul necesar continuării. Generalitatea constă în compunerea acestor contracte explicite, nu în extragerea automată a semanticii dintr-o listă de parametri.
+An arbitrary interface and arbitrary logic are two different requirements. A solver, an optimizer, or a computation command can receive structured data and return declared results, without the core implementing its algorithm. The auxiliary rule explains relations in the engine's logical profile; the adapter executes the computation that exceeds that profile. If using a result requires an additional verification, a verifier tool can produce the fact needed for continuation. The generality lies in composing these explicit contracts, not in automatically extracting semantics from a list of parameters.
 
-## 10. Adaugă un model de efecte dacă toolul participă la planificarea globală
+## 10. Add an effect model if the tool participates in global planning
 
-Pentru o scriere care trebuie ordonată împreună cu alte scrieri, declară și `tool.transition`/`tool.effect`. Modelul identifică un rezultat al contractului și explică adăugările și ștergerile de stare. El trebuie să acopere efectele de stare relevante; altfel căutarea ar putea presupune că o condiție rămâne adevărată după un tool care o invalidează.
+For a write that must be ordered together with other writes, also declare `tool.transition`/`tool.effect`. The model identifies a contract result and explains the state additions and deletions. It must cover the relevant state effects; otherwise the search could assume that a condition remains true after a tool that invalidates it.
 
-[Domeniul deployment](../../examples/global/catalog.sop) declară explicit că pornirea înlocuiește starea oprită a serviciului. Migrarea cere serviciul oprit. Din aceste relații, motorul găsește ordinea migrare → pornire pentru scopul conjunctiv „bază migrată și serviciu pornit”. Cererea nu furnizează această ordine.
+[The deployment domain](../../examples/global/catalog.sop) explicitly declares that starting replaces the stopped state of the service. Migration requires the service stopped. From these relations, the engine finds the order migration → start for the conjunctive goal "migrated database and service started". The request does not provide this order.
 
-Efectele modelate trebuie să fie determinate din argumente și premise. Ieșirile necunoscute ale unui algoritm nu sunt fabricate de planificator. Un tool fără model rămâne utilizabil prin regresie reactivă și observație; o cerere care impune planificare globală cere modelele necesare scrierilor alese. [Ghidul global](../architecture/global-planning.md) explică granița dintre modelul optimist și rezultatele reale.
+Modeled effects must be determined from arguments and premises. The unknown outputs of an algorithm are not fabricated by the planner. A tool without a model remains usable through reactive regression and observation; a request that requires global planning requires the necessary models for the chosen writes. [The global guide](../architecture/global-planning.md) explains the boundary between the optimistic model and the actual results.
 
-## 11. Declară separat ce dovedește o căutare
+## 11. Declare separately what a search proves
 
-Un tool care întoarce câteva obiecte nu dovedește că sursa nu mai conține altele. Dacă toolul poate certifica parcurgerea sursei, declară `tool.search` cu domeniul logic, identitatea sursei și porturile de paginare. [Catalogul inventarului](../../examples/knowledge/catalog.sop) este un exemplu executabil.
+A tool that returns a few objects does not prove that the source no longer contains others. If the tool can certify traversal of the source, declare `tool.search` with the logical domain, the source identity, and the pagination ports. [The inventory catalog](../../examples/knowledge/catalog.sop) is an executable example.
 
-Adaptorul returnează faptele găsite și un fir `search-page`: sursa, snapshotul, selectorul, cursorul primit, cursorul următor, numărul rezultatelor și starea complet/partial. Controlerul verifică legătura cu apelul și ordinea paginilor. Un snapshot schimbat nu este amestecat cu paginile anterioare pentru a pretinde exhaustivitate.
+The adapter returns the facts found and a wire `search-page`: source, snapshot, selector, received cursor, next cursor, result count, and complete/partial status. The controller checks the link to the call and the ordering of pages. A changed snapshot is not mixed with previous pages to claim exhaustiveness.
 
-Timpul observării și sursa sunt metadata dovezii. Dacă toolul citește o copie veche, momentul în care a răspuns nu este automat momentul la care acea copie reflecta lumea. Pentru răspunsurile paginate, adaptorul poate furniza timpul stabil al snapshotului; pentru date importate, se păstrează proveniența și timpul fiecărei înregistrări.
+Observation time and source are evidence metadata. If the tool reads a stale copy, the moment it responded is not automatically the moment that copy reflected the world. For paginated responses, the adapter can provide the snapshot's stable time; for imported data, the provenance and time of each record are preserved.
 
-Conceptele de protocol, precum `tool-result`, `search-page`, `evidence` și purtătorii `value-*`, au interpretări rezervate la granițele respective. Nu trebuie reutilizate pentru fapte de domeniu cu alt sens. Cunoașterea despre obiectele aplicației folosește propriul vocabular canonic declarat în `fact.spec`.
+Protocol concepts, such as `tool-result`, `search-page`, `evidence`, and the `value-*` carriers, have interpretations reserved at their respective boundaries. They must not be reused for domain facts with a different meaning. Knowledge about application objects uses its own canonical vocabulary declared in `fact.spec`.
 
-## 12. Conectează preferințele și reluarea fără a schimba semantica toolului
+## 12. Connects preferences and resumption without changing the tool's semantics
 
-Preferințele cererii pot selecta modul planificării, interzice un tool, adăuga cost, cere dovezi recente sau complete și stabili bugete. Catalogul descrie capacitatea; preferința restrânge utilizarea ei în execuția curentă. [Registrul documentat](preferences.md) enumeră toate opțiunile executate.
+Request preferences can select the planning mode, forbid a tool, add cost, require recent or complete evidence, and set budgets. The catalog describes the capability; the preference restricts its use in the current execution. The [documented registry](preferences.md) enumerates all executed options.
 
-Pentru integrarea persistentă, handler-ul trebuie să păstreze sensul identității operației. După o întrerupere, poate primi aceeași operație sau o cerere de reconciliere a ei. Dacă deduplică, trebuie să verifice și concordanța argumentelor: aceeași identitate cu alte argumente este o eroare. Dacă nu poate confirma un efect, trebuie să întoarcă un rezultat explicit neconfirmat.
+For persistent integration, the handler must preserve the meaning of the operation's identity. After an interruption, it may receive the same operation or a request to reconcile it. If it deduplicates, it must also check argument consistency: the same identity with different arguments is an error. If it cannot confirm an effect, it must return an explicitly unconfirmed result.
 
-Jurnalul agentului păstrează controlul și cunoașterea; registrul serviciului păstrează efectele reale. Aceste două responsabilități sunt ilustrate prin [demonstrația cu două procese](../architecture/persistence.md). O declarație `idempotent=true` este un contract al adaptorului și trebuie susținută de implementarea sa.
+The agent's journal preserves control and knowledge; the service registry preserves actual effects. These two responsibilities are illustrated by the [two-process demonstration](../architecture/persistence.md). A `idempotent=true` declaration is a contract of the adapter and must be backed by its implementation.

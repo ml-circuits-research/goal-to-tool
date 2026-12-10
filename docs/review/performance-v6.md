@@ -1,25 +1,25 @@
-# Latență locală măsurată în v6
+# Local latency measured in v6
 
-[Scriptul](../../scripts/benchmark-v6.mjs) și [rezultatele SOP](../../runs/review-v6/latency.sop) permit reproducerea măsurării. Profilul local al raportului este [latency-schema.sop](../../runs/review-v6/latency-schema.sop). Măsurarea a fost efectuată la 10 decembrie 2026, cu Node **24.22.3**, Linux x64; CPU raportat de mediu: **AMD EPYC 9V74 80-Core Processor**. Algoritmul JavaScript al fiecărei cereri este secvențial; numele procesorului nu înseamnă că s-au folosit 80 de nuclee pentru planificare.
+[Script](../../scripts/benchmark-v6.mjs) and [SOP results](../../runs/review-v6/latency.sop) allow reproducing the measurement. The local report profile is [latency-schema.sop](../../runs/review-v6/latency-schema.sop). The measurement was performed on 10 December 2026, with Node **24.22.3**, Linux x64; environment-reported CPU: **AMD EPYC 9V74 80-Core Processor**. The JavaScript algorithm for each request is sequential; the processor name does not mean that 80 cores were used for planning.
 
-| Caz măsurat | Probe | Apeluri per probă | Mediană | p95 |
+| Measured case | Samples | Calls per sample | Median | p95 |
 |---|---:|---:|---:|---:|
-| Cerere exactă în sesiune nouă | 40 | 2 | 4,593 ms | 7,615 ms |
-| Concept scris greșit, întrebare și confirmare | 40 | 2 | 7,236 ms | 12,376 ms |
-| Query ambiguu, alegerea unui candidat | 40 | 2 | 9,214 ms | 29,466 ms |
-| Două funcții și CLI real | 20 | 3 | 68,938 ms | 94,085 ms |
-| Diagnostic pentru premisă lipsă | 40 | 0 | 1,574 ms | 2,900 ms |
+| Exact request in a new session | 40 | 2 | 4,593 ms | 7,615 ms |
+| Misspelled written concept, question and confirmation | 40 | 2 | 7,236 ms | 12,376 ms |
+| Ambiguous query, selecting a candidate | 40 | 2 | 9,214 ms | 29,466 ms |
+| Two functions and real CLI | 20 | 3 | 68,938 ms | 94,085 ms |
+| Diagnostic for a missing premise | 40 | 0 | 1,574 ms | 2,900 ms |
 
-Fiecare familie are trei iterații de încălzire neincluse în statistici. Cronometrul cuprinde construirea sesiunii unde există, încărcarea/compilarea runtime a catalogului, căutarea, apelurile, validarea observațiilor și producerea rapoartelor publice. Datele sursă sunt citite înaintea cronometrului, iar targeturile de funcții/comandă sunt înregistrate o singură dată. Cazul CLI include lansarea procesului copil la fiecare probă.
+Each family has three warm-up iterations excluded from statistics. The timer covers session construction where applicable, catalog runtime loading/compilation, search, calls, observation validation, and producing the public reports. Source data is read before the timer, and the function/command targets are registered only once. The CLI case includes spawning the child process at each sample.
 
-În cazurile cu întrebare, confirmarea este transmisă imediat de script. Timpul de gândire al utilizatorului nu este măsurat. Scriptul verifică statusul și numărul real de apeluri la fiecare iterație. Nu folosește un mock care întoarce direct răspunsul planificatorului; funcțiile execută calculele proprii. Toolurile de fișiere ale dialogului lucrează totuși într-o lume mică simulată, fără I/O la un serviciu extern.
+In cases with a question, the confirmation is sent immediately by the script. User thinking time is not measured. The script checks the status and the actual number of calls at each iteration. It does not use a mock that directly returns the planner's response; the functions perform their own computations. The dialog's file tools still operate in a small simulated world, without I/O to an external service.
 
-Valorile arată că mecanismele noi pot rula în milisecunde pe CPU pentru aceste cataloage și contexte mici. Nu estimează costul unui plan lung, al unui vocabular foarte mare, al unei conversații lungi, al persistării pe disc sau al unui API extern. Nici mediana, nici p95 nu sunt un SLA, un benchmark multicore sau o comparație controlată cu un LLM.
+The values show that the new mechanisms can run in milliseconds on CPU for these catalogs and small contexts. They do not estimate the cost of a long plan, a very large vocabulary, a long conversation, on-disk persistence, or an external API. Neither the median nor p95 is an SLA, a multicore benchmark, or a controlled comparison with an LLM.
 
-Pentru milioane de fapte, aplicația trebuie să păstreze corpusul în depozitul extern și să încarce selectiv premisele prin query-uri indexate. Pentru miliarde de fapte, sunt necesare măsurători și un backend adecvat volumului; această revizie nu a efectuat acea probă. [Stocarea](../architecture/storage.md) și [reviewul v4](version-4.md) descriu indexurile și măsurătorile istorice. Numerele lor nu sunt remăsurări ale v6.
+For millions of facts, the application must keep the corpus in an external store and selectively load premises via indexed queries. For billions of facts, measurements and a backend appropriate to the volume are required; this review did not perform that test. [Storage](../architecture/storage.md) and [the v4 review](version-4.md) describe the indexes and historical measurements. Their numbers are not remeasurements of v6.
 
 ```sh
 node scripts/benchmark-v6.mjs
 ```
 
-Argumentul numeric opțional stabilește 10..200 de probe; familia cu CLI rămâne limitată la 20. Scriptul rescrie doar rapoartele sale din `runs/review-v6/`. Când compari două versiuni, folosește aceeași mașină, aceleași cataloage, aceleași limite și aceeași configurație a rapoartelor/jurnalului.
+The optional numeric argument sets 10..200 samples; the family with CLI remains limited to 20. The script only rewrites its own reports from `runs/review-v6/`. When comparing two versions, use the same machine, the same catalogs, the same limits, and the same report/log configuration.

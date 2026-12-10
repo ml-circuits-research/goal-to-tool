@@ -1,32 +1,34 @@
-# Motor simbolic semantic-goal — versiunea 8
+# Symbolic semantic-goal engine
 
-Bibliotecă ES Modules pentru bucla semantic-goal → planificare → circuit de apel → observație semantic-goal → actualizare → replanificare. Nu folosește LLM în buclă. Intrările, cataloagele, regulile, preferințele, observațiile, checkpointurile și protocolul depozitului extern sunt exprimate în SOP. Schema upstream semantic-goal este păstrată nemodificată.
+For the refactored library, start with the [package entry points](../README.md), the [third-generation intuition experiment](intuition/experiment-v3.md), or the [static chat field guide](https://github.com/ml-circuits-research/nlu-demo/blob/main/docs/guide.html). The versioned sections below preserve the engineering history and measurements from the original implementation. Archived test logs retain the scenario titles used at the time.
 
-Pentru utilizare imediată, citește [ghidul demo-ului de chat](guides/chat-demo.md), apoi [reviewul v8](review/version-8.md).
+The ES module library turns a semantic goal into a plan and a tool-call circuit, records the observation, updates the session and replans. A symbolic planner controls the loop. Inputs, catalogs, rules, preferences, observations, checkpoints, and the external store protocol are expressed in SOP. The upstream semantic-goal schema is kept unmodified.
 
-Versiunea 3 implementează prospețime și exhaustivitate, planificare globală cu efecte conflictuale, reluare după restart și cunoaștere externă indexată. Exemplele și testele disting modificarea reală a simulatorului de ceea ce agentul a confirmat.
+For immediate use, read the [chat demo guide](guides/chat-demo.md), then the [v8 review](review/version-8.md).
 
-Versiunea 4 consolidează calea critică, introduce căutare regresivă best-first, A* cu stări persistente, fapte nominale SOP și un adaptor SQLite tranzacțional real. Măsurătorile sale sunt istorice și au limite explicite.
+Version 3 implements freshness and exhaustiveness, global planning with conflicting effects, resume after restart, and indexed external knowledge. The examples and tests distinguish actual simulator changes from what the agent has confirmed.
 
-Versiunea 5 adaugă procedura executabilă de cunoaștere: pachete SOP/CSV, mapări explicite, proveniență per fapt, preview și import atomic condiționat de conținut și snapshot, verificări de query și demonstrații de compunere. Adaugă bugete de examinare și deadline/anulare la granița adaptoarelor. 
+Version 4 hardens the critical path, introduces best-first backward search, A* with persistent states, SOP nominal facts, and a real transactional SQLite adapter. Its measurements are historical and have explicit limits.
 
-Versiunea 6 adaugă sesiunea conversațională, căutarea limitată de reinterpretări, întrebări CNL engleze, diagnostice concrete și bindinguri pentru funcții/comenzi existente. Corectează verificarea tipurilor locale, identitatea operațiilor, distincția lexicală `asked` și invalidarea contextului după execuție.
+Version 5 adds the executable knowledge procedure: SOP/CSV packages, explicit mappings, per-fact provenance, preview, and content- and snapshot-conditional atomic import, query checks, and composition demonstrations. It adds examination budgets and deadline/cancellation at the adapter boundary.
 
-## Nou în versiunea 8: dialog tolerant și verificarea demo-ului
+Version 6 adds the conversational session, bounded reinterpretation search, English CNL questions, concrete diagnostics, and bindings for existing functions/commands. It fixes local type checking, operation identity, the lexical distinction `asked`, and context invalidation after execution.
 
-V8 consolidează traseul conversațional: cere câmpurile lipsă sau greșit tipate înaintea apelului, acceptă răspunsuri `semantic-goal.answer`, tratează succesiv greșelile de concept și omisiunile, păstrează contextul și clarificările după restart și raportează corect bugetul, progresul și efectele suspendate. Catalogul implicit rămâne la 100 de tooluri. Nu schimbă modelul neuronal sau schema upstream.
+## New in version 8: tolerant dialogue and demo verification
 
-**Începe cu [ghidul pentru demo de chat](guides/chat-demo.md) și [reviewul v8](review/version-8.md).** Ghidul separă toleranța implementată de cazurile care necesită o traducere semantică mai bună ori cunoaștere de domeniu. Cele 20 de scenarii din `chat-fluency-demo` păstrează cereri, întrebări și execuții SOP.
+V8 hardens the conversational path: it requests missing or mistyped fields before the call, accepts `semantic-goal.answer` responses, handles concept errors and omissions successively, preserves context and clarifications after restart, and correctly reports budget, progress, and suspended effects. The default catalog remains at 100 tools. It does not change the neural model or the upstream schema.
 
-## Păstrat din versiunea 7
+**Start with the [chat demo guide](guides/chat-demo.md) and the [v8 review](review/version-8.md).** The guide separates the implemented tolerance from cases that require better semantic translation or domain knowledge. The 20 scenarios in `chat-fluency-demo` preserve requests, questions, and SOP executions.
 
-Biblioteca implicită are **100 de tooluri implementate**, verificate prin 131 de apeluri reale. Adaugă logică, abducție, inducție, calcule, grafuri, constrângeri, introspecția conversației și ghidarea căutării. Sesiunea poate păstra o frontieră între răspunsuri și după restart. Modelul `intuition-relevance` este antrenat pe CPU, evaluat față de baselines și folosit în demonstrații; rezultatele complete și limitele concluziilor sunt documentate.
+## Retained from version 7
 
-Începe cu [biblioteca de 100 de tooluri](default-tools/README.md), [reviewul v7](review/version-7.md), [modelul de relevanță](intuition/README.md) și [măsurătorile pe un milion de fapte](review/performance-v7.md). Istoricul versiunilor de mai sus descrie mecanismele păstrate din iterațiile anterioare.
+The default library has **100 implemented tools**, verified through 131 real calls. It adds logic, abduction, induction, calculations, graphs, constraints, conversation introspection, and search guidance. The session can preserve a frontier between responses and after restart. The `intuition-relevance` model is trained on CPU, evaluated against baselines, and used in demonstrations; the complete results and conclusion limits are documented.
 
-## Pornire
+Start with the [library of 100 tools](default-tools/README.md), the [v7 review](review/version-7.md), the [relevance model](intuition/README.md), and the [measurements on one million facts](review/performance-v7.md). The version history above describes the mechanisms retained from previous iterations.
 
-Versiunea 8 verificată cu Node 24.22.3, Linux x64 (`node:sqlite` disponibil). Nu este necesară instalarea unor pachete. V4 fusese măsurată separat cu Node 22.16.0; numerele versiunilor nu reprezintă un benchmark comparativ pe aceeași platformă.
+## Getting started
+
+Version 8 verified with Node 24.22.3, Linux x64 (`node:sqlite` available). No package installation is required. V4 had been measured separately with Node 22.16.0; the version numbers do not represent a comparative benchmark on the same platform.
 
 ```sh
 node --test tests/*.test.mjs
@@ -42,66 +44,66 @@ node scripts/availability-demo.mjs
 node scripts/serve.mjs
 ```
 
-Pentru biblioteca v8 și progres între ture, deschide **`http://127.0.0.1:8080/browser/thinking.html`**. Pentru exemplele de conversație și clarificări v6, deschide **`http://127.0.0.1:8080/browser/dialogue.html`**. Poți modifica cererea și contextul SOP, inspecta întrebarea CNL, alege o interpretare și vedea apelurile reale, originalul, circuitul efectiv și istoricul. Cele șase preseturi folosesc același API de sesiune și același motor; încărcarea unui preset deschide o conversație nouă.
+For the v8 library and progress between turns, open **`http://127.0.0.1:8080/browser/thinking.html`**. For the v6 conversation and clarification examples, open **`http://127.0.0.1:8080/browser/dialogue.html`**. You can modify the request and the SOP context, inspect the CNL question, choose an interpretation, and see the real calls, the original, the effective circuit, and the history. The six presets use the same session API and the same engine; loading a preset opens a new conversation.
 
-Demonstrația anterioară rămâne la `http://127.0.0.1:8080/browser/index.html`. Interfața rulează același nucleu ca Node și are 38 de scenarii. Scenariul implicit arată migrarea bazei de date înaintea pornirii serviciului. SQLite și jurnalul pe disc rulează în Node; browserul are client HTTP pentru depozit și adaptor IndexedDB pentru jurnal. Aceste adaptoare se furnizează explicit de către gazdă.
+The previous demo remains at `http://127.0.0.1:8080/browser/index.html`. The interface runs the same core as Node and has 38 scenarios. The default scenario shows database migration before service startup. SQLite and the on-disk journal run in Node; the browser has an HTTP client for the store and an IndexedDB adapter for the journal. These adapters are explicitly provided by the host.
 
-## Ordinea recomandată de lectură
+## Recommended reading order
 
-| Întrebare | Document |
+| Question | Document |
 |---|---|
-| Cum pornesc demo-ul de chat și ce toleranță are? | [Integrarea chatului](guides/chat-demo.md) |
-| Ce s-a implementat și consolidat în ultimul review? | [Review v8](review/version-8.md) |
-| Care sunt cele 100 de capabilități și contractele lor? | [Catalogul implicit](default-tools/README.md) |
-| Cum păstrează progresul între ture? | [Sesiunea de gândire](architecture/thinking-session.md) |
-| Ce euristici și bugete sunt implementate? | [Ghidarea rezolvării](default-tools/guidance.md) |
-| Ce cercetări au ghidat proiectarea? | [Problem solving și metacogniție](research/human-problem-solving.md) |
-| Cum este antrenat și verificat modelul neuronal? | [Intuition-relevance](intuition/README.md) |
-| Cum colectez date și reantrenez offline? | [Procedura de colectare](intuition/collection.md) și [skillul](../skills/sop-train-intuition/SKILL.md) |
-| Cum recuperez un lot relevant dintr-un store mare? | [Retrieverul extern](architecture/relevance-at-scale.md) |
-| Ce latențe au fost măsurate pe CPU? | [Performanță v7](review/performance-v7.md) |
-| Cum gestionează discuția și cererile imperfecte? | [Sesiune și reinterpretări](dialogue/README.md) |
-| Cum găsește rezultate și cereri în istoricul discuției? | [Tooluri pentru istoricul conversației](dialogue/history-tools.md) |
-| Cum explică blocajele și progresul? | [Diagnostice bazate pe dovezi](dialogue/diagnostics.md) |
-| Cum integrez o funcție sau comandă existentă? | [Procedură de authoring](tools/authoring.md) și [bindinguri](tools/bindings.md) |
-| Există un exemplu nou descris independent? | [Problema de precedență](tools/precedence.md) |
-| Cum integrează un coding agent cod și date într-un domeniu nou? | [Disponibilitate pe intervale, import și compunere](knowledge/availability/README.md) |
-| Cum adaug cunoaștere utilizabilă? | [Procedura, schemele și exemplul](knowledge/README.md) |
-| Cum instruiesc un coding agent? | [Skill SOP Knowledge Authoring](../skills/sop-add-knowledge/SKILL.md) |
-| Cum tratez importuri, timeout și reluări? | [Operare](operations/README.md) |
-| Cum proiectez fapte de domeniu și contracte concise? | [Ghidul v4](guides/native-domain.md) |
-| Cum se leagă scopul, cunoașterea și toolurile? | [Modelul](architecture/model.md) |
-| Cum descriu un tool și semantica sa? | [Ghidul toolurilor](guides/tool-authoring.md) |
-| Cum controlez comportamentul prin cerere? | [Preferințe semantic-goal](guides/preferences.md) |
-| Cum cer date recente sau o căutare completă? | [Prospețime și exhaustivitate](guides/freshness-and-coverage.md) |
-| Cum rezolv obiective care se pot invalida reciproc? | [Planificare globală](architecture/global-planning.md) |
-| Ce se întâmplă după oprirea procesului? | [Persistență și reluare](architecture/persistence.md) |
-| Cum selectez și încarc cunoașterea dintr-o bază mare? | [Indexuri, SQLite și inferență incrementală](architecture/storage.md) |
-| Cum urmăresc apropierea de scop? | [Obligații și dovezi](architecture/progress.md) |
-| Ce algoritmi execută bucla? | [Algoritmul](architecture/loop.md) |
-| Ce scheme trebuie respectate? | [Referința](reference/schemas.md) |
-| Ce a fost verificat? | [Raportul verificării](review/verification.md) |
+| How do I start the chat demo and what tolerance does it have? | [Chat integration](guides/chat-demo.md) |
+| What has been implemented and hardened in the latest review? | [Review v8](review/version-8.md) |
+| What are the 100 capabilities and their contracts? | [Default catalog](default-tools/README.md) |
+| How does it preserve progress between turns? | [Thinking session](architecture/thinking-session.md) |
+| What heuristics and budgets are implemented? | [Solving guidance](default-tools/guidance.md) |
+| What research informed the design? | [Problem solving and metacognition](research/human-problem-solving.md) |
+| How is the neural model trained and validated? | [Intuition-relevance](intuition/README.md) |
+| How do I collect data and retrain offline? | [Collection procedure](intuition/collection.md) and [skill](../skills/sop-train-intuition/SKILL.md) |
+| How do I retrieve a relevant batch from a large store? | [External retriever](architecture/relevance-at-scale.md) |
+| What latencies were measured on CPU? | [Performance v7](review/performance-v7.md) |
+| How does it handle discussion and imperfect requests? | [Session and reinterpretations](dialogue/README.md) |
+| How does it find results and requests in the discussion history? | [Tools for conversation history](dialogue/history-tools.md) |
+| How does it explain blockers and progress? | [Evidence-based diagnostics](dialogue/diagnostics.md) |
+| How do I integrate an existing function or command? | [Authoring procedure](tools/authoring.md) and [bindings](tools/bindings.md) |
+| Is there a new example described independently? | [Precedent problem](tools/precedence.md) |
+| How does a coding agent integrate code and data in a new domain? | [Interval availability, import, and composition](knowledge/availability/README.md) |
+| How do I add usable knowledge? | [Procedure, schemas, and the example](knowledge/README.md) |
+| How do I instruct a coding agent? | [Skill SOP Knowledge Authoring](../skills/sop-add-knowledge/SKILL.md) |
+| How do I handle imports, timeouts, and resumptions? | [Operations](operations/README.md) |
+| How do I design domain facts and concise contracts? | [Guide v4](guides/native-domain.md) |
+| How do goal, knowledge, and tools connect? | [The model](architecture/model.md) |
+| How do I describe a tool and its semantics? | [Tool guide](guides/tool-authoring.md) |
+| How do I control behavior through requests? | [Semantic-goal preferences](guides/preferences.md) |
+| How do I request recent data or an exhaustive search? | [Freshness and exhaustiveness](guides/freshness-and-coverage.md) |
+| How do I resolve mutually invalidating goals? | [Global planning](architecture/global-planning.md) |
+| What happens after process shutdown? | [Persistence and resumption](architecture/persistence.md) |
+| How do I select and load knowledge from a large base? | [Indexes, SQLite, and incremental inference](architecture/storage.md) |
+| How do I track proximity to the goal? | [Obligations and evidence](architecture/progress.md) |
+| What algorithms does the loop run? | [The algorithm](architecture/loop.md) |
+| What schemas must be respected? | [Reference](reference/schemas.md) |
+| What was verified? | [Verification report](review/verification.md) |
 
-## Cataloage și execuții
+## Catalogs and executions
 
-- [Dialog și contexte](../examples/dialogue/catalog.sop): cereri ambigue, greșeli în concepte, valori lipsă, corectări și întrebări engleze.
-- [Istoricul conversației](../examples/dialogue-history/catalog.sop): rezultate vechi recuperate prin tooluri, inspectarea cererilor și distincția dintre observații acceptate și respinse.
-- [Funcții și CLI obișnuit](../examples/tool-bindings/bindings.sop): trei apeluri reale, proiectate în observații SOP.
-- [Precedență și răspuns CNL](../examples/precedence/catalog.sop): ordonare topologică, ciclu și referințe invalide, prin aceleași bindinguri.
-- [Disponibilitate pe intervale](../examples/availability/catalog.sop): normalizare, alegerea primului interval suficient și răspuns CNL; [pachetul de date](../examples/availability/manifest.sop) demonstrează aceeași compunere după importul verificat.
+- [Dialog and contexts](../examples/dialogue/catalog.sop): ambiguous requests, concept errors, missing values, corrections, and English questions.
+- [Conversation history](../examples/dialogue-history/catalog.sop): old results retrieved via tools, inspection of requests, and the distinction between accepted and rejected observations.
+- [Common functions and CLI](../examples/tool-bindings/bindings.sop): three real calls, designed into SOP observations.
+- [Precedence and CNL response](../examples/precedence/catalog.sop): topological ordering, cycles, and invalid references, through the same bindings.
+- [Availability over intervals](../examples/availability/catalog.sop): normalization, selection of the first sufficient interval, and CNL response; [the data package](../examples/availability/manifest.sop) demonstrates the same composition after the verified import.
 
-- [Fișiere și comenzi](../catalog/tools.sop): 20 de scenarii, cu calcule, transformări, conflicte și reconciliere.
-- [Workspace și abonamente](../examples/workspace/catalog.sop): 5 scenarii cu reguli auxiliare și stare API.
-- [Deployment](../examples/global/catalog.sop): 5 comparații între planificare globală, reactivă, contradicție și schimbarea mediului.
-- [Inventar](../examples/knowledge/catalog.sop): 8 scenarii de prospețime, paginare, exhaustivitate și erori de protocol.
-- [Configurații structurate](../examples/structured/catalog.sop): intrare validă și invalidă, cu recorduri, liste și restricții de tip.
-- [Restart](../examples/restart/catalog.sop): proces închis după un efect ne-idempotent, apoi reconciliere într-un proces nou.
-- [Cunoaștere de mentenanță](../examples/knowledge-authoring/manifest.sop): surse diferite, conversii explicite, reguli și compunerea toolurilor cu un import verificat.
-- [Scalare](../runs/scaling/benchmark.sop): măsurători pe 50.000 de fapte.
+- [Files and commands](../catalog/tools.sop): 20 scenarios, with calculations, transformations, conflicts, and reconciliation.
+- [Workspace and subscriptions](../examples/workspace/catalog.sop): 5 scenarios with auxiliary rules and API state.
+- [Deployment](../examples/global/catalog.sop): 5 comparisons between global planning, reactive, contradiction, and environment change.
+- [Inventory](../examples/knowledge/catalog.sop): 8 scenarios for freshness, pagination, exhaustiveness, and protocol errors.
+- [Structured configurations](../examples/structured/catalog.sop): valid and invalid input, with records, lists, and type constraints.
+- [Restart](../examples/restart/catalog.sop): process closed after a non-idempotent effect, then reconciliation in a new process.
+- [Maintenance knowledge](../examples/knowledge-authoring/manifest.sop): different sources, explicit conversions, rules, and tool composition with a verified import.
+- [Scaling](../runs/scaling/benchmark.sop): measurements on 50.000 facts.
 
-Registrul [control-options.sop](../catalog/control-options.sop) este generat din definițiile implementate ale preferințelor. Celelalte scheme sunt în `schemas/`; codul în `src/`; documentația exclusiv în `docs/`.
+The [control-options.sop](../catalog/control-options.sop) registry is generated from the implemented preference definitions. The other schemas are in `schemas/`; the code in `src/`; documentation exclusively in `docs/`.
 
-## Regenerarea dovezilor
+## Evidence regeneration
 
 ```sh
 node scripts/build-default-catalog.mjs
@@ -128,4 +130,4 @@ node scripts/build-control-options.mjs
 node scripts/verify-package.mjs
 ```
 
-Operațiile din domeniile demonstrative se execută asupra unor lumi simulate cu stare. Testul de restart folosește procese reale și fișiere persistente; testele SQLite folosesc o bază de date reală și verifică protocolul HTTP. Integrarea unui serviciu extern de business se face prin adaptorul său, conform ghidului toolurilor.
+Operations in the demonstration domains run on simulated worlds with state. The restart test uses real processes and persistent files; the SQLite tests use a real database and verify the HTTP protocol. Integration of an external business service is done through its adapter, per the tools guide.

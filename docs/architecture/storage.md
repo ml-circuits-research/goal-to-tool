@@ -1,24 +1,24 @@
-# Cunoaștere indexată, stocare externă și inferență incrementală
+# Indexed knowledge, external storage, and incremental inference
 
-Această extensie separă **depozitul de cunoaștere** de **memoria activă a execuției**. Depozitul poate conține multe fapte; motorul aduce numai paginile cerute de condițiile relevante. Cunoașterea astfel adusă trece prin aceleași scheme și mecanisme de actualizare ca observațiile toolurilor.
+This extension separates the **knowledge store** from the **active execution memory**. The store can hold many facts; the engine brings in only the pages required by the relevant conditions. The knowledge thus brought in passes through the same schemas and update mechanisms as tool observations.
 
-Sunt implementate indexuri în memorie, un depozit SQLite persistent și un protocol HTTP cu mesaje SOP. Clientul protocolului este un modul ES care funcționează în Node și în browser. Backendul SQLite folosește modulul `node:sqlite`; verificarea v4 a folosit Node 22.16.0. Browserul accesează serviciul, fără a încărca întreaga bază și fără a importa modulul Node.
+In-memory indexes, a persistent SQLite store, and an HTTP protocol with SOP messages are implemented. The protocol client is an ES module that works in Node and in the browser. The SQLite backend uses the `node:sqlite` module; the v4 verification used Node 22.16.0. The browser accesses the service without loading the entire store and without importing the Node module.
 
-## Contractul de stocare actual
+## Current storage contract
 
-Faptele interne pot fi și `kb.fact` cu roluri nominale, iar patternurile `kb.pattern`. Consultați [ghidul](../guides/native-domain.md). SQLite serializează compact faptele noi și citește și înregistrările vechi. Potrivirea folosește identitatea compusă, când este disponibilă, sau un index rol–valoare selectiv, cu filtrele rămase verificate prin `EXISTS`. Nu se materializează o listă întreagă de ID-uri pentru fiecare rol foarte comun.
+Internal facts can also be `kb.fact` with nominal roles, and the `kb.pattern` patterns. See the [guide](../guides/native-domain.md). SQLite serializes new facts compactly and also reads older records. Matching uses the compound identity when available, or a selective role–value index, with the remaining filters verified via `EXISTS`. It does not materialize a full list of IDs for each very common role.
 
-Înregistrările active sunt imuabile și returnate prin referințe read-only; pentru o copie editabilă, apelantul o clonează explicit. `active()` rămâne o operație liniară în dimensiunea memoriei active. Nu mai este apelată pentru o amprentă globală la fiecare iterație. Prospețimea este gestionată cu revizii, o coadă de termene și delte de eligibilitate; expirările ating faptele afectate și suporturile dependente. Resetarea ceasului spre trecut necesită reconstruirea vederii.
+Active records are immutable and returned through read-only references; for an editable copy, the caller clones it explicitly. `active()` remains a linear operation in the size of the active memory. It is no longer called for a global fingerprint on every iteration. Freshness is managed with revisions, a deadline queue, and eligibility deltas; expirations reach the affected facts and their dependent supports. Moving the clock backward requires rebuilding the view.
 
-## 1. Ce rămâne cunoaștere semantic-goal
+## 1. What remains semantic-goal knowledge
 
-Faptul importat păstrează forma obișnuită:
+The imported fact keeps the usual shape:
 
 ```sop
 @item semantic-goal.info concept="datum" property="group-31" quantity=731 theme="item-731"
 ```
 
-Sensul și identitatea sunt declarate în catalog:
+Meaning and identity are declared in the catalog:
 
 ```sop
 @datum fact.spec concept="datum" mode="state"
@@ -28,142 +28,142 @@ Sensul și identitatea sunt declarate în catalog:
 @datum_key fact.key fact=$datum role="theme" order=1
 ```
 
-Momentul observării și originea sunt metadate ale dovezii. Nu sunt adăugate arbitrar ca roluri ale conceptului `datum`. De exemplu, `time` poate avea deja un sens de domeniu, precum data întâlnirii descrise; nu este reutilizat pentru timpul la care agentul a citit înregistrarea.
+The observation time and origin are metadata of the evidence. They are not added arbitrarily as roles of the `datum` concept. For example, `time` may already have a domain meaning, such as the date of the described meeting; it is not reused for the time at which the agent read the record.
 
-În memorie, fiecare înregistrare are o identitate stabilă, faptul, starea activă, modul, suporturile, revizia, `observedAt` și `source`. Contextul inițial are implicit un timp de observare necunoscut. O observație nouă poate avea un timp explicit; altfel folosește ceasul injectat al execuției.
+In memory, each record has a stable identity, the fact, the active state, the mode, the supports, the revision, `observedAt`, and `source`. The initial context has an unknown observation time by default. A new observation can have an explicit time; otherwise it uses the injected execution clock.
 
-## 2. Indexurile memoriei active
+## 2. Active memory indexes
 
-`createBeliefState` menține:
+`createBeliefState` maintains:
 
-| Index | Utilizare |
+| Index | Usage |
 |---|---|
-| Concept | Selectează clasa de fapte relevantă. |
-| Rol și valoare exactă | Restrânge după un ID, o proprietate, o valoare numerică sau o valoare structurată. |
-| Identitate compusă | Găsește starea curentă prin rolurile declarate `fact.key`. |
-| Fapt exact | Evită duplicarea aceleiași informații active. |
-| Suport invers | Găsește concluziile dependente de un fapt invalidat. |
+| Concept | Selects the relevant class of facts. |
+| Exact role and value | Narrows down by an ID, a property, a numeric value, or a structured value. |
+| Compound identity | Finds the current state through the declared roles `fact.key`. |
+| Exact fact | Avoids duplicating the same active information. |
+| Inverse support | Find conclusions dependent on an invalidated fact. |
 
-Pentru o condiție cu mai multe roluri determinate, motorul pornește de la cel mai mic set indexat și intersectează celelalte condiții. Variabilele rămase sunt unificate ulterior. Nu copiază mai întâi toate faptele active pentru a găsi un singur ID.
+For a condition with multiple determined roles, the engine starts from the smallest indexed set and intersects the other conditions. The remaining variables are unified afterward. Do not copy all active facts first to find a single ID.
 
-Următoarea preferință, legată prin `given` de taskul principal, cere selectarea prin scanare:
+The next preference, bound via `given` to the main task, requires selection by scan:
 
 ```sop
 @scan semantic-goal.preference concept="knowledge" property="index" theme="scan"
 ```
 
-Potrivirea examinează atunci toate înregistrările active. Semantica rezultatului rămâne aceeași. Indexurile necesare identităților și invalidării sunt păstrate pentru consistența memoriei; această opțiune compară strategiile de selecție, nu elimină metadatele sau istoricul.
+Matching then examines all active records. The result semantics remain the same. The indexes needed for identity and invalidation are kept for memory consistency; this option compares selection strategies, it does not eliminate metadata or history.
 
-Actualizarea validează lotul și calculează înlocuirile înaintea modificării indexurilor. Două valori diferite pentru aceeași identitate în același lot sunt respinse. Retragerea unei premise parcurge indexul suporturilor inverse și retrage concluziile dependente, inclusiv lanțurile de inferență.
+The update validates the batch and computes replacements before modifying indexes. Two different values for the same identity in the same batch are rejected. Retracting a premise traverses the inverse support index and retracts dependent conclusions, including inference chains.
 
-`metrics()` expune numărul apelurilor de selecție, al accesărilor indexurilor, al candidaților materializați și al selecțiilor fără index. Aceste valori descriu lucrul efectuat de selecția memoriei; nu reprezintă un cost total al algoritmului sau al sistemului de operare.
+`metrics()` exposes the number of selection calls, index accesses, materialized candidates, and non-indexed selections. These values describe the work performed by memory selection; they do not represent a total cost of the algorithm or the operating system.
 
-## 3. Reobservarea aceleiași valori
+## 3. Reobserving the same value
 
-O inspecție poate întoarce exact aceeași valoare ca înainte și totuși poate aduce o dovadă mai recentă. De aceea, o astfel de observație actualizează metadatele și revizia, chiar dacă nu adaugă un fapt semantic diferit.
+An inspection can return exactly the same value as before and yet provide a more recent proof. Therefore, such an observation updates the metadata and revision, even if it does not add a semantically different fact.
 
-Pentru concluziile produse de inferență, timpul dovezii este cel mai vechi timp dintre suporturile lor. Dacă un suport are timp necunoscut, concluzia are timp necunoscut. Reîmprospătarea suporturilor propagă aceste metadate prin lanțurile derivate. Astfel, reobservarea unei premise nu lasă accidental concluzia cu vechiul timp de verificare.
+For conclusions produced by inference, the proof time is the oldest time among their supports. If a support has an unknown time, the conclusion has an unknown time. Refreshing supports propagates these metadata through derived chains. Thus, reobserving a premise does not accidentally leave the conclusion with the old verification time.
 
-O dovadă veche poate deveni invizibilă pentru filtrul de prospețime, în timp ce o dovadă alternativă nouă justifică aceeași concluzie. În acest caz se înlocuiește suportul concluziei existente, păstrând identitatea faptului, și se actualizează legăturile inverse și timpii dependenților. Retragerea vechii premise nu mai retrage concluzia astfel justificată; retragerea noii premise o retrage. O înlocuire care ar crea un ciclu de suport este respinsă atomic.
+An old proof may become invisible to the freshness filter, while a new alternative proof justifies the same conclusion. In this case the support of the existing conclusion is replaced, preserving the fact identity, and the inverse bindings and dependent times are updated. Retracting the old premise no longer retracts the conclusion thus justified; retracting the new premise retracts it. A replacement that would create a support cycle is rejected atomically.
 
-`changesSince(revision)` distinge faptele adăugate, retrase și actualizate. Cursorul schimbărilor se caută în jurnal după revizie; nu se reanalizează istoria completă la fiecare apel incremental.
+`changesSince(revision)` distinguishes added, retracted, and updated facts. The change cursor is looked up in the journal by revision; the full history is not reanalyzed on each incremental call.
 
-## 4. Cum funcționează inferența incrementală
+## 4. How incremental inference works
 
-Primul apel construiește închiderea regulilor asupra cunoașterii vizibile. Apelurile ulterioare folosesc diferențele de la ultima închidere confirmată.
+The first call builds the rule closure over the visible knowledge. Subsequent calls use the deltas since the last confirmed closure.
 
-Pentru **adăugări**, fiecare evaluare nouă a unui corp de regulă este ancorată în cel puțin un fapt nou sau actualizat. Restul premiselor se caută prin indexuri. Concluziile noi devin diferența rundei următoare. Acesta este mecanismul semi-naiv implementat, nu doar evitarea unui apel complet când memoria nu s-a schimbat.
+For **additions**, each new evaluation of a rule body is anchored in at least one new or updated fact. The remaining premises are looked up via indexes. New conclusions become the delta for the next round. This is the implemented semi-naive mechanism, not merely avoiding a full call when memory has not changed.
 
-Pentru **retrageri**, memoria elimină întâi concluziile al căror suport înregistrat a dispărut. Inferența încearcă apoi să rederive concluziile retrase folosind celelalte premise încă active. O concluzie poate reveni dacă are o dovadă alternativă. Această rederivare este orientată către concluziile retrase; nu păstrează o afirmație numai pentru că fusese adevărată anterior.
+For **retractions**, memory first removes conclusions whose recorded support has disappeared. Inference then attempts to rederive the retracted conclusions using the other still-active premises. A conclusion can return if it has an alternative proof. This rederivation is oriented toward the retracted conclusions; it does not keep a statement merely because it was previously true.
 
-O singură justificare deterministă este stocată drept suport principal al unei concluzii. Alternativele sunt recăutate când suportul ei dispare. Nu este un sistem care memorează toate demonstrațiile posibile.
+A single deterministic justification is stored as the primary support of a conclusion. Alternatives are relooked up when its support disappears. This is not a system that memorizes all possible proofs.
 
-Fiecare rundă este atomică: dacă bugetul de potriviri sau concluzii este depășit în timpul explorării, nu se instalează un prefix arbitrar al acelei runde. Rundele anterioare încheiate rămân în memorie.
+Each round is atomic: if the match or conclusion budget is exceeded during exploration, no arbitrary prefix of that round is installed. Previous completed rounds remain in memory.
 
-Strategiile sunt `incremental` și `full`. A doua reconstruiește închiderea pornind de la cunoașterea vizibilă, fără a reutiliza cursorul incremental. `invalidateInference(state)` abandonează explicit acel cursor. Este util când se schimbă vederea temporală a faptelor, regulile sau criteriile de vizibilitate. Ancorele incrementale trec și ele prin selecția vederii, astfel încât un fapt expirat nu poate ocoli filtrul de prospețime.
+The strategies are `incremental` and `full`. The second rebuilds the closure from the visible knowledge, without reusing the incremental cursor. `invalidateInference(state)` explicitly abandons that cursor. It is useful when the temporal view of facts, rules, or visibility criteria changes. Incremental anchors also pass through view selection, so an expired fact cannot bypass the freshness filter.
 
-[Testele incrementale](../../tests/incremental.test.mjs) compară mulțimea finală de fapte cu o reconstrucție completă, inclusiv pentru reguli recursive, inserții, ștergeri și căi alternative.
+[The incremental tests](../../tests/incremental.test.mjs) compare the final set of facts with a full reconstruction, including for recursive rules, insertions, deletions, and alternative paths.
 
-## 5. Depozitul extern SQLite
+## 5. The external SQLite store
 
-Backendul persistă faptele în formă SOP și metadatele în coloane separate. Are un index de concept, o identitate unică și un index SQL compus pentru rol, valoare și ID de fapt. Interogările cu valori determinate sunt împinse către aceste indexuri; unificările dintre variabile repetate se verifică după selectarea candidaților.
+The backend persists facts in SOP form and metadata in separate columns. It has a concept index, a unique identity, and a composite SQL index for role, value, and fact ID. Queries with determined values are pushed to these indexes; unifications among repeated variables are checked after candidate selection.
 
-Operațiile disponibile sunt:
+The available operations are:
 
-| Operație | Comportament |
+| Operation | Behavior |
 |---|---|
-| `importSop` | Validează fire semantic-goal și le importă într-o tranzacție. |
-| `importFacts` | Aceeași integrare, pentru un adaptor care are deja faptele normalizate. |
-| `query` | Întoarce o pagină de înregistrări și metadatele traversării. |
-| `info` | Întoarce numărul de fapte, generația și identitatea sursei. |
-| `explain` | Expune planul SQLite al selecției, pentru verificarea indexurilor. |
-| `close` | Închide conexiunea; redeschiderea păstrează faptele și generația. |
+| `importSop` | Validates semantic-goal wires and imports them into a transaction. |
+| `importFacts` | Same integration, for an adapter that already has the facts normalized. |
+| `query` | Return a page of records and the traversal metadata. |
+| `info` | Return the number of facts, the generation, and the source identity. |
+| `explain` | Expose the SQLite plan of the selection, for index verification. |
+| `close` | Close the connection; reopening preserves the facts and the generation. |
 
-Un import validat schimbă generația bazei. O interogare citește generația și pagina în aceeași tranzacție. Baza are și o identitate persistentă, astfel încât un cursor al altei baze nu poate fi utilizat accidental.
+A validated import changes the database generation. A query reads the generation and the page in the same transaction. The database also has a persistent identity, so a cursor from another database cannot be used accidentally.
 
-`query` primește patternul, limita paginii, cursorul și, opțional, snapshotul așteptat. Rezultatul conține înregistrările, sursa depozitului, snapshotul, `nextCursor`, `complete` și timpul publicării generației. Acest timp este persistent și identic pe toate paginile aceluiași snapshot; nu avansează artificial la fiecare cerere de pagină. Fiecare înregistrare își păstrează propria origine și propriul timp de observare. Originea unei înregistrări poate fi diferită de numele depozitului care o păstrează; filtrele de sursă ale agentului trebuie aplicate la nivelul potrivit.
+`query` receives the pattern, the page limit, the cursor, and optionally the expected snapshot. The result contains the records, the store source, the snapshot, `nextCursor`, `complete`, and the generation publication time. This time is persistent and identical across all pages of the same snapshot; it does not artificially advance on each page request. Each record retains its own origin and its own observation time. The origin of a record may differ from the name of the store holding it; the agent's source filters must be applied at the appropriate level.
 
-## 6. Ce dovedește exhaustivitatea unei traversări
+## 6. What proves the exhaustiveness of a traversal
 
-`complete=true` pe ultima pagină înseamnă că nu mai există rezultate după poziția acelei pagini în snapshotul respectiv. **Dovada întregii căutări cere și faptul că traversarea a început fără cursor și că toate paginile intermediare au fost consumate în același snapshot.**
+`complete=true` on the last page means that no further results exist after that page's position in the given snapshot. **Proof of the entire search also requires that the traversal started without a cursor and that all intermediate pages were consumed in the same snapshot.**
 
-Un motor nu trebuie să primească un cursor arbitrar către sfârșitul sursei și să interpreteze ultima pagină ca dovadă că a citit totul. Controlerul păstrează lanțul traversării pentru același pattern și aceeași sursă.
+An engine must not receive an arbitrary cursor to the end of the source and interpret the last page as proof that it read everything. The controller maintains the traversal chain for the same pattern and the same source.
 
-Dacă un import modifică baza între pagini, următoarea cerere cu cursorul vechi produce `stale_cursor`. Traseul parțial nu este declarat complet. Agentul poate începe o traversare nouă, în limitele bugetului său.
+If an import modifies the database between pages, the next request with the old cursor produces `stale_cursor`. The partial trace is not declared complete. The agent may start a new traversal, within its budget.
 
-Acesta este un certificat de exhaustivitate pentru **baza și snapshotul consultate**. Calitatea sau acoperirea unei surse externe față de întreaga lume rămâne parte din semantica acelei surse.
+This is an exhaustiveness certificate for **the database and snapshot consulted**. The quality or coverage of an external source with respect to the entire world remains part of that source's semantics.
 
-## 7. Client comun pentru server și browser
+## 7. Common client for server and browser
 
-[Backendul SQLite](../../knowledge/fact-store-sqlite.mjs) și [serverul HTTP](../../knowledge/fact-store-server.mjs) sunt module Node. [Clientul și protocolul](../../knowledge/fact-store.mjs) folosesc ES Modules și `fetch`, fără importuri Node.
+[The SQLite backend](../../knowledge/fact-store-sqlite.mjs) and [the HTTP server](../../knowledge/fact-store-server.mjs) are Node modules. [The client and protocol](../../knowledge/fact-store.mjs) use ES Modules and `fetch`, with no Node imports.
 
-Mesajele transportului au un fir `store.packet`, iar valorile structurate sunt reprezentate prin aceiași purtători SOP utilizați de restul implementării. Operațiile sunt `query`, `import` și `info`. Nu există un protocol JSON paralel. Erorile au și ele un răspuns SOP explicit.
+Transport messages have a wire `store.packet`, and structured values are represented through the same SOP carriers used by the rest of the implementation. The operations are `query`, `import`, and `info`. There is no parallel JSON protocol. Errors also have an explicit SOP response.
 
-`hydrateFromStore` poate încărca o pagină în memoria activă. Integrarea aplică validarea catalogului și păstrează metadatele individuale. Funcția nu declară singură că o căutare de mai multe pagini este exhaustivă; această decizie aparține controlerului traversării.
+`hydrateFromStore` can load a page into active memory. The integration applies catalog validation and retains the individual metadata. The function does not declare on its own that a multi-page search is exhaustive; this decision belongs to the traversal controller.
 
-Testul de integrare pornește un server HTTP real local, importă SOP prin client, selectează un singur fapt din depozit și verifică faptul că numai acel fapt ajunge în memoria activă. Nu este o verificare grafică a unui browser. Serviciul demonstrativ ascultă implicit pe interfața locală.
+The integration test starts a real local HTTP server, imports SOP through the client, selects a single fact from the store, and verifies that only that fact reaches active memory. This is not a graphical check of a browser. The demo service listens by default on the local interface.
 
-Pentru un frontend de browser, gazda publică acest endpoint pe aceeași origine sau configurează explicit accesul dintre origini în stratul HTTP. Serverul demonstrativ nu adaugă antete CORS; simpla pornire pe alt port decât pagina nu oferă automat acces din browser.
+For a browser frontend, the host exposes this endpoint on the same origin or explicitly configures cross-origin access in the HTTP layer. The demo server does not add CORS headers; simply running on a different port than the page does not automatically provide browser access.
 
-## 8. Selectarea cunoașterii relevante
+## 8. Selecting relevant knowledge
 
-[Analiza frontierelor de retrieval](../../knowledge/retrieval-frontiers.mjs) pornește de la condiția rămasă a scopului. Emite selectorul acelei condiții și regresează prin `tool.provide`/`tool.need` și prin concluziile/corpurile regulilor. Faptele deja cunoscute leagă variabilele înaintea explorării premiselor următoare.
+[Retrieval frontier analysis](../../knowledge/retrieval-frontiers.mjs) starts from the remaining condition of the goal. It emits the selector for that condition and traces back through `tool.provide`/`tool.need` and through the conclusions/bodies of the rules. Already known facts bind the variables before exploring further premises.
 
-De exemplu, dintr-un workspace cunoscut ca aparținând lui `account-7`, regula eligibilității conduce la selectorul pentru abonamentul acelui cont. Nu este necesară încărcarea tuturor conceptelor din depozit. Când proprietarul încă nu este cunoscut, nu se inventează un cont: rolul nelegat este omis din selector și descrierea frontierei indică această proiecție. După încărcarea unei pagini utile, motorul poate reface analiza și obține un selector mai precis.
+For example, from a workspace known to belong to `account-7`, the eligibility rule leads to the selector for that account's subscription. It is not necessary to load all concepts from the store. When the owner is not yet known, no account is invented: the unbound role is omitted from the selector and the frontier description indicates this projection. After loading a useful page, the engine can redo the analysis and obtain a more precise selector.
 
-Rezultatul păstrează patternul de selecție, condiția din care provine, traseul regulilor/toolurilor, adâncimea și indicatorul `exact`. Acesta din urmă este conservator: este fals dacă s-au omis roluri nelegate. Dovada exhaustivității trebuie asociată selectorului efectiv consultat și apoi filtrată prin condiția cererii; un selector proiectat nu este confundat cu o condiție suplimentară neverificată.
+The result retains the selection pattern, the condition it originates from, the rules/tools trace, the depth, and the `exact` indicator. The latter is conservative: it is false if unbound roles were omitted. The exhaustiveness proof must be associated with the selector actually consulted and then filtered through the request's condition; a projected selector is not confused with an additional unverified condition.
 
-Analiza este deterministă, nu execută tooluri și nu modifică memoria. Are limite separate pentru adâncime, numărul selectorilor și expansiuni. Varianta `enumerateRetrievalFrontiers` întoarce și faptul că explorarea a fost trunchiată. [Testele](../../tests/retrieval-frontiers.test.mjs) verifică legarea proprietarului, absența conceptelor fără legătură, proiecțiile, nemodificarea memoriei și bugetele.
+The analysis is deterministic, does not execute tools, and does not modify memory. It has separate limits for depth, number of selectors, and expansions. The `enumerateRetrievalFrontiers` variant also returns whether the exploration was truncated. [Tests](../../tests/retrieval-frontiers.test.mjs) verify owner binding, absence of unrelated concepts, projections, memory non-modification, and budgets.
 
-## 9. Persistența memoriei active
+## 9. Active memory persistence
 
-`exportSnapshot()` și aliasul `snapshot()` întorc o structură de date simplă: formatul, contorul identităților, revizia și înregistrările istorice. Restaurarea se face prin opțiunea `snapshot` a lui `createBeliefState`.
+`exportSnapshot()` and alias `snapshot()` return a simple data structure: format, identity count, revision, and historical records. Restoration is done via option `snapshot` of `createBeliefState`.
 
-Se păstrează identitățile, suporturile, informația activă și retrasă, timpii și originile. Se validează referințele suporturilor și se reconstruiesc indexurile. Un snapshot care afirmă că o concluzie activă depinde de o premisă retrasă este respins.
+Identities, supports, active and retracted information, timestamps, and origins are preserved. Support references are validated and indexes are rebuilt. A snapshot claiming that an active conclusion depends on a retracted premise is rejected.
 
-Snapshotul acestei componente este memoria, nu întregul controler de execuție. Jurnalul agentului păstrează separat scopul, apelurile, identitățile operațiilor și reconcilierea. Componentele sunt reunite de bucla agentului.
+The snapshot of this component is the memory, not the entire execution controller. The agent journal separately preserves the goal, calls, operation identities, and reconciliation. The components are reunited by the agent loop.
 
-## 10. Măsurarea livrată
+## 10. Delivered measurement
 
-Raportul [benchmark.sop](../../runs/scaling/benchmark.sop) este generat prin:
+The [benchmark.sop](../../runs/scaling/benchmark.sop) report is generated by:
 
 ```sh
 node scripts/storage-benchmark.mjs --facts 50000
 ```
 
-Această rulare a importat 50.000 de fapte. Selecția după identitate și selecția după un rol numeric au materializat câte un singur candidat. După adăugarea unui fapt, inferența incrementală a efectuat 2 potriviri și a produs 2 concluzii; reconstrucția completă a efectuat 50.002 potriviri și a obținut aceeași închidere.
+This run imported 50.000 facts. Selection by identity and selection by a numeric role each materialized a single candidate. After adding one fact, incremental inference made 2 matches and produced 2 conclusions; full reconstruction made 50.002 matches and obtained the same closure.
 
-Raportul păstrează și timpii observați pentru construirea memoriei, interogări, inferență, importul SQLite și redeschiderea bazei. Sunt măsurători locale ale unei singure rulări, cu un catalog mic și distribuția declarată în script. Nu sunt o estimare a latenței unui API și nici o validare a tuturor tipurilor de reguli pe milioane de fapte.
+The report also preserves the observed timings for memory construction, queries, inference, SQLite import, and database reopening. These are local measurements of a single run, with a small catalog and the distribution declared in the script. They are not an estimate of API latency nor a validation of all rule types on millions of facts.
 
-Scriptul acceptă și alte dimensiuni. Baza temporară este închisă și eliminată după verificare; raportul SOP rămâne în pachet. [Testele depozitului](../../tests/storage.test.mjs) verifică separat indexurile, restaurarea, consistența paginilor, respingerea cursurilor expirate și transportul efectiv.
+The script also accepts other sizes. The temporary database is closed and removed after verification; the SOP report remains in the package. [Repository tests](../../tests/storage.test.mjs) separately verify indexes, restoration, page consistency, rejection of expired cursors, and actual transport.
 
 
-## 11. Ingestie verificată și ferestre de candidați în v5
+## 11. Verified ingestion and candidate windows in v5
 
-`previewImport(entries, {policy, expectedSnapshot})` și `importEntries(entries, {policy, expectedSnapshot})` folosesc aceeași decizie de actualizare. Un entry conține `fact`, `source`, `observedAt` (posibil `null`). Preview nu modifică fapte sau generație; apply rulează verificarea snapshotului și întregul lot într-o tranzacție. Un lot identic este no-op. Pentru politicile precise, consumatorii și dovada de utilitate vezi [procedura pachetelor](../knowledge/README.md).
+`previewImport(entries, {policy, expectedSnapshot})` and `importEntries(entries, {policy, expectedSnapshot})` use the same update decision. An entry contains `fact`, `source`, `observedAt` (possibly `null`). Preview does not modify facts or generation; apply runs the snapshot verification and the entire batch in a transaction. An identical batch is a no-op. For precise policies, consumers, and proof of utility see [the package procedure](../knowledge/README.md).
 
-API-urile vechi `importFacts` și `importSop` rămân operații autoritare de înlocuire; nu trebuie folosite pentru a ocoli o respingere a importului verificat. `importSop` nominal păstrează acum metadatele individuale `kb.evidence`. `info()` întoarce și identitatea snapshotului.
+The legacy APIs `importFacts` and `importSop` remain authoritative replacement operations; they must not be used to bypass a rejection of verified import. `importSop` now nominally preserves the individual metadata `kb.evidence`. `info()` also returns the snapshot identity.
 
-`query` acceptă `maxExamined`, implicit 10.000 (1..1.000.000). SQL construiește o fereastră limitată de candidați înaintea filtrelor reziduale; egalitățile între variabile directe sunt verificate în SQL în interiorul ferestrei, apoi matcherul confirmă rezultatul. La epuizarea ferestrei, `budgetExhausted=true`, `complete=false` și cursorul avansează. O pagină parțială poate fi goală. O graniță exactă poate necesita o ultimă pagină goală pentru confirmarea finalului. Limita nu este un deadline al operației SQLite; baza sincronă poate ocupa firul gazdei în timpul query-ului.
+`query` accepts `maxExamined`, default 10.000 (1..1.000.000). SQL builds a bounded candidate window before residual filters; equalities between direct variables are checked in SQL within the window, then the matcher confirms the result. On window exhaustion, `budgetExhausted=true`, `complete=false`, and the cursor advance. A partial page may be empty. An exact boundary may require a final empty page to confirm the end. The limit is not a deadline for the SQLite operation; the synchronous database can occupy the host thread during the query.
 
-Paginarea continuă să certifice numai un selector și un snapshot. [Testele v5](../../tests/v5-store.test.mjs) includ grafuri cu bucle rare și pagini goale intermediare, tocmai pentru a nu confunda limita rezultatelor cu limita muncii.
+Pagination continues to certify only a selector and a snapshot. [The v5 tests](../../tests/v5-store.test.mjs) include graphs with rare cycles and intermediate empty pages, precisely so as not to confuse the result limit with the work limit.

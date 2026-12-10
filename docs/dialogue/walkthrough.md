@@ -1,33 +1,33 @@
-# De la cerere imprecisă la apeluri: exemplu executat
+# From imprecise request to calls: executed example
 
-Lumea demonstrată este un mic depozit de documente. Toolurile pot găsi un fișier după etichetă, număra cuvintele conținutului său, produce o propoziție cu rezultatul și copia un fișier. Există și o funcție numerică directă, folosită pentru a demonstra că întrebările de clarificare sunt tipate, fără logică specială pentru fișiere.
+The demonstrated world is a small document repository. Tools can find a file by label, count the words of its content, produce a sentence with the result, and copy a file. There is also a direct numeric function, used to demonstrate that clarification questions are typed, without special logic for files.
 
-Codul funcțiilor de calcul se execută efectiv. Depozitul de fișiere și căutarea externă sunt simulări deterministe; această demonstrație nu scrie fișierele utilizatorului. [Adaptorul](../../examples/dialogue/adapter.mjs) nu conține interpretare lingvistică, alegere de planuri sau generare de întrebări.
+The computation function code actually executes. The file repository and external search are deterministic simulations; this demonstration does not write user files. The [adapter](../../examples/dialogue/adapter.mjs) contains no language interpretation, plan selection, or question generation.
 
-## 1. Datele inițiale
+## 1. Initial data
 
 ```sop
 @file semantic-goal.info concept="file" name="notes" theme="notes.txt" topic=$body
 @body semantic-goal.attachment concept="text" text="one two three"
 ```
 
-Declarațiile `query.role` transformă `theme/name/topic` în `path/label/content`. Schema nominală și toolurile sunt integral în [catalog.sop](../../examples/dialogue/catalog.sop).
+The `query.role` declarations transform `theme/name/topic` into `path/label/content`. The nominal schema and tools are entirely in [catalog.sop](../../examples/dialogue/catalog.sop).
 
-Cererea are o literă inversată:
+The request has an inverted letter:
 
 ```sop
 @g semantic-goal.task concept="count-wrods" agent=assistant theme="notes.txt"
 ```
 
-Catalogul declară numai `count-words`. Execuția inițială termină cu `no_capability`, fără apel de tool. Generatorul de variante găsește numele apropiat, dar nu presupune că este echivalent.
+The catalog declares only `count-words`. The initial execution ends with `no_capability`, without a tool call. The variant generator finds the close name but does not assume it is equivalent.
 
-## 2. Varianta verificată
+## 2. Verified variant
 
 ```sop
 @g semantic-goal.task concept="count-words" agent=assistant theme="notes.txt"
 ```
 
-Generatorul CNL produce:
+The NLG generator produces:
 
 ```text
 Did you mean the following request?
@@ -35,61 +35,61 @@ Please count words with file "notes.txt".
 Reply: Choose 1.
 ```
 
-Circuitul original, circuitul propus, tipul editării și rezultatul probei apar în [artefactele pasului de întrebare](../../runs/dialogue/03-typo-confirmation/step-01). Nu s-a apelat încă niciun tool.
+The original circuit, proposed circuit, edit type, and test result appear in [question step artifacts](../../runs/dialogue/03-typo-confirmation/step-01). No tool has been called yet.
 
-Utilizatorul răspunde `Choose 1.`. API-ul verifică identitatea întrebării și revizia contextului. Circuitul propus devine circuit efectiv, iar originalul rămâne neschimbat în istoric.
+The user responds `Choose 1.`. The API verifies the question identity and the context revision. The proposed circuit becomes an effective circuit, and the original remains unchanged in history.
 
-## 3. De ce rezultă exact aceste apeluri
+## 3. Why exactly these calls result
 
-Intenția `count-words(theme)` cere un `count-report(path=theme)`. Toolul `answer.count` poate observa un asemenea raport, dar are nevoie de un `word-count(path, total)`. Toolul `words.count` produce această stare și are nevoie de conținutul unui `file(path, content)`.
+The intent `count-words(theme)` requires a `count-report(path=theme)`. The tool `answer.count` can observe such a report, but it needs a `word-count(path, total)`. The tool `words.count` produces this state and needs the content of a `file(path, content)`.
 
-Faptul `file` este deja în context. Unificarea fixează `path="notes.txt"` și `content="one two three"`. Numărul nu este încă disponibil: planul îl reprezintă ca ieșire viitoare a primului apel. Executivul apelează `words.count`, primește `total=3`, validează observația, integrează faptul și planifică din nou. Acum `answer.count` are argumentele concrete.
+The fact `file` is already in context. Unification binds `path="notes.txt"` and `content="one two three"`. The number is not yet available: the plan represents it as a future output of the first call. The executor calls `words.count`, receives `total=3`, validates the observation, integrates the fact, and replans. Now `answer.count` has the concrete arguments.
 
-| Apel | Parametri concreți | Observație |
+| Call | Concrete parameters | Observation |
 |---|---|---|
 | `words.count` | `path="notes.txt"`, `content="one two three"` | `word-count(path="notes.txt", total=3)` |
 | `answer.count` | `path="notes.txt"`, `total=3` | `count-report(..., text="notes.txt contains 3 words.")` |
 
-Planurile și observațiile executate se găsesc în [pasul confirmat](../../runs/dialogue/03-typo-confirmation/step-02). Sunt circuite de apel reale ale motorului, nu diagrame redactate separat de implementare.
+Executed plans and observations are found in [confirmed step ](../../runs/dialogue/03-typo-confirmation/step-02). These are real engine call circuits, not diagrams written separately from the implementation.
 
-## 4. O ambiguitate reală
+## 4. A real ambiguity
 
-Cu două fișiere în context:
+With two files in context:
 
 ```sop
 @g semantic-goal.task concept="count-words" agent=assistant theme=$f
 @f semantic-goal.query concept="file" theme=asked
 ```
 
-Query-ul are două valori distincte. Executivul nu le confundă și nu îl alege pe primul. Variantele păstrează query-ul și adaugă `theme="draft.txt"`, respectiv `theme="notes.txt"`. Utilizatorul vede cele două circuite și două propoziții CNL. Acest caz este executat în [simularea 5](../../runs/dialogue/05-ambiguous-query).
+The query has two distinct values. The executor does not conflate them and does not pick the first one. The variants keep the query and add `theme="draft.txt"` and `theme="notes.txt"`, respectively. The user sees the two circuits and two CNL sentences. This case is executed in [simulation 5](../../runs/dialogue/05-ambiguous-query).
 
-Dacă query-ul numește `name="archive"`, iar contextul nu cunoaște fișierul, toolul `file.lookup` poate rezolva obiectul. În [simularea 8](../../runs/dialogue/08-external-query), motorul face trei apeluri: căutare, numărare, redare. Nu întreabă utilizatorul despre un fapt pe care îl poate obține printr-un tool disponibil.
+If the query names `name="archive"` and the context does not know the file, the tool `file.lookup` can resolve the object. In [simulation 8](../../runs/dialogue/08-external-query), the engine makes three calls: search, count, playback. It does not ask the user about a fact it can obtain through an available tool.
 
-## 5. Corecție, efect și memorie
+## 5. Correction, effect, and memory
 
-În [simularea 9](../../runs/dialogue/09-corrected-context), prima numărare produce 3. Utilizatorul înlocuiește conținutul prin `semantic-goal.correction`; următorul task produce 4. Vechiul raport rămâne în istoric, dar nu satisface cererea nouă.
+In [simulation 9](../../runs/dialogue/09-corrected-context), the first count produces 3. The user replaces the content via `semantic-goal.correction`; the next task produces 4. The old report remains in history, but it does not satisfy the new request.
 
-În [simularea 10](../../runs/dialogue/10-write-then-query), copierea produce un nou fapt `file(path="out.txt", ...)`. Politica `dialogue.memory` permite reutilizarea acestei stări. Un task ulterior numără cuvintele din `out.txt`. Copierea istorică nu este reexecutată.
+In [simulation 10](../../runs/dialogue/10-write-then-query), the copy produces a new fact `file(path="out.txt", ...)`. The policy `dialogue.memory` permits reusing this state. A subsequent task counts the words in `out.txt`. The historical copy is not re-executed.
 
-## Cele 16 simulări
+## The 16 simulations
 
-| Nr. | Caz | Rezultat verificat | Apeluri totale |
+| No. | Case | Verified result | Total calls |
 |---|---|---|---:|
-| 1 | Cerere exactă | Calcul și răspuns | 2 |
-| 2 | Query într-un task ulterior | Context păstrat; receipt vechi nefolosit ca rezultat nou | 4 |
-| 3 | `count-wrods` | Întrebare, confirmare, execuție | 2 |
-| 4 | Alias declarat echivalent | Reinterpretare automată cerută explicit | 2 |
-| 5 | Două fișiere eligibile | Selecție explicită | 2 |
-| 6 | Argument omis | Propunere din context, apoi confirmare | 2 |
-| 7 | Număr lipsă | `Set quantity to 12.`; rezultat 24 | 1 |
-| 8 | Obiect absent din context | Căutare prin tool înaintea clarificării | 3 |
-| 9 | Corecție de conținut | Recalcul cu valoarea nouă | 4 |
-| 10 | Copiere urmată de query | Observație reutilizată; o singură scriere | 3 |
-| 11 | Copiere interzisă | Propunerea păstrează interdicția; blocaj explicat | 0 |
-| 12 | Concept fără capabilitate apropiată | Lipsa semnificației este explicată | 0 |
-| 13 | Context schimbat după întrebare | Întrebare nouă, zero apeluri la răspunsul expirat | 2 |
-| 14 | Restart în timpul clarificării | Alegerea continuă din snapshot | 2 |
-| 15 | Buget comun mai multor tentative | Se oprește la două apeluri cumulate | 2 |
-| 16 | Raport `summary` | Efectul copiei rămâne corect în memorie | 3 |
+| 1 | Exact request | Calculation and response | 2 |
+| 2 | Query in a subsequent task | Context preserved; old receipt not used as new result | 4 |
+| 3 | `count-wrods` | Question, confirmation, execution | 2 |
+| 4 | Alias declared equivalent | Automatic reinterpretation explicitly requested | 2 |
+| 5 | Two eligible files | Explicit selection | 2 |
+| 6 | Omitted argument | Proposal from context, then confirmation | 2 |
+| 7 | Missing number | `Set quantity to 12.`; result 24 | 1 |
+| 8 | Object absent from context | Tool search before clarification | 3 |
+| 9 | Content correction | Recalculation with the new value | 4 |
+| 10 | Copy followed by query | Reused observation; a single write | 3 |
+| 11 | Copy disallowed | The proposal retains the prohibition; block explained | 0 |
+| 12 | Concept with no nearby capability | Lack of meaning is explained | 0 |
+| 13 | Context changed after the question | New question, zero calls to the expired answer | 2 |
+| 14 | Restart during clarification | Continued selection from snapshot | 2 |
+| 15 | Shared budget across multiple attempts | Stops at two cumulative calls | 2 |
+| 16 | Report `summary` | The copy effect remains correct in memory | 3 |
 
-Aceste numere sunt verificări funcționale ale unei lumi mici. Nu măsoară latența unui serviciu extern, comparația cu un LLM sau capacitatea unui store cu miliarde de înregistrări. Pentru fiecare afirmație de comportament există o execuție salvată și teste în [v6-dialogue.test.mjs](../../tests/v6-dialogue.test.mjs), [v6-dialogue-review.test.mjs](../../tests/v6-dialogue-review.test.mjs) și [testul paginii browser](../../tests/v6-dialogue-browser.test.mjs).
+These figures check the behavior of a small world. They do not measure external service latency, compare the engine with an LLM, or establish the capacity of a store with billions of records. Each behavioral claim has a saved run and tests in [v6-dialogue.test.mjs](../../tests/v6-dialogue.test.mjs), [v6-dialogue-review.test.mjs](../../tests/v6-dialogue-review.test.mjs), and the [browser page test](../../tests/v6-dialogue-browser.test.mjs).

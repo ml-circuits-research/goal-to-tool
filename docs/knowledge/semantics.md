@@ -1,8 +1,8 @@
-# Cum devine cunoașterea utilă planificării
+# How knowledge becomes useful for planning
 
-Motorul nu citește descrieri pentru a ghici un plan. El caută o condiție finală declarată, urmărește producătorii ei și leagă variabilele din fapte, reguli și observații. Acest document urmărește legăturile din [catalogul executabil de mentenanță](../../examples/knowledge-authoring/catalog.sop).
+The engine does not read descriptions to guess a plan. It looks for a declared end condition, traces its producers and links variables from facts, rules and observations. This document traces the links in the [executable maintenance catalog](../../examples/knowledge-authoring/catalog.sop).
 
-## 1. Faptul, cheia și sursa au responsabilități diferite
+## 1. The fact, the key and the source have different responsibilities
 
 ```sop
 @equipment fact.spec concept="equipment" mode="state"
@@ -12,20 +12,20 @@ Motorul nu citește descrieri pentru a ghici un plan. El caută o condiție fina
 @equipment_key fact.key fact=$equipment role="equipmentId" order=1
 ```
 
-Acesta este fragmentul de schemă; tipul `MaintenanceCondition`, definit în catalog, admite `service-needed` și `ready`. Faptul canonic este:
+This is the schema fragment; the type `MaintenanceCondition`, defined in the catalog, admits `service-needed` and `ready`. The canonical fact is:
 
 ```sop
 @pump kb.fact concept="equipment" equipmentId="pump-17" modelId="P-100" condition="service-needed"
 @evidence kb.evidence fact=$pump observedAt=1796803200000 source="asset-registry"
 ```
 
-`equipmentId` identifică resursa. `modelId` este o relație către modelul pentru care există o procedură; nu identifică aceeași entitate. `source` indică de unde vine afirmația și nu schimbă identitatea echipamentului. Două surse cu același `equipmentId` pot intra în conflict; nu devin două stări independente doar pentru că vin din surse diferite.
+`equipmentId` identifies the resource. `modelId` is a relation to the model for which a procedure exists; it does not identify the same entity. `source` indicates where the statement comes from and does not change the identity of the equipment. Two sources with the same `equipmentId` can conflict; they do not become two independent states just because they come from different sources.
 
-La import, `PUMP-A` este echivalat explicit cu `pump-17`. Această conversie se efectuează înaintea stocării. Toolurile nu trebuie să cunoască variantele locale ale ID-ului. Semantica echivalării rămâne responsabilitatea autorului mapării, iar testele trebuie să includă coliziuni și identificatori asemănători care reprezintă obiecte diferite.
+At import, `PUMP-A` is explicitly equated with `pump-17`. This conversion is performed before storage. Tools must not know the local variants of the ID. The semantics of the equivalence remain the responsibility of the author of the mapping, and the tests must include collisions and similar identifiers that represent different objects.
 
-## 2. O regulă declară o relație verificabilă
+## 2. A rule declares a verifiable relation
 
-În acest domeniu, un echipament este eligibil pentru calcularea devizului dacă are nevoie de mentenanță și există o procedură pentru modelul lui:
+In this domain, a piece of equipment is eligible for quote calculation if it needs maintenance and a procedure exists for its model:
 
 ```sop
 @eligibility_rule rule.spec name="needs-service-with-known-procedure"
@@ -37,13 +37,13 @@ La import, `PUMP-A` este echivalat explicit cu `pump-17`. Această conversie se 
 @eligible_then rule.then rule=$eligibility_rule pattern=$eligible_result
 ```
 
-Schemele celor trei concepte se află în catalog; `service-eligible` are `mode="derived"`. Pentru echipamentul de mai sus, prima premisă leagă `?equipment="pump-17"` și `?model="P-100"`. A doua premisă devine un query precis pentru procedura lui `P-100`. Faptul registrului și cel al catalogului de proceduri provin din surse distincte, însă folosesc aceeași valoare canonică pentru `modelId`.
+The schemas of the three concepts are in the catalog; `service-eligible` has `mode="derived"`. For the equipment above, the first premise links `?equipment="pump-17"` and `?model="P-100"`. The second premise becomes a precise query for the procedure of `P-100`. The registry fact and the one from the procedure catalog come from distinct sources, but they use the same canonical value for `modelId`.
 
-Această regulă nu autorizează o reparație și nu demonstrează că echipamentul este sigur. Ea definește eligibilitatea limitată a exemplului. Dacă regula este prea slabă pentru domeniul real, se completează cu premisele relevante; nu se presupun condiții suplimentare din `description`.
+This rule does not authorize a repair and does not prove that the equipment is safe. It defines the limited eligibility of the instance. If the rule is too weak for the real domain, it is completed with the relevant premises; no additional conditions are assumed from `description`.
 
-Concluzia păstrează suportul premiselor. O stare nouă care retrage `service-needed` invalidează justificarea. Importarea directă a unui `service-eligible` ar pierde această relație; pipeline-ul de pachete respinge importarea conceptelor declarate `derived`.
+The conclusion retains the support of the premises. A new state that retracts `service-needed` invalidates the justification. Directly importing a `service-eligible` would lose this relation; the package pipeline rejects the import of declared `derived` concepts.
 
-## 3. Scopul spune ce trebuie să existe
+## 3. The goal states what must exist
 
 ```sop
 @quote_intent goal.intent concept="quote-service"
@@ -51,46 +51,46 @@ Concluzia păstrează suportul premiselor. O stare nouă care retrage `service-n
 @quote_goal goal.want intent=$quote_intent order=1 pattern=$quote_wanted
 ```
 
-Pentru taskul cu `theme="pump-17"`, condiția devine existența unui `quote-report` pentru acel ID. Nu este scrisă o listă de trei apeluri în cerere. Legarea `?theme` este declarată prin sensul taskului.
+For the task with `theme="pump-17"`, the condition becomes the existence of a `quote-report` for that ID. A list of three calls is not written in the request. The binding of `?theme` is declared through the meaning of the task.
 
-Un query folosește rolurile semantic-goal și mapările explicite către câmpuri nominale:
+A query uses the semantic-goal roles and the explicit mappings to nominal fields:
 
 ```sop
 @equipment_id_projection query.role concept="equipment" semantic="theme" field="equipmentId"
 @equipment_condition_projection query.role concept="equipment" semantic="property" field="condition"
 ```
 
-În [cererea de stare](../../examples/knowledge-authoring/requests/01-known-condition.sop), `theme="pump-17"` restrânge echipamentul, iar `query.binding concept="equipment" role="condition"` declară câmpul returnat când nu apare un rol `asked` explicit. Slotul upstream `property` acceptă șiruri și referințe, nu atomul `asked`; `property="asked"` ar fi o valoare literală, nu un necunoscut. Rezoluția query-ului leagă valoarea canonică și o transmite toolului de redare a răspunsului.
+In the [state request](../../examples/knowledge-authoring/requests/01-known-condition.sop), `theme="pump-17"` restricts the equipment, and `query.binding concept="equipment" role="condition"` declares the returned field when no explicit role `asked` appears. The upstream slot `property` accepts strings and references, not the atom `asked`; `property="asked"` would be a literal value, not an unknown. Query resolution links the canonical value and passes it to the response rendering tool.
 
-## 4. Contractele leagă scopul de calcule
+## 4. Contracts bind the goal to calculations
 
-| Tool | Date confirmate cerute | Fapt produs |
+| Tool | Confirmed data requested | Produced fact |
 |---|---|---|
-| `service.calculate` | Eligibilitate; minutele și tariful procedurii modelului | `service-estimate` cu `cents`. |
-| `budget.compare` | Deviz și plafonul aferent aceluiași echipament | `service-decision` cu `withinBudget`. |
-| `quote.render` | Deviz și decizie pentru același echipament | `quote-report` cu valori și text controlat. |
+| `service.calculate` | Eligibility; the minutes and the rate of the model's procedure | `service-estimate` with `cents`. |
+| `budget.compare` | Quote and the ceiling for the same equipment | `service-decision` with `withinBudget`. |
+| `quote.render` | Quote and decision for the same equipment | `quote-report` with values and controlled text. |
 
-`quote.render` poate produce condiția cerută de scop. Premisele lui cer devizul și decizia. Decizia are nevoie de deviz și buget. Devizul are nevoie de eligibilitate și procedură. Regresia descoperă această dependență prin `tool.provide` și `tool.need`; analiza de retrieval urmărește aceleași legături pentru a cere numai faptele necesare.
+`quote.render` can produce the condition required by the goal. Its premises require the quote and the decision. The decision needs the quote and budget. The quote needs eligibility and procedure. Regression discovers this dependency through `tool.provide` and `tool.need`; retrieval analysis traces the same links in order to request only the necessary facts.
 
-Unificarea păstrează aceeași variabilă `?equipment` între premise. Nu este suficient să existe un deviz oarecare și un buget oarecare. Ele trebuie să privească exact echipamentul pentru care se construiește răspunsul.
+Unification keeps the same variable `?equipment` between premises. It is not sufficient for an arbitrary quote and an arbitrary budget to exist. They must refer exactly to the equipment for which the response is being built.
 
-Calculul `ceil(minutes × rateCentsPerHour / 60)` se execută în adaptor. Motorul de reguli nu inventează în prealabil valoarea de 12.000. Contractul declară un port de ieșire `cents`, care devine cunoscut după observație. Compunerea funcționează la fel când acel adaptor conține un algoritm mult mai complex, dacă îi declarăm corect condițiile și rezultatele.
+The computation of `ceil(minutes × rateCentsPerHour / 60)` is executed in the adapter. The rule engine does not invent the 12.000 value beforehand. The contract declares an output port `cents`, which becomes known after observation. Composition works the same way when that adapter contains a far more complex algorithm, as long as we declare its conditions and results correctly.
 
-## 5. Circuitul de apel păstrează necunoscutele
+## 5. The call circuit keeps the unknowns
 
-[Primul plan generat](../../runs/knowledge-authoring/03-composed-quote/plan-1.sop) conține trei apeluri. Numai calculul este `selected=true`. Argumentul `cents` al comparației referă portul de ieșire al calculului, nu un număr presupus. După ce observația confirmă suma, executivul replanifică și produce un apel cu argumente complet determinate.
+[The first generated plan](../../runs/knowledge-authoring/03-composed-quote/plan-1.sop) contains three calls. Only the computation is `selected=true`. The `cents` argument of the comparison refers to the output port of the computation, not to an assumed number. After the observation confirms the sum, the executor replans and produces a call with fully determined arguments.
 
-Observația efectivă a calculului este:
+The actual observation of the computation is:
 
 ```sop
 @observation kb.observation operation="knowledge_03-composed-quote_operation_1" tool="service.calculate" outcome="ok"
 @fact_1 kb.fact concept="service-estimate" equipmentId="pump-17" cents=12000 polarity="positive"
 ```
 
-Contractul verifică operația, toolul, identitatea echipamentului, tipul și prezența rezultatului promis. Compunerea planului nu demonstrează singură că suma este corectă; [testul de domeniu](../../tests/v5-knowledge-demo.test.mjs) o verifică independent față de datele de intrare. Pentru un solver extern complex, un verificator separat poate produce dovada cerută înaintea continuării.
+The contract verifies the operation, the tool, the equipment identity, the type, and the presence of the promised result. Plan composition alone does not prove that the sum is correct; the [domain test](../../tests/v5-knowledge-demo.test.mjs) verifies it independently against the input data. For a complex external solver, a separate verifier can produce the required proof before continuation.
 
-## 6. Ce poate exprima cunoașterea executabilă actuală
+## 6. What current executable knowledge can express
 
-Regulile au premise pozitive potrivite pe fapte, o concluzie și gărzi suportate de motor. Variabilele concluziei și ale gărzilor provin din premise. Negația explicită poate apărea ca fapt cu `polarity="negative"`; lipsa unui fapt nu devine negație. În acest sens, fragmentul este de tip Horn cu variabile restricționate la premise, fără generarea unor entități noi din concluzie.
+Rules have positive premises matching facts, a conclusion, and engine-supported guards. The conclusion and guard variables originate from the premises. Explicit negation can appear as a fact with `polarity="negative"`; the absence of a fact does not become negation. In this sense, the fragment is Horn-type with variables restricted to premises, without generating new entities from the conclusion.
 
-Comparațiile și apartenența la liste pot restrânge o regulă. Calculele generale, optimizarea, agregările și construirea unor obiecte noi se expun ca tooluri. Un câmp `description` nu extinde aceste mecanisme. Dacă o ontologie folosește o semantică mai puternică, se păstrează separat axiomele neacoperite ori se apelează un reasoner cu un contract explicit; nu se declară că au fost importate corect doar pentru că au devenit șiruri SOP.
+Comparisons and list membership can restrict a rule. General computations, optimization, aggregations, and the construction of new objects are exposed as tools. A `description` field does not extend these mechanisms. If an ontology uses a stronger semantics, the uncovered axioms are kept separate or a reasoner is invoked with an explicit contract; they are not declared to have been imported correctly merely because they became SOP strings.

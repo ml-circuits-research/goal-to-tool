@@ -1,28 +1,28 @@
-# Planificare globală a unei conjuncții de scopuri
+# Global planning of a conjunction of goals
 
-## 1. Problema rezolvată
+## 1. The problem solved
 
-Scopul poate cere simultan un API pornit și o bază de date migrată. Migrarea cere însă API-ul oprit. Urmărirea primei condiții până la capăt poate porni API-ul prea devreme, obligând apoi motorul să îl oprească. Planificarea globală caută o succesiune ale cărei efecte finale satisfac **toate** condițiile, inclusiv cele deja adevărate la început.
+A goal may simultaneously require an API running and a database migrated. Migration, however, requires the API stopped. Pursuing the first condition to completion may start the API too early, forcing the engine to stop it afterward. Global planning looks for a sequence whose final effects satisfy **all** conditions, including those already true at the start.
 
-[Catalogul demonstrației](../../examples/global/catalog.sop) descrie trei operații: pornire, oprire și migrare. [Adaptorul](../../examples/global/run.mjs) verifică efectiv precondițiile asupra stării simulatorului. Datele inițiale sunt:
+[The demonstration catalog](../../examples/global/catalog.sop) describes three operations: start, stop, and migrate. [The adapter](../../examples/global/run.mjs) actually checks the preconditions against the simulator state. The initial data are:
 
 ```sop
 @api semantic-goal.info concept="service" property="stopped" theme="api"
 @db semantic-goal.info concept="database" property="pending" theme="db"
 ```
 
-[Cererea](../../examples/global/request.sop) cere planificare globală printr-o preferință semantic-goal:
+[The request](../../examples/global/request.sop) asks for global planning through a semantic-goal preference:
 
 ```sop
 @task semantic-goal.task concept="deploy" agent=assistant theme="api" instrument="db" given=$global
 @global semantic-goal.preference concept="planning" property="mode" theme="global"
 ```
 
-În catalog, `deploy` are două condiții `goal.want`: `service(theme=?theme, property="running")` și `database(theme=?instrument, property="migrated")`. Ordinea lor în catalog nu obligă executivul global să atingă mai întâi prima condiție.
+In the catalog, `deploy` has two conditions `goal.want`: `service(theme=?theme, property="running")` and `database(theme=?instrument, property="migrated")`. Their order in the catalog does not oblige the global executive to reach the first condition first.
 
-## 2. Semantica suplimentară declarată pentru efecte
+## 2. Additional semantics declared for effects
 
-Un `tool.provide` spune că un tool poate produce un rezultat. Pentru a compara stări viitoare, motorul mai are nevoie de un model al modificărilor. Aceste declarații fac parte din catalog, nu din cerere:
+A `tool.provide` states that a tool can produce a result. To compare future states, the engine also needs a model of the changes. These declarations are part of the catalog, not of the request:
 
 ```sop
 @start_transition tool.transition tool=$start outcome="ok" complete=true
@@ -30,69 +30,69 @@ Un `tool.provide` spune că un tool poate produce un rezultat. Pentru a compara 
 @start_add tool.effect transition=$start_transition action="add" pattern=$running
 ```
 
-Referințele sunt definite în catalogul complet. `service_selector` identifică starea serviciului prin `theme=?service`; `running` este starea completă `service`, cu aceeași identitate și `property="running"`.
+References are defined in the full catalog. `service_selector` identifies the service state by `theme=?service`; `running` is the complete `service` state, with the same identity and `property="running"`.
 
-| Tip | Câmpuri | Semnificație |
+| Type | Fields | Meaning |
 |---|---|---|
-| `tool.transition` | `tool`, `outcome`, `complete`, `description` opțional | Model al unui rezultat de continuare cunoscut al toolului |
-| `tool.effect` | `transition`, `action`, `pattern` | Adăugarea unei stări complete sau ștergerea stărilor potrivite unui selector |
+| `tool.transition` | `tool`, `outcome`, `complete`, `description` optional | Model of a known continuation result of the tool |
+| `tool.effect` | `transition`, `action`, `pattern` | Adding a complete state or deleting the states matching a selector |
 
-`action` este `add` sau `delete`. În profilul implementat, efectele modifică fapte `mode="state"`. Faptele derivate sunt retrase după invalidarea suportului și reconstruite prin reguli.
+`action` is `add` or `delete`. In the implemented profile, effects modify facts `mode="state"`. Derived facts are withdrawn after support invalidation and rebuilt by rules.
 
-`complete=true` afirmă că modelul include toate efectele de stare relevante ale rezultatului selectat. Încărcătorul verifică acoperirea observațiilor de stare și a invalidărilor declarate în contract. O invalidare generală nu poate fi ascunsă de un model care șterge doar o resursă. Această verificare compară declarații; adaptorul rămâne responsabil pentru corespondența cu sistemul extern.
+`complete=true` asserts that the model includes all relevant state effects of the selected result. The loader verifies the coverage of state observations and of the invalidations declared in the contract. A general invalidation cannot be hidden by a model that deletes only one resource. This check compares declarations; the adapter remains responsible for correspondence with the external system.
 
-Efectele folosesc numai parametri și variabile locale legate din precondiții. O valoare care va fi aflată abia din răspuns nu poate fi inventată în simularea stării viitoare. Pentru un asemenea tool se obține întâi observația, apoi se replanifică.
+Effects use only parameters and local variables bound from preconditions. A value that will be known only from the response cannot be invented in the future-state simulation. For such a tool, the observation is obtained first, then replanning occurs.
 
-## 3. Căutarea efectivă
+## 3. Effective search
 
-Algoritmul din [global-planner.mjs](../../lib/global-planner.mjs) folosește A* cu o coadă binară și stări persistente:
+The algorithm in [global-planner.mjs](../../lib/global-planner.mjs) uses A* with a binary queue and persistent states:
 
-1. Păstrează conjuncția scopurilor și verifică identitățile incompatibile. Selectează conceptele folosite de scopuri, modele, reguli și politici; include suporturile lor. Nu folosește similaritate aproximativă.
-2. Leagă precondițiile prin indexuri și unificare. Domeniul complet de constante este construit numai dacă au rămas parametri liberi; aceștia sunt limitați prin tipuri și bugetul de instanțiere.
-3. Aplică politicile și costurile nenegative. Fiecare succesor modifică un overlay al stării părinte, fără clonarea și reindexarea întregii stări. Inferența moștenește cursorul părintelui.
-4. Prioritatea este `g+h`. Limita inferioară `h` folosește costul minim al producătorilor direcți ai scopurilor de stare și numărul de identități de stare lipsă raportat la numărul maxim de efecte aditive per acțiune. Scopurile derivate nu contribuie la această numărătoare. Numărul condițiilor lipsă este și criteriu de departajare.
-5. Identitatea stării folosește diferențele exacte față de starea inițială, inclusiv suporturile. Frontiera păstrează perechi nedominante cost/adâncime; o cale mai ieftină, dar prea adâncă, nu elimină automat o alternativă mai scurtă.
-6. Succesul necesită satisfacerea conjuncției în aceeași stare. Bugetele pot trunchia căutarea; rezultatele sunt relative la modelele și domeniul finit declarate, nu la toate operațiile posibile în lume.
+1. It maintains the conjunction of goals and checks incompatible identities. It selects the concepts used by goals, models, rules, and policies; it includes their supports. It does not use approximate similarity.
+2. It binds preconditions through indexes and unification. The full domain of constants is built only if free parameters remain; these are bounded by types and by the instantiation budget.
+3. It applies policies and nonnegative costs. Each successor modifies an overlay of the parent state, without cloning and reindexing the entire state. Inference inherits the parent's cursor.
+4. Priority is `g+h`. The lower bound `h` uses the minimum cost of the direct producers of state goals and the number of missing state identities relative to the maximum number of additive effects per action. Derived goals do not contribute to this count. The number of missing conditions is also a tie-breaking criterion.
+5. State identity uses exact differences from the initial state, including supports. The frontier keeps nondominated cost/depth pairs; a cheaper but too deep path does not automatically eliminate a shorter alternative.
+6. Success requires satisfying the conjunction in the same state. Budgets can truncate the search; results are relative to the declared models and finite domain, not to all operations possible in the world.
 
-În testul cu 20 de resurse independente, algoritmul găsește 20 de apeluri cu cost total 20, după 20 de expansiuni și 1.010 instanțieri. Acesta este un caz favorabil euristicii, nu o garanție pentru orice planificare.
+In the test with 20 independent resources, the algorithm finds 20 calls with total cost 20, after 20 expansions and 1.010 instantiations. This is a case favorable to the heuristic, not a guarantee for any planning.
 
-Modelul are un singur rezultat optimist per tool. Ramurile de eroare sunt tratate de bucla de observație și replanificare, nu ca o politică contingentă exhaustivă în acest algoritm.
+The model has a single optimistic result per tool. Error branches are handled by the observation and replanning loop, not as an exhaustive contingent policy in this algorithm.
 
-## 4. Ce se compilează și ce se execută
+## 4. What is compiled and what is executed
 
-Pentru demonstrație, căutarea alege:
+For the demonstration, the search selects:
 
-| Apel | Precondiții în starea corespunzătoare | Efect prevăzut |
+| Call | Preconditions in the corresponding state | Expected effect |
 |---|---|---|
-| `database.migrate(service="api", database="db")` | API oprit, bază de date în așteptare | Bază de date migrată |
-| `service.start(service="api")` | API oprit | API pornit |
+| `database.migrate(service="api", database="db")` | API stopped, database pending | Database migrated |
+| `service.start(service="api")` | API stopped | API started |
 
-Circuitul conține două apeluri, cu o dependență de la migrare la pornire. Numai primul apel este executat. După observația migrării, memoria reală este actualizată și continuarea se calculează din nou. Dacă migrarea nu produce rezultatul prevăzut, efectul ipotetic nu devine fapt confirmat.
+The circuit contains two calls, with a dependency on migration at startup. Only the first call is executed. After the migration observation, real memory is updated and the continuation is recomputed. If the migration does not produce the expected result, the hypothetical effect does not become a confirmed fact.
 
-Varianta `changed` introduce o modificare concurentă: API-ul pornește după planificare, înaintea primei migrări. Adaptorul întoarce `conflict` și starea observată, fără să migreze. Continuarea globală devine oprire → migrare → pornire. Planul inițial nu este executat mecanic până la capăt.
+Variant `changed` introduces a concurrent change: the API starts after scheduling, before the first migration. The adapter returns `conflict` and the observed state, without migrating. The global continuation becomes stop → migrate → start. The initial plan is not executed mechanically to completion.
 
-Un plan global nu încheie cererea prin propria sa existență. `solved` apare doar după ce observațiile și regulile asupra lor susțin simultan toate condițiile cerute.
+A global plan does not complete the request by its own existence. `solved` appears only after the observations and the rules about them simultaneously support all required conditions.
 
-Urma progresului păstrează un nod `conjunction`, fiecare condiție `requirement` și apelurile candidate. Numai premisele primului apel sunt legate de fapte efectiv confirmate în acel moment. Stările viitoare folosite în căutare nu apar ca fapte observate în memorie.
+The progress trace keeps a `conjunction` node, each `requirement` condition and the candidate calls. Only the premises of the first call are bound to facts actually confirmed at that moment. Future states used in search do not appear as observed facts in memory.
 
-## 5. Lipsa informației și lipsa unui model
+## 5. Lack of information and lack of a model
 
-Un tool de citire poate aduce o versiune, o identitate sau un rezultat calculat care lipsește. Executivul poate folosi regresia existentă pentru a găsi un astfel de prim apel, apoi reia căutarea globală după observație. Acest pas de explorare trebuie să fie `read` sau `pure`; nu este permisă executarea unei scrieri în afara planului global pentru a masca lipsa unui model.
+A read tool can bring a missing version, identity or computed result. The executor can use the existing regression to find such a first call, then resumes the global search after observation. This exploration step must be `read` or `pure`; executing a write outside the global plan to mask a missing model is not allowed.
 
-Dacă prima operație utilă ar fi o scriere fără un model suficient, cererea globală se oprește explicit. A declara un tool generic de rulare a comenzilor nu furnizează automat efectele tuturor comenzilor. Fiecare operație care participă la planificarea globală trebuie să își descrie efectele relevante sau să fie precedată de un tool care produce o reprezentare verificabilă a lor.
+If the first useful operation would be a write without a sufficient model, the global request stops explicitly. Declaring a generic command execution tool does not automatically provide the effects of all commands. Each operation that participates in global planning must describe its relevant effects or be preceded by a tool that produces a verifiable representation of them.
 
-Modul `auto` folosește planificarea globală pentru conjuncții numai dacă analiza conceptelor relevante găsește modele pentru toți furnizorii de scriere relevanți. Analiza urmărește premisele toolurilor și ale regulilor. În celelalte cazuri, păstrează regresia reactivă. Modul `global` cere această disciplină explicit. Alegerea este o politică a cererii, nu o schimbare ascunsă a sensului scopului.
+Mode `auto` uses global planning for conjunctions only if the analysis of relevant concepts finds models for all relevant write providers. The analysis examines the premises of tools and rules. In other cases, keep reactive regression. Mode `global` requires this discipline explicitly. The choice is a request policy, not a hidden change to the meaning of the goal.
 
-## 6. Contradicție, imposibilitate în model și buget
+## 6. Contradiction, impossibility in the model and budget
 
-Aceste rezultate sunt diferite:
+These results are different:
 
-- `inconsistent_goal`: de exemplu, același serviciu trebuie să aibă simultan `property="running"` și `property="stopped"`. Cheia declarată în `fact.key` dovedește incompatibilitatea în model.
-- `blocked`: căutarea finită s-a închis fără o cale care să satisfacă întreaga conjuncție. Acest rezultat este relativ la modelele și valorile disponibile.
-- `budget`: limita de stări, adâncime sau instanțieri a fost atinsă. Nu dovedește inexistența unui plan.
-- `not_applicable`: interfața internă a planificatorului nu are scopuri determinate sau modele. Executivul decide dacă poate obține mai întâi o observație ori trebuie să ceară un model.
+- `inconsistent_goal`: for example, the same service must simultaneously be `property="running"` and `property="stopped"`. The key declared in `fact.key` proves incompatibility in the model.
+- `blocked`: the finite search closed without a path satisfying the entire conjunction. This result is relative to the available models and values.
+- `budget`: the state, depth or instantiation limit was reached. It does not prove the nonexistence of a plan.
+- `not_applicable`: the planner's internal interface has no determined goals or models. The executor decides whether it can first obtain an observation or must request a model.
 
-Bugetele pot fi cerute astfel, prin fire adăugate în `given` al taskului:
+Budgets can be requested this way, through wires added in `given` of the task:
 
 ```sop
 @states semantic-goal.preference concept="planning" property="max-states" quantity=2000
@@ -100,25 +100,25 @@ Bugetele pot fi cerute astfel, prin fire adăugate în `given` al taskului:
 @groundings semantic-goal.preference concept="planning" property="max-groundings" quantity=50000
 ```
 
-Valorile sunt numere întregi pozitive. `max-states` limitează stările expandate, `global-depth` numărul de acțiuni dintr-o cale, iar `max-groundings` încercările de legare examinate. Limitele hostului pot restrânge preferințele cererii.
+The values are positive integers. `max-states` limits the expanded states, `global-depth` the number of actions in a path, and `max-groundings` the binding attempts examined. Host limits can restrict the request preferences.
 
-## 7. Reproducere
+## 7. Reproduction
 
 ```sh
 node --test tests/global-planning.test.mjs
 node examples/global/run.mjs --write
 ```
 
-Rezultatele generate de această livrare sunt:
+The results generated by this delivery are:
 
-| Mod | Rezultat | Apeluri | Efecte ale toolurilor |
+| Mode | Result | Calls | Tool effects |
 |---|---|---:|---:|
 | [Global](../../examples/global/results-global/report.sop) | `solved` | 2 | 2 |
-| [Reactiv](../../examples/global/results-reactive/report.sop) | `budget` | 40 | 40 |
-| [Contradictoriu](../../examples/global/results-conflict/report.sop) | `inconsistent_goal` | 0 | 0 |
-| [Inaccesibil în model](../../examples/global/results-unreachable/report.sop) | `blocked` | 0 | 0 |
-| [Schimbare concurentă](../../examples/global/results-changed/report.sop) | `solved` | 4 | 3 |
+| [Reactive](../../examples/global/results-reactive/report.sop) | `budget` | 40 | 40 |
+| [Contradictory](../../examples/global/results-conflict/report.sop) | `inconsistent_goal` | 0 | 0 |
+| [Inaccessible in model](../../examples/global/results-unreachable/report.sop) | `blocked` | 0 | 0 |
+| [Concurrent change](../../examples/global/results-changed/report.sop) | `solved` | 4 | 3 |
 
-Modul reactiv alternează pornirea și oprirea: după oprirea necesară migrării, prima condiție cere din nou pornirea. Replanificarea globală păstrează conjuncția și rezolvă migrarea înaintea pornirii. Schimbarea concurentă este un incident al mediului; cele trei efecte proprii ale toolurilor sunt oprirea, migrarea și pornirea.
+The reactive mode alternates starting and stopping: after the stop required by migration, the first condition asks for starting again. Global replanning keeps the conjunction and resolves migration before starting. Concurrent change is an environment incident; the three proper tool effects are stopping, migrating, and starting.
 
-[Testele](../../tests/global-planning.test.mjs) verifică păstrarea conjuncției, ordinea migrării înaintea pornirii, lipsa modificărilor asupra memoriei reale în timpul căutării, contradicțiile, ciclurile finite, bugetele, regulile derivate, politicile și modele cu efecte omise. Execuțiile scriu separat rezultatele modurilor global, reactiv, contradictoriu, inaccesibil și modificat concurent în subfolderele exemplului. Nu se efectuează operații asupra unui API real.
+[The tests](../../tests/global-planning.test.mjs) verify conjunction preservation, migration-before-starting order, the absence of changes to real memory during search, contradictions, finite cycles, budgets, derived rules, policies, and models with omitted effects. Executions write the results of the global, reactive, contradictory, inaccessible, and concurrently modified modes separately into the example's subfolders. No operations are performed against a real API.

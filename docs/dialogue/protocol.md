@@ -1,36 +1,36 @@
-# Protocolul unei sesiuni
+# Session protocol
 
-Acesta este protocolul actual, consolidat în v8. `createDialogue` gestionează conversația și execuțiile unei aplicații cu un catalog declarat. [createThinkingSession](../architecture/thinking-session.md) îl folosește pentru catalogul implicit și lucrul reluabil din demo.
+This is the current protocol, consolidated in v8. `createDialogue` handles the conversation and executions of an application with a declared catalog. [createThinkingSession](../architecture/thinking-session.md) uses it for the default catalog and resumable work in the demo.
 
-## API și responsabilitățile hostului
+## API and host responsibilities
 
-`createDialogue` primește `catalogText`, `interpretationText`, `invoke`, opțional un `sessionId` stabil, contextul semantic și nominal, `clock`, limitele sesiunii și `runOptions`. Pentru restaurare se păstrează identitatea din snapshot și aceleași contracte.
+`createDialogue` receives `catalogText`, `interpretationText`, `invoke`, optionally a stable `sessionId`, the semantic and nominal context, `clock`, the session limits, and `runOptions`. For restoration, the identity from the snapshot is preserved along with the same contracts.
 
-| Operație | Date | Efect |
+| Operation | Data | Effect |
 |---|---|---|
-| `submit` | `requestText`, opțional context nou | Execută un task nou sau înregistrează un mesaj semantic de context. |
-| `remember` | `contextText`, `domainContextText` | Integrează atomic afirmații, corecții și preferințe; nu creează un turn de chat și nu execută taskuri. |
-| `reply` | `questionId` și `choice` sau `answerText` | Continuă taskul întrebării curente. Răspunsul poate produce încă o întrebare. |
-| `cancel` | Opțional `questionId`, `reason` | Închide clarificarea curentă fără apeluri; păstrează cererea originală în istoric. |
-| `resume` | Jurnalul original din `runOptions` | Reia o execuție suspendată cu aceeași identitate. |
-| `exportText`, `restoreText` | Snapshot SOP | Salvează la o frontieră stabilă și restaurează într-o sesiune nouă, goală. |
-| `history`, `context` | Gettere | Copia istoricului, respectiv preferințele și stările eligibile. |
-| `pendingQuestion`, `suspendedExecution` | Gettere | Întrebarea sau execuția suspendată, respectiv `null`. |
+| `submit` | `requestText`, optionally new context | Executes a new task or records a semantic context message. |
+| `remember` | `contextText`, `domainContextText` | Atomically integrates assertions, corrections, and preferences; does not create a chat turn and does not execute tasks. |
+| `reply` | `questionId` and `choice` or `answerText` | Continue the current question's task. The answer may produce another question. |
+| `cancel` | Optional `questionId`, `reason` | Close the current clarification without calls; keep the original request in history. |
+| `resume` | The original journal from `runOptions` | Resume a suspended execution with the same identity. |
+| `exportText`, `restoreText` | SOP snapshot | Save at a stable boundary and restore into a new, empty session. |
+| `history`, `context` | Getters | A copy of the history, and the eligible preferences and states. |
+| `pendingQuestion`, `suspendedExecution` | Getters | The question or suspended execution, and `null`. |
 
-Hostul trimite răspunsul la întrebare prin `reply`, cu identitatea afișată. O altă cerere de task trimisă prin `submit` pornește un turn nou. Sesiunea are **o singură clarificare activă**: o cerere nouă înlocuiește interacțiunea în așteptare; cererea și schimburile anterioare rămân inspectabile în istoric. Nu există o stivă implicită de dialoguri paralele.
+The host submits the answer to the question via `reply`, with the displayed identity. Another task request submitted via `submit` starts a new turn. The session has **a single active clarification**: a new request replaces the pending interaction; the request and previous exchanges remain inspectable in history. There is no implicit stack of parallel dialogues.
 
-`runOptions` transmite opțiunile executivului, inclusiv `knowledgeStore`, `journal`, `limits`, `signal`, `onEvent`. `onState` este utilizat intern; callbackul hostului primește controlul după capturarea unei copii independente. `execution.report="summary"` reduce raportul public, fără să reducă evidența folosită pentru memoria conversației.
+`runOptions` conveys the executor's options, including `knowledgeStore`, `journal`, `limits`, `signal`, `onEvent`. `onState` is used internally; the host callback receives control after capturing an independent copy. `execution.report="summary"` reduces the public report, without reducing the evidence used for conversation memory.
 
-## Mesaje de context și taskuri
+## Context messages and tasks
 
-Următorul mesaj poate fi dat direct lui `submit`:
+The next message can be given directly to `submit`:
 
 ```sop
 @file semantic-goal.info concept="file" name="notes" theme="notes.txt" topic=$body
 @body semantic-goal.attachment concept="text" text="one two three"
 ```
 
-Catalogul trebuie să declare schema nominală `file` și proiecțiile:
+The catalog must declare the nominal schema `file` and the projections:
 
 ```sop
 @path query.role concept="file" semantic="theme" field="path"
@@ -39,7 +39,7 @@ Catalogul trebuie să declare schema nominală `file` și proiecțiile:
 @value query.binding concept="file" role="path"
 ```
 
-Un mesaj cu rădăcina `info`, `preference` sau `correction`, valid pentru contractele aplicației, primește `status="remembered"`, intră în istoric și nu apelează tooluri. O corecție explicită înlocuiește o identitate canonică existentă:
+A message rooted in `info`, `preference`, or `correction`, valid for the application contracts, receives `status="remembered"`, enters history, and does not call tools. An explicit correction replaces an existing canonical identity:
 
 ```sop
 @fix semantic-goal.correction concept="replace" theme=$new
@@ -47,36 +47,36 @@ Un mesaj cu rădăcina `info`, `preference` sau `correction`, valid pentru contr
 @body semantic-goal.attachment concept="text" text="one two three four"
 ```
 
-Un mesaj `@hello semantic-goal.expressive concept="hello"` primește `acknowledged`, fără a deveni fapt despre lume. Un concept de cunoaștere necunoscut produce o explicație și `needs_input`; aplicația trebuie să adauge schema sau maparea. Contextul furnizat simultan și afirmațiile `given` se validează atomic: dacă una este invalidă, niciuna dintre aceste actualizări nu este păstrată parțial.
+A message `@hello semantic-goal.expressive concept="hello"` receives `acknowledged`, without becoming a fact about the world. An unknown knowledge concept produces an explanation and `needs_input`; the application must add the schema or mapping. Simultaneously provided context and `given` assertions are validated atomically: if one is invalid, none of these updates is partially retained.
 
-Un task poate apoi căuta obiectul în context:
+A task can then search for the object in context:
 
 ```sop
 @g semantic-goal.task concept="count-words" agent=assistant theme=$f
 @f semantic-goal.query concept="file" name="notes" theme=asked
 ```
 
-Acestea sunt aceleași proiecții pentru query și `info`. Cererile executabile au rădăcină `task`. O întrebare izolată cu rădăcină `query` necesită o interpretare declarată într-un task de răspuns; motorul nu inventează automat acea intenție.
+These are the same projections for query and `info`. Executable requests are rooted in `task`. An isolated question rooted in `query` requires a declared interpretation in a response task; the engine does not automatically invent that intent.
 
-## Întrebări și rezultate
+## Questions and results
 
-Răspunsul include `status`, `originalRequestText`, `effectiveRequestText`, `cnlText` și `responseText` SOP. `result` apare când a fost parcursă calea executivului; un simplu mesaj de context nu are un rezultat de tool. Circuitele originale rămân exacte și separate de cele confirmate sau canonizate.
+The response includes `status`, `originalRequestText`, `effectiveRequestText`, `cnlText`, and `responseText` SOP. `result` appears when the executable path was traversed; a plain context message has no tool result. The original circuits remain exact and separate from those confirmed or canonicalized.
 
-| Câmp din `question` | Semnificație |
+| Field from `question` | Meaning |
 |---|---|
-| `id`, `revision` | Identitatea întrebării și revizia contextului. |
-| `kind` | `choice` pentru variante; `value` pentru un argument. |
-| `cnl` | Întrebarea deterministă în engleză. |
-| `choices` | Număr, circuit complet, CNL, echivalență și rezultat de probă pentru fiecare variantă. |
-| `circuit` | Circuit semantic de întrebare valid; pentru alegere cere un număr din intervalul afișat. |
-| `wire`, `role`, `datatype` | Taskul, rolul și tipul valorii cerute. |
-| `inputPath`, opțional | Poziția într-un argument literal: `""` pentru întregul rol, `"/b"` pentru câmpul `b`, `"/system/right/0"` pentru un element imbricat. |
+| `id`, `revision` | The question identity and the context revision. |
+| `kind` | `choice` for choices; `value` for an argument. |
+| `cnl` | The deterministic question in English. |
+| `choices` | Number, full circuit, CNL, equivalence, and trial result for each choice. |
+| `circuit` | Valid question semantic circuit; for a choice, requires a number from the displayed range. |
+| `wire`, `role`, `datatype` | The task, role, and type of the requested value. |
+| `inputPath`, optional | Position within a literal argument: `""` for the entire role, `"/b"` for field `b`, `"/system/right/0"` for a nested element. |
 
-`inputPath` este metadată a protocolului de clarificare, stocată opțional în `dialogue.pending`; nu extinde schema upstream `semantic-goal`. Se regenerează și se verifică la restaurare. Separatorii `/` și `~` din numele câmpurilor sunt reprezentați prin `~1`, respectiv `~0`.
+`inputPath` is metadata of the clarification protocol, optionally stored in `dialogue.pending`; it does not extend the upstream schema `semantic-goal`. It is regenerated and verified on restore. The separators `/` and `~` in field names are represented by `~1` and `~0`, respectively.
 
-### Exemplu: un câmp omis într-o problemă
+### Example: a field omitted in a problem
 
-Catalogul implicit declară argumentul `theme` pentru `math.integer.gcd` drept înregistrare cu întregii obligatorii `a` și `b`. Intrarea omite `b`:
+The default catalog declares the argument `theme` for `math.integer.gcd` as a record with the required fields `a` and `b`. The input omits `b`:
 
 ```sop
 @g semantic-goal.task concept="math.integer.gcd" agent=assistant theme=$input
@@ -84,41 +84,41 @@ Catalogul implicit declară argumentul `theme` pentru `math.integer.gcd` drept �
 @a semantic-goal.info concept="value-field" property="a" theme=84
 ```
 
-Înaintea oricărui apel, sesiunea cere `theme/b`, cu `datatype="integer"` și `inputPath="/b"`. Circuitul întrebării este:
+Before any call, the session asks for `theme/b`, with `datatype="integer"` and `inputPath="/b"`. The question circuit is:
 
 ```sop
 @argument_question semantic-goal.query concept="argument-value" name="theme/b" property="integer" theme=asked topic="math.integer.gcd"
 ```
 
-Răspunsul poate fi:
+The response can be:
 
 ```sop
 @answer semantic-goal.answer concept="answer" theme=30
 ```
 
-Sesiunea înlocuiește numai poziția cerută, păstrează `a=84` și verifică din nou întregul task. Dacă lipsește și alt câmp, pune întrebarea următoare. Nu apelează toolul cu date parțiale. Pentru un record absent complet, începe cu primul câmp obligatoriu; pentru o listă obligatorie cere valoarea tipată, fără să îi inventeze lungimea sau elementele.
+The session replaces only the requested position, retains `a=84`, and revalidates the entire task. If another field is missing, it asks the next question. It does not call the tool with partial data. For a completely absent record, it starts with the first required field; for a required list, it asks for the typed value without inventing its length or elements.
 
-## Replici CNL și răspunsuri structurate
+## CNL replies and structured responses
 
-| Situație | Forme acceptate |
+| Situation | Accepted forms |
 |---|---|
-| O singură variantă | `Yes.`, `Confirm.`, `Choose 1.`, `1` |
-| Mai multe variante | `Choose 2.`, `2`; `Yes` cere în continuare o alegere precisă |
-| Refuzul variantelor | `No.`, `None.`, `Reject.` |
-| Închiderea clarificării | `Cancel.`, `Stop.` |
-| Întreg cerut | `12` sau `Set quantity to 12.` |
-| Text cerut | `notes.txt` sau `Set destination to "out.txt".` |
-| Boolean cerut | `true`, `false`, `yes`, `no` |
+| A single choice | `Yes.`, `Confirm.`, `Choose 1.`, `1` |
+| Multiple choices | `Choose 2.`, `2`; `Yes` still requires a precise choice |
+| Variant rejection | `No.`, `None.`, `Reject.` |
+| Clarification closure | `Cancel.`, `Stop.` |
+| Entire required | `12` or `Set quantity to 12.` |
+| Text required | `notes.txt` or `Set destination to "out.txt".` |
+| Boolean required | `true`, `false`, `yes`, `no` |
 
-Comenzile nu diferențiază majusculele. Într-o întrebare de valoare booleană, `no` înseamnă `false`; nu refuză un candidat. Valorile textuale care coincid cu o comandă se trimit citate sau prin `semantic-goal.answer`. Tipul nu este convertit pentru a face răspunsul acceptabil: numărul `12` nu devine implicit șirul `"12"`.
+Commands are case-insensitive. In a boolean-valued question, `no` means `false`; it does not reject a candidate. Textual values matching a command are sent quoted or via `semantic-goal.answer`. The type is not coerced to make the answer acceptable: the number `12` does not become the string `"12"` by default.
 
-Un răspuns semantic poate folosi transportatori literali conectați la `theme`, inclusiv recorduri și liste. Același `semantic-goal.answer theme=2` selectează varianta 2 când întrebarea curentă este de tip `choice`. Fire neconectate sau taskuri strecurate în răspuns sunt respinse explicit. Pentru „nu, mă refeream la raportul de ieri”, stratul anterior trebuie să producă o nouă cerere sau o corecție semantică.
+A semantic answer may use literal carriers bound to `theme`, including records and lists. The same `semantic-goal.answer theme=2` selects variant 2 when the current question is of type `choice`. Unbound wires or tasks smuggled into the answer are explicitly rejected. For "no, I meant yesterday's report", the previous layer must produce a new request or a semantic correction.
 
-Atomul `asked` într-un rol de task declarat este o valoare necunoscută și declanșează clarificarea. Șirul citat `"asked"` rămâne conținut literal. Generatorul păstrează această diferență inclusiv după răspuns și restaurare.
+The atom `asked` in a declared task role is an unknown value and triggers clarification. The quoted string `"asked"` remains literal content. The generator preserves this distinction including after response and restoration.
 
-## Preferințe și context modificat
+## Preferences and modified context
 
-Preferințele din context persistă între cereri; cele legate prin `given` sunt locale taskului și rămân în toate tentativele lui:
+Preferences in context persist across requests; those bound via `given` are task-local and remain across all its attempts:
 
 ```sop
 @g semantic-goal.task concept="word-count" agent=assistant theme="notes.txt" given=$mode given=$budget
@@ -126,14 +126,14 @@ Preferințele din context persistă între cereri; cele legate prin `given` sunt
 @budget semantic-goal.preference concept="execution" property="max-steps" quantity=4
 ```
 
-| Mod | Comportament |
+| Mode | Behavior |
 |---|---|
-| `strict` | Păstrează interpretarea primită; raportează argumentele nevalide sau lipsă fără propuneri de reparare. |
-| `ask` | Pune întrebări tipate și propune interpretări apropiate pentru confirmare. Implicit. |
-| `auto-equivalent` | Aplică numai o echivalență eligibilă unică, după o explorare netrunchiată. Dacă mai lipsesc valori, le cere. O asemănare de nume nu este echivalență. |
+| `strict` | Keep the interpretation received; report invalid or missing arguments without repair suggestions. |
+| `ask` | Ask typed questions and propose close interpretations for confirmation. Default. |
+| `auto-equivalent` | Apply only a single eligible equivalence, after an untruncated exploration. If values are still missing, request them. A name similarity is not an equivalence. |
 
-Confirmarea nu resetează bugetele de pași și cost ale taskului și nu elimină restricții de scriere, sursă ori prospețime. Politica `strict` persistă chiar dacă alt rol din traducere este invalid.
+Confirmation does not reset the task's step and cost budgets and does not remove write, source, or freshness restrictions. The `strict` policy persists even if another role in the translation is invalid.
 
-Un mesaj de context trimis prin `submit` reface imediat întrebarea curentă folosind noile date. Hostul afișează noul `question.id`; niciun tool nu este apelat doar pentru această actualizare. `remember`, API-ul fără turn de chat, marchează vechea întrebare prin schimbarea reviziei; următorul `reply` o reface înaintea execuției. O simplă mulțumire nu invalidează o întrebare neschimbată. Identitățile înlocuite produc `stale_question`.
+A context message sent via `submit` immediately re-asks the current question using the new data. The host displays the new `question.id`; no tool is called just for this update. `remember`, the chat-less API, marks the old question by changing the revision; the next `reply` re-asks it before execution. A simple thank-you does not invalidate an unchanged question. Replaced identities produce `stale_question`.
 
-O execuție cu efect incert blochează taskurile noi până la reconciliere. `cancel` închide o clarificare, nu anulează o operație externă deja trimisă. `resume` folosește jurnalul original; vezi [persistența executivului](../architecture/persistence.md).
+An execution with uncertain effect blocks new tasks until reconciliation. `cancel` closes a clarification, it does not cancel an external operation already sent. `resume` uses the original journal; see [executor persistence](../architecture/persistence.md).

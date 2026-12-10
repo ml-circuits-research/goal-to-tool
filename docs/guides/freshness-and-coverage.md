@@ -1,10 +1,10 @@
-# Prospețime, exhaustivitate și alegerea unui răspuns
+# Freshness, exhaustiveness, and choice of an answer
 
-Versiunea 3 interpretează aceste cerințe din fire `semantic-goal.preference`. Cererea rămâne un circuit semantic-goal valid: taskul principal le leagă prin `given`, iar valorile necunoscute rămân query-uri. Motorul nu introduce timestampuri sau câmpuri suplimentare în schema upstream.
+Version 3 interprets these requirements from threads `semantic-goal.preference`. The request remains a valid semantic-goal circuit: the main task links them through `given`, and unknown values remain queries. The engine does not introduce timestamps or additional fields into the upstream schema.
 
-## 1. O cerere completă, executabilă
+## 1. A complete, executable request
 
-Următorul circuit cere lista completă a obiectelor roșii, acceptând informații despre obiecte observate în ultimele cinci secunde:
+The following circuit asks for the complete list of red objects, accepting information about objects observed in the last five seconds:
 
 ```sop
 @task semantic-goal.task concept="answer" agent=assistant theme=$query given=$complete given=$selection given=$fresh given=$page
@@ -15,55 +15,55 @@ Următorul circuit cere lista completă a obiectelor roșii, acceptând informa�
 @page semantic-goal.preference concept="retrieval" property="page-size" quantity=2
 ```
 
-Este aceeași gramatică semantic-goal folosită pentru cereri și context. Interpretarea operațională este în [controls.mjs](../../lib/controls.mjs); [registrul SOP](../../catalog/control-options.sop) enumeră toate opțiunile. `topic=$query` limitează preferința la acel query; `topic="item"` o aplică unui concept; absența lui `topic` stabilește regula generală.
+This is the same semantic-goal grammar used for requests and context. The operational interpretation is in [controls.mjs](../../lib/controls.mjs); [the SOP register](../../catalog/control-options.sop) enumerates all options. `topic=$query` limits the preference to that query; `topic="item"` applies it to a concept; absence of `topic` establishes the general rule.
 
-Valoarea `coverage="known"` permite folosirea răspunsurilor confirmate deja disponibile. `coverage="complete"` cere și dovada acoperirii unei surse. `selection="unique"` cere o singură valoare distinctă; `first` alege prima valoare după ordinea canonică deterministă; `all` produce o listă tipată. `first` nu înseamnă minim numeric, cel mai bun rezultat sau primul rând al serverului.
+The `coverage="known"` value allows use of already available confirmed answers. `coverage="complete"` also requires evidence of source coverage. `selection="unique"` requires a single distinct value; `first` picks the first value by deterministic canonical order; `all` produces a typed list. `first` does not mean numeric minimum, best result, or the first row from the server.
 
-## 2. Ce este o observație recentă
+## 2. What is a recent observation
 
-Un fapt de domeniu și metadatele dovezii sale sunt lucruri separate:
+A domain fact and its evidence metadata are separate things:
 
 ```sop
 @item semantic-goal.info concept="item" property="red" theme="old-item"
 @evidence semantic-goal.info concept="evidence" theme=$item time="2026-12-08T06:00:00Z" source="inventory"
 ```
 
-`item` este informația despre lume. `evidence` spune când a fost observată și de unde provine. Fără un asemenea fir, informația inițială are timp de observare necunoscut. Ea poate fi folosită sub politica implicită `known`, dar nu dovedește satisfacerea unei limite de vârstă.
+`item` is the information about the world. `evidence` says when it was observed and where it comes from. Without such a thread, the initial information has unknown observation time. It can be used under the default `known` policy, but it does not prove satisfaction of an age limit.
 
-Timpul este ISO 8601 cu fus explicit. Timestamps în viitor nu sunt eligibile; sursele externe nu pot instala metadate viitoare ca dovadă recentă. Ceasul este furnizat de gazdă; demonstrațiile temporale îl fixează pentru reproducibilitate.
+Time is ISO 8601 with explicit timezone. Future timestamps are not eligible; external sources cannot install future metadata as recent evidence. The clock is provided by the host; temporal demonstrations fix it for reproducibility.
 
-După un tool obișnuit, recepționarea observației stabilește timpul ei. Un adaptor care livrează un snapshot istoric trebuie să îi declare timpul real prin protocolul sursei; citirea unui cache nu trebuie prezentată ca o nouă verificare a realității. Importul în SQLite păstrează timpul faptului. Simplul lookup nu îl întinerește.
+After a regular tool, receipt of the observation establishes its time. An adapter that delivers a historical snapshot must declare its real time through the source protocol; reading a cache must not be presented as a new verification of reality. Import into SQLite preserves the fact's time. A simple lookup does not refresh it.
 
-Controalele suplimentare sunt `knowledge.observed-after`, cu timestamp absolut, `knowledge.freshness="current-run"`, și `knowledge.source`, cu identitatea sursei. Preferințele cererii au prioritate față de cele din context; în interiorul aceleiași proveniențe, setarea query-ului este mai specifică decât cea a conceptului, apoi cea globală.
+Additional controls are `knowledge.observed-after`, with absolute timestamp, `knowledge.freshness="current-run"`, and `knowledge.source`, with source identity. Request preferences take priority over those from context; within the same provenance, the query-level setting is more specific than the concept-level one, then the global one.
 
-## 3. Cum influențează prospețimea planificarea
+## 3. How freshness influences planning
 
-[FreshnessView](../../lib/freshness.mjs) filtrează faptele eligibile înainte de rezolvarea query-urilor, inferență, planificare și verificarea precondițiilor reale. Faptele expirate rămân în istoric; nu pot justifica automat o invocare nouă.
+[FreshnessView](../../lib/freshness.mjs) filters eligible facts before query resolution, inference, planning, and real precondition checking. Expired facts remain in history; they cannot automatically justify a new invocation.
 
-Un query poate avea o excepție mai permisivă decât regula conceptului. De aceea query-urile primesc candidați din memoria brută și îi verifică direct cu politica lor specifică; o filtrare globală anterioară nu le șterge definitiv opțiunile.
+A query may have a more permissive exception than the concept rule. Therefore queries receive candidates from raw memory and verify them directly with their own specific policy; a prior global filtering does not permanently erase their options.
 
-Pentru concluziile produse de reguli, timpul este cel mai vechi timp al premiselor, iar eligibilitatea respectă premisele. O nouă dovadă proaspătă poate înlocui suportul unei concluzii identice, păstrând ID-ul. Indexul suporturilor și concluziile dependente se actualizează; o dovadă circulară nu este acceptată.
+For conclusions produced by rules, the time is the oldest time of the premises, and eligibility respects the premises. A new fresh proof can replace the support of an identical conclusion, keeping the ID. The support index and dependent conclusions are updated; a circular proof is not accepted.
 
-Un rezultat calculat și observat de un tool are timpul efectiv al calculului. Argumentele și precondițiile au fost verificate la consumare, inclusiv eventualele excepții ale query-ului. O limită de vârstă nu este reaplicată retrospectiv fiecărui strămoș al unui astfel de artefact. Invalidarea semantică a suporturilor continuă să retragă rezultatele dependente. Proveniența unei surse poate fi urmărită până la dovezile de bază.
+A result computed and observed by a tool has the actual time of the computation. The arguments and preconditions were verified at consumption, including any query exceptions. An age limit is not reapplied retrospectively to each ancestor of such an artifact. Semantic invalidation of supports continues to withdraw dependent results. The provenance of a source can be traced back to the base proofs.
 
-Urma `progress.sop` include timpul și sursa faptului, precum și înregistrări `agent.evidence` pentru introduceri și reobservări. Acestea păstrează metadatele istorice; câmpurile din `agent.fact` descriu metadatele finale ale acelei identități.
+The `progress.sop` trail includes the time and the source of the fact, as well as `agent.evidence` records for introductions and reobservations. These preserve historical metadata; the fields in `agent.fact` describe the final metadata of that identity.
 
-## 4. Ce trebuie să declare un tool de căutare
+## 4. What a search tool must declare
 
-Catalogul complet este [examples/knowledge/catalog.sop](../../examples/knowledge/catalog.sop). Legătura dintre scanare și acoperire este:
+The complete catalog is [examples/knowledge/catalog.sop](../../examples/knowledge/catalog.sop). The link between scanning and coverage is:
 
 ```sop
 @scope sg.pattern concept="item" property=?category
 @scan_search tool.search tool=$scan pattern=$scope source="inventory" cursor="cursor" pageSize="limit"
 ```
 
-Acesta este un fragment al catalogului, în care `$scan` este definit complet. `pattern` descrie populația cercetată. Variabilele sale provin numai din intrările apelului. `source` numește autoritatea concretă. `cursor` și `pageSize` indică porturi tipate ale toolului; porturile respective au valori inițiale explicite și nu modifică sensul selectorului.
+This is a catalog fragment, in which `$scan` is fully defined. `pattern` describes the surveyed population. Its variables come only from the call inputs. `source` names the concrete authority. `cursor` and `pageSize` indicate typed tool ports; those ports have explicit initial values and do not change the meaning of the selector.
 
-`tool.provide` face toolul descoperibil pentru un query obișnuit. `tool.search` declară suplimentar capacitatea de a justifica exhaustivitatea. Un read care întoarce un rând fără această declarație nu certifică o căutare completă.
+`tool.provide` makes the tool discoverable for an ordinary query. `tool.search` additionally declares the ability to justify exhaustiveness. A read that returns a row without this declaration does not certify a complete search.
 
-## 5. Observația efectivă a primei pagini
+## 5. The effective observation of the first page
 
-Acesta este răspunsul integral din [execuția complete](../../runs/knowledge/complete/iterations/001.observation.sop):
+This is the full response from [the complete execution](../../runs/knowledge/complete/iterations/001.observation.sop):
 
 ```sop
 @observation semantic-goal.info concept="tool-result" name="knowledge_complete_operation_1" property="ok" agent="inventory.scan" given=$observation_fact_1 given=$observation_fact_2 given=$observation_page
@@ -76,56 +76,56 @@ Acesta este răspunsul integral din [execuția complete](../../runs/knowledge/co
 @observation_value_4 semantic-goal.info concept="value-field" property="polarity" theme="positive"
 ```
 
-Înregistrarea `search-page` este metadată de protocol, nu un fapt de business și nici o instrucțiune executabilă. `theme` conține selectorul exact; `name` identifică snapshotul; `location` este cursorul cerut; `destination` este cursorul următor; `quantity` numără rândurile acestei pagini.
+The `search-page` record is protocol metadata, not a business fact and not an executable instruction. `theme` contains the exact selector; `name` identifies the snapshot; `location` is the requested cursor; `destination` is the next cursor; `quantity` counts the rows of this page.
 
-Pe pagina finală, `property="complete"` și `destination` lipsește. Certificatul este acceptat numai dacă traversarea a început de la cursorul inițial și a continuat fără salturi, în același snapshot. Un răspuns final izolat nu demonstrează că paginile anterioare au fost citite.
+On the final page, `property="complete"` and `destination` are missing. The certificate is accepted only if the traversal started from the initial cursor and continued without skips, in the same snapshot. An isolated final response does not demonstrate that the previous pages were read.
 
-## 6. Ce verifică motorul între pagini
+## 6. What the engine checks between pages
 
-[search.mjs](../../lib/search.mjs) verifică simultan identitatea sursei, selectorul, cursorul, numărul de rânduri, snapshotul și timpul lui. Rândurile trec în continuare prin contractul observației și schema faptelor.
+[search.mjs](../../lib/search.mjs) simultaneously checks the source identity, the selector, the cursor, the row count, the snapshot, and its time. The rows then continue through the observation contract and the fact schema.
 
-Un cursor repetat este respins. Valori diferite pentru aceeași identitate funcțională, în pagini diferite ale aceluiași snapshot, sunt respinse. Repetarea identică a unui rând este permisă.
+A repeated cursor is rejected. Different values for the same functional identity, in different pages of the same snapshot, are rejected. Identical repetition of a row is allowed.
 
-Dacă sursa schimbă snapshotul la mijlocul traversării, acoperirea parțială este retrasă și scanarea toolului repornește de la început, în limita bugetului. Pagina dintr-un snapshot incompatibil nu este amestecată cu prefixul anterior. Clientul SQLite detectează un cursor expirat prin generația bazei; execuția se oprește explicit cu necesitatea unei observații coerente dacă această traversare nu mai poate continua.
+If the source changes the snapshot in the middle of the traversal, the partial coverage is withdrawn and the tool scan restarts from the beginning, within the budget. A page from an incompatible snapshot is not mixed with the previous prefix. The SQLite client detects an expired cursor through the database generation; the execution stops explicitly with the need for a coherent observation if this traversal can no longer continue.
 
-Dovada acoperirii nu este permanentă. O modificare confirmată a unui fapt din selector, inclusiv apariția unui fapt nou după un rezultat gol, retrage certificatul afectat. O reobservare cu același conținut actualizează metadatele fără a inventa un obiect nou. Pagina care construiește chiar acel certificat este tratată atomic împreună cu înregistrările sale.
+The coverage proof is not permanent. A confirmed change of a fact in the selector, including the appearance of a new fact after an empty result, withdraws the affected certificate. A reobservation with the same current content updates the metadata without inventing a new object. The page that builds precisely that certificate is treated atomically together with its records.
 
-## 7. Listă goală, ambiguitate și informație insuficientă
+## 7. Empty list, ambiguity, and insufficient information
 
-| Situație | Rezultat |
+| Situation | Result |
 |---|---|
-| O valoare distinctă cunoscută, fără cerință de exhaustivitate | Poate lega query-ul |
-| Mai multe valori, `selection="unique"` | `needs_input` |
-| Sursa parcursă complet, niciun rezultat, `selection="all"` | Listă goală, apoi continuarea taskului |
-| Sursa parcursă complet, niciun rezultat pentru o valoare scalară | `not_found` |
-| Există rânduri potrivite, dar toate sunt prea vechi pentru cerere | `needs_observation`, nu listă goală |
-| Nu există un tool sau un depozit care poate certifica acoperirea cerută | `needs_coverage` |
-| S-a consumat bugetul înaintea exhaustivității | `budget` |
+| A known distinct value, without an exhaustiveness requirement | Can bind the query |
+| Multiple values, `selection="unique"` | `needs_input` |
+| The source fully traversed, no result, `selection="all"` | Empty list, then continuing the task |
+| The source fully traversed, no result for a scalar value | `not_found` |
+| There are matching rows, but all are too old for the request | `needs_observation`, not an empty list |
+| There is no tool or store that can certify the required coverage | `needs_coverage` |
+| The budget was consumed before exhaustiveness | `budget` |
 
-Nu se folosește negarea prin eșec pentru a transforma absența unui fapt din memorie în inexistența lui în lume.
+Failure-based negation is not used to turn the absence of a fact from memory into its inexistence in the world.
 
-## 8. SQLite și cunoașterea derivată
+## 8. SQLite and derived knowledge
 
-Preferința `knowledge.store="external"` selectează depozitul oferit de gazdă. Engine-ul construiește selectori relevanți prin regresie prin reguli și precondiții, încarcă pagini și păstrează metadatele. Clientul HTTP din browser folosește același protocol SOP ca Node. Ghidul complet este în [storage.md](../architecture/storage.md).
+The `knowledge.store="external"` preference selects the store provided by the host. The engine builds relevant selectors through rule regression and preconditions, loads pages, and retains metadata. The browser HTTP client uses the same SOP protocol as Node. The full guide is in [storage.md](../architecture/storage.md).
 
-Acoperirea unui selector dintr-un depozit de fapte nu dovedește automat exhaustivitatea tuturor concluziilor unei teorii. Dacă un concept poate fi derivat prin reguli, o scanare goală a acelui concept în SQLite nu este o dovadă că regulile nu au alte soluții. Profilul refuză această concluzie. Pentru un răspuns deductiv exhaustiv se poate declara un tool care evaluează complet problema și emite certificatul pentru acel selector.
+Coverage of a selector from a fact store does not automatically prove exhaustiveness of all conclusions of a theory. If a concept can be derived through rules, an empty scan of that concept in SQLite is not proof that the rules have no other solutions. The profile rejects this conclusion. For an exhaustively deductive answer, a tool can be declared that fully evaluates the problem and emits the certificate for that selector.
 
-## 9. Rezultatele executabile
+## 9. Executable results
 
 ```sh
 node examples/knowledge/run.mjs
 node --test tests/preferences-knowledge.test.mjs tests/coverage-consistency.test.mjs
 ```
 
-| Caz | Rezultat observat | Apeluri |
+| Case | Observed result | Calls |
 |---|---|---:|
-| Cunoștință existentă | Răspunde cu valoarea cunoscută | 1 |
-| Prospețime obligatorie | Reobservă și răspunde cu `drill` | 2 |
-| Listă completă | Două pagini, apoi `drill, hammer, saw` | 3 |
-| Unicitate cu acoperire completă | Detectează trei valori; nu alege arbitrar | 2 |
-| Populație goală | Confirmă lipsa potrivirilor și produce lista goală | 2 |
-| Snapshot schimbat | Reia enumerarea și include obiectul nou | 5 |
-| Certificat omis | Respinge observația | 1 |
-| Cursor repetat | Respinge continuarea | 1 |
+| Existing knowledge | Answer with the known value | 1 |
+| Freshness required | Re-observe and answer with `drill` | 2 |
+| Complete list | Two pages, then `drill, hammer, saw` | 3 |
+| Uniqueness with full coverage | Detect three values; do not choose arbitrarily | 2 |
+| Empty population | Confirm no matches and produce the empty list | 2 |
+| Snapshot changed | Resume enumeration and include the new object | 5 |
+| Certificate omitted | Reject the observation | 1 |
+| Cursor repeated | Reject the continuation | 1 |
 
-Rezultatele sunt în [runs/knowledge](../../runs/knowledge/). Testele verifică suplimentar excepțiile de prospețime ale unui query, sursele SQLite, bugetele, interdicțiile, timestampurile viitoare și invalidarea exhaustivității după o scriere.
+Results are in [runs/knowledge](../../runs/knowledge/). The tests additionally verify query freshness exceptions, SQLite sources, budgets, prohibitions, future timestamps, and invalidation of exhaustiveness after a write.

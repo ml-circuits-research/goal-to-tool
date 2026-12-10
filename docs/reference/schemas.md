@@ -1,93 +1,93 @@
-# Schemele normative ale implementării v8
+# Normative implementation schemas of v8
 
-V8 păstrează schema upstream și cele 28 de profile generate. `dialogue.pending` adaugă opțional `inputPath` pentru clarificarea unui câmp de argument; detaliile și restaurarea sunt în [protocolul dialogului](../dialogue/protocol.md). Registrul de durate include aliasurile exacte publicate în `control.unit`.
+V8 keeps the upstream schema and the 28 generated profiles. `dialogue.pending` optionally adds `inputPath` to clarify an argument field; details and restoration are in the [dialog protocol](../dialogue/protocol.md). The duration registry includes the exact aliases published in `control.unit`.
 
-## Profilurile cognitive și de învățare introduse în v7
+## Cognitive and learning profiles introduced in v7
 
-| Profil | Conținut |
+| Profile | Content |
 |---|---|
-| [default-tools.sop](../../schemas/default-tools.sop) | Manifestul celor 100 de capabilități, dependențe și verificări |
-| [conversation-workspace.sop](../../schemas/conversation-workspace.sop) | Snapshotul workspaceului cu fapte, taskuri, întrebări și operații |
-| [thinking-session.sop](../../schemas/thinking-session.sop) | Sesiune, joburi reluabile, răspuns exterior și progres |
-| [intuition-model.sop](../../schemas/intuition-model.sop) | Model, caracteristici, straturi și ponderi |
-| [intuition-data.sop](../../schemas/intuition-data.sop) | Surse, probleme, candidați, etichete |
-| [intuition-collection.sop](../../schemas/intuition-collection.sop) | Colecții, splituri de grup, promovări și activări |
-| [intuition-feedback.sop](../../schemas/intuition-feedback.sop) | Jurnalul idempotent al comenzilor de feedback |
-| [intuition-evaluation.sop](../../schemas/intuition-evaluation.sop) | Fit, metrici, latențe, demonstrații și verificări negative |
+| [default-tools.sop](../../schemas/default-tools.sop) | Manifest of the 100 capabilities, dependencies, and checks |
+| [conversation-workspace.sop](../../schemas/conversation-workspace.sop) | Workspace snapshot with facts, tasks, questions, and operations |
+| [thinking-session.sop](../../schemas/thinking-session.sop) | Session, resumable jobs, external response, and progress |
+| [intuition-model.sop](../../schemas/intuition-model.sop) | Model, characteristics, layers, and weights |
+| [intuition-data.sop](../../schemas/intuition-data.sop) | Sources, issues, candidates, labels |
+| [intuition-collection.sop](../../schemas/intuition-collection.sop) | Collections, group splits, promotions, and activations |
+| [intuition-feedback.sop](../../schemas/intuition-feedback.sop) | Idempotent log of feedback commands |
+| [intuition-evaluation.sop](../../schemas/intuition-evaluation.sop) | Fit, metrics, latencies, demonstrations, and negative checks |
 
-Câmpurile sunt definite de modulele sursă și regenerate automat. Verificatoarele aplică separat invariabile precum identitatea problemei, matricea de ponderi, grupurile distincte și suportul unei dovezi. Schema de transport acceptată nu este, singură, o certificare semantică.
+The fields are defined by the source modules and regenerated automatically. The validators separately enforce invariants such as issue identity, the weight matrix, distinct groups, and evidence support. The accepted transport schema alone is not a semantic certification.
 
-## Profilurile conversaționale și de legare din v6
+## Conversational and binding profiles from v6
 
-| Profil SOP | Rol | Documentație |
+| SOP Profile | Role | Documentation |
 |---|---|---|
-| [bindings.sop](../../schemas/bindings.sop) | Descrierea interfeței concrete și proiectarea rezultatelor ordinare în fapte | [Bindinguri](../tools/bindings.md) |
-| [interpretation.sop](../../schemas/interpretation.sop) | Aliasuri declarate, surse de argumente, etichete CNL și durata memoriei | [Dialog](../dialogue/README.md) |
-| [interpretation-reports.sop](../../schemas/interpretation-reports.sop) | Circuite candidate, editări, probe și motive | [Dialog](../dialogue/README.md) |
-| [dialogue.sop](../../schemas/dialogue.sop) | Sesiune, ture, context, observații, întrebări și reluare | [Dialog](../dialogue/README.md) |
-| [diagnostics.sop](../../schemas/diagnostics.sop) | Rezultate confirmate, goluri de planificare și CNL explicativ | [Diagnostice](../dialogue/diagnostics.md) |
+| [bindings.sop](../../schemas/bindings.sop) | Description of the concrete interface and the design of ordinary results into facts | [Bindings](../tools/bindings.md) |
+| [interpretation.sop](../../schemas/interpretation.sop) | Declared aliases, argument sources, CNL labels, and memory duration | [Dialog](../dialogue/README.md) |
+| [interpretation-reports.sop](../../schemas/interpretation-reports.sop) | Candidate circuits, edits, probes, and reasons | [Dialog](../dialogue/README.md) |
+| [dialogue.sop](../../schemas/dialogue.sop) | Session, turns, context, observations, questions, and resumption | [Dialog](../dialogue/README.md) |
+| [diagnostics.sop](../../schemas/diagnostics.sop) | Confirmed results, planning gaps, and explanatory CNL | [Diagnostics](../dialogue/diagnostics.md) |
 
-`query.role` proiectează acum consecvent rolurile semantic-goal ale query-urilor **și ale informațiilor de context** în câmpurile nominale ale aceluiași concept. Două roluri care s-ar proiecta în același câmp cu valori diferite produc o eroare. Faptele `kb.fact` sunt deja nominale și nu sunt proiectate a doua oară.
+`query.role` now consistently projects the semantic-goal roles of queries **and context information** into the nominal fields of the same concept. Two roles that would project into the same field with different values produce an error. The `kb.fact` facts are already nominal and are not projected a second time.
 
-Marcajele au semnificație lexicală: `location=asked` cere o valoare, iar `name="asked"` caută numele literal respectiv. Slotul `property` din upstream nu admite un atom `asked`; pentru extragerea unui astfel de câmp folosește un `query.binding` sau o proiecție de la un rol care admite atomul. Serializerul de rescrieri primește textul original pentru a păstra distincția.
+Annotations carry lexical meaning: `location=asked` requires a value, while `name="asked"` looks up the corresponding literal name. The upstream `property` slot does not accept a `asked` atom; to extract such a field, use a `query.binding` or a projection from a role that accepts the atom. The rewrite serializer receives the original text to preserve the distinction.
 
-Numele porturilor canonice `__proto__`, `prototype` și `constructor` sunt respinse explicit. Un API extern poate avea astfel de câmpuri de date; bindingul le poate mapa la un port canonic obișnuit, prin acces la proprietăți proprii. Această restricție de identificatori nu limitează tipurile nominale la cheile originale ale API-ului.
+The canonical port names `__proto__`, `prototype`, and `constructor` are explicitly rejected. An external API may have such data fields; the binding can map them to an ordinary canonical port via own-property access. This identifier restriction does not limit nominal types to the original API keys.
 
-Acest document descrie formatul efectiv acceptat de implementare. [Exemplul cu valori structurate](../guides/structured-values.md) îl urmărește de la cerere până la două apeluri executate. [Ghidul autorului de tooluri](../guides/tool-authoring.md) explică alegerea semanticii.
+This document describes the format actually accepted by the implementation. [The structured-value example](../guides/structured-values.md) follows it from request through two executed calls. [The tool authoring guide](../guides/tool-authoring.md) explains the choice of semantics.
 
-## 1. Versiuni și niveluri distincte
+## 1. Distinct versions and levels
 
-| Fișier | Versiune | Sursa normativă |
+| File | Version | Normative source |
 |---|---|---|
-| [tools.sop](../../schemas/tools.sop) | Profil v6 | `catalogSchemas`, `loadCatalog`, `types.mjs`, `knowledge.mjs`, `policy.mjs`, `transitions.mjs`, `search.mjs` |
-| [runtime.sop](../../schemas/runtime.sop) | Profil v6 | `runtimeSchemas` și `decodeSelectedCall` din `calls.mjs` |
-| [simulation.sop](../../schemas/simulation.sop) | Profil v6 | `fixtureSchemas`, `caseSchemas`, `createSimulation` |
-| [workspace-simulation.sop](../../schemas/workspace-simulation.sop) | Profil v6 | Schemele și simulatorul domeniului API |
-| [runs.sop](../../schemas/runs.sop) | Profil v6 | `runSchemas` din `reporting.mjs` |
-| [progress.sop](../../schemas/progress.sop) | Profil v6 | `progressSchemas`, `makeProgressText`, `validateProgress` |
-| [checkpoint.sop](../../schemas/checkpoint.sop) | Profil v6 | `checkpointSchemas`, `encodeCheckpoint`, `decodeCheckpoint` |
-| [store.sop](../../schemas/store.sop) | Profil v6 | `storeSchemas`, `encodeStorePacket`, `decodeStorePacket` |
-| [deployment-simulation.sop](../../schemas/deployment-simulation.sop) | Profil v6 | Modelele fixturelor și cazurilor de planificare globală |
-| [knowledge-simulation.sop](../../schemas/knowledge-simulation.sop) | Profil v6 | Incidentele și cazurile sursei paginate |
-| [controls.sop](../../schemas/controls.sop) | Profil v6 | `controlSchemas` și registrul generat din `controlDefinitions` |
-| [native.sop](../../schemas/native.sop) | Profil v6 | Fapte nominale și protocol de observații |
-| [knowledge-package.sop](../../schemas/knowledge-package.sop) | Profil v6 | `packageSchemas`, mapări CSV/SOP și verificări declarative |
-| [knowledge-reports.sop](../../schemas/knowledge-reports.sop) | Profil v6 | `knowledgeReportSchemas`, rapoarte de validare/import/query |
-| [knowledge-demo.sop](../../schemas/knowledge-demo.sop) | Profil v6 | `knowledgeDemoSchemas`, cazuri și invariante ale demonstrațiilor |
-| [semantic-goal.sop](../../schemas/semantic-goal.sop) | Modul upstream 1, 20 de tipuri | Commit `acff08dbf502dc627c8f81548b8baea0ec113c7b`, fixat în `SEMANTIC_GOAL_UPSTREAM` |
+| [tools.sop](../../schemas/tools.sop) | v6 profile | `catalogSchemas`, `loadCatalog`, `types.mjs`, `knowledge.mjs`, `policy.mjs`, `transitions.mjs`, `search.mjs` |
+| [runtime.sop](../../schemas/runtime.sop) | v6 profile | `runtimeSchemas` and `decodeSelectedCall` from `calls.mjs` |
+| [simulation.sop](../../schemas/simulation.sop) | v6 profile | `fixtureSchemas`, `caseSchemas`, `createSimulation` |
+| [workspace-simulation.sop](../../schemas/workspace-simulation.sop) | v6 profile | API domain schemes and simulator |
+| [runs.sop](../../schemas/runs.sop) | v6 profile | `runSchemas` from `reporting.mjs` |
+| [progress.sop](../../schemas/progress.sop) | v6 profile | `progressSchemas`, `makeProgressText`, `validateProgress` |
+| [checkpoint.sop](../../schemas/checkpoint.sop) | v6 profile | `checkpointSchemas`, `encodeCheckpoint`, `decodeCheckpoint` |
+| [store.sop](../../schemas/store.sop) | v6 profile | `storeSchemas`, `encodeStorePacket`, `decodeStorePacket` |
+| [deployment-simulation.sop](../../schemas/deployment-simulation.sop) | v6 profile | Fixture and global planning case models |
+| [knowledge-simulation.sop](../../schemas/knowledge-simulation.sop) | v6 profile | Paginated source incidents and cases |
+| [controls.sop](../../schemas/controls.sop) | v6 profile | `controlSchemas` and the registry generated from `controlDefinitions` |
+| [native.sop](../../schemas/native.sop) | v6 profile | Nominal facts and observation protocol |
+| [knowledge-package.sop](../../schemas/knowledge-package.sop) | v6 profile | `packageSchemas`, CSV/SOP mappings, and declarative checks |
+| [knowledge-reports.sop](../../schemas/knowledge-reports.sop) | v6 profile | `knowledgeReportSchemas`, validation/import/query reports |
+| [knowledge-demo.sop](../../schemas/knowledge-demo.sop) | v6 profile | `knowledgeDemoSchemas`, demonstration cases and invariants |
+| [semantic-goal.sop](../../schemas/semantic-goal.sop) | Upstream module 1, 20 types | Commit `acff08dbf502dc627c8f81548b8baea0ec113c7b`, pinned in `SEMANTIC_GOAL_UPSTREAM` |
 
-Schema upstream nu este modificată. Versiunea 2 a introdus literale structurate, variabile locale și verificarea porturilor. Versiunea 3 adaugă modele ale efectelor, capacități de căutare exhaustivă, preferințe operaționale, checkpointuri și transportul depozitului extern. Nu există negociere automată între versiuni.
+The upstream schema is not modified. Version 2 introduced structured literals, local variables, and port checking. Version 3 adds effect models, exhaustive search capabilities, operational preferences, checkpoints, and external store transport. There is no automatic negotiation between versions.
 
-`node scripts/build-schemas.mjs` regenerează 27 profile proprii. `node scripts/build-control-options.mjs` generează al douăzeci și optulea profil, `controls.sop`, și registrul [control-options.sop](../../catalog/control-options.sop). Schema upstream rămâne neschimbată. Semantica înregistrărilor de progres și a referințelor către dovezi este descrisă în [ghidul progresului](../architecture/progress.md).
+`node scripts/build-schemas.mjs` regenerates 27 own profiles. `node scripts/build-control-options.mjs` generates the twenty-eighth profile, `controls.sop`, and the [control-options.sop](../../catalog/control-options.sop) registry. The upstream schema remains unchanged. The semantics of progress records and references to evidence are described in the [progress guide](../architecture/progress.md).
 
-| Nivel | Ce conține |
+| Level | What it contains |
 |---|---|
-| Schema | Fire `schema` și `slot` care declară câmpurile unui tip |
-| Catalogul | Instanțe `tool.spec`, `tool.param`, `fact.spec`, `sg.pattern`, reguli și politici |
-| Circuitul semantic | Cererea utilizatorului, contextul și observațiile toolurilor |
-| Circuitul executabil | Apeluri `agent.call`, argumente, porturi viitoare și dependențe |
+| Schema | Wires `schema` and `slot` that declare the fields of a type |
+| Catalog | Instances `tool.spec`, `tool.param`, `fact.spec`, `sg.pattern`, rules and policies |
+| Semantic circuit | User request, context, and tool observations |
+| Executable circuit | Calls `agent.call`, arguments, future ports, and dependencies |
 
-De exemplu, acesta este un fragment din schema unui tip, nu un tool:
+For example, this is a fragment from a type schema, not a tool:
 
 ```sop
 @tools_schema_tool_spec schema name="tool.spec" closed=true
 @tools_schema_tool_spec_name slot schema=$tools_schema_tool_spec name="name" kind="string" required=true order=1
 ```
 
-Schemele generate reproduc exact structura exportată. Enumerările, referințele valide, unicitatea, tiparea și legarea variabilelor sunt verificate suplimentar de încărcător. Textul `description` ajută cititorul; motorul nu deduce efecte din el.
+Generated schemas reproduce the exported structure exactly. Enumerations, valid references, uniqueness, typing, and variable binding are additionally verified by the loader. The `description` text assists the reader; the engine does not infer effects from it.
 
-## 2. Tipurile datelor
+## 2. Data types
 
-Tipurile primitive sunt `string`, `text`, `path`, `integer`, `number`, `boolean` și `null`. Primele trei admit șiruri; `path` identifică intenția portului, iar adaptorul verifică accesul și forma căii. `integer` admite întregi reprezentabili exact; `number` admite numere finite. Nu există conversii implicite între text și număr.
+The primitive types are `string`, `text`, `path`, `integer`, `number`, `boolean`, and `null`. The first three accept strings; `path` identifies the port intent, and the adapter verifies access and path shape. `integer` accepts exactly representable integers; `number` accepts finite numbers. There are no implicit conversions between text and number.
 
-| Fir | Câmpuri obligatorii | Câmpuri opționale |
+| Wire | Required fields | Optional fields |
 |---|---|---|
-| `type.spec` | `name`, `kind` | `base`, `item`, `closed`, `minimum`, `maximum`, `description`, conform felului |
+| `type.spec` | `name`, `kind` | `base`, `item`, `closed`, `minimum`, `maximum`, `description`, according to kind |
 | `type.enum` | `of`, `value` | — |
 | `type.field` | `of`, `name`, `datatype`, `required` | `description` |
 | `type.option` | `of`, `datatype` | — |
 
-`kind="scalar"` cere `base`; poate restrânge un tip scalar prin enumerare sau interval numeric. `kind="list"` cere `item`; limitele reprezintă lungimea listei. `kind="record"` declară câmpuri; `closed` este implicit adevărat. `kind="union"` cere alternative distincte. Numele nu pot redefini primitivele. Definițiile necunoscute sau recursive sunt respinse.
+`kind="scalar"` requires `base`; it can restrict a scalar type by enumeration or numeric range. `kind="list"` requires `item`; the limits represent the list length. `kind="record"` declares fields; `closed` defaults to true. `kind="union"` requires distinct alternatives. Names cannot redefine primitives. Unknown or recursive definitions are rejected.
 
 ```sop
 @limit type.spec name="LineLimit" kind="scalar" base="integer" minimum=1 maximum=1000
@@ -103,9 +103,9 @@ Tipurile primitive sunt `string`, `text`, `path`, `integer`, `number`, `boolean`
 @maybe_null type.option of=$maybe datatype="null"
 ```
 
-Aceste nume se folosesc identic în `tool.param`, `tool.output`, `tool.local` și `fact.slot`. Tipurile verifică o valoare întreagă. Nu extrag automat câmpuri dintr-un record și nu execută predicatul unui program exterior.
+These names are used identically in `tool.param`, `tool.output`, `tool.local`, and `fact.slot`. Types check an integer value. They do not automatically extract fields from a record and do not execute the predicate of an external program.
 
-## 3. Fapte și patternuri
+## 3. Facts and patterns
 
 ```sop
 @content fact.spec concept="content" mode="state"
@@ -116,21 +116,21 @@ Aceste nume se folosesc identic în `tool.param`, `tool.output`, `tool.local` ș
 @content_selector sg.pattern concept="content" theme=?path
 ```
 
-`fact.spec` cere `concept` și `mode`; descrierea este opțională. `fact.slot` cere `fact`, `role`, `datatype`, `required`; poate avea descriere. `fact.key` cere `fact`, `role`, `order`. Schema faptului este închisă. Cheile și câmpurile obligatorii trebuie prezente în faptele efective. Un fapt `state` trebuie să declare cel puțin o cheie.
+`fact.spec` requires `concept` and `mode`; the description is optional. `fact.slot` requires `fact`, `role`, `datatype`, `required`; it may have a description. `fact.key` requires `fact`, `role`, `order`. The fact schema is closed. Keys and required fields must be present in actual facts. A `state` fact must declare at least one key.
 
-| Mod | Comportament |
+| Mode | Behavior |
 |---|---|
-| `state` | Înlocuiește valoarea activă cu aceeași identitate. |
-| `derived` | Păstrează suportul justificării; invalidarea premiselor retrage concluzia dependentă. |
-| `receipt` | Păstrează evidență istorică fără înlocuire automată pe cheie. |
+| `state` | Replace the active value with the same identity. |
+| `derived` | Retain justification support; invalidating the premises retracts the dependent conclusion. |
+| `receipt` | Retain historical record without automatic replacement by key. |
 
-Un `sg.pattern` este parțial: selectorul de mai sus nu trebuie să inventeze textul sau versiunea fișierului. Rolurile literale sunt verificate după schema faptului. Variabilele se scriu `?nume`. Polaritatea implicită este pozitivă; negația explicită nu satisface un pattern pozitiv.
+A `sg.pattern` is partial: the selector above must not invent text or file version. Literal roles are verified against the fact schema. Variables are written `?nume`. The default polarity is positive; explicit negation does not satisfy a positive pattern.
 
-În profilul curent, un slot are o valoare. O listă este reprezentată printr-un fir de valoare referit. Repetarea directă a aceluiași rol într-un fapt de stare este respinsă. Repetițiile `given` și `depends` își păstrează sensul de legături între fire; nu sunt containere de date.
+In the current profile, a slot has one value. A list is represented through a referenced value wire. Direct repetition of the same role in a state fact is rejected. `given` and `depends` repetitions retain their meaning as links between wires; they are not data containers.
 
-## 4. Contractul unui tool
+## 4. Tool contract
 
-| Fir | Câmpuri obligatorii | Câmpuri opționale |
+| Wire | Required fields | Optional fields |
 |---|---|---|
 | `tool.spec` | `name`, `handler`, `kind`, `cost`, `retries`, `idempotent` | `executable`, `description` |
 | `tool.param` | `tool`, `name`, `variable`, `datatype`, `required` | `default`, `description` |
@@ -140,9 +140,9 @@ Un `sg.pattern` este parțial: selectorul de mai sus nu trebuie să inventeze te
 | `tool.provide` | `tool`, `pattern` | — |
 | `tool.argv` | `tool`, `order`, `value` | — |
 
-`kind` este `pure`, `read` sau `write`. `handler` numește un adaptor înregistrat. Costul este finit și nenegativ. Limita de retry este întreagă și nenegativă.
+`kind` is `pure`, `read`, or `write`. `handler` names a registered adapter. Cost is finite and non-negative. The retry limit is a non-negative integer.
 
-Parametrii sunt valori pe care apelantul trebuie să le determine. Ieșirile sunt valori aflate prin observație. Localele sunt variabile legate din precondiții confirmate. Exemplul următor arată numai interfața și legarea precondiției:
+Parameters are values the caller must determine. Outputs are values obtained by observation. Locals are variables bound from confirmed preconditions. The following example shows only the interface and precondition binding:
 
 ```sop
 @copy tool.spec name="fs.copy" handler="fs.copy" kind="write" cost=1 retries=0 idempotent=true
@@ -153,142 +153,142 @@ Parametrii sunt valori pe care apelantul trebuie să le determine. Ieșirile sun
 @copy_need tool.need tool=$copy order=1 pattern=$source_content
 ```
 
-Un tool complet declară și rezultatele și observațiile sale; [catalogul concret](../../catalog/tools.sop) conține contractele executate.
+A complete tool declares both its results and its observations; [the concrete catalog](../../catalog/tools.sop) contains the executed contracts.
 
-Fiecare variabilă din precondiții trebuie declarată ca parametru sau locală. O variabilă de ieșire nu poate apărea în precondiții. Un parametru opțional folosit în semantica toolului ori în `argv` trebuie să aibă valoare implicită explicită. Astfel, omiterea unui argument nu transformă o invalidare într-un selector liber. Ieșirile trebuie să aibă o legare declarată într-o observație.
+Every variable in preconditions must be declared as a parameter or local. An output variable cannot appear in preconditions. An optional parameter used in tool semantics or in `argv` must have an explicit default value. Thus, omitting an argument does not turn an invalidation into a free selector. Outputs must have a declared binding in an observation.
 
-Tipurile unei variabile sunt verificate la utilizare. Verificarea ține cont de alternativele rezultatelor și de domeniul de legare al ieșirilor:
+Variable types are checked at use. The check accounts for result alternatives and the binding scope of outputs:
 
-- `scope="call"`, implicit: aceeași variabilă de ieșire are o singură valoare coerentă în observația unui apel.
-- `scope="row"`: valoarea poate diferi între faptele observate. `fs.find` poate întoarce mai multe căi, fiecare în propriul fapt.
+- `scope="call"`, by default: the same output variable has a single coherent value in the observation of a call.
+- `scope="row"`: the value may differ between observed facts. `fs.find` can return multiple paths, each in its own fact.
 
-`tool.provide` este o promisiune folosită la alegerea toolului. Memoria nu o consideră adevărată înaintea observației.
+`tool.provide` is a promise used in tool selection. Memory does not consider it true before observation.
 
-## 5. Rezultate, invalidări și reconciliere
+## 5. Results, invalidations, and reconciliation
 
-| Fir | Câmpuri |
+| Wire | Fields |
 |---|---|
-| `tool.outcome` | `tool`, `name`, `action`, `applied`; opțional `description` |
+| `tool.outcome` | `tool`, `name`, `action`, `applied`; optional `description` |
 | `tool.observe` | `outcome`, `pattern`, `required` |
 | `tool.invalidate` | `outcome`, `pattern` |
-| `tool.reconcile` | `tool`, `using`, `port`; opțional `receipt` |
+| `tool.reconcile` | `tool`, `using`, `port`; optionally `receipt` |
 
-Acțiunile sunt `continue`, `retry`, `disable`, `reconcile`, `stop`. Starea efectului este `none`, `yes` sau `unknown`. Retry automat cere `none`; un efect necunoscut cere reconciliere sau oprire. `idempotent=true` nu constituie dovada unui rezultat.
+Actions are `continue`, `retry`, `disable`, `reconcile`, `stop`. The effect state is `none`, `yes`, or `unknown`. Automatic retry requires `none`; an unknown effect requires reconciliation or halt. `idempotent=true` does not constitute proof of a result.
 
-Fiecare fapt primit trebuie să respecte schema sa și un selector permis al rezultatului. Fiecare selector obligatoriu trebuie satisfăcut. Legările cu domeniu `call` trebuie să fie simultan coerente. Observația este validată înaintea modificării memoriei. Selectoarele de invalidare trebuie determinate înaintea invocării; în acest profil variabilele lor provin din parametrii apelului.
+Every received fact must conform to its schema and to a permitted result selector. Every mandatory selector must be satisfied. Bindings with scope `call` must be simultaneously coherent. The observation is validated before modifying memory. Invalidation selectors must be determined before invocation; in this profile their variables come from the call parameters.
 
 ```sop
 @confirmed sg.pattern concept="operation" theme=?operation property="confirmed"
 @write_reconcile tool.reconcile tool=$fs_write using=$operation_status port="operation" receipt=$confirmed
 ```
 
-Acesta este un fragment cu identificatorii catalogului concret. Selectorul `receipt` folosește numai intrările reconcilerului. Identitatea operației originale trebuie confirmată. Restul faptelor recuperate trebuie să respecte rezultatul de succes original; se aplică și invalidările originale. Fără `receipt`, toate faptele recuperate aparțin rezultatului original.
+This is a fragment with the concrete catalog identifiers. The `receipt` selector uses only the reconciler's inputs. The identity of the original operation must be confirmed. The remaining recovered facts must conform to the original success result; original invalidations also apply. Without `receipt`, all recovered facts belong to the original result.
 
-Un selector de observație poate avea concept și polaritate variabile, pentru un reconciler care citește efecte de mai multe feluri. Faptele rămân limitate la schemele înregistrate. Conceptele variabile nu sunt admise în precondiții sau promisiuni.
+An observation selector can have variable concept and polarity, for a reconciler that reads effects of multiple kinds. Facts remain limited to registered schemas. Variable concepts are not allowed in preconditions or promises.
 
-## 6. Scopuri, query-uri, reguli și politici
+## 6. Goals, queries, rules, and policies
 
-`goal.intent` cere `concept`; descrierea este opțională. Firele `goal.want` cer `intent`, `order`, `pattern`. Variabilele scopului numesc rolurile taskului: `?theme` primește valoarea rolului `theme`. `query.binding` cere `concept` și `role`, declarând valoarea extrasă când query-ul nu are un singur rol `asked` explicit.
+`goal.intent` requires `concept`; the description is optional. Wires `goal.want` require `intent`, `order`, `pattern`. Goal variables name the task roles: `?theme` receives the value of role `theme`. `query.binding` requires `concept` and `role`, declaring the extracted value when the query does not have a single explicit role `asked`.
 
-| Fir de regulă | Câmpuri |
+| Rule wire | Fields |
 |---|---|
-| `rule.spec` | `name`; opțional `description` |
+| `rule.spec` | `name`; optional `description` |
 | `rule.when` | `rule`, `order`, `pattern` |
 | `rule.then` | `rule`, `pattern` |
 | `rule.guard` | `rule`, `order`, `operator`, `left`, `right` |
 
-Regulile au corp nevid și o singură concluzie completă de tip `derived`. Toate variabilele concluziei și ale condițiilor trebuie legate din corp. Operatorii condițiilor sunt `eq`, `ne`, `lt`, `le`, `gt`, `ge`, `member`. Condițiile verifică valori; nu introduc variabile noi. Comparațiile numerice nu convertesc textul. Un operator `member` poate verifica o listă legată dintr-un fapt structurat.
+Rules have a non-empty body and a single complete conclusion of type `derived`. All conclusion and condition variables must be bound from the body. Condition operators are `eq`, `ne`, `lt`, `le`, `gt`, `ge`, `member`. Conditions check values; they do not introduce new variables. Numeric comparisons do not coerce text. An `member` operator can check a list bound from a structured fact.
 
-| Fir de politică | Câmpuri |
+| Policy wire | Fields |
 |---|---|
-| `policy.scope` | `purpose`, `kind`, `allowed`; opțional `description` |
-| `policy.forbid` | `tool`; opțional `when`, `purpose`, `description` |
-| `policy.penalty` | `tool`, `amount`; opțional `when`, `purpose`, `description` |
+| `policy.scope` | `purpose`, `kind`, `allowed`; optionally `description` |
+| `policy.forbid` | `tool`; optional `when`, `purpose`, `description` |
+| `policy.penalty` | `tool`, `amount`; optional `when`, `purpose`, `description` |
 
-`purpose` este `query` sau `task`; pentru reguli asupra unui tool poate fi și `any`. `when` referă un pattern aplicat faptelor confirmate. Variabilele sale provin din intrări obligatorii sau cu valoare implicită. Penalizarea este finită și nenegativă. Politica implicită nu permite tooluri `write` pentru simpla rezolvare a unui query; un catalog poate declara explicit altă politică.
+`purpose` is `query` or `task`; for rules over a tool it can also be `any`. `when` refers to a pattern applied to confirmed facts. Its variables come from mandatory or defaulted inputs. The penalty is finite and non-negative. The default policy does not allow tools `write` for merely resolving a query; a catalog can explicitly declare a different policy.
 
-## 7. Valorile și granița semantic-goal
+## 7. Values and the semantic-goal boundary
 
-Observația are rădăcină `semantic-goal.info concept="tool-result"`, cu `name` egal cu identitatea operației, `agent` egal cu numele toolului și `property` egal cu rezultatul declarat. Faptele sunt legate prin `given`.
+The observation has root `semantic-goal.info concept="tool-result"`, with `name` equal to the operation identity, `agent` equal to the tool name, and `property` equal to the declared result. Facts are bound through `given`.
 
-Șirurile lungi folosesc attachmenturi. Șirul gol, numerele, Boolean, null, listele și recordurile au forme explicite descrise în [structured-values.md](../guides/structured-values.md). Toate sunt fire valide după schema upstream. Un record are câmpuri `value-field`; o listă are elemente `value-item` cu poziții explicite. Numărul de elemente, unicitatea și referințele sunt verificate.
+Long strings use attachments. The empty string, numbers, Boolean, null, lists, and records have explicit forms described in [structured-values.md](../guides/structured-values.md). All are valid wires per the upstream schema. A record has `value-field` fields; a list has `value-item` elements with explicit positions. The number of elements, uniqueness, and references are checked.
 
-Faptele normalizate păstrează listele și recordurile ca valori întregi, opace pentru unificator. Chei precum `$var` rămân date. Nu există reinterpretarea textului attachmenturilor ca program. Firele auxiliare ale valorilor nu devin fapte de cunoaștere.
+Normalized facts preserve lists and records as whole values, opaque to the unifier. Keys such as `$var` remain data. There is no reinterpretation of attachment text as program. Auxiliary value wires do not become knowledge facts.
 
-Numele de concept rezervate protocolului sunt `tool-result`, `evidence`, `search-page`, `value-record`, `value-list`, `value-field`, `value-item`, `value-null`, `number`, `boolean` și `text`. Un catalog nu le poate declara drept concepte de domeniu prin `fact.spec`; încărcătorul respinge această suprapunere.
+Concept names reserved by the protocol are `tool-result`, `evidence`, `search-page`, `value-record`, `value-list`, `value-field`, `value-item`, `value-null`, `number`, `boolean`, and `text`. A catalog cannot declare them as domain concepts via `fact.spec`; the loader rejects this overlap.
 
-Un tip declarat nu lărgește sintaxa rolului semantic-goal. `quantity`, de exemplu, rămâne întreg; un rezultat zecimal poate folosi `property` referind un fir numeric. Observațiile acceptă `info` și `attachment`; nu acceptă taskuri sau query-uri injectate.
+A declared type does not extend the semantic-goal role syntax. `quantity`, for example, remains whole; a decimal result can use `property` referring to a numeric wire. Observations accept `info` and `attachment`; they do not accept injected tasks or queries.
 
-## 8. Circuitul executabil și simulatorul
+## 8. The executable circuit and the simulator
 
-| Tip runtime | Conținut |
+| Runtime type | Content |
 |---|---|
 | `agent.plan` | `execution`, `revision`, `beliefRevision`, `complete`, `cost`, `reason` |
-| `agent.call` | `plan`, `tool`, `contract`, `ready`, `selected`; opțional `operation`, `executable` |
+| `agent.call` | `plan`, `tool`, `contract`, `ready`, `selected`; optional `operation`, `executable` |
 | `agent.argument` | `call`, `name`, `value` |
 | `agent.output` | `call`, `name`, `datatype` |
 | `agent.dependency` | `before`, `after` |
 | `agent.argv` | `call`, `order`, `value` |
-| `agent.event` | `order`, `kind`, `iteration`, plus detalii opționale |
+| `agent.event` | `order`, `kind`, `iteration`, plus optional details |
 | `agent.report` | `execution`, `status`, `steps`, `plans`, `observations`, `beliefRevision`, `detail` |
 
-`decodeSelectedCall` citește circuitul efectiv, verifică identitatea contractului, porturile, tipurile, referințele și dependențele, apoi reconstruiește apelul selectat. Există exact un apel selectat, pregătit și cu argumente determinate. Valorile structurate pot referi fire semantic-goal; ieșirile viitoare referă `agent.output`. O astfel de ieșire cere o dependență de producător și nu poate fi consumată încă de apelul selectat. Ciclurile sunt respinse.
+`decodeSelectedCall` reads the effective circuit, verifies contract identity, ports, types, references and dependencies, then reconstructs the selected call. There is exactly one selected, prepared call with determined arguments. Structured values may refer to semantic-goal wires; future outputs refer to `agent.output`. Such an output requires a producer dependency and cannot yet be consumed by the selected call. Cycles are rejected.
 
-Comenzile folosesc `executable` și tokenuri `argv` separate. Tokenurile efective trebuie să coincidă cu șablonul instanțiat din contract. O listă sau un record nu este convertit implicit într-un argument shell. Adaptorul primește valori native; verificarea precondițiilor rămâne responsabilitatea buclei `runAgent`.
+Commands use `executable` and separate `argv` tokens. Effective tokens must match the template instantiated from the contract. A list or a record is not implicitly converted into a shell argument. The adapter receives native values; precondition checking remains the responsibility of the `runAgent` loop.
 
-`agent.plan.complete` raportează indicatorul planificatorului: în regresie, absența trunchierii explorării; în planificarea globală, existența unui plan finit pentru conjuncția modelată. Un plan global găsit nu afirmă că toate alternativele au fost enumerate. Acest câmp nu dovedește exhaustivitatea unei surse și nici finalizarea taskului. Finalizarea se exprimă prin `agent.report status="solved"`, după confirmarea scopului prin observații.
+`agent.plan.complete` reports the planner indicator: in regression, the absence of exploration truncation; in global planning, the existence of a finite plan for the modeled conjunction. A global plan found does not assert that all alternatives have been enumerated. This field does not prove the exhaustiveness of a source nor the completion of the task. Completion is expressed through `agent.report status="solved"`, after confirming the goal through observations.
 
-Simulatorul declară `simulation.directory(path)`, `simulation.file(path,text,version)`, `simulation.event(handler,occurrence,kind)` și `simulation.case(title,folder,maxSteps,expected)`. Evenimentele pot adăuga `path`, `text`, `outcome`. Sunt implementate `fail`, `change`, `uncertain`, `lost`, `invalid`. Fișierele cer director părinte existent și versiune întreagă pozitivă. Datele simulatorului nu sunt automat cunoaștere a planificatorului.
+The simulator declares `simulation.directory(path)`, `simulation.file(path,text,version)`, `simulation.event(handler,occurrence,kind)` and `simulation.case(title,folder,maxSteps,expected)`. Events may add `path`, `text`, `outcome`. `fail`, `change`, `uncertain`, `lost`, `invalid` are implemented. Files require an existing parent directory and a positive integer version. Simulator data is not automatically planner knowledge.
 
-## 9. Modele ale efectelor pentru planificarea globală
+## 9. Effect models for global planning
 
-| Fir | Câmpuri obligatorii | Câmpuri opționale |
+| Wire | Required fields | Optional fields |
 |---|---|---|
 | `tool.transition` | `tool`, `outcome`, `complete` | `description` |
 | `tool.effect` | `transition`, `action`, `pattern` | — |
 
-`complete` trebuie să fie adevărat. Un model numește un rezultat declarat cu `action="continue"` și efect cunoscut. În profilul curent există cel mult un model per tool; acesta descrie ramura optimistă folosită de căutare. Alternativele execuției sunt tratate prin observație și replanificare.
+`complete` must be true. A model names a result declared with `action="continue"` and a known effect. In the current profile there is at most one model per tool; it describes the optimistic branch used by search. Execution alternatives are handled through observation and replanning.
 
-`action` al efectului este `add` sau `delete`. O adăugare conține un fapt complet de tip `state`; o ștergere poate fi un selector. Variabilele provin din parametri și precondiții, nu din ieșiri viitoare. Efectele trebuie să acopere observațiile de stare și invalidările rezultatului modelat. [Ghidul planificării globale](../architecture/global-planning.md) descrie semantica și testele.
+The effect's `action` is `add` or `delete`. An addition contains a complete fact of type `state`; a deletion may be a selector. Variables come from parameters and preconditions, not from future outputs. Effects must cover state observations and invalidations of the modeled result. [Global planning guide](../architecture/global-planning.md) describes the semantics and tests.
 
-## 10. Capacități de căutare și dovezi de acoperire
+## 10. Search capabilities and coverage proofs
 
-| Fir | Câmpuri obligatorii | Câmpuri opționale |
+| Wire | Required fields | Optional fields |
 |---|---|---|
 | `tool.search` | `tool`, `pattern`, `source` | `cursor`, `pageSize`, `description` |
 
-Toolul trebuie să fie `read` sau `pure`. `pattern` fixează domeniul logic al căutării folosind intrările toolului. `source` este o identitate stabilă a sursei. `cursor` și `pageSize` numesc porturi opționale cu valori implicite; cursorul este șir, iar dimensiunea este întreg pozitiv. Aceste porturi nu pot schimba domeniul logic al căutării.
+The tool must be `read` or `pure`. `pattern` fixes the logical domain of the search using the tool's inputs. `source` is a stable identity of the source. `cursor` and `pageSize` name optional ports with default values; the cursor is a string, and the size is a positive integer. These ports cannot change the logical domain of the search.
 
-Un răspuns de căutare folosește un fir `semantic-goal.info concept="search-page"`, legat de rădăcina `tool-result`. Rolurile sunt: `source` pentru sursă, `name` pentru snapshot, `theme` pentru selectorul codificat ca valoare-record, `topic` pentru conceptul căutat, `location` pentru cursorul primit, `destination` pentru cursorul următor, `property="partial"` sau `"complete"`, `quantity` pentru numărul rezultatelor și opțional `time` pentru timpul dovezii. O pagină completă nu are cursor următor.
+A search response uses a `semantic-goal.info concept="search-page"` wire, bound to the `tool-result` root. The roles are: `source` for source, `name` for snapshot, `theme` for the selector encoded as a record value, `topic` for the searched concept, `location` for the received cursor, `destination` for the next cursor, `property="partial"` or `"complete"`, `quantity` for the number of results and optionally `time` for the proof time. A complete page has no next cursor.
 
-Pagina este verificată față de apel: sursa, selectorul, cursorul și numărul faptelor trebuie să coincidă. Controlerul validează traversarea de la început și snapshotul comun. Acești purtători de protocol sunt excluși din faptele de domeniu; ei nu devin automat obiecte pe care regulile utilizatorului să le interpreteze.
+The page is verified against the call: the source, selector, cursor and number of facts must match. The controller validates the traversal from the beginning and the common snapshot. These protocol carriers are excluded from domain facts; they do not automatically become objects for user rules to interpret.
 
-## 11. Preferințe și metadata dovezilor
+## 11. Preferences and proof metadata
 
-Preferințele păstrează tipul upstream `semantic-goal.preference`. `concept` identifică mecanismul, `property` identifică opțiunea, iar `quantity` sau `theme` păstrează valoarea. `topic` poate delimita o preferință la un concept, un query sau un tool. [Ghidul complet](../guides/preferences.md) enumeră fiecare opțiune executată, tipul, valoarea implicită și precedența. Lista normativă este `controlDefinitions` din `controls.mjs`; un concept/proprietate necunoscut este respins.
+Preferences preserve the upstream type `semantic-goal.preference`. `concept` identifies the mechanism, `property` identifies the option, and `quantity` or `theme` preserve the value. `topic` can scope a preference to a concept, a query or a tool. [Complete guide](../guides/preferences.md) enumerates each executed option, type, default value and precedence. The normative list is `controlDefinitions` in `controls.mjs`; an unknown concept/property is rejected.
 
-Registrul SOP folosește `control.option(concept, property, kind, scope, default?, minimum?)`, `control.choice(option, value)` și `control.unit(option, name, factor)`. El descrie cele 46 de opțiuni implementate; nu este o nouă sintaxă a cererii. Cererea continuă să folosească `semantic-goal.preference`.
+The SOP registry uses `control.option(concept, property, kind, scope, default?, minimum?)`, `control.choice(option, value)` and `control.unit(option, name, factor)`. It describes the 46 implemented options; it is not a new request syntax. The request continues to use `semantic-goal.preference`.
 
-Un fapt de context poate avea un fir auxiliar `semantic-goal.info concept="evidence"`, cu `theme` referind faptul, `time` exprimând momentul observării și `source` numind originea. Timpul trebuie să fie ISO cu fus orar. Metadata nu modifică schema faptului de domeniu și nu este confundată cu rolul său temporal.
+A context fact may have an auxiliary wire `semantic-goal.info concept="evidence"`, with `theme` referring to the fact, `time` expressing the moment of observation and `source` naming the origin. The time must be ISO with timezone. Metadata does not modify the domain fact schema and is not confused with its temporal role.
 
-În circuitul de progres, `agent.evidence(fact, revision, iteration, source, observedAt?)` păstrează metadatele istorice ale confirmării. Timpul intern este exprimat în milisecunde Unix. `agent.fact` include metadatele finale, iar `agent.change` distinge `confirmed`, `invalidated` și `reobserved`.
+In the progress circuit, `agent.evidence(fact, revision, iteration, source, observedAt?)` preserves the historical confirmation metadata. Internal time is expressed in Unix milliseconds. `agent.fact` includes the final metadata, and `agent.change` distinguishes `confirmed`, `invalidated` and `reobserved`.
 
-## 12. Checkpointuri și transportul depozitului extern
+## 12. Checkpoints and external repository transport
 
-`checkpoint.snapshot`, `checkpoint.value`, `checkpoint.field` și `checkpoint.item` descriu snapshotul executivului ca graf de valori SOP. Metadatele rădăcinii identifică execuția, generația, intrarea și checksumul. Codec-ul validează forma și referințele înaintea restaurării; jurnalul verifică generația așteptată înaintea înlocuirii. [Documentația persistenței](../architecture/persistence.md) descrie exact granițele salvării și reluării.
+`checkpoint.snapshot`, `checkpoint.value`, `checkpoint.field` and `checkpoint.item` describe the executor snapshot as an SOP value graph. Root metadata identifies the execution, generation, input and checksum. The codec validates the shape and references before restoration; the journal verifies the expected generation before replacement. [Persistence documentation](../architecture/persistence.md) describes exactly the save and resume boundaries.
 
-Protocolul magazinului folosește `store.packet`, împreună cu valori SOP. Operațiile sunt `query`, `import` și `info`. Parametrii și răspunsurile includ selectorul, paginarea, snapshotul și metadatele dovezilor. [Documentația stocării](../architecture/storage.md) descrie indexurile, SQLite și clientul comun Node/browser. Nu există o reprezentare JSON paralelă a acestor mesaje.
+The store protocol uses `store.packet`, together with SOP values. The operations are `query`, `import` and `info`. Parameters and responses include the selector, pagination, snapshot and evidence metadata. [Storage documentation](../architecture/storage.md) describes the indexes, SQLite and the shared Node/browser client. There is no parallel JSON representation of these messages.
 
-## 13. Limitele precise ale profilului
+## 13. Exact profile limits
 
-Tipurile sunt finite și nerecursive. Unificarea recordurilor și listelor compară valoarea întreagă; proiecția unui câmp cere un tool declarat sau fapte separate. Un pattern din catalog poate lega valoarea structurată prin variabilă; constantele structurate și valorile implicite structurate nu au încă sintaxă de catalog. Parametrii scalari pot avea valori implicite.
+Types are finite and non-recursive. Record and list unification compares the whole value; projecting a field requires a declared tool or separate facts. A catalog pattern can bind the structured value through a variable; structured constants and structured default values do not yet have catalog syntax. Scalar parameters can have default values.
 
-Aceste restricții sunt verificabile și localizate în contracte. Extinderea unui catalog cu un nou concept sau adaptor nu cere o ramură nouă în motor pentru numele acelui concept sau tool.
+These restrictions are verifiable and localized in contracts. Extending a catalog with a new concept or adapter does not require a new branch in the engine for that concept or tool name.
 
-## Profil nominal v4
+## Nominal profile v4
 
-[Schema native.sop](../../schemas/native.sop) declară `kb.fact`, `kb.observation`, `kb.evidence`, `kb.page`. `kb.pattern` și `query.role` apar în [tools.sop](../../schemas/tools.sop). Câmpurile nominale sunt verificate față de `fact.spec`, `fact.slot`, `fact.key` din catalog, nu acceptate arbitrar. Vezi [ghidul de domeniu](../guides/native-domain.md).
+[Schema native.sop](../../schemas/native.sop) declares `kb.fact`, `kb.observation`, `kb.evidence`, `kb.page`. `kb.pattern` and `query.role` appear in [tools.sop](../../schemas/tools.sop). Nominal fields are verified against `fact.spec`, `fact.slot`, `fact.key` from the catalog, not accepted arbitrarily. See the [domain guide](../guides/native-domain.md).
 
-## Extensiile de autorare din v5
+## Authoring extensions in v5
 
-[Schema pachetelor](../knowledge/package-schema.md) explică toate câmpurile `knowledge.*`, tipurile, mapările și condițiile semantice suplimentare. [Procedura](../knowledge/workflow.md) arată când trebuie adăugate fapte, reguli, interpretări de scop sau contracte de tool. Pachetul de date nu devine un circuit executabil: numai catalogul și motorul interpretează relațiile operaționale declarate. Comentariile schemelor identifică distribuția v6; formatul intern al checkpointului rămâne 3, iar schema semantic-goal upstream este neschimbată.
+[Package schemas](../knowledge/package-schema.md) explain all fields, `knowledge.*` types, mappings and additional semantic conditions. [The procedure](../knowledge/workflow.md) shows when facts, rules, goal interpretations or tool contracts must be added. The data package does not become an executable circuit: only the catalog and the engine interpret the declared operational relations. Schema comments identify the v6 distribution; the internal checkpoint format remains 3, and the upstream semantic-goal schema is unchanged.

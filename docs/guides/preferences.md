@@ -1,32 +1,32 @@
-# Preferințe operaționale exprimate în semantic-goal
+# Operational preferences expressed in semantic-goal
 
-## Reinterpretarea unei cereri în sesiunea v8
+## Reinterpretation of a request in the v8 session
 
-Următoarele preferințe sunt interpretate de `createDialogue`, deasupra executivului. `runAgent` rămâne interfața strictă a unei singure execuții. Toate variantele păstrează originalul și preferințele sale.
+The following preferences are interpreted by `createDialogue`, above the executive. `runAgent` remains the strict interface of a single execution. All variants preserve the original and its preferences.
 
-| Concept / proprietate | Valori | Implicit |
+| Concept / property | Values | Default |
 |---|---|---|
 | `interpretation.mode` | `strict`, `ask`, `auto-equivalent` | `ask` |
-| `interpretation.max-candidates` | întreg pozitiv | 8 |
-| `interpretation.max-edits` | întreg pozitiv | 2 |
-| `interpretation.max-probes` | întreg pozitiv | 16 |
+| `interpretation.max-candidates` | positive integer | 8 |
+| `interpretation.max-edits` | positive integer | 2 |
+| `interpretation.max-probes` | positive integer | 16 |
 
-`strict` explică eroarea fără a propune o cerere modificată. `ask` propune variante și cere alegerea uneia. `auto-equivalent` permite aplicarea automată numai a unei reinterpretări unice, alcătuite din echivalențe declarate, pentru care proba găsește un front executabil ori un scop susținut. O asemănare de scriere și alegerea între două entități nu devin automat echivalențe.
+`strict` explains the error without proposing a modified request. `ask` proposes variants and asks to choose one. `auto-equivalent` permits automatic application only of a unique reinterpretation, composed of declared equivalences, for which the proof finds an executable front or a supported goal. A similarity of wording and choosing between two entities do not automatically become equivalences.
 
-În [domeniul documentelor](../../examples/dialogue/interpretation.sop), autorul declară `word-count` echivalent cu `count-words`:
+In the [documents domain](../../examples/dialogue/interpretation.sop), the author declares `word-count` equivalent to `count-words`:
 
 ```sop
 @task semantic-goal.task concept="word-count" agent=assistant theme="/docs/note.txt" given=$repair
 @repair semantic-goal.preference concept="interpretation" property="mode" theme="auto-equivalent"
 ```
 
-Plafoanele hostului pot restrânge căutarea de variante. Confirmarea unei variante nu reînnoiește bugetul de apeluri sau de cost al aceleiași cereri. Schimbarea contextului după afișarea unei întrebări cere o întrebare recalculată; o alegere veche nu este aplicată pe ascuns noilor date. Vezi [ghidul sesiunii](../dialogue/README.md).
+Host ceilings can restrict variant search. Confirming a variant does not refresh the call or cost budget of the same request. Changing context after a question is displayed requires a recomputed question; a stale choice is not silently applied to new data. See the [session guide](../dialogue/README.md).
 
-Preferințele sunt fire `semantic-goal.preference`. Nucleul păstrează schema upstream semantic-goal și declară separat interpretarea operațională a perechilor `concept`–`property`. Lista normativă executabilă este `controlDefinitions` din [controls.mjs](../../lib/controls.mjs).
+Preferences are wires `semantic-goal.preference`. The core keeps the upstream semantic-goal schema and declares the operational interpretation of the pairs `concept`–`property` separately. The executable normative list is `controlDefinitions` in [controls.mjs](../../lib/controls.mjs).
 
-Aceleași 46 de opțiuni sunt disponibile ca date SOP în [control-options.sop](../../catalog/control-options.sop), conform [schemei registrului](../../schemas/controls.sop). Registrul este generat direct din cod și declară tipurile, valorile implicite, domeniile, enumerările și unitățile.
+The same 46 options are available as SOP data in [control-options.sop](../../catalog/control-options.sop), per the [registry schema](../../schemas/controls.sop). The registry is generated directly from code and declares types, default values, ranges, enumerations, and units.
 
-O preferință a cererii se leagă de taskul principal prin `given`. Exemplul următor folosește [domeniul de deploy](../../examples/global/catalog.sop):
+A request preference binds to the main task via `given`. The following example uses the [deploy domain](../../examples/global/catalog.sop):
 
 ```sop
 @task semantic-goal.task concept="deploy" agent=assistant theme="api" instrument="db" given=$global given=$steps given=$uncertain
@@ -35,20 +35,20 @@ O preferință a cererii se leagă de taskul principal prin `given`. Exemplul ur
 @uncertain semantic-goal.preference concept="execution" property="on-uncertain" theme="reconcile"
 ```
 
-Nu este necesară o traducere a preferinței într-un alt document configurat manual. `compileControls` validează firele, stabilește valorile efective și le aplică mecanismelor buclei. În cazul unei preferințe necunoscute, al unui tip greșit sau al unui rol neinterpretat, cererea este respinsă explicit. Preferințele nu sunt ignorate în tăcere.
+No translation of the preference into another manually configured document is required. `compileControls` validates the wires, establishes the effective values, and applies them to the loop mechanisms. For an unknown preference, a wrong type, or an uninterpreted role, the request is explicitly rejected. Preferences are not silently ignored.
 
-## 1. Reprezentarea valorilor
+## 1. Value representation
 
-| Valoare | Reprezentare |
+| Value | Representation |
 |---|---|
-| Număr întreg | `quantity=10` |
-| Enumerare sau text | `theme="global"` |
-| Boolean | `theme="false"` sau `theme="true"` |
-| Durată | `quantity=5 unit="minute"` |
-| Moment absolut | `theme="2026-12-09T06:00:00Z"` |
-| Număr fracționar | `theme=$number`, unde referința este un literal semantic-goal numeric |
+| Integer | `quantity=10` |
+| Enumeration or text | `theme="global"` |
+| Boolean | `theme="false"` or `theme="true"` |
+| Duration | `quantity=5 unit="minute"` |
+| Absolute instant | `theme="2026-12-09T06:00:00Z"` |
+| Fractional number | `theme=$number`, where the reference is a numeric semantic-goal literal |
 
-Un număr fracționar păstrează tipul printr-un literal, de exemplu:
+A fractional number preserves the type through a literal, for example:
 
 ```sop
 @task semantic-goal.task concept="deploy" agent=assistant theme="api" instrument="db" given=$penalty
@@ -56,19 +56,19 @@ Un număr fracționar păstrează tipul printr-un literal, de exemplu:
 @number semantic-goal.info concept="number" property="0.75"
 ```
 
-Un fir are exact unul dintre `quantity` și `theme`. Duratele acceptă `millisecond`, `second`, `minute`, `hour`, `day`, formele lor la plural și aliasurile declarate `ms`, `s`, `sec`, `min`, `h`, `hr`, `d`; lipsa unității înseamnă milisecunde. `m` nu este interpretat implicit. Momentele absolute cer o dată ISO cu fus orar. Pentru valori booleene, `polarity=negative` inversează valoarea declarată; forma cu `theme="false"` este de obicei mai clară.
+A wire has exactly one of `quantity` and `theme`. Durations accept `millisecond`, `second`, `minute`, `hour`, `day`, their plural forms, and the declared aliases `ms`, `s`, `sec`, `min`, `h`, `hr`, `d`; a missing unit means milliseconds. `m` is not interpreted by default. Absolute instants require an ISO date with a time zone. For boolean values, `polarity=negative` inverts the declared value; the form with `theme="false"` is usually clearer.
 
-`modality=necessity` este acceptată pentru a face caracterul obligatoriu explicit. Profilul implementează valori operaționale exacte. O preferință graduală între tooluri se exprimă prin penalități nenegative, nu prin ignorarea unei limite atunci când devine incomodă.
+`modality=necessity` is accepted to make the mandatory character explicit. The profile implements exact operational values. A gradual preference across tools is expressed through non-negative penalties, not by ignoring a limit when it becomes inconvenient.
 
-## 2. Domeniu de aplicare și precedență
+## 2. Scope and precedence
 
-Fără `topic`, setarea este generală pentru rulare. Pentru proprietățile marcate ca delimitabile în tabelele de mai jos, `topic="workspace"` o aplică unui concept de fapt, iar `topic=$q` o aplică unui query identificat. Preferințele pentru tooluri cer `topic="tool.name"`.
+Without `topic`, the setting is general for the run. For properties marked as scoping in the tables below, `topic="workspace"` applies it to a grounding fact, and `topic=$q` applies it to an identified query. Tool preferences require `topic="tool.name"`.
 
-Cererea are prioritate față de context, chiar dacă preferința din context are un domeniu mai precis. În fiecare dintre cele două straturi, ordinea este: setarea query-ului, apoi setarea conceptului, apoi setarea generală. Dacă niciun strat nu stabilește valoarea, se folosește valoarea implicită. Două valori diferite în același document și același domeniu sunt o contradicție și sunt respinse.
+The request takes precedence over context, even if the preference from context has a more precise scope. Within each of the two layers, the order is: the query setting, then the fact setting, then the general setting. If no layer establishes the value, the default value is used. Two different values in the same document and the same scope are a contradiction and are rejected.
 
-Prin urmare, o setare generală din cerere poate înlocui setarea mai precisă din context pentru acea proprietate. Un `topic` referință trebuie să indice un query din același circuit; contextul nu poate ghici identificatori locali ai unei cereri viitoare.
+Therefore, a general setting from the request can override the more precise setting from context for that property. A `topic` reference must point to a query from the same circuit; context cannot guess local identifiers of a future request.
 
-Exemplu: pentru un query de fișier vrem informație recentă și dovada parcurgerii sursei:
+Example: for a file query we want recent information and proof that the source was traversed:
 
 ```sop
 @task semantic-goal.task concept="read" agent=assistant theme=$file given=$age given=$coverage given=$selection
@@ -78,32 +78,32 @@ Exemplu: pentru un query de fișier vrem informație recentă și dovada parcurg
 @selection semantic-goal.preference concept="query" property="selection" theme="unique" topic=$file
 ```
 
-Acest circuit este sintactic semantic-goal. Execuția cu `coverage="complete"` cere un furnizor care declară și produce certificatele de acoperire pentru sursa căutată. Un simplu tool care întoarce un fișier găsit nu dovedește prin aceasta că acel fișier este singurul.
+This circuit is syntactically semantic-goal. Execution with `coverage="complete"` requires a provider that declares and produces coverage certificates for the searched source. A simple tool that returns a found file does not thereby prove that that file is the only one.
 
-## 3. Execuție
+## 3. Execution
 
-| `concept="execution"`, `property` | Valori / implicit | Efect |
+| `concept="execution"`, `property` | Values / default | Effect |
 |---|---|---|
-| `max-steps` | Întreg ≥ 0; implicit 40 | Numărul maxim de operații logice, rezervate înaintea invocării |
-| `max-cost` | Număr ≥ 0; implicit fără plafon suplimentar | Plafon pentru costul declarat al apelurilor |
-| `max-retries` | Întreg ≥ 0; implicit limitele contractelor | Restrânge reîncercările permise de tooluri |
-| `max-replays` | Întreg ≥ 0; implicit 3 | Limitează retransmiterile unei operații întrerupte, cu aceeași identitate |
-| `yield-after` | Întreg ≥ 1; implicit fără cedare voluntară | Cere întreruperea controlată după un număr de apeluri, cu stare reluabilă dacă există jurnal |
-| `persistence` | `memory` / `durable`; implicit `memory` | Cere jurnal durabil pentru execuție |
-| `resume` | `auto` / `require` / `never`; implicit `auto` | Reia dacă există stare; cere stare existentă; respectiv refuză reluarea |
-| `on-uncertain` | `reconcile` / `stop`; implicit `reconcile` | Decide dacă se verifică identitatea unei operații al cărei efect este incert |
-| `allow-write` | Boolean; implicit adevărat | Poate interzice toate toolurile declarate `kind="write"` |
-| `report` | `full` / `summary`; implicit `full` | `summary` evită exportul integral al memoriei, istoricului și dovezilor SOP; păstrează apelurile, observațiile, planurile, evaluările și starea finală a execuției |
-| `call-timeout` | Durată pozitivă; implicit 30 secunde | Limitează așteptarea fiecărui tool/query extern; anulare cooperativă, fără a presupune anularea efectului |
-| `task-binding` | `stable` / `live`; implicit `stable` | Fixează argumentele taskului după rezolvarea intrărilor sau le reevaluează la fiecare iterație |
+| `max-steps` | Integer ≥ 0; default 40 | Maximum number of logical operations, reserved before invocation |
+| `max-cost` | Number ≥ 0; no additional cap by default | Cap for the declared cost of calls |
+| `max-retries` | Integer ≥ 0; contract limits by default | Restricts the number of retries allowed by tools |
+| `max-replays` | Integer ≥ 0; default 3 | Limits retransmissions of an interrupted operation, with the same identity |
+| `yield-after` | Integer ≥ 1; no voluntary waiver by default | Requires controlled interruption after a number of calls, with resumable state if a journal exists |
+| `persistence` | `memory` / `durable`; default `memory` | Requires a durable journal for execution |
+| `resume` | `auto` / `require` / `never`; default `auto` | Resume if state exists; require existing state; respectively refuse resumption |
+| `on-uncertain` | `reconcile` / `stop`; default `reconcile` | Decides whether the identity of an operation whose effect is uncertain is verified |
+| `allow-write` | Boolean; default true | Can forbid all tools declared `kind="write"` |
+| `report` | `full` / `summary`; default `full` | `summary` avoids full export of memory, history, and SOP evidence; retains calls, observations, plans, evaluations, and the final state of the execution |
+| `call-timeout` | Positive duration; default 30 seconds | Limits the wait for each external tool/query; cooperative cancellation, without assuming cancellation of the effect |
+| `task-binding` | `stable` / `live`; default `stable` | Fixes task arguments after resolving inputs or reevaluates them on each iteration |
 
-Contorul `max-steps` numără operațiile logice, nu toate transmisiile fizice: replay-ul păstrează identitatea operației deja rezervate. Fiecare retransmitere consumă însă din `max-replays` și este taxată din nou la costul declarat, în limita `max-cost`. O preferință de retry nu mărește dreptul de repetare peste contractul toolului. O operație cu efect incert nu este transformată într-un retry obișnuit. Reconcilierea folosește identitatea operației originale.
+Counter `max-steps` counts logical operations, not all physical transmissions: replay preserves the identity of the already reserved operation. Each retransmission, however, consumes from `max-replays` and is charged again at the declared cost, within the limit of `max-cost`. A retry preference does not increase the right to repeat beyond the tool's contract. An operation with uncertain effect is not turned into an ordinary retry. Reconciliation uses the identity of the original operation.
 
-Un backend durabil este furnizat de aplicația gazdă. Firul `persistence="durable"` selectează comportamentul și cere capacitatea; nu creează din text o conexiune la un sistem de stocare.
+A durable backend is provided by the host application. Wire `persistence="durable"` selects the behavior and requires the capability; it does not create from text a connection to a storage system.
 
-### Identitatea unui argument pe durata taskului
+### The identity of an argument for the duration of the task
 
-Cu `task-binding="stable"`, după încheierea dependențelor și rezolvarea tuturor intrărilor, valorile taskului sunt fixate. Dacă taskul modifică exact informația folosită de query, această modificare nu îi redefinește retroactiv argumentul. De exemplu, „înlocuiește valoarea curentă” leagă valoarea `alpha`, obține dovada înlocuirii lui `alpha` și poate încheia subtaskul chiar dacă valoarea curentă a devenit `beta`.
+With `task-binding="stable"`, after dependencies are resolved and all inputs are resolved, the task values are fixed. If the task changes exactly the information used by the query, that change does not retroactively redefine the argument. For example, "replace the current value" binds the value `alpha`, obtains the evidence of replacing `alpha`, and can close the subtask even if the current value has become `beta`.
 
 ```sop
 @root semantic-goal.task concept="finish" agent=assistant theme="workflow" given=$binding depends=$child
@@ -112,86 +112,86 @@ Cu `task-binding="stable"`, după încheierea dependențelor și rezolvarea tutu
 @binding semantic-goal.preference concept="execution" property="task-binding" theme="stable"
 ```
 
-Catalogul și adaptorul acestui exemplu sunt în [testul de legare a taskurilor](../../tests/task-bindings.test.mjs). Primul apel schimbă `alpha` în `beta`; al doilea finalizează fluxul. Cu `theme="live"`, același query este reevaluat înainte de verificarea scopului subtaskului: scopul se mută la `beta`, apoi la următoarea valoare, până la bugetul declarat. Acest comportament este selectat explicit pentru cereri care trebuie să urmărească o valoare în schimbare.
+The catalog and the adapter of this example are in the [task binding test](../../tests/task-bindings.test.mjs). The first call changes `alpha` to `beta`; the second finalizes the flow. With `theme="live"`, the same query is reevaluated before checking the subtask goal: the goal moves to `beta`, then to the next value, until the declared budget. This behavior is explicitly selected for requests that must track a changing value.
 
-Fixarea argumentului nu fixează adevărul precondițiilor sau al rezultatului. Acestea sunt verificate pe memoria curentă înaintea fiecărui apel și la satisfacerea scopului. Proveniența vechii legări rămâne în urmă cu starea `bound`; nu este folosită ca premisă curentă după invalidare. O referință la același query dintr-un subtask încheiat păstrează valoarea legată. Legările și istoricul dependențelor fac parte din checkpoint. Reluarea unui checkpoint deja `solved` reîncepe evaluarea intrărilor, păstrând istoricul operațiilor confirmate.
+Fixing the argument does not fix the truth of the preconditions or of the result. These are verified against the current memory before each call and at goal satisfaction. The provenance of the old binding remains in the trail with state `bound`; it is not used as a current premise after invalidation. A reference to the same query from a closed subtask retains the bound value. Bindings and dependency history are part of the checkpoint. Resuming an already `solved` checkpoint restarts input evaluation, preserving the history of confirmed operations.
 
-## 4. Planificare
+## 4. Planning
 
-| `concept="planning"`, `property` | Valori / implicit | Efect |
+| `concept="planning"`, `property` | Values / default | Effect |
 |---|---|---|
-| `mode` | `auto` / `global` / `reactive`; implicit `auto` | Selectează disciplina de planificare |
-| `max-depth` | Întreg ≥ 1; implicit 18 | Adâncimea regresiei reactive |
-| `max-expansions` | Întreg ≥ 1; implicit 15000 | Încercările de expansiune ale regresiei |
-| `max-solutions` | Întreg ≥ 1; implicit 256 | Numărul de soluții candidate examinate de regresie |
-| `max-states` | Întreg ≥ 1; implicit 2000 | Stările expandate în căutarea globală |
-| `global-depth` | Întreg ≥ 1; implicit 30 | Numărul de acțiuni pe o cale globală |
-| `max-groundings` | Întreg ≥ 1; implicit 50000 | Încercările de instanțiere examinate global |
+| `mode` | `auto` / `global` / `reactive`; default `auto` | Select the planning discipline |
+| `max-depth` | Integer ≥ 1; default 18 | Reactive regression depth |
+| `max-expansions` | Integer ≥ 1; default 15000 | Regression expansion attempts |
+| `max-solutions` | Integer ≥ 1; default 256 | Number of candidate solutions examined by regression |
+| `max-states` | Integer ≥ 1; default 2000 | States expanded in global search |
+| `global-depth` | Integer ≥ 1; default 30 | Number of actions on a global path |
+| `max-groundings` | Integer ≥ 1; default 50000 | Global instantiation attempts examined |
 
-Modul global păstrează conjuncția scopurilor. Modul reactiv poate fi util pentru pași cu rezultate necunoscute, dar poate alterna între obiective care se invalidează. [Demonstrația globală](../architecture/global-planning.md) arată concret această diferență. O limită atinsă produce `budget`; nu este o dovadă că scopul ar fi imposibil.
+Global planning preserves the conjunction of goals. Reactive planning can help when a step has an unknown outcome, but it can alternate between objectives that invalidate one another. The [global planning demo](../architecture/global-planning.md) illustrates this behavior. Reaching a limit produces `budget`. The goal may still be achievable.
 
-## 5. Inferență
+## 5. Inference
 
-| `concept="inference"`, `property` | Valori / implicit | Efect |
+| `concept="inference"`, `property` | Values / default | Effect |
 |---|---|---|
-| `strategy` | `incremental` / `full`; implicit `incremental` | Refolosește modificările de stare ori recalculează saturația completă |
-| `max-rounds` | Întreg ≥ 1; implicit 64 | Numărul maxim de runde de inferență |
-| `max-matches` | Întreg ≥ 1; implicit 50000 | Numărul maxim de potriviri examinate |
-| `max-derived` | Întreg ≥ 1; implicit 10000 | Numărul maxim de concluzii derivabile într-o aplicare |
+| `strategy` | `incremental` / `full`; default `incremental` | Refold state changes or recompute full saturation |
+| `max-rounds` | Integer ≥ 1; default 64 | Maximum number of inference rounds |
+| `max-matches` | Integer ≥ 1; default 50000 | Maximum number of matches examined |
+| `max-derived` | Integer ≥ 1; default 10000 | Maximum number of derivable conclusions in one application |
 
-Strategiile trebuie să păstreze aceeași semantică logică. Varianta completă este utilă ca referință de verificare; alegerea strategiei nu autorizează concluzii fără premise.
+Strategies must preserve the same logical semantics. The complete variant is useful as a verification reference; strategy selection does not authorize conclusions without premises.
 
-## 6. Cunoaștere, prospețime și exhaustivitate
+## 6. Knowledge, freshness and exhaustiveness
 
-| `concept="knowledge"`, `property` | Valori / implicit | Domeniu | Efect |
+| `concept="knowledge"`, `property` | Values / default | Domain | Effect |
 |---|---|---|---|
-| `max-age` | Durată pozitivă; implicit fără limită suplimentară | General / concept / query | Vârsta maximă admisă a dovezii |
-| `observed-after` | Moment ISO; implicit fără limită suplimentară | General / concept / query | Dovada trebuie observată cel mai devreme la momentul dat |
-| `freshness` | `known` / `current-run`; implicit `known` | General / concept / query | Acceptă dovezi cunoscute sau cere dovezi ale rulării curente |
-| `coverage` | `known` / `complete`; implicit `known` | General / concept / query | Acceptă rezultatele cunoscute ori cere închiderea căutării în sursa și domeniul declarate |
-| `source` | Text nevid; implicit orice sursă admisă de catalog | General / concept / query | Restrânge proveniența dovezii/sursei selectate |
-| `store` | `memory` / `external`; implicit `memory` | General | Folosește magazinul extern furnizat gazdei |
-| `index` | `role` / `scan`; implicit `role` | General | Selectează potrivirea indexată ori scanarea de referință |
+| `max-age` | Positive duration; no additional limit by default | General / concept / query | Maximum allowed age of the evidence |
+| `observed-after` | ISO timestamp; no additional limit by default | General / concept / query | The evidence must be observed no later than the given time |
+| `freshness` | `known` / `current-run`; default `known` | General / concept / query | Accept known evidence or request evidence from the current run |
+| `coverage` | `known` / `complete`; default `known` | General / concept / query | Accept known results or request closure of the search in the declared source and domain |
+| `source` | Non-empty text; any source allowed by the catalog by default | General / concept / query | Restrict the provenance of the selected evidence/source |
+| `store` | `memory` / `external`; default `memory` | General | Use the external store provided to the host |
+| `index` | `role` / `scan`; default `role` | General | Select the indexed match or reference scan |
 
-Prospețimea este metadata a dovezii. Nu se obține introducând un fapt neverificat „date-recente”. O valoare fără moment cunoscut poate satisface o cerere `known`, dar nu o limită de vârstă. Reconfirmarea aceleiași valori actualizează momentul dovezii fără a inventa o schimbare a obiectului.
+Freshness is evidence metadata. It is not obtained by inserting an unverified "recent-date" fact. A value with no known moment can satisfy a request `known`, but not an age limit. Reconfirming the same value updates the evidence moment without inventing a change to the object.
 
-Exhaustivitatea privește un domeniu de căutare precis, într-o sursă și un snapshot identificate. `complete` nu înseamnă „am căutat întregul internet”. Parcurgerea paginilor trebuie să se închidă fără cursor următor și fără schimbarea snapshotului. Acoperirea goală permite distingerea dintre „nu am încă un rezultat” și „sursa verificată nu conține rezultate potrivite”.
+Exhaustiveness concerns a precise search domain, in an identified source and snapshot. `complete` does not mean "I searched the entire internet". Page traversal must close without a next cursor and without a snapshot change. Empty coverage allows distinguishing between "no result yet" and "the verified source contains no matching results".
 
-## 7. Alegerea rezultatelor unui query
+## 7. Selecting query results
 
-| `concept="query"`, `property="selection"` | Semnificație |
+| `concept="query"`, `property="selection"` | Meaning |
 |---|---|
-| `unique` — implicit | Cere o singură valoare distinctă; mai multe valori cer dezambiguizare |
-| `first` | Alege prima valoare în ordinea reprezentării structurale canonice dintre rezultatele admisibile |
-| `all` | Leagă lista valorilor distincte admisibile |
+| `unique` — default | Request a single distinct value; multiple values require disambiguation |
+| `first` | Select the first value in canonical structural representation order among admissible results |
+| `all` | Bind the list of admissible distinct values |
 
-Ordinea pentru `first` este deterministă; nu înseamnă minim numeric, primul rezultat cronologic sau un clasament semantic. Setarea poate fi generală, pe concept sau pe query. Rolul consumator trebuie să accepte tipul rezultat: o listă întoarsă de `all` nu este convertită automat în text pentru un tool care cere un singur șir.
+The order for `first` is deterministic; it does not mean numeric minimum, first chronological result, or semantic ranking. The setting can be global, per concept, or per query. The consumer role must accept the result type: a list returned by `all` is not automatically converted to text for a tool that requires a single string.
 
-`selection` și `coverage` sunt independente. `all` cu `known` înseamnă toate valorile cunoscute; `all` cu `complete` cere toate valorile din domeniul de căutare închis. `unique` cu `known` constată unicitatea în memoria disponibilă; `unique` cu `complete` o verifică față de sursa delimitată.
+`selection` and `coverage` are independent. `all` with `known` means all known values; `all` with `complete` requires all values within the closed search domain. `unique` with `known` notes uniqueness in available memory; `unique` with `complete` verifies it against the bounded source.
 
-## 8. Bugetele de recuperare
+## 8. Retrieval budgets
 
-| `concept="retrieval"`, `property` | Valori / implicit | Efect |
+| `concept="retrieval"`, `property` | Values / default | Effect |
 |---|---|---|
-| `page-size` | Întreg ≥ 1; implicit 100 | Dimensiunea paginii cerute furnizorului |
-| `max-pages` | Întreg ≥ 1; implicit 100 | Numărul maxim de pagini recuperate |
-| `max-facts` | Întreg ≥ 1; implicit 10000 | Numărul maxim de fapte recuperate |
-| `max-examined` | Întreg 1..1000000; implicit 10000 | Bugetul candidaților examinați per pagină de store, inclusiv candidații respinși |
-| `max-depth` | Întreg ≥ 1; implicit 18 | Adâncimea regresiei care identifică premisele de recuperat |
-| `max-patterns` | Întreg ≥ 1; implicit 128 | Numărul maxim de frontiere distincte de recuperare |
-| `max-expansions` | Întreg ≥ 1; implicit 5000 | Numărul maxim de expansiuni la descoperirea frontierelor |
+| `page-size` | Integer ≥ 1; default 100 | Page size requested from the provider |
+| `max-pages` | Integer ≥ 1; default 100 | Maximum number of pages retrieved |
+| `max-facts` | Integer ≥ 1; default 10000 | Maximum number of facts retrieved |
+| `max-examined` | Entire 1..1000000; default 10000 | Budget of candidates examined per store page, including rejected candidates |
+| `max-depth` | Integer ≥ 1; default 18 | Regression depth that identifies premises to retrieve |
+| `max-patterns` | Integer ≥ 1; default 128 | Maximum number of distinct retrieval frontiers |
+| `max-expansions` | Integer ≥ 1; default 5000 | Maximum number of expansions at frontier discovery |
 
-O limită de paginare nu transformă un rezultat parțial într-unul complet. Dimensiunea cerută a paginii poate fi restrânsă de capacitatea sursei și de limitele gazdei.
+A pagination limit does not turn a partial result into a complete one. The requested page size can be constrained by source capacity and host limits.
 
-## 9. Alegerea toolurilor
+## 9. Tool selection
 
-| `concept="tool"`, `property` | Valori / implicit | Efect |
+| `concept="tool"`, `property` | Values / default | Effect |
 |---|---|---|
-| `enabled` | Boolean; implicit adevărat | Permite/interzice toolul numit în `topic` |
-| `penalty` | Număr ≥ 0; implicit 0 | Adaugă un cost de preferință toolului |
-| `max-retries` | Întreg ≥ 0; implicit contractul | Restrânge reîncercările unui singur tool |
+| `enabled` | Boolean; default true | Allow/disallow the tool named in `topic` |
+| `penalty` | Number ≥ 0; default 0 | Add a tool preference cost |
+| `max-retries` | Entire ≥ 0; default contract | Restrict a single tool's retries |
 
-Exemplu de politică suplimentară pentru domeniul API:
+Example of an additional policy for the API domain:
 
 ```sop
 @no_activate semantic-goal.preference concept="tool" property="enabled" theme="false" topic="workspace.activate"
@@ -199,26 +199,26 @@ Exemplu de politică suplimentară pentru domeniul API:
 @one_retry semantic-goal.preference concept="tool" property="max-retries" quantity=1 topic="workspace.inspect"
 ```
 
-Aceste fire trebuie adăugate în `given` dacă sunt parte din cerere. Un nume de tool necunoscut este eroare. O penalitate nu anulează o interdicție. O cerere nu poate permite o operație pe care catalogul sau aplicația gazdă o interzice.
+These wires must be added to `given` if they are part of the request. An unknown tool name is an error. A penalty does not override a prohibition. A request cannot permit an operation that the catalog or the host application forbids.
 
-## 10. Ce rămâne la aplicația gazdă
+## 10. What remains with the host application
 
-Catalogul, adaptoarele, registrul surselor, conexiunile de stocare, ceasul și limitele ferme sunt furnizate de gazdă. Preferințele aleg comportamente în interiorul acestor capacități. Astfel, firele cererii pot controla mecanismele implementate fără a deveni cod executabil sau a introduce arbitrar noi handler-e.
+The catalog, adapters, source registry, storage connections, clock and hard limits are provided by the host. Preferences select behaviors within these capabilities. Thus, request wires can control the implemented mechanisms without becoming executable code or arbitrarily introducing new handlers.
 
-Pentru a adăuga o opțiune nouă se declară tipul, valorile, valoarea implicită și domeniul ei în `controlDefinitions`, apoi se conectează la componenta care o execută și se adaugă un test de comportament. Simplul fapt că un fir este valid semantic-goal nu îi conferă o interpretare operațională: o setare fără implementare este respinsă.
+To add a new option, declare the type, values, default value and its domain in `controlDefinitions`, then connect it to the component that executes it and add a behavior test. The mere fact that a wire is semantically valid does not give it an operational interpretation: a setting without an implementation is rejected.
 
-### Raportare selectivă (v4)
+### Selective reporting (v4)
 
 ```sop
 @report semantic-goal.preference concept="execution" property="report" theme="summary"
 ```
 
-Leagă firul în `given` al cererii. `reportMode` și `reportOmissions` marchează explicit proiecția. `facts` și `history` goale în modul `summary` nu afirmă că memoria este goală; `stateText` este omis, iar `progressText` conține numai finalizarea. Nu schimbă semantica rezolvării, nu reduce costul checkpointurilor durabile și nu este substitut pentru raportul integral de audit.
+Bind the wire in the request's `given`. `reportMode` and `reportOmissions` explicitly mark the projection. Empty `facts` and `history` in `summary` mode do not assert that memory is empty; `stateText` is omitted, and `progressText` contains only the completion. It does not change resolution semantics, does not reduce the cost of durable checkpoints and is not a substitute for the full audit report.
 
-## 10. Deadline și bugetul candidaților în v5
+## 10. Candidate deadline and budget in v5
 
-`execution.call-timeout` acceptă unitățile duratelor; valoarea efectivă în milisecunde trebuie să fie în 1..2147483647. Gazda poate impune `limits.callTimeoutMs` și `limits.maxExamined` mai mici. `runAgent({signal})` propagă anularea către adaptoare. Un timeout de scriere păstrează efectul ca neconfirmat; nu produce succes sau certitudinea lipsei efectului. O pagină fără rezultate poate rămâne parțială dacă s-a atins bugetul candidaților. [Ghidul de operare](../operations/README.md) descrie reluarea și limitele calculului sincron.
+`execution.call-timeout` accepts duration units; the effective value in milliseconds must be within 1..2147483647. The host may impose smaller `limits.callTimeoutMs` and `limits.maxExamined`. `runAgent({signal})` propagates cancellation to adapters. A write timeout keeps the effect as unconfirmed; it does not produce success or certainty of the absence of the effect. A page with no results may remain partial if the candidate budget was reached. [The operations guide](../operations/README.md) describes resumption and the limits of synchronous computation.
 
-## Buget de timp al execuției
+## Execution time budget
 
-`execution.time-budget` acceptă o durată pozitivă și limitează cooperativ rularea. Gazda poate impune un plafon mai mic prin `limits.timeBudgetMs`. Bugetul este verificat înainte de planificare, retrieval și dispatch și după callbackurile de checkpoint. Nu întrerupe forțat codul JavaScript sincron. Căutarea de reinterpretări are limite separate; vezi [ghidul chatului](chat-demo.md).
+`execution.time-budget` accepts a positive duration and cooperatively limits the run. The host may impose a lower ceiling via `limits.timeBudgetMs`. The budget is checked before planning, retrieval and dispatch and after checkpoint callbacks. It does not forcibly interrupt synchronous JavaScript code. Reinterpretation search has separate limits; see the [chat guide](chat-demo.md).

@@ -1,12 +1,12 @@
-# Persistență și reluare după oprirea procesului
+# Persistence and resumption after process shutdown
 
-Persistența păstrează **decizia deja luată și identitatea operației**, pe lângă faptele cunoscute. Dacă procesul moare după ce un tool a schimbat lumea, reluarea trebuie să verifice acea operație. Planificarea de la zero ar putea repeta efectul.
+Persistence preserves **the decision already made and the operation identity**, in addition to known facts. If the process dies after a tool has changed the world, resumption must verify that operation. Planning from scratch could repeat the effect.
 
-Implementarea este în [checkpoint.mjs](../../lib/checkpoint.mjs), [journal-node.mjs](../../lib/journal-node.mjs) și [journal-browser.mjs](../../lib/journal-browser.mjs). Testele formatului și ale jurnalului sunt în [restart-codec.test.mjs](../../tests/restart-codec.test.mjs), iar testele reluării executivului sunt în [restart-engine.test.mjs](../../tests/restart-engine.test.mjs). Exemplul complet este în [examples/restart](../../examples/restart/).
+The implementation is in [checkpoint.mjs](../../lib/checkpoint.mjs), [journal-node.mjs](../../lib/journal-node.mjs) and [journal-browser.mjs](../../lib/journal-browser.mjs). Format and journal tests are in [restart-codec.test.mjs](../../tests/restart-codec.test.mjs), and executable resumption tests are in [restart-engine.test.mjs](../../tests/restart-engine.test.mjs). The complete example is in [examples/restart](../../examples/restart/).
 
-## 1. Contractul jurnalului
+## 1. The journal contract
 
-Nucleul primește un obiect cu două operații asincrone:
+The core receives an object with two asynchronous operations:
 
 ```js
 const current = await journal.load(executionId);
@@ -17,19 +17,19 @@ await journal.save(executionId, checkpointText, {
 });
 ```
 
-Prima generație este `1`, iar prima salvare cere `expectedGeneration: 0`. Fiecare actualizare crește generația cu exact unu. Dacă alt executiv a salvat între timp, actualizarea este respinsă. Apelul extern nu trebuie început dacă salvarea intenției nu a fost confirmată.
+The first generation is `1`, and the first save requires `expectedGeneration: 0`. Each update increments the generation by exactly one. If another executive has saved in the meantime, the update is rejected. The external call must not be started if saving the intent has not been confirmed.
 
-Adaptoarele disponibile sunt:
+The available adapters are:
 
-| Adaptor | Persistență | Mecanism |
+| Adapter | Persistence | Mechanism |
 |---|---|---|
-| `createFileJournal(directory)` | Da, fișiere locale | Fișier temporar, `fsync`, înlocuire atomică, `fsync` pentru director și verificarea generației sub lock exclusiv |
-| `createIndexedDBJournal({name})` | Da, IndexedDB | Citirea generației și scrierea se fac în aceeași tranzacție `readwrite`, cu durabilitate cerută `strict` |
-| `createMemoryJournal()` | Nu | Același protocol, util pentru teste și demonstrații în același proces |
+| `createFileJournal(directory)` | Yes, local files | Temporary file, `fsync`, atomic replacement, `fsync` for the directory, and generation check under exclusive lock |
+| `createIndexedDBJournal({name})` | Yes, IndexedDB | Reading the generation and writing occur in the same `readwrite` transaction, with durability requested `strict` |
+| `createMemoryJournal()` | No | Same protocol, useful for tests and demonstrations within the same process |
 
-Fiecare adaptor expune `kind` și `durable`. Un jurnal în memorie nu poate satisface o cerință de stocare durabilă.
+Each adapter exposes `kind` and `durable`. An in-memory journal cannot satisfy a durable storage requirement.
 
-Cererea demonstrației exprimă selecția prin preferințe semantic-goal:
+The demonstration request expresses selection through semantic-goal preferences:
 
 ```sop
 @task semantic-goal.task concept="enable" agent=assistant theme="device-17" given=$persist given=$resume
@@ -37,72 +37,72 @@ Cererea demonstrației exprimă selecția prin preferințe semantic-goal:
 @resume semantic-goal.preference concept="execution" property="resume" theme="auto"
 ```
 
-`durable` cere un adaptor persistent furnizat de aplicația gazdă. `auto` permite pornirea când nu există checkpoint și reluarea când există unul compatibil. Preferința nu conține o cale arbitrară de fișier și nu creează singură acces la un sistem de stocare. Același text al cererii este folosit de ambele procese ale demonstrației.
+`durable` requires a persistent adapter provided by the host application. `auto` allows startup when no checkpoint exists and resumption when a compatible one exists. The preference does not contain an arbitrary file path and does not by itself create access to a storage system. The same request text is used by both processes of the demonstration.
 
-## 2. Ce conține checkpointul
+## 2. What the checkpoint contains
 
-Snapshotul executivului păstrează starea necesară continuării: fapte și identitățile lor, suporturile inferențelor, revizia memoriei, numerele de pas și iterație, apelurile și observațiile anterioare, taskurile încheiate, toolurile dezactivate, acțiunile încercate, limitele de retry și operația încă neconfirmată. Registrele și seturile sunt convertite explicit în liste; implementările toolurilor nu sunt serializate.
+The executive snapshot preserves the state needed to continue: facts and their identities, supports for inferences, memory revision, step and iteration numbers, previous calls and observations, completed tasks, disabled tools, attempted actions, retry limits, and the still-unconfirmed operation. Registers and sets are explicitly converted to lists; tool implementations are not serialized.
 
-Un apel neconfirmat trebuie să păstreze ID-ul contractului, argumentele, legările locale, suporturile, identitatea operației originale și eventuala legătură de reconciliere. La restaurare, contractul se recuperează din catalogul verificat. Nu se reconstituie un tool din textul unei observații.
+An unconfirmed call must preserve the contract ID, arguments, local bindings, supports, the identity of the original operation, and any reconciliation link. On restoration, the contract is recovered from the verified catalog. A tool is not reconstructed from the text of an observation.
 
-Este păstrat și scopul apelului, `query` sau `task`. Reluarea unei citiri întrerupte trebuie să aplice aceeași categorie de politică; o citire permisă pentru un query nu devine prin restart un apel de task.
+The call scope is also preserved, `query` or `task`. Resuming an interrupted read must apply the same policy category; a read permitted for a query does not become a task call through restart.
 
-`fingerprintExecution` calculează SHA-256 din textele exacte ale catalogului, cererii și contextului inițial. Checkpointul include această identitate. Reluarea cu alt catalog sau altă cerere este respinsă; nu se presupune că aceeași denumire a toolului implică aceeași semantică.
+`fingerprintExecution` computes SHA-256 from the exact texts of the catalog, the request, and the initial context. The checkpoint includes this identity. Resumption with a different catalog or a different request is rejected; it is not assumed that the same tool name implies the same semantics.
 
-## 3. Formatul este SOP
+## 3. The format is SOP
 
-Schema publică are patru tipuri de fire:
+The public schema has four wire types:
 
-| Fir | Rol |
+| Wire | Role |
 |---|---|
-| `checkpoint.snapshot` | Versiunea formatului, execuția, generația, identitatea intrării, checksum și referința la rădăcina valorii |
-| `checkpoint.value` | Un scalar, null, undefined, record sau listă |
-| `checkpoint.field` | Un câmp de record, cu numele păstrat ca date |
-| `checkpoint.item` | Un element de listă, cu poziție explicită |
+| `checkpoint.snapshot` | The format version, execution, generation, input identity, checksum, and reference to the value root |
+| `checkpoint.value` | A scalar, null, undefined, record, or list |
+| `checkpoint.field` | A record field, with the name preserved as data |
+| `checkpoint.item` | A list element, with an explicit position |
 
-Fiecare câmp și fiecare element este un fir. Snapshotul nu este ascuns într-un șir JSON. Șirurile care conțin SOP sunt păstrate ca valori text; nu sunt reevaluate. Chei literale precum `$ref`, `$data`, `constructor` și `__proto__` rămân chei ale datelor.
+Each field and each element is a wire. The snapshot is not hidden inside a JSON string. Strings containing SOP are kept as text values; they are not reevaluated. Literal keys such as `$ref`, `$data`, `constructor`, and `__proto__` remain keys of the data.
 
-Codec-ul respinge referințe lipsă, cicluri, aliasuri, câmpuri duplicate, noduri nefolosite, numere nefinite și obiecte native speciale. Există limite explicite de dimensiune, număr de noduri și adâncime. Checksumul acoperă metadatele și corpul normalizat SOP. El detectează alterarea accidentală; nu înlocuiește autentificarea unui jurnal accesibil unor terți.
+The codec rejects missing references, cycles, aliases, duplicate fields, unused nodes, non-finite numbers, and special native objects. There are explicit limits on size, node count, and depth. The checksum covers the SOP metadata and normalized body. It detects accidental alteration; it does not replace authentication of a journal accessible to third parties.
 
-## 4. Granițele reluării
+## 4. Resumption boundaries
 
-| Momentul opririi | Ce știe noul proces | Continuare corectă |
+| The moment of stopping | What the new process knows | Correct continuation |
 |---|---|---|
-| Înaintea salvării intenției | Nu există apel nou în jurnal | Planifică din ultimul checkpoint confirmat |
-| După salvarea intenției, înaintea rezultatului | Operația a fost pregătită; efectul poate fi necunoscut | Pentru scriere, verifică identitatea originală prin reconciliere |
-| După efect, înainte de salvarea observației | Aceeași situație incertă din perspectiva agentului | Citește registrul operațiilor; nu retrimite automat scrierea |
-| După salvarea observației acceptate | Efectul și noua memorie sunt confirmate | Continuă cu scopurile rămase |
+| Before saving the intent | No new call in the journal | Plan from the last confirmed checkpoint |
+| After saving the intent, before the result | The operation was prepared; the effect may be unknown | For a write, verify the original identity through reconciliation |
+| After the effect, before saving the observation | Same uncertain situation from the agent's perspective | Read the operation registry; do not automatically resubmit the write |
+| After saving the accepted observation | The effect and the new memory are confirmed | Continue with the remaining goals |
 
-O citire sau un calcul pur întrerupt poate fi reexecutat cu aceleași argumente și aceeași identitate, dacă protocolul executivului permite acest lucru. O scriere incertă cere reconciliere. Dacă serviciul nu poate stabili ce s-a întâmplat, execuția rămâne explicit neconfirmată.
+An interrupted read or a pure computation can be reexecuted with the same arguments and the same identity, if the executive protocol allows it. An uncertain write requires reconciliation. If the service cannot determine what happened, execution remains explicitly unconfirmed.
 
-Identitatea unei operații este rezervată înainte de trimitere. `steps` și lista apelurilor numără aceste operații logice; retransmiterea unui apel întrerupt păstrează aceeași identitate. Evenimentul `replayed` arată retransmiterea. Dacă salvarea intenției reușește dar confirmarea ei se pierde, jurnalul poate conține operația rezervată chiar dacă transportul nu a fost încă apelat.
+The identity of an operation is reserved before submission. `steps` and the call list count these logical operations; resubmitting an interrupted call preserves the same identity. The `replayed` event shows the resubmission. If saving the intent succeeds but its confirmation is lost, the journal may contain the reserved operation even if the transport has not yet been called.
 
-Un rezultat cu efect necunoscut rămâne asociat operației și dacă rezultatul cere oprire. Identitatea nu poate fi pierdută între integrarea observației și următorul checkpoint. Callbackurile de monitorizare și inferența ulterioară nu trebuie să transforme un efect încă incert într-o operație disponibilă pentru retrimitere.
+A result with unknown effect remains associated with the operation even if the result requires stopping. The identity cannot be lost between integrating the observation and the next checkpoint. Monitoring callbacks and subsequent inference must not turn a still uncertain effect into an operation available for resubmission.
 
-La reluarea unei execuții anterior `solved`, condițiile scopului sunt reevaluate în raport cu preferințele de prospețime și timpul actual. Dacă faptele sunt încă utilizabile, nu există apeluri suplimentare. Dacă au expirat, se obține observația necesară înainte de a confirma din nou scopul.
+When resuming an execution previously `solved`, the goal conditions are reevaluated against freshness preferences and the current time. If the facts are still usable, there are no additional calls. If they have expired, the required observation is obtained before reconfirming the goal.
 
-Persistența locală nu poate transforma un API fără idempotency key sau registru de operații într-un API cu efect unic garantat. Exemplul verifică efectul unic printr-un registru extern de operații, distinct de jurnalul agentului.
+Local persistence cannot turn an API without an idempotency key or operation registry into an API with guaranteed single effect. The example verifies single effect through an external operation registry, distinct from the agent journal.
 
-## 5. Demonstrația folosește două procese reale
+## 5. The demonstration uses two real processes
 
 ```sh
 node examples/restart/run.mjs --write
 ```
 
-Primul proces salvează intenția în jurnalul agentului. Adaptorul execută apoi o operație deliberat ne-idempotentă, salvează efectul și chitanța în alt jurnal SOP și încheie procesul prin `process.exit(73)`, înainte ca rezultatul să ajungă în memoria agentului.
+The first process saves the intent in the agent journal. The adapter then performs a deliberately non-idempotent operation, saves the effect and the receipt in a separate SOP journal and ends the process via `process.exit(73)`, before the result reaches the agent's memory.
 
-Al doilea proces deschide același jurnal al agentului. El trebuie să recupereze identitatea operației și să apeleze `operation.inspect`. Rezultatul validat permite confirmarea scopului. Verificarea cere `solved`, exact un efect și exact o operație în registrul lumii. Dacă motorul ar repeta scrierea, contorul efectelor ar deveni doi și demonstrația ar eșua.
+The second process opens the same agent journal. It must recover the operation identity and call `operation.inspect`. The validated result allows goal confirmation. The check requires `solved`, exactly one effect and exactly one operation in the world registry. If the engine were to repeat the write, the effect counter would become two and the demonstration would fail.
 
-Rezultatele sunt scrise în `examples/restart/results/`: raportul, evenimentele, progresul, rezumatul și cele două jurnale SOP. Starea lumii nu este introdusă direct în memoria agentului; ajunge acolo prin toolul de reconciliere.
+The results are written to `examples/restart/results/`: the report, the events, the progress, the summary and the two SOP journals. The world state is not inserted directly into the agent's memory; it reaches there through the reconciliation tool.
 
-[Rezumatul generat](../../examples/restart/results/summary.sop) confirmă: primul proces s-a încheiat cu codul `73`; reluarea produce `solved`; există două operații logice și un singur efect. Identitatea scrierii este `durable_demo_operation_1` în ambele procese. [Circuitul de progres](../../examples/restart/results/progress.sop) și [evenimentele](../../examples/restart/results/events.sop) sunt validate înaintea salvării.
+[The generated summary](../../examples/restart/results/summary.sop) confirms: the first process ended with code `73`; the resumption produces `solved`; there are two logical operations and a single effect. The write identity is `durable_demo_operation_1` in both processes. [The progress circuit](../../examples/restart/results/progress.sop) and [the events](../../examples/restart/results/events.sop) are validated before saving.
 
-Suita de persistență are **19 teste trecute**: opt pentru codec și jurnale, unsprezece pentru executiv. Pe lângă moartea efectivă a procesului, sunt verificate pierderea confirmării unui checkpoint, conflictul între scriitori înainte de apel, păstrarea politicii query la retransmitere, expirarea faptelor după un rezultat anterior `solved`, eroarea unui observator imediat după un răspuns incert, respectarea preferinței de oprire înaintea retransmiterii unei scrieri și păstrarea limitei `max-replays` între reluări.
+The persistence suite has **19 passing tests**: eight for codec and journals, eleven for the executive. In addition to actual process death, it verifies loss of checkpoint confirmation, conflict between writers before the call, preservation of the query policy on resubmission, expiration of facts after a prior `solved` result, an observer error immediately after an uncertain response, honoring the stop preference before resubmitting a write and preservation of the `max-replays` limit across resumptions.
 
-## 6. Proprietățile și limitele adaptorului de fișiere
+## 6. Properties and limits of the file adapter
 
-Adaptorul este proiectat pentru un director local accesat de procesele aceleiași gazde. Verificarea generației împiedică suprascrierea unui checkpoint nou de către un executiv care a citit o generație veche. Lockul este ținut numai în timpul salvării, niciodată în timpul apelului extern.
+The adapter is designed for a local directory accessed by processes on the same host. The generation check prevents a new checkpoint from being overwritten by an executive that read an old generation. The lock is held only during saving, never during the external call.
 
-Dacă sistemul de operare omoară procesul chiar în secțiunea de salvare, poate rămâne fișierul `.lock`. Următoarea scriere este refuzată explicit. Eliminarea acelui lock cere verificarea separată că procesul proprietar nu mai rulează; adaptorul nu îl elimină printr-un timeout care ar putea permite doi scriitori activi. Fișierul checkpoint publicat rămâne fie versiunea anterioară, fie cea nouă completă. Demonstrația cu restart verifică oprirea după efect, când niciun lock al jurnalului nu este ținut.
+If the operating system kills the process right in the save section, the `.lock` file may remain. The next write is explicitly refused. Removing that lock requires a separate check that the owning process is no longer running; the adapter does not remove it via a timeout that could allow two active writers. The published checkpoint file remains either the previous version or the new complete one. The restart demonstration verifies the shutdown after the effect, when no journal lock is held.
 
-Aceste proprietăți depind de semantica locală a înlocuirii atomice și de confirmarea `fsync`; un director pe un sistem de fișiere distribuit poate cere alt adaptor. Pentru IndexedDB, atomicitatea este granița tranzacției bazei de date a browserului. Disponibilitatea și retenția spațiului de stocare sunt responsabilități ale mediului gazdă.
+These properties depend on the local semantics of atomic replacement and on the `fsync` confirmation; a directory on a distributed file system may require a different adapter. For IndexedDB, atomicity is the browser database transaction boundary. Availability and storage space retention are host environment responsibilities.

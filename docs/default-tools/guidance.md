@@ -1,62 +1,62 @@
-# Ghidarea rezolvării sub buget
+# Guiding resolution under budget
 
-## Trei bugete diferite
+## Three different budgets
 
-1. Plannerul caută un circuit de apeluri. `planning.max-expansions`, adâncimea și celelalte controale limitează această căutare.
-2. Toolul algoritmic rezolvă o problemă locală. `maxWork`, `expansions`, `maxFrontier` sau un buget al retrieverului limitează acea operație.
-3. Executivul are o tranșă de timp/cost/apeluri. `execution.time-budget`, `execution.max-steps` și limitele gazdei plafonează tura.
+1. The planner searches a call trace. `planning.max-expansions`, depth, and the other controls limit this search.
+2. The algorithmic tool solves a local problem. `maxWork`, `expansions`, `maxFrontier`, or a retriever budget limits that operation.
+3. The executor has a time/cost/calls slice. `execution.time-budget`, `execution.max-steps`, and host limits cap the turn.
 
-Un buget de planner nu este același lucru cu bugetul unei demonstrații matematice. Plannerul poate descoperi imediat că trebuie să apeleze un solver; solverul poate epuiza bugetul înainte să decidă problema. Ambele rezultate sunt inspectabile separat.
+A planner budget is not the same as the budget of a mathematical demonstration. The planner may immediately discover that it must call a solver; the solver may exhaust its budget before deciding the problem. Both outcomes are separately inspectable.
 
-## Ce înseamnă progres util
+## What useful progress means
 
-`guidance.goal-gap` arată care patternuri cerute au martori în datele furnizate. `guidance.backward-relevance` construiește o tăietură regresivă a regulilor Horn. `guidance.rank-obligations` ordonează obligațiile după câștigul declarat, cost, blocaje și risc. `guidance.information-gain` compară întrebări ale căror răspunsuri formează partiții complete și disjuncte ale ipotezelor.
+`guidance.goal-gap` shows which requested patterns have witnesses in the supplied data. `guidance.backward-relevance` builds a regressive cut of Horn rules. `guidance.rank-obligations` orders obligations by declared gain, cost, blockers, and risk. `guidance.information-gain` compares questions whose answers form complete and disjoint partitions of the hypotheses.
 
-`guidance.progress-assess` compară contoare explicite: concluzii demonstrate, alternative eliminate, stări expandate, fapte recuperate și obligații rămase. O creștere a muncii înregistrate nu stabilește scopul. Uneori rezolvarea cere o mișcare laterală sau un ocol; nicio cerință generală nu impune scăderea unei distanțe numerice la fiecare pas.
+`guidance.progress-assess` compares explicit counters: proven conclusions, eliminated alternatives, expanded states, recovered facts, and remaining obligations. An increase in recorded work does not establish the goal. Sometimes resolution requires a lateral move or a detour; no general requirement forces a decrease in a numeric distance at every step.
 
-`guidance.choose-strategy` alege din strategii declarate, aplicabile și încadrate în buget. Valorile de câștig și cost sunt cunoaștere a aplicației, nu predicții produse de modelul de relevanță. O estimare greșită poate da o ordine slabă, dar nu autorizează inventarea unei concluzii.
+`guidance.choose-strategy` chooses from declared, applicable, and budget-framed strategies. Gain and cost values are application knowledge, not predictions produced by the relevance model. A wrong estimate can give a poor ordering, but it does not authorize inventing a conclusion.
 
-## Căutarea reluabilă implementată
+## Implemented resumable search
 
-`guidance.frontier-step` operează pe un graf finit cu costuri nenegative. Coada prioritizează `g + weight × h`; euristica poate fi furnizată de aplicație. O tranșă returnează nodurile deschise, costurile cunoscute, martorii drumurilor, numărul expandărilor și ramurile abandonate la limita frontierei. Identitatea problemei include noduri, muchii, sursă și destinație.
+`guidance.frontier-step` operates on a finite graph with nonnegative costs. The queue prioritizes `g + weight × h`; the heuristic can be supplied by the application. A slice returns the open nodes, known costs, path witnesses, number of expansions, and branches abandoned at the frontier limit. Problem identity includes nodes, edges, source, and destination.
 
-La reluare, motorul verifică identitatea problemei și martorii drumurilor din frontieră. La succes, verifică din nou muchiile și costul drumului rezultat. Acest tool urmărește găsirea unui drum valid; declară `optimal=false` și `exhaustive=false`. O euristică arbitrară sau o frontieră trunchiată nu justifică optimalitate ori inexistența globală a unei soluții.
+On resumption, the engine checks problem identity and the path witnesses from the frontier. On success, it rechecks the edges and the cost of the resulting path. This tool targets finding a valid path; it declares `optimal=false` and `exhaustive=false`. An arbitrary heuristic or a truncated frontier does not justify optimality or global nonexistence of a solution.
 
-Persistența frontierei evită reluarea de la rădăcină. Nu transformă orice algoritm din bibliotecă într-un solver anytime. Închiderea Horn, AC-3 sau căutarea de abducție au limitele descrise în contractele lor; dacă nu exportă continuare, un rezultat `partial` cere un nou apel sau o altă strategie.
+Frontier persistence avoids restarting from the root. It does not turn any library algorithm into an anytime solver. Horn closure, AC-3, or abductive search have the limits described in their contracts; if they do not export continuation, a `partial` result requires a new call or another strategy.
 
-## De ce un răspuns poate fi gata înaintea problemei
+## Why an answer can be ready before the problem
 
-`answer.progress-cnl` depinde de `guidance.frontier-step` și acceptă rezultat parțial. El poate produce:
+`answer.progress-cnl` depends on `guidance.frontier-step` and accepts partial results. It can produce:
 
 > The goal is not established. I expanded 1 states and retained 1 frontier states. Reply: Continue.
 
-Textul este derivat din contoare, nu generat de un LLM. Obiectivul toolului renderer este încheiat. În [sesiunea exterioară](../architecture/thinking-session.md), problema rămâne `progress`; `goalEstablished` rămâne fals. Pe următoarea tură se transmite frontiera, iar textul se actualizează din noua observație.
+The text is derived from counters, not generated by an LLM. The renderer tool's objective is closed. In [the outer session](../architecture/thinking-session.md), the problem remains `progress`; `goalEstablished` remains false. On the next turn the frontier is passed, and the text is updated from the new observation.
 
-## Timp cooperativ
+## Cooperative time
 
-Preferința următoare se atașează prin `given` la firul principal al unei cereri valide:
+The next preference is attached via `given` to the main wire of a valid request:
 
 ```sop
 @budget semantic-goal.preference concept="execution" property="time-budget" quantity=200 unit="millisecond"
 ```
 
-Gazda poate impune și `limits.timeBudgetMs`; se folosește minimul dintre limită și preferință. Ceasul monoton este separat de timpul observației, care servește prospețimii. Timpul este verificat la limitele buclei, în căutarea plannerului, în paginarea retrievalului și înainte de expedierea apelului. Deadlineul adaptorului nu depășește timpul rămas.
+The host can also impose `limits.timeBudgetMs`; the minimum of the limit and the preference is used. The monotonic clock is separate from observation time, which serves freshness. Time is checked at loop boundaries, during planner search, during retrieval pagination, and before dispatching the call. The adapter deadline does not exceed the remaining time.
 
-O buclă JavaScript sincronă, o interogare SQLite sincronă, serializarea sau un callback al gazdei nu pot fi preemptate de acest control. Pentru o limită fizică strictă, aplicația rulează execuția într-un Worker sau proces separat și tratează anularea efectelor externe prin protocolul de reconciliere existent. Testele cu ceas injectat verifică oprirea înaintea apelului și reluarea fără repetarea unei observații confirmate.
+A synchronous JavaScript loop, a synchronous SQLite query, serialization, or a host callback cannot be preempted by this control. For a strict physical bound, the application runs the execution in a Worker or separate process and handles cancellation of external effects through the existing reconciliation protocol. Tests with an injected clock verify stopping before the call and resumption without repeating a confirmed observation.
 
-## Relevanță, verificare și întrebări
+## Relevance, verification, and questions
 
 ```mermaid
 flowchart TD
-  G["Scop și obligații"] --> R["Candidați indexați"]
-  R --> N["Ordine propusă"]
-  N --> V["Verificare simbolică"]
-  V -->|"premisă lipsă"| R
-  V -->|"ambiguitate"| Q["Întrebare CNL"]
+  G["Goal and obligations"] --> R["Indexed candidates"]
+  R --> N["Proposed order"]
+  N --> V["Symbolic verification"]
+  V -->|"missing premise"| R
+  V -->|"ambiguity"| Q["CNL question"]
   Q --> G
-  V -->|"dovadă"| D["Rezultat confirmat"]
+  V -->|"proof"| D["Confirmed result"]
 ```
 
-Modelul `intuition-relevance` furnizează o ordine. Obligațiile decid ce trebuie demonstrat. Dacă top-k pierde o premisă esențială, se lărgește lotul sau se construiesc selectori din premisele lipsă. Dacă referentul ori scopul este ambiguu, sesiunea folosește mecanismul v6 de întrebări și reinterpretări declarate. Aceste acțiuni au dovezi și limite diferite și nu se reduc la un singur scor de „încredere”.
+The `intuition-relevance` model provides an ordering. Obligations decide what must be demonstrated. If top-k misses an essential premise, the batch is widened or selectors are built from the missing premises. If the referent or scope is ambiguous, the session uses the v6 mechanism of questions and declared reinterpretations. These actions have different evidence and limits and do not reduce to a single "confidence" score.
 
-Legătura cu teoriile de rezolvare umană, inclusiv monitorizarea versus controlul, este discutată cu surse primare în [analiza cercetării](../research/human-problem-solving.md).
+The connection to human problem-solving theories, including monitoring versus control, is discussed with primary sources in [research analysis](../research/human-problem-solving.md).

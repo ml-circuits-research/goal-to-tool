@@ -1,52 +1,52 @@
-# Review și consolidare v7
+# Review and consolidation v7
 
-## Rezultatul livrat
+## Delivered result
 
-V7 adaugă o bibliotecă implicită de **100 de implementări**, compunere prin contractele existente, workspace conversațional, căutare reluabilă, un model de relevanță antrenat efectiv și infrastructură pentru feedback și reantrenare offline. **100/100 cazuri de integrare trec**, prin 131 de apeluri reale. Algoritmii nu sunt răspunsuri pregătite pentru identificatorul testului.
+V7 adds a default library of **100 implementations**, composition through the existing contracts, conversational workspace, reliable search, an effectively trained relevance model, and infrastructure for feedback and offline retraining. **100/100 integration cases pass**, through 131 of real calls. The algorithms are not canned answers for the test identifier.
 
-Codul, schemele, catalogul, modelele și datele sunt în pachet. Documentația umană este numai în `docs/`. Cererile, observațiile, raportarea, modelul, datasetul și checkpointurile publice folosesc SOP. Schema upstream semantic-goal rămâne cea fixată prin hash în proiect.
+The code, schemas, catalog, models, and data are in the package. Human documentation is only in `docs/`. Requests, observations, reporting, the model, the dataset, and public checkpoints use SOP. The upstream semantic-goal schema remains the one fixed by hash in the project.
 
-## Defecte găsite și remediate
+## Defects found and remediated
 
-| Defect confirmat | Schimbare | Verificare |
+| Defect | Change | Verification |
 |---|---|---|
-| AC-3 nu reprograma corect arcele când existau mai multe constrângeri pe aceeași pereche | Propagare corectă pentru toate relațiile afectate | Comparare cu enumerarea atribuirilor finite |
-| Un rezultat limitat putea folosi formulări negative prea ferme | `partial`, proprietăți `unknown`, limite și certificate distincte | Horn, CSP, grafuri, abducție |
-| Răspunsul rendererului putea fi confundat cu rezolvarea problemei | Stare exterioară `progress` și SOP `thinking.response` | Căutare în mai multe ture, inclusiv restart |
-| O corecție conversațională putea lăsa o citire reutilizabilă | Revizie în precondiții și invalidarea chitanțelor citirilor | read → write → read → trace, cu valoarea nouă |
-| O mapare de retrieval pierdea polaritatea unei premise | `sign` canonic, mapare explicită, verificare față de premisele originale | Negația țintei nu o dovedește; indiciile `known` nu devin fapte |
-| Câștigul informațional accepta duplicate în aceeași partiție | Validarea acoperirii, disjuncției, unicității și aritmeticii finite | Partiții invalide respinse |
-| Muchiile paralele puteau produce frontieră invalidă la reluare | Aceeași convenție a costului minim în căutare și verificator | Frontieră mică, muchii paralele, restart |
-| Restartul schimba taskul activ pentru `Continue` | Persistența identificatorului activ | Două joburi, continuarea celui selectat |
-| Secvența joburilor putea permite suprascrierea unui ID | Validarea contoarelor și unicității înainte de commit | Snapshot inconsistent respins atomic |
-| Checkpointul/callbackurile puteau consuma timpul înaintea dispatchului | Recontrol înainte de apel și retragerea rezervării neexpediate | Zero apeluri după expirare; efect incert păstrat și reconciliat |
-| Validarea număra episoadele unei conversații drept grupuri independente | Grupuri distincte în metadate, evaluare și gate | Două episoade dintr-un grup nu satisfac pragul de două grupuri |
-| Încărcarea catalogului repeta traversări și validări pe fiecare tură | Index de ownership și catalog pregătit, cu instanțe izolate | O politică sau tranziție modificată într-un run nu contaminează alt run |
+| AC-3 did not reschedule arcs correctly when there were multiple constraints on the same pair | Correct propagation for all affected relations | Comparison against enumeration of finite assignments |
+| A bounded result could use overly firm negative phrasing | `partial`, `unknown` properties, limits, and distinct certificates | Horn, CSP, graphs, abduction |
+| The renderer's response could be confused with problem solving | Outer state `progress` and SOP `thinking.response` | Multi-turn search, including restart |
+| A conversational correction could leave a reusable read | Revision in preconditions and invalidation of read receipts | read → write → read → trace, with the new value |
+| A retrieval mapping lost the polarity of a premise | `sign` canonical, explicit mapping, verification against the original premises | The negation of the target does not prove it; `known` clues do not become facts |
+| The information gain accepted duplicates within the same partition | Validation of coverage, disjointness, uniqueness, and finite arithmetic | Invalid partitions rejected |
+| Parallel edges could produce an invalid frontier on resumption | Same minimum-cost convention in search and verifier | Small frontier, parallel edges, restart |
+| Restart changed the active task for `Continue` | Persistence of the active identifier | Two jobs, continuing the selected one |
+| The job sequence could allow overwriting an ID | Validation of counters and uniqueness before commit | Inconsistent snapshot rejected atomically |
+| Checkpoint/callbacks could consume time before dispatch | Recheck before call and withdrawal of the unshipped reservation | Zero calls after expiration; uncertain effect retained and reconciled |
+| Validation counted conversation episodes as independent groups | Distinct groups in metadata, evaluation, and gate | Two episodes from one group do not satisfy the threshold of two groups |
+| Catalog loading repeated traversals and validations on each turn | Ownership index and catalog prepared, with isolated instances | A policy or transition modified in one run does not contaminate another run |
 
-Reviewul motorului și testarea skillurilor au fost făcute separat de implementarea componentelor respective. Rezultatele exacte ale suitei finale sunt în [raportul verificării](verification.md) și în [ieșirea testelor](test-output.txt).
+The engine review and skill testing were done separately from the implementation of the respective components. The exact results of the final suite are in the [verification report](verification.md) and in the [test output](test-output.txt).
 
-## Cât de general este mecanismul verificat
+## How general is the verified mechanism
 
-Același executiv rezolvă obiective despre logică, calcule, grafuri, constrângeri, decizii și discuție. El leagă premise și rezultate declarate, selectează apelul următor, validează observația și reevaluează obligațiile. Compozițiile demonstrate includ Horn în trei pași, CSP în trei pași, actualizare probabilistică urmată de alegerea acțiunii și citiri conversaționale după modificarea stării.
+The same executive resolves goals about logic, computation, graphs, constraints, decisions, and discussion. It links declared premises and results, selects the next call, validates the observation, and reevaluates obligations. Proven compositions include three-step Horn, three-step CSP, probabilistic update followed by action selection, and conversational reads after state mutation.
 
-Generalitatea algoritmului de compunere este distinctă de acoperirea semantică a catalogului. Funcția nouă trebuie să aibă contract, binding și cunoaștere despre inputuri/efecte. Un coding agent poate produce aceste artefacte din cod și documentație și le poate testa înainte de înregistrare. Catalogul implicit nu pretinde o înțelegere automată a oricărui concept nou.
+The generality of the composition algorithm is distinct from the semantic coverage of the catalog. The new function must have a contract, binding, and knowledge about inputs/effects. A coding agent can produce these artifacts from code and documentation and test them before registration. The default catalog does not claim automatic understanding of any new concept.
 
-Pentru chat, istoricul poate fi interogat și workspaceul poate fi revizuit. Un task arhivat nu devine o instrucțiune prin simpla citire. Corecțiile, ipotezele și faptele acceptate au stări diferite. Continuarea reluabilă livrată este pentru căutarea de drum; alte solvere își pot expune continuări proprii prin aceeași graniță de observații.
+For chat, the history can be queried and the workspace reviewed. An archived task does not become an instruction merely by being read. Corrections, hypotheses, and accepted facts have different states. The delivered resumable continuation is for pathfinding; other solvers can expose their own continuations through the same observation boundary.
 
-## Ce demonstrează modelul antrenat
+## What the trained model demonstrates
 
-Modelul are 817 parametri și rulează în JavaScript pe CPU. Datele conțin 570 de probleme sintetice, în trei familii de verificare. MLP-ul și baseline-ul liniar au aceleași rezultate pe test la buget 24: recall 96,53%, scopuri verificate 79,17%. Coridorul simbolic puternic are alt compromis și câștigă pe validarea mai puțin adâncă. Gate-ul respinge promovarea MLP-ului peste baseline-ul liniar curent.
+The model has 817 parameters and runs in JavaScript on CPU. The data contains 570 synthetic problems, across three verification families. The MLP and the linear baseline have the same test results at budget 24: recall 96,53%, verified goals 79,17%. The strong symbolic corridor has a different tradeoff and wins on shallower validation. The gate rejects promoting the MLP over the current linear baseline.
 
-Rezultatul util este demonstrarea infrastructurii complete și a faptului că selecția premiselor schimbă proporția problemelor rezolvate sub același buget. Nu este o demonstrație de superioritate universală a rețelei. [Raportul de antrenare](../intuition/training.md) păstrează baselines, splituri, cazuri negative și delimitarea caracteristicilor construite simbolic.
+The useful result is the demonstration of the complete infrastructure and the fact that premise selection changes the proportion of problems solved under the same budget. This is not a demonstration of universal network superiority. The [training report](../intuition/training.md) preserves baselines, splits, negative cases, and the boundary of symbolically constructed features.
 
-## Scalare observată
+## Observed scaling
 
-Testul cu **1.000.000 de fapte** folosește SQLite real, catalogul de 100 de tooluri, un selector explicit de problemă, modelul neuronal și trei apeluri de demonstrație Horn. A recuperat 56 de candidați, a selectat 24 și a verificat independent dovada. Mediana traseului complet a fost 105,673 ms, cu șase probe după două încălziri, pe mediul documentat.
+The test with **1.000.000 facts** uses real SQLite, the catalog of 100 tools, an explicit problem selector, the neural model, and three Horn proof demonstrations. It retrieved 56 candidates, selected 24, and independently verified the proof. The median full-trace time was 105,673 ms, with six probes after two warmups, on the documented environment.
 
-Această probă verifică un workload selectiv, cu index potrivit. Ea nu măsoară o sursă de miliarde de fapte, mii de utilizatori concurenți ori interogări fără ancore. [Raportul de performanță](performance-v7.md) separă costurile, iar [arhitectura retrievalului](../architecture/relevance-at-scale.md) explică ce rămâne responsabilitatea backendului extern.
+This probe verifies a selective workload with an appropriate index. It does not measure a billion-fact source, thousands of concurrent users, or queries without anchors. The [performance report](performance-v7.md) separates the costs, and the [retrieval architecture](../architecture/relevance-at-scale.md) explains what remains the responsibility of the external backend.
 
-## Extensii pregătite pentru dezvoltare
+## Extensions prepared for development
 
-Skillul existent `sop-add-knowledge` este extins pentru diagnosticarea capabilităților lipsă, tooluri cognitive, continuări și dovezi. `sop-train-intuition` ghidează selecția surselor, adaptoarele, etichetarea verificată, separarea pe conversații și evaluarea/promovarea offline. Procedura este exercitată pe o funcție nouă de medie ponderată și pe un jurnal de feedback real al demonstrației; raportul este în [integrarea independentă](../knowledge/weighted-mean-integration.md).
+The existing skill `sop-add-knowledge` is extended for diagnosing missing capabilities, cognitive tools, continuations, and proofs. `sop-train-intuition` guides source selection, adapters, verified labeling, per-conversation separation, and offline evaluation/promotion. The procedure is exercised on a new weighted-mean function and on a real demonstration feedback log; the report is in [independent integration](../knowledge/weighted-mean-integration.md).
 
-Extensiile ulterioare se validează cu propriile contracte și cazuri. Pentru corpusuri externe, păstrează proveniența, versiunea schemei, licența și hashurile sursei. Pentru date de conversație, păstrează numai materialul autorizat de aplicație și separă grupurile înaintea antrenării. Pentru un formalism nou, adaugă mai întâi verificatorul și abia apoi etichetele de învățare.
+Subsequent extensions are validated with their own contracts and cases. For external corpora, preserve provenance, schema version, license, and source hashes. For conversation data, preserve only application-authorized material and separate groups before training. For a new formalism, add the verifier first and only then the learning labels.

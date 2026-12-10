@@ -1,50 +1,50 @@
-# Colectarea experienței și reantrenarea offline
+# Experience collection and offline retraining
 
-## Ce devine o etichetă
+## What becomes a label
 
-Colectorul separă observația că un candidat a fost selectat de observația că a fost utilizat într-o dovadă verificată. Alegerea modelului nu devine propria sa țintă de antrenare. Această separare este necesară pentru a evita întărirea greșelilor inițiale.
+The collector separates the observation that a candidate was selected from the observation that it was used in a verified proof. Model choice does not become its own training target. This separation is necessary to avoid reinforcing initial errors.
 
-| Observație | Date păstrate | Etichetă de antrenare |
+| Observation | Data retained | Training label |
 |---|---|---|
-| Lotul de candidați a fost adus din index | Scop, roluri, identități, grupul conversației | Niciuna |
-| Modelul a ales top-k | Identitățile alese, versiunea modelului, politica | Niciuna |
-| Verificatorul a stabilit scopul dintr-un suport | Premisele suportului și identificatorul verificatorului | Pozitivă, pentru suportul reverificat |
-| Un candidat a fost respins de selecție | Candidatul rămâne în episod | Necunoscută |
-| O căutare limitată a eșuat | Eveniment `unverified` | Niciuna |
-| Un verificator specific domeniului confirmă un negativ de ranking | Certificatul extern și identitatea candidatului | Negativă, numai dacă verificatorul o confirmă |
+| The candidate batch was retrieved from the index | Goal, roles, identities, conversation group | None |
+| The model chose top-k | Chosen identifiers, model version, policy | None |
+| The verifier established the goal from a grounding | The grounding premises and the verifier identifier | Positive, for the reverified grounding |
+| A candidate was rejected by selection | The candidate remains in the episode | Unknown |
+| A limited search failed | Event `unverified` | None |
+| A domain-specific verifier confirms a ranking negative | The external certificate and the candidate identity | Negative, only if the verifier confirms it |
 
-O premisă care lipsește dintr-o anumită dovadă poate aparține unei dovezi alternative. În corpusul sintetic, eticheta `unused-in-this-verified-proof` este supervizare slabă pentru ordonare. În conversații, absența din top-k sau dintr-un răspuns nu este suficientă pentru o etichetă negativă.
+A premise missing from one proof may belong to an alternative proof. In the synthetic corpus, the `unused-in-this-verified-proof` label is weak supervision for ranking. In conversations, absence from top-k or from a response is not sufficient for a negative label.
 
-## API-ul de colectare
+## The collection API
 
-`createEpisodeCollector` din [collection.mjs](../../lib/intuition/collection.mjs) primește un identificator de sesiune și, opțional, funcția sincronă de verificare a suportului. Implicit folosește verificatoarele Horn/drum din distribuție. Limitele implicite sunt 1.000 de episoade, 512 candidați per episod, 10.000 de evenimente și un snapshot SOP de maximum 16 MiB.
+`createEpisodeCollector` in [collection.mjs](../../lib/intuition/collection.mjs) takes a session identifier and, optionally, a synchronous support verification function. By default it uses the bundled Horn/chain verifiers. The default limits are 1.000 episodes, 512 candidates per episode, 10.000 events, and an SOP snapshot of at most 16 MiB.
 
-| Metodă | Contract |
+| Method | Contract |
 |---|---|
-| `begin` | Primește `id`, `group`, `family`, `goal`, `candidates`. Copiază lotul; nu păstrează referințe mutabile din aplicație. |
-| `select` | Primește identitatea episodului, `candidateIds`, `modelId`, `policy`. Înregistrează selecția și adaugă zero etichete. |
-| `resolve` | Primește `supportIds`, opțional `negativeIds` și numele verificatorului. Reexecută verificarea înaintea adăugării etichetelor. |
-| `exportText` | Emite un snapshot SOP complet, cu schema colecției și valori structurate semantic-goal. Verifică limita de octeți. |
-| `loadCollection` | Reîncarcă snapshotul și validează structura; nu transformă o etichetă salvată în dovadă nouă. |
-| `prepareTrainingEpisodes` | Reverifică suporturile, aplică spliturile persistente și exclude candidații fără etichetă din funcția de pierdere. |
+| `begin` | Takes `id`, `group`, `family`, `goal`, `candidates`. Copy the batch; do not retain mutable references from the application. |
+| `select` | Takes the episode identity, `candidateIds`, `modelId`, `policy`. Record the selection and add zero labels. |
+| `resolve` | Takes `supportIds`, optionally `negativeIds`, and the verifier name. Re-run verification before adding labels. |
+| `exportText` | Emit a complete SOP snapshot, with the collection schema and semantic-goal structured values. Check the byte limit. |
+| `loadCollection` | Reload the snapshot and validate the structure; do not turn a stored label into new evidence. |
+| `prepareTrainingEpisodes` | Re-verify supports, apply the persistent splits, and exclude unlabeled candidates from the loss function. |
 
-Funcția de verificare primește episodul, suportul propus și negativele propuse. Trebuie să întoarcă `solved`, `complete`, `support` și, dacă domeniul le poate certifica, `verifiedNegatives`. Colectorul verifică faptul că identitățile întoarse există în episod și au fost cerute; un suport gol nu este înregistrat drept exemplu pozitiv în această versiune. Numele declarat al verificatorului este metadată: autoritatea vine din funcția configurată de aplicație.
+The verification function takes the episode, the proposed support, and the proposed negatives. It must return `solved`, `complete`, `support`, and, if the domain can certify them, `verifiedNegatives`. The collector checks that the returned identities exist in the episode and were requested; an empty support is not recorded as a positive example in this version. The declared verifier name is metadata: authority comes from the function configured by the application.
 
-Un callback care întoarce mereu succes ar corupe datele. Această funcție trebuie implementată dintr-un verificator independent — interpretul logic, un solver cu certificat, un test al rezultatului sau un evaluator uman documentat. Pentru alte semantici decât cele trei evaluate trebuie adăugat un asemenea verificator, împreună cu testele sale.
+A callback that always returns success would corrupt the data. This function must be implemented from an independent verifier — a logic interpreter, a solver with a certificate, a result test, or a documented human evaluator. For semantics other than the three evaluated, such a verifier must be added, together with its tests.
 
-Formatul complet, efectiv generat, este [events.sop](../../data/intuition/collection-demo/events.sop). Antetul leagă două liste de valori, reprezentate prin fire `semantic-goal.info` cu conceptele `value-list`, `value-record`, `value-field` și `value-item`. Nu stochează texte serializate opace în locul circuitelor.
+The complete, actually generated format is [events.sop](../../data/intuition/collection-demo/events.sop). The header links two value lists, represented by wires `semantic-goal.info` to the concepts `value-list`, `value-record`, `value-field`, and `value-item`. Do not store opaque serialized texts in place of circuits.
 
 ```sop
 @collection intuition.collection format=1 session="offline_collection_example" sequence=3 episodes=$collection_value_1 events=$collection_value_702
 ```
 
-Acest antet este un fragment; referințele sale sunt definite integral în fișierul exemplu. Schema închisă este în [data/intuition/schema.sop](../../data/intuition/schema.sop), iar reprezentarea valorilor reutilizează schema semantic-goal a proiectului.
+This header is a fragment; its references are fully defined in the example file. The closed schema is in [data/intuition/schema.sop](../../data/intuition/schema.sop), and the value representation reuses the project's semantic-goal schema.
 
-Aplicația exportă și rotește colectorul la limite. Limita de evenimente se verifică înaintea modificării episodului; limita de octeți se verifică la export. Dimensiunea câmpurilor brute ale candidaților trebuie limitată la adaptorul de intrare. Snapshoturile sunt pentru stocarea controlată de aplicație; nu sunt semnate și nu autentifică autorul faptelor. Reverificarea logică verifică relația dintre premise și scop, nu autenticitatea premisei în lumea externă.
+The application exports and rotates the collector at the limits. The event limit is checked before modifying the episode; the byte limit is checked at export. The size of the raw candidate fields must be bounded at the input adapter. Snapshots are for application-controlled storage; they are not signed and do not authenticate the author of the facts. Logical re-verification checks the relation between premises and goal, not the authenticity of the premise in the external world.
 
-## Pregătirea seturilor fără contaminare
+## Preparing contamination-free sets
 
-Grupul reprezintă o conversație ori o familie de probleme aproape identice. Toate episoadele aceluiași grup rămân în același split. Un registru SOP fixează alegerea pentru reantrenările ulterioare:
+A group represents one conversation or a family of nearly identical problems. All episodes of the same group remain in the same split. An SOP registry fixes the choice for subsequent retraining:
 
 ```sop
 @group_a intuition.group name="conversation_a" split="train"
@@ -52,40 +52,40 @@ Grupul reprezintă o conversație ori o familie de probleme aproape identice. To
 @group_c intuition.group name="conversation_c" split="test"
 ```
 
-Pentru grupurile noi, `prepareTrainingEpisodes` aplică o împărțire deterministă 80/10/10 pe hashul grupului. Registrul înghețat are prioritate. Identificatorii duplicat de episod sunt respinși. Rapoartele numără separat episoadele și grupurile distincte, iar scriptul de promovare folosește numărul grupurilor: mai multe mesaje ale aceleiași conversații nu devin eșantioane independente. Pentru date reale, gruparea trebuie făcută înaintea anonimizării și trebuie să reunească și duplicatele sau parafrazele aceleiași probleme. Un hash nu detectează singur duplicate semantice.
+For new groups, `prepareTrainingEpisodes` applies a deterministic 80/10/10 split on the group hash. The frozen registry takes priority. Duplicate episode identifiers are rejected. Reports count episodes and distinct groups separately, and the promotion script uses the number of groups: multiple messages from the same conversation do not become independent samples. For real data, grouping must be done before anonymization and must also gather duplicates or paraphrases of the same problem. A hash does not detect semantic duplicates on its own.
 
-Fluxul executabil pentru exemplul livrat este:
+The executable flow for the delivered example is:
 
 ```sh
 node scripts/intuition-collect-demo.mjs
 node scripts/intuition-prepare.mjs data/intuition/prepared-demo data/intuition/collection-demo/events.sop --groups models/intuition-relevance/groups.sop
 ```
 
-Se obțin `episodes.sop`, `groups.sop` și `report.sop` în directorul de ieșire. Exemplul păstrează 12 premise verificate și 44 de candidați necunoscuți. Raportul spune deliberat `readyForBinaryTraining=false`: dintr-o singură soluție observată nu inventăm negative și nu avem o validare suficientă.
+`episodes.sop`, `groups.sop`, and `report.sop` are obtained in the output directory. The example keeps 12 verified premises and 44 unknown candidates. The report deliberately states `readyForBinaryTraining=false`: from a single observed solution we do not invent negatives and we do not have sufficient validation.
 
-Înaintea antrenării, adaugă alte conversații ori probleme sintetice certificate, incluzând candidați greu de separat: același subiect dar altă polaritate, sursa corectă dar momentul greșit, cap de regulă potrivit cu corp nesatisfăcut, cale apropiată lexical care depășește costul și fapte care ajută o altă întrebare. Alege baza etichetei explicit. Un negativ de ranking nu este automat o afirmație falsă.
+Before training, add other conversations or certified synthetic problems, including hard-to-separate candidates: the same subject but different polarity, the correct source but the wrong moment, a matching rule head with an unsatisfied body, a lexically close path that exceeds the cost, and facts that help a different question. Choose the labeling basis explicitly. A ranking negative is not automatically a false statement.
 
-## O versiune nouă de model
+## A new model version
 
-După ce setul SOP are train, validation și test distincte și suficiente etichete:
+Once the SOP set has distinct and sufficient labeled train, validation, and test:
 
 ```sh
 node scripts/intuition-train.mjs data/intuition/retraining/episodes.sop models/intuition-relevance-v2 v2
 node scripts/intuition-evaluate.mjs data/intuition/retraining/episodes.sop models/intuition-relevance-v2 v2
 ```
 
-Primul script revalidează suporturile pozitive din train/validation și cere ambele clase în fiecare dintre aceste seturi. Etichetele negative dintr-un import rămân responsabilitatea verificatorului și a adaptorului de date care le-a produs. Scriptul folosește numai verificatoarele finite livrate pentru reverificarea suporturilor; corpusurile Lean sau alte logici necesită un adaptor și un verificator suplimentar. Al doilea script cere validation și test nevid și evaluează selecția cu aceleași verificatoare. Un model nou primește nume distincte, de exemplu `intuition-relevance-v2`, iar directoarele vechi rămân disponibile pentru revenire.
+The first script revalidates the positive supports from train/validation and requires both classes in each of these sets. Negative labels from an import remain the responsibility of the verifier and the data adapter that produced them. The script uses only the shipped finite verifiers for rechecking the supports; Lean corpora or other logic require an additional adapter and verifier. The second script requires non-empty validation and test and evaluates the selection with the same verifiers. A new model receives distinct names, e.g. `intuition-relevance-v2`, while the old directories remain available for rollback.
 
-Rularea cu dataset și director custom scrie schema datelor în `MODEL_DIRECTORY/data-schema.sop`, schema modelului în `MODEL_DIRECTORY/schema.sop`, apoi grupurile, ponderile și rapoartele în același director. Nu rescrie datasetul de intrare sau `data/intuition/schema.sop` din distribuție. Validarea datasetului are loc înaintea scrierilor. Doar comanda implicită, fără argumente, regenerează artefactele v1 în locațiile lor livrate. Funcția offline `prepareIntuitionTraining` expune etapa validare/materializare fără a porni Python și este folosită de același CLI.
+Running with a custom dataset and directory writes the data schema to `MODEL_DIRECTORY/data-schema.sop`, the model schema to `MODEL_DIRECTORY/schema.sop`, then the groups, weights and reports to the same directory. It does not overwrite the input dataset or the distribution `data/intuition/schema.sop`. Dataset validation takes place before any writes. Only the default command, without arguments, regenerates the v1 artifacts at their shipped locations. The offline function `prepareIntuitionTraining` exposes the validation/materialization step without starting Python and is used by the same CLI.
 
-Raportul de evaluare compară modelul neuronal nou cu baseline-ul liniar antrenat în aceeași versiune. Pentru promovare în aplicație compară separat candidatul și modelul activ pe aceeași validare înghețată, la același buget. Funcțiile `evaluateDataset` și `evaluatePromotion` sunt disponibile pentru această orchestration. Nu compara scoruri obținute pe seturi sau limite diferite.
+The evaluation report compares the new neural model with the linear baseline trained on the same version. For promotion into the application, compare the candidate and the active model separately on the same frozen validation, at the same budget. The functions `evaluateDataset` and `evaluatePromotion` are available for this orchestration. Do not compare scores obtained on different sets or limits.
 
-`evaluatePromotion` verifică minimumul de grupuri, recallul, acoperirea integrală a dovezii și absența acceptărilor false raportate. Latența, memoria și distribuția pe domenii trebuie verificate suplimentar de aplicație. Registrul `createModelRegistry` păstrează modelul activ, acceptă numai o decizie pentru acea versiune activă, înregistrează schimbarea și permite `rollback`. El nu antrenează în fundal și nu înlocuiește singur modelul după o conversație.
+`evaluatePromotion` checks the minimum number of groups, recall, full evidence coverage and the absence of reported false acceptances. Latency, memory and per-domain distribution must additionally be verified by the application. The registry `createModelRegistry` keeps the active model, accepts only one decision for that active version, records the change and enables `rollback`. It does not train in the background and does not replace the model by itself after a conversation.
 
-Gate-ul real pentru v1 este [promotion-v1.sop](../../models/intuition-relevance/promotion-v1.sop) și respinge modelul neuronal. Fișierele `synthetic-policy-decision.sop` și `synthetic-activation-history.sop` din demonstrația colecției testează separat mecanismul de activare/revenire cu metrici inventate explicit pentru test. Nu reprezintă o promovare susținută de performanțele v1.
+The real gate for v1 is [promotion-v1.sop](../../models/intuition-relevance/promotion-v1.sop) and rejects the neural model. The files `synthetic-policy-decision.sop` and `synthetic-activation-history.sop` in the collection demo separately test the activation/rollback mechanism with metrics explicitly invented for the test. They do not represent a promotion supported by v1 performance.
 
-## Autoînvățare din probleme cu rezolvări
+## Self-learning from problems with solutions
 
-O problemă cu o soluție dată poate produce date fără adnotare manuală numai dacă soluția este verificabilă. Rulează soluția, extrage dependențele certificate, adaugă distrageri compatibile cu aceeași schemă și construiește episoade noi în grupuri separate. Un agent de coding poate propune un generator, un tool sau o regulă; verificatorul și testele stabilesc dacă ele produc rezultate valide.
+A problem with a given solution can produce data without manual annotation only if the solution is verifiable. Run the solution, extract the certified dependencies, add distractors compatible with the same schema and build new episodes in separate groups. A coding agent can propose a generator, a tool or a rule; the verifier and the tests determine whether they produce valid results.
 
-Preantrenarea nesupervizată a unor reprezentări poate folosi două vederi ale aceluiași circuit ori subgrafuri vecine. Ea nu furnizează singură eticheta „acest fapt este necesar acestei dovezi”. În v1 nu există un astfel de preantrenament: sunt folosite etichete sintetice din verificatoare independente. Extensia contrastivă este descrisă ca propunere în [arhitectură](architecture.md).
+Unsupervised pretraining of representations can use two views of the same circuit or neighboring subgraphs. It does not by itself provide the label "this fact is necessary for this proof". In v1 there is no such pretraining: synthetic labels from independent verifiers are used. The contrastive extension is described as a proposal in [architecture](architecture.md).

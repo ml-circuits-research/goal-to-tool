@@ -1,10 +1,10 @@
-# Fapte nominale, contracte și adaptarea toolurilor în v4
+# Nominal facts, contracts, and tool adaptation in v4
 
-**Semantic-goal este limbajul cererii, nu schema universală a tuturor datelor.** În v4 un domeniu definește câmpuri cu nume proprii. Reprezentarea rămâne SOP. Nu se schimbă schema upstream și nu se introduce un format public JSON. Faptele vechi semantic-goal continuă să funcționeze.
+**Semantic-goal is the request language, not the universal schema for all data.** In v4 a domain defines fields with its own names. The representation remains SOP. The upstream schema is not changed and no public JSON format is introduced. Old semantic-goal facts continue to work.
 
-## 1. Vocabularul comun al domeniului
+## 1. The domain's common vocabulary
 
-Exemplu din [catalogul ledger](../../examples/real-sqlite/catalog.sop):
+Example from the [ledger catalog](../../examples/real-sqlite/catalog.sop):
 
 ```sop
 @account fact.spec concept="account" mode="state"
@@ -14,15 +14,15 @@ Exemplu din [catalogul ledger](../../examples/real-sqlite/catalog.sop):
 @account_key fact.key fact=$account role="accountId" order=1
 ```
 
-Faptul operațional:
+The operational fact:
 
 ```sop
 @a kb.fact concept="account" accountId="account-1" balance=100 version=1
 ```
 
-Identitatea este `accountId`, nu combinația tuturor proprietăților. O observație nouă asupra aceleiași identități înlocuiește starea. `fact.slot` declară nominal câmpurile admise, tipurile și obligativitatea. Sursele diferite trebuie normalizate la același contract de domeniu înainte de integrare; un nume asemănător nu dovedește echivalență semantică. Importul se poate face cu `store.importSop` sau loturi de valori native prin adaptor. Nu încărca întregul corpus în `domainContextText`.
+Identity is `accountId`, not the combination of all properties. A new observation about the same identity replaces the state. `fact.slot` nominally declares the allowed fields, types, and requiredness. Different sources must be normalized to the same domain contract before integration; a similar name does not prove semantic equivalence. Import can be done with `store.importSop` or batches of native values via an adapter. Do not load the entire corpus into `domainContextText`.
 
-O mapare între interfața NLU și domeniu este explicită:
+A mapping between the NLU interface and the domain is explicit:
 
 ```sop
 @balance_map query.role concept="account" semantic="quantity" field="balance"
@@ -30,7 +30,7 @@ O mapare între interfața NLU și domeniu este explicită:
 @balance_binding query.binding concept="account" role="balance"
 ```
 
-`query.role` mapează roluri de intrare și proiecție la câmpuri nominale. `query.binding` stabilește valoarea extrasă când contractul o cere. Nu sunt conversii automate între concepte necunoscute. `goal.intent` și `goal.want` interpretează scopurile, de exemplu:
+`query.role` maps input and projection roles to nominal fields. `query.binding` establishes the extracted value when the contract requires it. There are no automatic conversions between unknown concepts. `goal.intent` and `goal.want` interpret goals, for example:
 
 ```sop
 @post_intent goal.intent concept="post-credit"
@@ -38,39 +38,39 @@ O mapare între interfața NLU și domeniu este explicită:
 @post_want goal.want intent=$post_intent order=1 pattern=$post_goal
 ```
 
-## 2. Toolul și rezultatul real
+## 2. The tool and the actual result
 
-Un tool declară schema parametrilor (`tool.param`), ce trebuie să fie adevărat (`tool.need`), ce poate produce (`tool.provide`), ieșirile necunoscute înaintea execuției (`tool.output`) și toate rezultatele observabile (`tool.outcome`, `tool.observe`, `tool.invalidate`). Pentru planificare globală, adaugă `tool.transition` și `tool.effect` atunci când efectele de succes sunt cunoscute. Nu deduce din numele unei comenzi că este pură, idempotentă sau atomică.
+A tool declares the parameter schema (`tool.param`), what must be true (`tool.need`), what it can produce (`tool.provide`), the unknown outputs before execution (`tool.output`), and all observable results (`tool.outcome`, `tool.observe`, `tool.invalidate`). For global planning, add `tool.transition` and `tool.effect` when the success effects are known. Do not infer from the name of a command that it is pure, idempotent, or atomic.
 
-Exemplul real are un tool `account.inspect` care produce versiunea contului și un `credit.post` care cere acea versiune. Contractul complet declară și rezultatul `conflict`, care furnizează versiunea și soldul actual. Pentru detalii ale tuturor câmpurilor consultă [ghidul general](tool-authoring.md). Adaptorul răspunde cu un protocol SOP separat:
+The real example has a tool `account.inspect` that produces the account version and a `credit.post` that requests that version. The full contract also declares the `conflict` result, which provides the version and the current balance. For details of all fields consult the [general guide](tool-authoring.md). The adapter responds with a separate SOP protocol:
 
 ```sop
 @observation kb.observation operation="op1" tool="account.inspect" outcome="ok"
 @fact_1 kb.fact concept="account" accountId="account-1" balance=100 version=1
 ```
 
-`kb.evidence` și `kb.page` au câmpuri de protocol proprii, inclusiv `observedAt`, `source`, `snapshot`, `cursor`, `nextCursor`, `complete`. Valorile complexe continuă să utilizeze literal-carriers existenți, fără a interpreta acele valori ca taskuri. Validarea structurală este urmată de verificarea contractului outcome. Intrarea native separată este `domainContextText`; `contextText` rămâne semantic-goal. Checkpointul include identitatea exactă a ambelor contexte.
+`kb.evidence` and `kb.page` have their own protocol fields, including `observedAt`, `source`, `snapshot`, `cursor`, `nextCursor`, `complete`. Complex values continue to use existing literal-carriers, without interpreting those values as tasks. Structural validation is followed by verification of the outcome contract. The separate native input is `domainContextText`; `contextText` remains semantic-goal. The checkpoint includes the exact identity of both contexts.
 
-## 3. Scurtarea contractelor, fără presupuneri ascunse
+## 3. Contract shorthand, without hidden assumptions
 
-`author.tool` este o sintaxă de autorare SOP minimală pentru tooluri **pure/read** cu un singur răspuns de succes `ok`. Câmpurile sunt `name`, `handler`, `kind`, `cost`, zero sau mai multe `needs=$pattern`, unul sau mai multe `provides=$pattern`. Parametrii și ieșirile se declară normal prin `tool.param` și `tool.output`, referind ID-ul toolului. Exemplu de înlocuire a declarației `inspect` din catalog (dacă adaptorul garantează că resursa există):
+`author.tool` is a minimal SOP authoring syntax for **pure/read** tools with a single success response `ok`. The fields are `name`, `handler`, `kind`, `cost`, zero or more `needs=$pattern`, one or more `provides=$pattern`. Parameters and outputs are declared normally via `tool.param` and `tool.output`, referencing the tool ID. Example replacing the `inspect` declaration in the catalog (if the adapter guarantees that the resource exists):
 
 ```sop
 @inspect author.tool name="account.inspect" handler="ledger.inspect" kind="read" cost=1 provides=$inspect_result
 ```
 
-Compilatorul emite `tool.spec` cu `retries=0`, `idempotent=true`, condițiile `tool.need`, `tool.provide`, un `tool.outcome` `ok/continue/none` și câte un `tool.observe required=true` pentru fiecare rezultat promis. Nu inventează parametri, mapări, efecte sau tratarea erorilor. Toate declarațiile expandate trec prin `loadCatalog`. Dacă adaptorul poate răspunde `missing`, ca în exemplul ledger real, păstrează contractul explicit al acelui caz. Scrierile nu sunt permise prin această scurtătură. Testele verifică și respingerea referințelor lipsă.
+The compiler emits `tool.spec` with `retries=0`, `idempotent=true`, the conditions `tool.need`, `tool.provide`, a `tool.outcome` `ok/continue/none`, and one `tool.observe required=true` for each promised result. It does not invent parameters, mappings, effects, or error handling. All expanded declarations pass through `loadCatalog`. If the adapter can respond `missing`, as in the real ledger example, keep the explicit contract for that case. Writes are not permitted through this shorthand. Tests also verify and reject missing references.
 
 ```sh
 node scripts/compile-catalog.mjs author.sop catalog.sop
 ```
 
-Nu este încă un compilator complet OpenAPI/TypeScript. Importul unei semnături poate automatiza tipurile și parametrii, nu condițiile de adevăr sau semantica efectelor. Un LLM poate propune catalogul; verificarea statică și testele adaptorului rămân obligatorii.
+This is not yet a complete OpenAPI/TypeScript compiler. Importing a signature can automate types and parameters, not truth conditions or effect semantics. An LLM can propose the catalog; static verification and adapter tests remain mandatory.
 
-## 4. Exemplu fără simulator de efecte
+## 4. Example without an effect simulator
 
 ```sh
 node scripts/real-ledger-demo.mjs
 ```
 
-Adaptorul lucrează cu o bază SQLite locală, date sintetice și tranzacții SQL reale. Pornește de la soldul 100. Un update extern incrementează versiunea după inspecție, înaintea primei postări. Agentul observă conflictul, schimbă versiunea argumentului și replanifică. Postarea +7 este confirmată, iar redeschiderea bazei și repetarea aceluiași `transactionId` nu dublează efectul. Rezultatul este sold 107, o singură tranzacție. Nu sunt accesate conturi sau servicii financiare externe. [Urma SOP](../../runs/review-v4/real-ledger/verification.sop) și [dovada](../../runs/review-v4/real-ledger/progress.sop) sunt generate de script.
+The adapter works with a local SQLite database, synthetic data, and real SQL transactions. It starts from balance 100. An external update increments the version after inspection, before the first posting. The agent detects the conflict, changes the argument version, and replans. Posting +7 is confirmed, and reopening the database and repeating the same `transactionId` does not double the effect. The result is balance 107, a single transaction. No external financial accounts or services are accessed. [SOP trail ](../../runs/review-v4/real-ledger/verification.sop) and [evidence ](../../runs/review-v4/real-ledger/progress.sop) are generated by the script.

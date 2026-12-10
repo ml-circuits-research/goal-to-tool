@@ -1,40 +1,40 @@
-# Review v4 — cale critică, scalare și contracte de domeniu
+# Review v4 — critical path, scaling, and domain contracts
 
 ## Verdict
 
-Reviewul Gemini identifică probleme reale în v3. O bază cu un miliard de fapte nu trebuie să fie memoria activă a agentului. Costul normal al iterației trebuie să depindă de selectorii relevanți, delte și dimensiunea spațiului planificării. Un benchmark de lookup nu demonstrează performanța agentului. Acest document descrie modificările executate în v4 și măsurătorile efective; nu pretinde superioritate universală față de LLM sau securitate absolută.
+The Gemini review identifies real problems in v3. A database with a billion facts must not be the agent's active memory. The normal iteration cost must depend on the relevant selectors, deltas, and the size of the planning space. A lookup benchmark does not demonstrate agent performance. This document describes the changes executed in v4 and the actual measurements; it does not claim universal superiority over LLMs or absolute security.
 
-| Observație din review | Modificare implementată | Limită rămasă |
+| Observation from review | Implemented change | Remaining limit |
 |---|---|---|
-| Copii și amprentă O(N) la fiecare iterație | Înregistrări imuabile; revizii de stare/eligibilitate; acces pe ID și indexuri; fără fingerprint global în hot-path | Încărcare inițială și exportul integral rămân liniare; checkpointul durabil serializează încă snapshotul și jurnalele acumulate |
-| UCS, sort repetat, copiere completă la fiecare succesor | A*, heap binar, proiecție pe concepte, overlay COW, semnătură exactă a deltelor, cursor incremental moștenit | Problema combinatorială rămâne; proiecția este conservatoare, nu slicer optim; parametrii liberi pot forța domeniul complet de constante |
-| DFS trunchiat după primele soluții | Agendă best-first cu limită inferioară de cost și cache de candidați modulo redenumirea variabilelor | Cache-ul nu este tabling SLG complet; regresia optimistă nu modelează ștergeri între premise; bugetele pot trunchia căutarea |
-| Expirarea forțează inferență completă | Heap de termene, delte de eligibilitate, invalidarea suporturilor și rederivare incrementală | Resetul ceasului și inițializarea reconstruiesc vederea; deadline-uri numeroase și expirări simultane au cost real |
-| Roluri lingvistice supraîncărcate | `kb.fact`, `kb.pattern`, `query.role`, `kb.observation`, `kb.evidence`, `kb.page` | Literal-carriers structurați și protocolul vechi rămân pentru compatibilitate; mapările semantice sunt explicit declarate |
-| Boilerplate și lipsa unui adaptor real | Shorthand `author.tool` validat și adaptor ledger cu tranzacții SQLite reale | Shorthand doar pentru pur/read cu succes unic; nu există încă importator OpenAPI complet; serviciile fără idempotency/reconciliere rămân dificile |
-| Cod dens | Reformatare surse și extragerea pregătirii/validării apelului și codificării circuitului în `execution-protocol.mjs` | `runAgent` rămâne orchestratorul stării; nu a fost rescris integral ca automat formal explicit |
+| O(N) copies and fingerprint at each iteration | Immutable records; state/eligibility revisions; access by ID and indexes; no global fingerprint in the hot path | Initial load and full export remain linear; the durable checkpoint still serializes the snapshot and accumulated journals |
+| UCS, repeated sort, full copy at each successor | A*, binary heap, projection onto concepts, COW overlay, exact delta signature, inherited incremental cursor | The combinatorial problem remains; the projection is conservative, not an optimal slicer; free parameters can force the full domain of constants |
+| DFS truncated after the first solutions | Best-first agenda with a cost lower bound and a candidate cache modulo variable renaming | The cache is not full SLG tabling; the optimistic regression does not model deletions between premises; budgets can truncate the search |
+| Expiry forces full inference | Deadline heap, eligibility deltas, support invalidation, and incremental rederivation | Clock reset and initialization rebuild the view; numerous deadlines and simultaneous expirations have a real cost |
+| Overloaded linguistic roles | `kb.fact`, `kb.pattern`, `query.role`, `kb.observation`, `kb.evidence`, `kb.page` | Structured literal-carriers and the old protocol remain for compatibility; semantic mappings are explicitly declared |
+| Boilerplate and lack of a real adapter | Validated `author.tool` shorthand and a ledger adapter with real SQLite transactions | Shorthand only for pur/read with a single success; no complete OpenAPI importer yet; services without idempotency/reconciliation remain difficult |
+| Dense code | Source reformatting and extraction of call preparation/validation and circuit encoding into `execution-protocol.mjs` | `runAgent` remains the state orchestrator; it has not been rewritten entirely as an explicit formal automaton |
 
-## 1. Măsurători ale buclei complete
+## 1. Full-loop measurements
 
-Linux x64, Intel Xeon Platinum 8573C, Node 22.16.0, fără GPU, fără NLU sau LLM. Benchmarkurile includ planificarea, integrarea observațiilor, validările, generarea circuitului și raportul final. Toolurile sunt locale. Fără checkpoint durabil și fără latență de rețea. Timerul `performance.now()` măsoară timpul de perete, nu consumul exclusiv al CPU. Rulările sunt într-un mediu partajat; nu sunt o evaluare hardware controlată.
+Linux x64, Intel Xeon Platinum 8573C, Node 22.16.0, no GPU, no NLU or LLM. Benchmarks include planning, observation integration, validations, circuit generation and the final report. Tools are local. No durable checkpoint and no network latency. The `performance.now()` timer measures wall time, not exclusive CPU consumption. Runs are in a shared environment; they are not a controlled hardware evaluation.
 
-### 20.000 de fapte nerelevante în memoria activă
+### 20.000 irrelevant facts in active memory
 
-Același scenariu CSV, opt apeluri, rezultat verificat `17`. Trei rulări per versiune; medianele din fișierele [v3](../../runs/review-v4/hotpath-v3-20000.sop) și [v4](../../runs/review-v4/hotpath-v4-20000.sop):
+Same CSV scenario, eight calls, verified result `17`. Three runs per version; medians from the [v3](../../runs/review-v4/hotpath-v3-20000.sop) and [v4](../../runs/review-v4/hotpath-v4-20000.sop) files:
 
 | Segment | v3 | v4 |
 |---|---:|---:|
-| Intrare până la primul apel | 1.686 ms | 1.489 ms |
-| De la primul la ultimul apel | 5.072 ms | 34,064 ms |
-| Întreaga rulare, raport integral inclus | 10.429 ms | 4.959 ms |
+| Input up to the first call | 1.686 ms | 1.489 ms |
+| From the first to the last call | 5.072 ms | 34,064 ms |
+| Entire run, full report included | 10.429 ms | 4.959 ms |
 
-Intervalul dintre primul și ultimul apel este aproximativ 149× mai mic în aceste rulări; totalul numai aproximativ 2,1×. Inițializarea și raportul integral sunt încă semnificative. V4 citește integral memoria de două ori (40.016 rânduri cumulate), la inițializarea eligibilității și raportarea finală, nu după fiecare apel. Măsurătorile au fost efectuate înaintea reformatarei finale și adăugării modului `summary`, în timpul aceleiași sesiuni de lucru; o parte dintre joburile de măsurare s-au suprapus. Rezultatele sunt orientative, nu o promisiune de latență.
+The interval between the first and last call is approximately 149× smaller in these runs; the total only approximately 2,1×. Initialization and the full report are still significant. V4 reads memory in full twice (40.016 cumulative rows), at eligibility initialization and at the final report, not after each call. Measurements were taken before the final reformat and the addition of the `summary` mode, during the same working session; some measurement jobs overlapped. Results are indicative, not a latency promise.
 
-### Un milion de fapte persistente, query selectiv
+### One million persistent facts, selective query
 
-[Raportul brut](../../runs/review-v4/scale-1000000.sop) include importul efectiv în SQLite, planul SQL și 12 rulări întregi ale agentului. După două warmup-uri: mediană **7,888 ms**, p95 empiric **22,127 ms** (10 măsurători; p95 este maximul acestui eșantion mic). Primul run: 137,618 ms. Se recuperează un singur fapt; la final două fapte active, un apel local și trei candidați examinați. Importul a durat aproximativ 51,2 s, fișierul bazei 457.007.104 octeți, RSS raportat imediat după import ~127 MiB. Dimensiunile și importul nu sunt incluse în latența interogării. Acest rezultat este pentru selector exact foarte selectiv, nu pentru o căutare semantică fuzzy, inferență globală sau listarea unui milion de rezultate.
+[The raw report](../../runs/review-v4/scale-1000000.sop) includes the actual import into SQLite, the SQL plan and 12 full agent runs. After two warmups: median **7,888 ms**, empirical p95 **22,127 ms** (10 measurements; p95 is the maximum of this small sample). First run: 137,618 ms. A single fact is retrieved; at the end two facts active, one local call and three candidates examined. The import took approximately 51,2 s, the database file 457.007.104 bytes, RSS reported immediately after import ~127 MiB. Sizes and the import are not included in query latency. This result is for a very selective exact selector, not for a fuzzy semantic search, global inference or listing a million results.
 
-Reproducere:
+Reproduction:
 
 ```sh
 node scripts/review-scale.mjs 1000000
@@ -42,28 +42,28 @@ node scripts/review-hotpath.mjs /cale/catre/v3 20000 v3
 node scripts/review-hotpath.mjs . 20000 v4
 ```
 
-Fișierele măsurătorilor sunt SOP. Pentru benchmarkuri comparative controlate: aceeași mașină, același Node, CPU affinity, aceeași stare de cache, fără joburi concurente, măsurători repetate, RAM și timp de perete separat, p50/p95/p99 cu suficient de multe probe. Comparația cu LLM trebuie să folosească aceleași probleme, informații, tooluri, bugete de apel și să măsoare și corectitudinea. Nu a fost executată aici.
+Measurement files are SOP. For controlled comparative benchmarks: same machine, same Node, CPU affinity, same cache state, no concurrent jobs, repeated measurements, RAM and wall time separately, p50/p95/p99 with enough samples. The comparison with an LLM must use the same problems, information, tools, call budgets and must also measure correctness. It was not executed here.
 
-## 2. Planificare și verificare
+## 2. Planning and verification
 
-[Regresiile v4](../../tests/v4-optimization.test.mjs) verifică 301 furnizori, costul mic declarat ultimul și `maxSolutions=1`; 20 de resurse independente, 20 de expansiuni de stare și 1.010 instanțieri, cost optim 20; izolarea ramurilor persistente; respingerea unui contract shorthand invalid; raportarea selectivă. [Testele nominale](../../tests/native-domain.test.mjs) verifică validarea câmpurilor, respingerea unui task injectat în observație, depozitul real și reconcilierea unui efect prin cheia tranzacției. Testele v3 rămân incluse, cu două ajustări ale așteptărilor API pentru înregistrări read-only. Nu s-a pretins că motorul poate planifica orice limbaj logic sau orice comandă fără contract.
+[The v4 regressions](../../tests/v4-optimization.test.mjs) verify 301 providers, the declared low cost last and `maxSolutions=1`; 20 independent resources, 20 state expansions and 1.010 instantiations, optimal cost 20; isolation of persistent branches; rejection of an invalid shorthand contract; selective reporting. [The nominal tests](../../tests/native-domain.test.mjs) verify field validation, rejection of a task injected into an observation, the real store and reconciliation of an effect via the transaction key. The v3 tests remain included, with two API expectation adjustments for read-only records. It was not claimed that the engine can plan any logic language or any command without a contract.
 
-Adaptorul real de SQL scrie +7 în contul de test de sold 100, observă un conflict de versiune, replanifică, redeschide baza și repetă cheia tranzacției. Sold final 107, o singură postare. [Execuția](../../runs/review-v4/real-ledger/verification.sop). 
+The real SQL adapter writes +7 into the test balance account 100, observes a version conflict, replans, reopens the database and repeats the transaction key. Final balance 107, a single posting. [The execution](../../runs/review-v4/real-ledger/verification.sop).
 
-## 3. Ce trebuie făcut pentru miliarde de fire
+## 3. What must be done for billions of wires
 
-Modelul recomandat este **catalog mic + store persistent foarte mare + fragment activ bounded per execuție**. În v4 există efectiv store SQLite, query-uri exact indexate, paginare/snapshot, recuperarea obligațiilor relevante, truth maintenance incremental. Nu există încă un backend distribuit, un serviciu de interogări concurente evaluat la miliarde de fapte sau o politică automată completă de evacuare a memoriei active.
+The recommended model is **small catalog + very large persistent store + bounded active fragment per execution**. In v4 there is effectively a SQLite store, exactly indexed queries, pagination/snapshot, retrieval of relevant obligations, incremental truth maintenance. There is not yet a distributed backend, a concurrent query service evaluated at billions of facts or a complete automatic policy for evicting active memory.
 
-- Dictionary encoding al conceptelor, câmpurilor și entităților, chei numerice compacte în backend (SOP rămâne reprezentarea publică). La densitatea acestui benchmark, 1 miliard ar însemna aproximativ 457 GB zecimal doar pentru fișierul SQLite; aceasta este extrapolare liniară brută, fără WAL, replicare sau diferențe de distribuție, nu măsurătoare.
-- Partiționare după domeniu/entitate sau cheie, indexuri compuse selective, statistici de cardinalitate, pushdown al joinurilor și snapshoturi coerente. Filtrarea locală nu trebuie să materializeze toți candidații dintr-un bucket comun. Pentru negație, reguli și acoperire este necesară semantica scope-ului; filtrarea aproximativă nu poate certifica exhaustivitatea.
-- Reținerea dovezilor necesare, nu a tuturor faptelor citite; cache bounded cu versiuni, unificare pe ID-uri, inferență incrementală pe delta. Predicat cu cardinalitate mare + variabile libere poate cere un join extern; chiar un index perfect nu face ieftină enumerarea unui rezultat enorm.
-- Jurnal durabil incremental (evenimente/delte), checkpointuri compacte periodice, CAS, checksum și tranzacție atomică pentru operația pending. Astăzi checkpointurile v4 păstrează snapshot integral; `execution.report="summary"` nu schimbă această limită. Nu elimina fsync înaintea efectelor numai pentru viteză.
-- Pentru planuri mari: grounding lazy bazat pe binding-uri și tipuri, heuristici relaxed-plan, tabling complet sau un planner specializat în spatele aceleiași interfețe. A* nu rezolvă complexitatea fundamentală a planificării. Colecțiile necesită un macro generic cu item identity, buget și verificare de acoperire; iterația `map` universală, contingent planning și agregările generale în reguli nu sunt implementate în această revizie.
+- Dictionary encoding of concepts, fields and entities, compact numeric keys in the backend (SOP remains the public representation). At the density of this benchmark, 1 billion would mean approximately 457 GB decimal for the SQLite file alone; this is raw linear extrapolation, without WAL, replication or distribution differences, not a measurement.
+- Partitioning by domain/entity or key, selective composite indexes, cardinality statistics, join pushdown and coherent snapshots. Local filtering must not materialize all candidates from a common bucket. For negation, rules and coverage, scope semantics are required; approximate filtering cannot certify exhaustiveness.
+- Retaining the necessary evidence, not all facts read; bounded cache with versions, unification on IDs, incremental inference on the delta. A predicate with high cardinality + free variables may require an outer join; even a perfect index does not make enumerating an enormous result cheap.
+- Incremental durable journal (events/deltas), periodic compact checkpoints, CAS, checksum, and atomic transaction for the pending operation. Today v4 checkpoints retain a full snapshot; `execution.report="summary"` does not change this limit. Do not remove fsync before effects solely for speed.
+- For large plans: lazy grounding based on bindings and types, relaxed-plan heuristics, full tabling, or a specialized planner behind the same interface. A* does not solve the fundamental complexity of planning. Collections require a generic macro with item identity, budget, and coverage checking; universal `map` iteration, contingent planning, and general aggregations in rules are not implemented in this revision.
 
-**Ținta inginerească:** agentul nu trebuie să vadă un miliard de fire; trebuie să poată accesa exact faptele utile dintr-un miliard, inclusiv extinderea justificată a contextului. Performanța măsurată la un milion susține această direcție pentru lookup selectiv. Nu demonstrează scalarea la miliarde sau latență mică pentru toate clasele de cereri.
+**Engineering target:** the agent must not need to see a billion wires; it must be able to access exactly the useful facts from a billion, including justified context expansion. Performance measured at one million supports this direction for selective lookup. It does not demonstrate scaling to billions or low latency for all request classes.
 
-## 4. Compatibilitate și raportare
+## 4. Compatibility and reporting
 
-Toate descrierile și datele publice rămân SOP. Schema semantic-goal upstream nu s-a modificat. [Ghidul nominal](../guides/native-domain.md) explică interfețele de domeniu și scurtătura de autorare. Vocabularul `semantic-goal.preference` are acum 39 de opțiuni; `execution.report` poate cere `summary` (raport redus explicit, nu bază de cunoaștere goală). API-ul intern de citire a faptelor returnează valori înghețate; pentru mutare se cere o copie explicită. Checkpointurile vechi sunt acceptate în profilul format 3 cu aceeași identitate a intrărilor; nu a fost efectuată o migrare exhaustivă a checkpointurilor istorice din alte versiuni.
+All descriptions and public data remain SOP. The upstream semantic-goal schema has not changed. [Nominal guide](../guides/native-domain.md) explains the domain interfaces and the authoring shortcut. The `semantic-goal.preference` vocabulary now has 39 options; `execution.report` may require `summary` (explicit reduced report, not an empty knowledge base). The internal fact-reading API returns frozen values; mutation requires an explicit copy. Old checkpoints are accepted in the 3 format profile with the same input identity; no exhaustive migration of historical checkpoints from other versions was performed.
 
-Testele și regenerarea sunt consemnate în [runner output](../../runs/review-v4/test-run.txt). 
+Tests and regeneration are recorded in [runner output](../../runs/review-v4/test-run.txt).

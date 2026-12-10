@@ -1,10 +1,10 @@
-# Valori structurate: un exemplu executat integral
+# Structured values: a fully executed example
 
-Exemplul [examples/structured](../../examples/structured) primește o configurație cu record imbricat, listă, enumerări și un număr zecimal. Motorul compune `settings.validate` cu `settings.apply`. Primul tool elimină modulele duplicate și le ordonează; al doilea aplică configurația rezultată într-o aplicație simulată.
+The [examples/structured](../../examples/structured) example receives a configuration with a nested record, list, enumerations and a decimal number. The engine composes `settings.validate` with `settings.apply`. The first tool removes duplicate modules and sorts them; the second applies the resulting configuration in a simulated application.
 
-Fișierele complete sunt [catalogul](../../examples/structured/catalog.sop), [cererea validă](../../examples/structured/request.sop), [cererea invalidă](../../examples/structured/request-invalid.sop) și [adaptoarele executabile](../../examples/structured/run.mjs). Testul de integrare este în [structured.test.mjs](../../tests/structured.test.mjs).
+The complete files are [the catalog](../../examples/structured/catalog.sop), [the valid request](../../examples/structured/request.sop), [the invalid request](../../examples/structured/request-invalid.sop) and [the executable adapters](../../examples/structured/run.mjs). The integration test is in [structured.test.mjs](../../tests/structured.test.mjs).
 
-## 1. Cererea semantic-goal efectivă
+## 1. The effective semantic-goal request
 
 ```sop
 @configure semantic-goal.task concept="configure" agent=assistant theme=$settings_1
@@ -24,27 +24,27 @@ Fișierele complete sunt [catalogul](../../examples/structured/catalog.sop), [ce
 
 ```
 
-Rădăcina cere un task `configure`, cu un singur argument semantic `theme`. Argumentul referă un record. Recordul are patru câmpuri: calea aplicației, modul de execuție, lista de module și limitele de execuție. Valoarea `1.25` folosește un fir numeric deoarece rolul `theme` nu admite direct un număr zecimal.
+The root requires a `configure` task, with a single semantic argument `theme`. The argument refers to a record. The record has four fields: the application path, the execution mode, the list of modules and the execution limits. The `1.25` value uses a numeric wire because the `theme` role does not directly accept a decimal number.
 
-Nu sunt introduse tipuri noi în schema upstream. `value-record`, `value-field`, `value-list` și `value-item` sunt concepte ale unor fire obișnuite `semantic-goal.info`, cu o interpretare de protocol precisă.
+No new types are introduced in the upstream schema. `value-record`, `value-field`, `value-list` and `value-item` are concepts of ordinary wires `semantic-goal.info`, with a precise protocol interpretation.
 
-## 2. Semnificația exactă a formelor
+## 2. The exact meaning of the forms
 
-| Formă | Câmpuri specifice | Valoare |
+| Form | Specific fields | Value |
 |---|---|---|
-| `value-record` | `quantity`, zero sau mai multe referințe `theme` | Record cu atâtea câmpuri |
-| `value-field` | `property`, `theme` | Cheia textuală și valoarea unui câmp |
-| `value-list` | `quantity`, zero sau mai multe referințe `theme` | Listă cu atâtea elemente |
-| `value-item` | `quantity`, `theme` | Poziție începând cu 1 și valoarea elementului |
-| `value-null` | Niciun alt rol | Null |
-| `boolean` | `property="true"` sau `property="false"` | Boolean |
-| `number` | `property` cu reprezentare numerică finită | Număr |
-| `text` cu `quantity=0` | Niciun alt rol | Șir gol |
-| `semantic-goal.attachment` | `text` | Text literal nevid |
+| `value-record` | `quantity`, zero or more `theme` references | Record with that many fields |
+| `value-field` | `property`, `theme` | The textual key and the value of a field |
+| `value-list` | `quantity`, zero or more `theme` references | List with that many elements |
+| `value-item` | `quantity`, `theme` | Position starting at 1 and the element value |
+| `value-null` | No other role | Null |
+| `boolean` | `property="true"` or `property="false"` | Boolean |
+| `number` | `property` with finite numeric representation | Number |
+| `text` with `quantity=0` | No other role | Empty string |
+| `semantic-goal.attachment` | `text` | Non-empty literal text |
 
-Pentru un record, fiecare `theme` trebuie să refere un `value-field`. Cheile trebuie să fie șiruri distincte. O cheie cu spații sau șirul gol se reprezintă printr-o referință din `property` la un attachment sau la firul pentru text gol. Poziția firului în document nu schimbă cheia.
+For a record, each `theme` must reference a `value-field`. Keys must be distinct strings. A key with spaces or the empty string is represented by a reference from `property` to an attachment or to the wire for empty text. The wire position in the document does not change the key.
 
-Pentru o listă, fiecare `theme` trebuie să refere un `value-item`; pozițiile trebuie să fie distincte și să acopere exact intervalul de la 1 la `quantity`. Lista goală are `quantity=0` și nu are `theme`. Lista cu un element rămâne listă. Recordul gol rămâne record. Repetarea directă a unui rol de stare nu este folosită pentru aceste cazuri.
+For a list, each `theme` must reference a `value-item`; positions must be distinct and cover exactly the range from 1 to `quantity`. The empty list has `quantity=0` and has no `theme`. A single-element list remains a list. The empty record remains a record. Direct repetition of a state role is not used for these cases.
 
 ```sop
 @empty_list semantic-goal.info concept="value-list" quantity=0
@@ -53,22 +53,22 @@ Pentru o listă, fiecare `theme` trebuie să refere un `value-item`; pozițiile 
 @empty_text semantic-goal.info concept="text" quantity=0
 ```
 
-Acestea sunt forme individuale; în cerere sau observație trebuie referite din valoarea pe care o descriu. Decodorul respinge numărări greșite, chei duplicate, poziții duplicate, referințe lipsă, cicluri și fire auxiliare nefolosite. Traseele de valoare nu pot conduce la taskuri sau query-uri. Există limite pentru adâncime, traversare și dimensiunea valorii expandate.
+These are individual forms; in a request or observation they must be referenced from the value they describe. The decoder rejects incorrect counts, duplicate keys, duplicate positions, missing references, cycles, and unused auxiliary wires. Value traces cannot lead to tasks or queries. There are limits for depth, traversal, and the size of the expanded value.
 
-## 3. Schema configurației verifică datele
+## 3. The configuration schema validates the data
 
-Catalogul declară tipul `Settings` ca record închis. Câmpurile sale obligatorii sunt:
+The catalog declares the `Settings` type as a closed record. Its required fields are:
 
-| Câmp | Tip | Restricție |
+| Field | Type | Constraint |
 |---|---|---|
-| `workspace` | `path` | Șirul oferit adaptorului |
-| `mode` | `ExecutionMode` | `safe` sau `fast` |
-| `modules` | `Modules` | Între 1 și 6 valori dintre `search`, `cache`, `audit` |
-| `limits` | `ExecutionLimits` | Record închis cu `retries` și `timeout` |
-| `limits.retries` | `RetryCount` | Întreg între 0 și 3 |
-| `limits.timeout` | `TimeoutSeconds` | Număr între 0.1 și 10 |
+| `workspace` | `path` | The string provided to the adapter |
+| `mode` | `ExecutionMode` | `safe` or `fast` |
+| `modules` | `Modules` | Between 1 and 6 values among `search`, `cache`, `audit` |
+| `limits` | `ExecutionLimits` | Closed record with `retries` and `timeout` |
+| `limits.retries` | `RetryCount` | Integer between 0 and 3 |
+| `limits.timeout` | `TimeoutSeconds` | Number between 0.1 and 10 |
 
-Fragmentele corespunzătoare sunt:
+The corresponding fragments are:
 
 ```sop
 @retries type.spec name="RetryCount" kind="scalar" base="integer" minimum=0 maximum=3
@@ -78,11 +78,11 @@ Fragmentele corespunzătoare sunt:
 @limits_timeout type.field of=$limits name="timeout" datatype="TimeoutSeconds" required=true
 ```
 
-Validarea lucrează recursiv în tipul declarat. Un câmp suplimentar într-un record închis, un modul necunoscut, textul în locul unui întreg ori o limită depășită este respins. Nu există conversia automată a textului numeric.
+Validation works recursively within the declared type. An extra field in a closed record, an unknown module, text in place of an integer, or an exceeded limit is rejected. There is no automatic conversion of numeric text.
 
-## 4. De unde rezultă cele două apeluri
+## 4. Where the two calls come from
 
-Sensul taskului este declarat prin:
+The task's goal is declared by:
 
 ```sop
 @configure goal.intent concept="configure"
@@ -90,7 +90,7 @@ Sensul taskului este declarat prin:
 @configure_want goal.want intent=$configure order=1 pattern=$configured
 ```
 
-Scopul este, așadar, un fapt `settings-applied` despre configurația primită. Catalogul conține următoarele legături:
+The goal is therefore a `settings-applied` fact about the received configuration. The catalog contains the following bindings:
 
 ```sop
 @validated sg.pattern concept="settings-validated" theme=?original property=?canonical
@@ -100,17 +100,17 @@ Scopul este, așadar, un fapt `settings-applied` despre configurația primită. 
 @apply_provide tool.provide tool=$apply pattern=$applied
 ```
 
-`settings.apply` produce faptul dorit și cere o validare anterioară. `settings.validate` poate produce acea validare. Parametrul `input` al validatorului este configurația originală. Portul său de ieșire `settings` este configurația canonică încă necunoscută. Parametrul `settings` al celui de-al doilea tool depinde de acest port.
+`settings.apply` produces the desired fact and requires a prior validation. `settings.validate` can produce that validation. The validator's `input` parameter is the original configuration. Its output port `settings` is the canonical configuration not yet known. The `settings` parameter of the second tool depends on this port.
 
-[Primul circuit compilat](../../examples/structured/results/plan-1.sop) conține ambele apeluri, portul viitor și dependența producător–consumator. Numai validarea este selectată. Adaptorul primește recordul și listele native, produce modulele `audit`, `cache`, apoi întoarce [prima observație](../../examples/structured/results/observation-1.sop), cu două recorduri: originalul și rezultatul canonic.
+[The first compiled circuit](../../examples/structured/results/plan-1.sop) contains both calls, the future port, and the producer–consumer dependency. Only the validation is selected. The adapter receives the native record and lists, produces the modules `audit`, `cache`, then returns [the first observation](../../examples/structured/results/observation-1.sop), with two records: the original and the canonical result.
 
-După validarea observației, faptul `settings-validated` intră în memorie. [Al doilea circuit](../../examples/structured/results/plan-2.sop) are argumentele concrete pentru aplicare. Adaptorul scrie configurația în starea simulată și întoarce [observația confirmării](../../examples/structured/results/observation-2.sop). Faptul `settings-applied` satisface scopul.
+After the observation is validated, the `settings-validated` fact enters memory. [The second circuit](../../examples/structured/results/plan-2.sop) has the concrete arguments for application. The adapter writes the configuration into the simulated state and returns [the confirmation observation](../../examples/structured/results/observation-2.sop). The `settings-applied` fact satisfies the goal.
 
-Fiecare circuit este deserializat prin `decodeSelectedCall` înaintea invocării. Prin urmare, argumentele executate provin din circuitul SOP emis. Precondițiile și cunoașterea confirmată rămân verificate de bucla agentică.
+Each circuit is deserialized through `decodeSelectedCall` before invocation. Therefore, the executed arguments come from the emitted SOP circuit. The preconditions and confirmed knowledge remain verified by the agentic loop.
 
-## 5. Rezultatele verificabile
+## 5. Verifiable results
 
-Rulare:
+Running:
 
 ```sh
 node examples/structured/run.mjs --write
@@ -118,20 +118,20 @@ node examples/structured/run.mjs --invalid --write
 node --test tests/typed-values.test.mjs tests/structured.test.mjs
 ```
 
-Raportul cazului valid este:
+The valid case report is:
 
 ```sop
 @report agent.report execution="structured_valid" status="solved" steps=2 plans=2 observations=2 beliefRevision=2 detail=""
 ```
 
-Aplicația simulată primește exact o aplicare. Lista de module are două valori, `audit` și `cache`; repetarea inițială a lui `audit` a fost eliminată. Modul rămâne `safe`, calea rămâne `/work/project`, iar limitele sunt 2 și 1.25.
+The simulated application receives exactly one application. The module list has two values, `audit` and `cache`; the initial repetition of `audit` was removed. The mode remains `safe`, the path remains `/work/project`, and the limits are 2 and 1.25.
 
-Cererea invalidă schimbă numai `limits.retries` în 9. Taskul este respins cu `invalid_input` înaintea oricărui apel; nu există efect de aplicare. Testul verifică explicit numărul de invocări și lista efectelor.
+The invalid request changes only `limits.retries` to 9. The task is rejected with `invalid_input` before any call; there is no application effect. The test explicitly verifies the invocation count and the effects list.
 
-[Raportul valid](../../examples/structured/results/report.sop) și [urmele sale de progres](../../examples/structured/results/progress.sop) sunt separate de [raportul intrării incorecte](../../examples/structured/results-invalid/report.sop). Regenerarea unui caz nu suprascrie rezultatele celuilalt.
+[The valid report](../../examples/structured/results/report.sop) and its [progress traces](../../examples/structured/results/progress.sop) are separate from [the incorrect input report](../../examples/structured/results-invalid/report.sop). Regenerating one case does not overwrite the other's results.
 
-## 6. De ce datele nu devin instrucțiuni
+## 6. Why data does not become instructions
 
-În interiorul motorului, o valoare structurată este marcată ca dată opacă. Un câmp numit `$var`, `$ref` sau `$data` dintr-un record nu devine variabilă logică, referință de circuit sau control. Testele verifică și cheia goală, cheia cu spații, `__proto__`, null, liste și recorduri goale, liste cu un element și structuri imbricate.
+Inside the engine, a structured value is marked as opaque data. A field named `$var`, `$ref` or `$data` in a record does not become a logic variable, circuit reference or control. The tests also verify the empty key, the key with spaces, `__proto__`, null, empty lists and records, single-element lists and nested structures.
 
-Unificatorul poate lega o variabilă la un record întreg și poate compara două valori structurate. Nu interpretează conținutul recordului ca pattern logic. Dacă un tool ulterior cere un câmp interior, catalogul trebuie să declare un adaptor de proiecție sau să producă acel câmp și ca fapt distinct. Astfel, structura datelor, operațiile efective și cunoașterea utilizată la planificare au semantici explicite.
+The unifier can bind a variable to an entire record and can compare two structured values. It does not interpret the record content as a logic pattern. If a subsequent tool requires an inner field, the catalog must declare a projection adapter or produce that field also as a distinct fact. Thus, data structure, actual operations and the knowledge used at planning time have explicit semantics.

@@ -1,57 +1,57 @@
-# Căutarea în istoricul conversației prin tooluri obișnuite
+# Searching conversation history via ordinary tools
 
-Istoricul cererilor și al observațiilor poate fi o sursă declarată, consultată de planificator prin aceleași contracte `tool.*` și bindinguri `binding.*`. Demonstrația de aici citește efectiv `session.history`; nu pregătește în avans răspunsurile istorice ca fapte în context.
+The history of requests and observations can be a declared source, consulted by the planner through the same contracts `tool.*` and bindings `binding.*`. The demonstration here actually reads `session.history`; it does not pre-stage historical answers as facts in context.
 
-Rezultatul verificat este: fișierul `notes.txt` a avut un rezultat de **3 cuvinte în turnul 1**, apoi conținutul a fost corectat și o nouă numărare a confirmat **4 cuvinte în turnul 2**. O cerere ulterioară poate recupera fiecare rezultat și operația care l-a confirmat. Valoarea veche nu înlocuiește starea curentă.
+The verified result is: file `notes.txt` had a result of **3 words in turn 1**, then the content was corrected and a new count confirmed **4 words in turn 2**. A subsequent request can retrieve each result and the operation that confirmed it. The old value does not replace the current state.
 
-## 1. Componentele exemplului
+## 1. Example components
 
-| Fișier | Rol |
+| File | Role |
 |---|---|
-| [catalog.sop](../../examples/dialogue-history/catalog.sop) | Contractele pentru numărare și cele patru tooluri de istoric; trei scheme factuale noi. |
-| [bindings.sop](../../examples/dialogue-history/bindings.sop) | Legături declarative către funcțiile de căutare și de exprimare a rezultatului. |
-| [history-tools.mjs](../../examples/dialogue-history/history-tools.mjs) | Citirea unui snapshot al istoricului și producerea valorilor native. |
-| [register.mjs](../../examples/dialogue-history/register.mjs) | Înregistrarea explicită a getterului de istoric și a funcțiilor la host. |
-| [dialogue-history-demo.mjs](../../scripts/dialogue-history-demo.mjs) | Executarea celor trei cazuri și salvarea dovezilor SOP. |
-| [Testele](../../tests/v6-dialogue-history.test.mjs) | Verifică numerele, operațiile, originalul versus reinterpretarea și observațiile respinse. |
+| [catalog.sop](../../examples/dialogue-history/catalog.sop) | The counting contracts and the four history tools; three new fact schemas. |
+| [bindings.sop](../../examples/dialogue-history/bindings.sop) | Declarative links to the search functions and the result expression functions. |
+| [history-tools.mjs](../../examples/dialogue-history/history-tools.mjs) | Reading a snapshot of the history and producing native values. |
+| [register.mjs](../../examples/dialogue-history/register.mjs) | Explicit registration of the history getter and the host functions. |
+| [dialogue-history-demo.mjs](../../scripts/dialogue-history-demo.mjs) | Executing the three cases and saving the SOP evidence. |
+| [Tests](../../tests/v6-dialogue-history.test.mjs) | Verifies numbers, operations, original versus reinterpretation, and rejected observations. |
 
-Nu există modificări în planificator, în bucla de execuție sau în managerul conversației pentru aceste tooluri. Funcțiile primesc un getter care returnează copii ale turnurilor. Nu primesc acces la mutarea sesiunii.
+There are no changes to the planner, the execution loop, or the conversation manager for these tools. The functions receive a getter that returns copies of turns. They do not receive access to session mutation.
 
-## 2. Vocabularul istoric
+## 2. History vocabulary
 
-Sunt declarate trei concepte:
+Three concepts are declared:
 
-| Concept | Roluri obligatorii | Semnificație |
+| Concept | Mandatory roles | Meaning |
 |---|---|---|
-| `historical-count` | `turn`, `observedConcept`, `path`, `total`, `sourceOperation` | Ultima observație acceptată care corespunde conceptului și fișierului, în turnul trecut cerut. |
-| `historical-request` | `turn`, `originalCircuit`, `effectiveCircuit`, `requestedConcept`, `effectiveConcept`, `status` | Cererea arhivată, forma ei efectivă și starea turnului. Circuitele sunt valori text inspectabile. |
-| `history-report` | `turn`, `kind`, `topic`, `entity`, `text` | Răspunsul în engleză, cu domeniul temporal și subiectul explicite. |
+| `historical-count` | `turn`, `observedConcept`, `path`, `total`, `sourceOperation` | The last accepted observation matching the concept and file, in the requested past turn. |
+| `historical-request` | `turn`, `originalCircuit`, `effectiveCircuit`, `requestedConcept`, `effectiveConcept`, `status` | The archived request, its effective form, and the turn state. Circuits are inspectable text values. |
+| `history-report` | `turn`, `kind`, `topic`, `entity`, `text` | The answer in English, with the temporal scope and subject made explicit. |
 
-Toate au `mode="receipt"`. Nu reprezintă starea actuală a unui fișier. `HistoryTurn` este un întreg pozitiv. `HistoryCountConcept` admite `count-report` și `word-count`: acest tool concret citește fapte cu rolurile `path` și `total`, nu interpretează arbitrar orice schemă numerică.
+All have `mode="receipt"`. They do not represent the current state of a file. `HistoryTurn` is a positive integer. `HistoryCountConcept` admits `count-report` and `word-count`: this concrete tool reads facts with roles `path` and `total`, it does not arbitrarily interpret any numeric schema.
 
-Exemplul de fapt recuperat efectiv este:
+The example of the fact actually retrieved is:
 
 ```sop
 @old kb.fact concept="historical-count" turn=1 observedConcept="count-report" path="notes.txt" total=3 sourceOperation="history_counts_turn_1_attempt_1_operation_2"
 ```
 
-În aceeași execuție, memoria curentă conține:
+In the same execution, the current memory contains:
 
 ```sop
 @current kb.fact concept="file" label="notes" path="notes.txt" content="now there are four"
 ```
 
-Cele două fapte nu se contrazic: primul descrie o observație trecută, al doilea conținutul curent. Motorul nu reintroduce observația veche drept `count-report` curent și nici drept `word-count` curent.
+The two facts do not contradict each other: the first describes a past observation, the second the current content. The engine does not reintroduce the old observation as a current `count-report` nor as a current `word-count`.
 
-## 3. Cerere → plan → observație istorică → CNL
+## 3. Request → plan → historical observation → CNL
 
-Cererea pentru rezultatul din turnul 1 este:
+The request for the result in turn 1 is:
 
 ```sop
 @task semantic-goal.task concept="recall-result" quantity=1 agent=assistant theme="notes.txt" topic="count-report"
 ```
 
-Intenția are condiția:
+The intent has the condition:
 
 ```sop
 @recall goal.intent concept="recall-result"
@@ -59,7 +59,7 @@ Intenția are condiția:
 @want goal.want intent=$recall order=1 pattern=$wanted
 ```
 
-Toolul `history.render-count` poate produce acest raport și are nevoie de un `historical-count`. Toolul `history.lookup-count` poate produce acea informație. Din aceste relații, motorul compune două apeluri. Planul generat include legătura concretă dintre ieșirea necunoscută și argumentul următor:
+Tool `history.render-count` can produce this report and needs a `historical-count`. Tool `history.lookup-count` can produce that information. From these relations, the engine composes two calls. The generated plan includes the concrete link between the unknown output and the next argument:
 
 ```sop
 @plan agent.plan execution="recall-example" revision=0 beliefRevision=1 complete=true cost=2 reason="achieve_task"
@@ -78,63 +78,63 @@ Toolul `history.render-count` poate produce acest raport și are nevoie de un `h
 @dependency agent.dependency before=$read after=$render
 ```
 
-Identificatorii au fost scurtați pentru acest fragment. Planul efectiv este în [dovezile turnului 3](../../runs/dialogue-history/01-old-and-current/turn-3-plan-1.sop).
+Identifiers have been shortened for this excerpt. The actual plan is in [turn evidence 3](../../runs/dialogue-history/01-old-and-current/turn-3-plan-1.sop).
 
-Funcția de căutare primește `turn=1`, `concept="count-report"`, `path="notes.txt"`. Selectează turnul din copia istoricului, inspectează observațiile în ordine inversă, ignoră intrările cu `accepted=false` și citește ultimul fapt potrivit dintr-o observație acceptată. Întoarce `total=3` și identitatea operației. Bindingul generic proiectează aceste valori în `historical-count`; motorul validează rezultatul și continuă cu rendererul.
+The search function receives `turn=1`, `concept="count-report"`, `path="notes.txt"`. It selects the turn from the history copy, inspects observations in reverse order, ignores entries with `accepted=false`, and reads the last matching fact from an accepted observation. It returns `total=3` and the operation identity. The generic binding projects these values into `historical-count`; the engine validates the result and proceeds to the renderer.
 
-Răspunsul observat, produs de funcția de exprimare, este:
+The observed response, produced by the expression function, is:
 
 > The accepted count-report in turn 1 recorded 3 words for notes.txt.
 
-Pentru aceeași cerere cu `quantity=2`, răspunsul este:
+For the same request with `quantity=2`, the response is:
 
 > The accepted count-report in turn 2 recorded 4 words for notes.txt.
 
-Aceste texte sunt obținute din câmpurile faptelor. Nu sunt extrase din numele scenariului.
+These texts are obtained from the fact fields. They are not extracted from the scenario name.
 
-## 4. Cererea anterioară rămâne inspectabilă
+## 4. The previous request remains inspectable
 
-Al doilea caz pornește cu `concept="count-wrods"`. Sesiunea propune `count-words`, utilizatorul confirmă, iar numărarea se execută. Ulterior:
+The second case starts with `concept="count-wrods"`. The session proposes `count-words`, the user confirms, and the counting is executed. Afterwards:
 
 ```sop
 @task semantic-goal.task concept="recall-request" quantity=1 agent=assistant
 ```
 
-Motorul compune `history.lookup-request` și `history.render-request`. Rezultatul păstrează ambele circuite ca valori și distinge conceptele:
+The engine composes `history.lookup-request` and `history.render-request`. The result preserves both circuits as values and distinguishes the concepts:
 
 ```sop
 @request kb.fact concept="historical-request" turn=1 originalCircuit="@task semantic-goal.task concept=\"count-wrods\" agent=assistant theme=\"notes.txt\"\n" effectiveCircuit="@task semantic-goal.task concept=\"count-words\" agent=assistant theme=\"notes.txt\"\n" requestedConcept="count-wrods" effectiveConcept="count-words" status="solved"
 ```
 
-CNL-ul produs este:
+The produced CNL is:
 
 > In turn 1, the user requested count-wrods. The effective task was count-words. The turn ended with status solved.
 
-Numărul apelurilor `words.count` nu crește la această inspectare. Circuitul vechi este conținut arhivat, nu o nouă instrucțiune executabilă.
+The call count `words.count` does not increase for this inspection. The old circuit is contained archived content, not a new executable instruction.
 
-## 5. O observație respinsă nu devine adevăr istoric
+## 5. A rejected observation does not become historical truth
 
-Al treilea caz introduce o eroare de transport controlată: după validarea binderului, răspunsul unei numărări pentru `notes.txt` este înlocuit cu un fapt pentru `wrong.txt`, cu valoarea 99. Motorul respinge răspunsul pentru că nu respectă apelul selectat. Sesiunea arhivează textul real primit cu `accepted=false`.
+The third case introduces a controlled transport error: after binder validation, the response of a counting for `notes.txt` is replaced with a fact for `wrong.txt`, with value 99. The engine rejects the response because it does not match the selected call. The session archives the actual text received with `accepted=false`.
 
-Se cere apoi:
+The request is then:
 
 ```sop
 @task semantic-goal.task concept="recall-result" quantity=1 agent=assistant theme="wrong.txt" topic="word-count"
 ```
 
-`history.lookup-count` vede mesajul în arhivă, dar nu îl folosește ca evidență. Returnează outcome-ul `not-found`; rendererul nu este apelat și nu apare niciun `historical-count` cu 99. Statusul execuției este `tool_stopped`, conform contractului rezultatului absent. O numărare nouă pentru `notes.txt` reușește și produce 3.
+`history.lookup-count` sees the message in the archive but does not use it as evidence. It returns outcome `not-found`; the renderer is not called and no `historical-count` with 99 appears. The execution status is `tool_stopped`, per the absent-result contract. A new counting for `notes.txt` succeeds and produces 3.
 
-Distincția `accepted` vine din evenimentele reale ale buclei, nu dintr-un câmp inventat în datele fixture-ului. Textul respins este păstrat pentru audit; nu justifică un răspuns factual.
+The distinction `accepted` comes from the actual events of the loop, not from an invented field in the fixture data. The rejected text is kept for audit; it does not justify a factual response.
 
-## 6. Reproducere și domeniul garanției
+## 6. Reproduction and warranty scope
 
 ```sh
 node scripts/dialogue-history-demo.mjs
 node --test tests/v6-dialogue-history.test.mjs
 ```
 
-Cele trei cazuri salvează cereri efective, planuri, observații, fapte și snapshoturi în [runs/dialogue-history](../../runs/dialogue-history). Două teste verifică aceste fluxuri și faptul că modificarea copiei returnate de `session.history` nu schimbă arhiva sesiunii.
+The three cases save actual requests, plans, observations, facts, and snapshots in [runs/dialogue-history](../../runs/dialogue-history). Two tests verify these flows and that modifying the copy returned by `session.history` does not change the session archive.
 
-Istoricul turnurilor gestionate de sesiune este disponibil integral toolurilor autorizate să îl consulte. Un tool poate selecta informația relevantă, apoi rezultatul său intră normal în planificare. Contextul curent, preferințele și arhiva au roluri distincte: accesul la istoric nu afirmă că fiecare propoziție trecută este adevărată acum și nu reactivează taskurile istorice.
+The turn history managed by the session is fully available to tools authorized to consult it. A tool can select the relevant information, and its result then enters planning normally. Current context, preferences, and the archive have distinct roles: access to history does not assert that every past sentence is true now and does not reactivate historical tasks.
 
-Acest exemplu citește din memorie și caută liniar într-un snapshot. Nu este un index pentru miliarde de turnuri. Pentru o arhivă externă, același contract poate avea un adaptor de stocare indexat după sesiune, turn, concept, entitate și acceptare. Identitatea sursei, controlul accesului și stabilitatea snapshotului aparțin acelui adaptor. Niciuna dintre aceste schimbări nu cere o regulă specială în planificator pentru „istoric”.
+This example reads from memory and searches linearly in a snapshot. It is not an index for billions of turns. For an external archive, the same contract can have a storage adapter indexed by session, turn, concept, entity, and acceptance. Source identity, access control, and snapshot stability belong to that adapter. None of these changes requires a special rule in the planner for "history".

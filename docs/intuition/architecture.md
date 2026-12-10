@@ -1,39 +1,39 @@
-# Arhitectura selecției relevanței
+# Relevance selection architecture
 
-## 1. Locul modelului în buclă
+## 1. The model's place in the loop
 
-O bază de miliarde de fapte nu este transmisă modelului la fiecare cerere. Un index selectează întâi un lot finit, după concepte, identități, roluri, surse și frontiera obligațiilor curente. Modelul ordonează acel lot. Executivul verifică premisele și rezultatele, iar un eșec de dovadă poate cere lărgirea lotului sau alt query.
+A billion-fact base is not passed to the model on every request. An index first selects a finite batch, by concepts, identities, roles, sources and the current obligation frontier. The model ranks that batch. The executor verifies premises and results, and a proof failure may require widening the batch or another query.
 
-`createCandidateIndex` este o implementare de referință pentru loturi locale. Construiește liste inverse de identități și efectuează o explorare cu limite de vecini, salturi și candidați examinați. Testul adaugă 10.000 de fapte fără legături cu scopul și verifică faptul că retrievalul nu le scanează. Indexul este construit integral în memorie; acesta nu este backendul pentru un miliard de fapte. În aplicație, aceeași graniță poate fi alimentată de `knowledgeStore` și indexurile nominale deja existente.
+`createCandidateIndex` is a reference implementation for local batches. It builds inverted lists of identities and performs an exploration with neighbor, hop and examined-candidate limits. The test adds 10.000 facts unlinked to the goal and verifies that retrieval does not scan them. The index is built entirely in memory; it is not the backend for a billion facts. In the application, the same boundary can be fed by `knowledgeStore` and the existing nominal indexes.
 
-Filtrele obligatorii — sursă permisă, prospețime, acces, polaritate și compatibilitate de tip — sunt aplicate de componentele simbolice. Rankingul nu are voie să le relaxeze. De asemenea, o selecție top-k nu poate fi folosită pentru a demonstra o afirmație universală ori absența unui rezultat din întreaga sursă.
+Mandatory filters — permitted source, freshness, access, polarity and type compatibility — are applied by the symbolic components. Ranking must not relax them. Likewise, a top-k selection cannot be used to prove a universal claim or the absence of a result from the entire source.
 
-## 2. Ce calculează v1
+## 2. What v1 computes
 
-`features.mjs` construiește 32 de caracteristici bounded, identice în antrenare și inferență: suprapunere lexicală, identități comune, roluri, potrivirea capului cu ținta, disponibilitatea aparentă a premiselor, tipul candidatului, costul, polaritatea și proximitatea în graful lotului. Distanțele înainte/înapoi sunt limitate la patru muchii. Pentru o regulă cu mai multe premise, graful relaxat ignoră conjuncția în timpul calculului distanței; verificatorul Horn o aplică ulterior.
+`features.mjs` builds 32 bounded features, identical in training and inference: lexical overlap, common identities, roles, head-to-target matching, apparent availability of premises, candidate type, cost, polarity and proximity in the batch graph. Forward/backward distances are limited to four edges. For a rule with multiple premises, the relaxed graph ignores the conjunction during distance computation; the Horn verifier applies it afterwards.
 
-Modelul primește deci deja caracteristici structurale produse simbolic. Nu învață analiza limbajului, descoperirea grafului sau semantica predicatelor de la zero. Învață o funcție numerică de ranking peste acest profil. Identificatorul candidatului, splitul, familia generatorului, eticheta și lista dovezilor nu sunt caracteristici. Testele schimbă aceste câmpuri și redenumesc entitățile, verificând păstrarea reprezentării.
+The model therefore already receives structurally produced symbolic features. It does not learn language analysis, graph discovery or predicate semantics from scratch. It learns a numeric ranking function over this profile. The candidate identifier, split, generator family, label and proof list are not features. Tests change these fields and rename entities, verifying representation preservation.
 
-Rețeaua este un MLP cu 32 intrări, 24 de unități `tanh` și o ieșire sigmoid: `32×24 + 24 + 24 + 1 = 817` parametri. Scorul este folosit pentru ordonare; nu este o probabilitate calibrată a adevărului. Încărcătorul SOP verifică forma matricei, versiunea caracteristicilor, unicitatea rândurilor și valorile finite. Modelul are versiune explicită și rămâne fix pe durata unei execuții.
+The network is an MLP with 32 inputs, 24 `tanh` units and a sigmoid output: `32×24 + 24 + 24 + 1 = 817` parameters. The score is used for ranking; it is not a calibrated probability of truth. The SOP loader checks the matrix shape, feature version, row uniqueness and finite values. The model has an explicit version and remains fixed for the duration of a run.
 
-Calculul este portabil în Node și browser, fără biblioteci de inferență. Datele unui lot sunt traversate pentru a construi indexurile locale de vecinătate, apoi fiecare candidat primește vectorul său și scorul MLP. Costul este legat de lotul furnizat, nu de întreaga bază. Sortarea finală este stabilă; candidații cu același scor păstrează ordinea inițială.
+Computation is portable in Node and browser, without inference libraries. The data of a batch is traversed to build local neighborhood indexes, then each candidate receives its vector and MLP score. Cost is tied to the supplied batch, not the entire base. Final sorting is stable; candidates with the same score keep their initial order.
 
-## 3. De ce există și un selector simbolic puternic
+## 3. Why a strong symbolic selector also exists
 
-Baseline-ul `symbolic-corridor` folosește aceleași distanțe de patru salturi. O regulă/muchie are prioritate când toate sursele sale sunt accesibile înainte și destinația sa poate ajunge înapoi la țintă; o afirmație are prioritate dacă intră în frontiera inversă. Polaritatea negativă este separată, iar costul rafinează ordinea.
+The `symbolic-corridor` baseline uses the same four-hop distances. A rule/edge has priority when all its sources are accessible forward and its destination can reach the target backward; a claim has priority if it enters the reverse frontier. Negative polarity is separated, and cost refines the order.
 
-Acest baseline evită o comparație artificial favorabilă rețelei. El câștigă pe validarea scurtă și pierde mult la creșterea adâncimii; modelul învățat are alt compromis. Ambele pot omite o premisă esențială. Criteriul pentru aplicație este rata scopurilor efectiv demonstrate sub buget și păstrarea dovezilor necesare, nu doar scorul mediu al candidaților.
+This baseline avoids an artificially favorable comparison for the network. It wins on short validation and loses badly as depth increases; the learned model has a different trade-off. Both can miss an essential premise. The criterion for the application is the rate of goals actually proven under budget and preservation of the required proofs, not just the average candidate score.
 
-## 4. Extensia recomandată pentru corpusuri mari
+## 4. Recommended extension for large corpora
 
-O etapă următoare poate avea un encoder de fapte și unul de scopuri, antrenate contrastiv. Faptele se encodează offline sau la modificare; scopul se encodează online. Un vector de 64 de componente poate combina conceptul, rolul și valoarea, în locul unui simplu șir de cuvinte. Un vocabular hash de 16.384 de elemente cu embeddings de 32 de componente ar avea aproximativ 524.288 de coeficienți înaintea proiecției. Acesta este un proiect propus, nu modelul antrenat în această livrare.
+A next stage could have a fact encoder and a goal encoder, trained contrastively. Facts are encoded offline or on change; the goal is encoded online. A 64-component binding vector can combine concept, role, and value, instead of a simple word string. A hash vocabulary of 16.384 items with 32-component embeddings would have approximately 524.288 coefficients before projection. This is a proposed design, not the model trained in this delivery.
 
-Retrievalul vectorial ar produce candidați suplimentari, reuniți cu candidații simbolici obligatorii, apoi un reranker structural ar ordona lotul. Identitățile, versiunile și sursele trebuie să rămână atașate vectorilor. Ștergerile și schimbările de semantică invalidează embeddings și rezultate cache. Un ANN poate pierde vecini relevanți; mecanismul de lărgire și controlul exhaustivității rămân necesare. [Documentația Faiss](https://faiss.ai/) și [tipurile de index](https://github.com/facebookresearch/faiss/wiki/Faiss-indexes) descriu schimburile între memorie, viteză și precizie pentru astfel de backenduri.
+Vector retrieval would produce additional candidates, merged with the mandatory symbolic candidates, then a structural reranker would order the batch. Identifiers, versions, and sources must remain attached to the vectors. Deletions and semantic changes invalidate embeddings and cached results. An ANN may miss relevant neighbors; the widening mechanism and exhaustiveness control remain necessary. [The Faiss documentation](https://faiss.ai/) and [index types](https://github.com/facebookresearch/faiss/wiki/Faiss-indexes) describe the trade-offs between memory, speed, and accuracy for such backends.
 
-Ca simplu calcul de capacitate, un miliard de vectori de 64 de numere float32 ar ocupa 256 GB numai pentru valorile brute, înaintea identificatorilor și indexului. Reducerea la un octet per componentă ar însemna 64 GB brute. Aceste numere nu sunt măsurători ale proiectului. Backendul, compresia și distribuția trebuie alese după workload; browserul poate păstra un cache local și folosi un serviciu SOP pentru corpusul global.
+As a simple capacity calculation, one billion vectors of 64 float32 numbers would occupy 256 GB for raw values alone, before identifiers and the index. Reducing to one byte per component would mean 64 GB raw. These numbers are not measurements of the project. The backend, compression, and distribution must be chosen according to the workload; the browser can keep a local cache and use an SOP service for the global corpus.
 
-## 5. Legătura cu euristicile de rezolvare
+## 5. Link to solving heuristics
 
-Selecția premiselor și selecția acțiunilor sunt sarcini diferite. Prima estimează ce informație poate contribui la scop. A doua poate estima progresul, costul rămas sau valoarea unei întrebări. O viitoare rețea de politică ar trebui să învețe din tranziții verificate și costuri reale, cu evaluare distinctă. Scorul actual nu este o euristică admisibilă pentru A* și nu justifică o garanție de optimalitate.
+Premise selection and action selection are different tasks. The former estimates what information can contribute to the goal. The latter can estimate progress, remaining cost, or the value of a question. A future policy network should learn from verified transitions and real costs, with distinct evaluation. The current score is not an admissible heuristic for A* and does not justify an optimality guarantee.
 
-Rețeaua poate ghida ordinea explorării, iar verificatorul stabilește ce s-a obținut. Când lotul este insuficient, răspunsul corect este „nu s-a stabilit din selecția curentă”, urmat de lărgire sau clarificare. Înregistrarea acestui rezultat oferă date despre utilitatea selecției fără a transforma eșecul unei căutări limitate într-o etichetă de falsitate.
+The network can guide the exploration order, and the verifier establishes what was obtained. When the batch is insufficient, the correct answer is "not established from the current selection", followed by widening or clarification. Recording this outcome provides data about the utility of the selection without turning the failure of a limited search into a falsity label.

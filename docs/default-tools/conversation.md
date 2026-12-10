@@ -1,59 +1,59 @@
-# Conversația ca obiect al raționamentului: 30 de tooluri
+# Conversation as an object of reasoning: 30 of tools
 
-Acest grup tratează conversația ca date inspectabile și revizuibile. Implementarea este în [conversation.mjs](../../tools/default/conversation.mjs), iar starea tranzacțională în [conversation-workspace.mjs](../../tools/default/conversation-workspace.mjs). Un tool poate recupera ce a cerut utilizatorul, compara acea cerere cu interpretarea executată, identifica o premisă retrasă sau propune revizuirea unui task. Nu reexecută implicit cererile din arhivă.
+This group treats the conversation as inspectable and revisable data. The implementation is in [conversation.mjs](../../tools/default/conversation.mjs), and the transactional state in [conversation-workspace.mjs](../../tools/default/conversation-workspace.mjs). A tool can retrieve what the user requested, compare that request with the executed interpretation, identify a retracted premise, or propose revising a task. It does not implicitly re-execute archived requests.
 
-## 1. Trei memorii cu sensuri diferite
+## 1. Three memories with different meanings
 
-| Memorie | Ce conține | Cum se modifică |
+| Memory | What it contains | How it changes |
 |---|---|---|
-| Istoricul `createDialogue.history` | Ture, original/efectiv, observații acceptate și respinse, întrebări și răspunsuri. | Aceste tooluri primesc un getter numai pentru citire. |
-| Workspace conversațional | Fapte despre care se discută, ipoteze în ramuri separate, taskuri curente, întrebări și propuneri. | Prin operații explicite cu `expectedRevision` și identitatea operației. |
-| Starea executivului și depozitul domeniului | Fapte canonice care justifică apeluri reale, dovezi și cunoaștere externă. | Prin mecanismele deja existente ale motorului și importului. |
+| The `createDialogue.history` history | Turns, original/effective, accepted and rejected observations, questions and answers. | These tools receive a getter for read-only access. |
+| Conversational workspace | Facts under discussion, hypotheses in separate branches, current tasks, questions, and proposals. | Through explicit operations on `expectedRevision` and the operation identity. |
+| The executive state and the domain deposit. | Canonical facts that justify real calls, evidence, and external knowledge. | Through the engine's existing mechanisms and import. |
 
-O afirmație păstrată în workspace consemnează ce este acceptat în contextul aplicației. Această clasificare nu autentifică sursa și nu demonstrează singură adevărul extern. `memory.assume` păstrează explicit o ipoteză într-o ramură diferită de `main`. Un rezultat despre acea ipoteză nu devine automat premisă în executiv sau în baza globală.
+A statement kept in the workspace records what is accepted in the application context. This classification does not authenticate the source and does not by itself prove external truth. `memory.assume` explicitly keeps a hypothesis in a branch different from `main`. A result about that hypothesis does not automatically become a premise in the executive or in the global base.
 
-## 2. Catalogul celor 30 de operații
+## 2. Catalog of the 30 operations
 
-La operațiile paginate, `limit` este implicit 50 și cel mult 1000, iar `offset` este implicit 0. O pagină incompletă are `status="partial"`, `complete=false` și `nextOffset`; nu certifică parcurgerea întregii surse.
+For paginated operations, `limit` defaults to 50 and at most 1000, and `offset` defaults to 0. An incomplete page has `status="partial"`, `complete=false`, and `nextOffset`; it does not certify traversal of the entire source.
 
-| Tool | Intrarea principală | Rezultatul și contribuția |
+| Tool | Main entry | Result and contribution |
 |---|---|---|
-| `history.list-turns` | `limit`, `offset` opționale | Identități de ture, concepte cerute/efective, statusuri. |
-| `history.find-turns` | `text` sau `concept` | Potriviri literale sau pe concept exact; nu caută sensuri necunoscute. |
-| `history.get-request` | `turn` | Circuitele original și efectiv și statusul acelei ture. |
-| `history.get-observations` | `turn`, opțional `includeRejected` | Observațiile acceptate; cele respinse numai la cerere explicită. |
-| `history.get-questions` | `turn` | Întrebările efectiv puse și circuitele lor. |
-| `history.get-answers` | `turn` | Răspunsurile efectiv furnizate. |
-| `history.get-task-status` | `turn` | Consumă rezultatul `history.get-request` și indică statusul arhivat. |
-| `history.compare-requests` | `firstTurn`, `secondTurn` | Diferențe între înregistrările firelor; păstrează și diferența de text exact. |
-| `history.provenance` | `operation` | Tura, toolul și acceptarea răspunsurilor unei operații. |
-| `history.summarize` | Pagina cerută | Consumă lista completă obținută și formulează numerele pe statusuri. |
-| `memory.list-facts` | Opțional `branch`, `includeInactive` | Fapte active din `main` implicit; ipotezele cer ramura explicită. |
-| `memory.find-facts` | `concept`, `identity` sau `text` | Selecție exactă și inspectabilă a memoriei de lucru. |
-| `memory.inspect-fact` | `factId` | Valoare, sursă, statut, ramură, revizie și suporturi. |
-| `memory.find-conflicts` | Opțional `branch` | Valori inegale pentru același concept și aceeași identitate. |
-| `memory.trace-support` | `factId`, opțional `maxVisited` | Consumă inspecția și traversează suporturile, raportând lipsuri și invalidări. |
-| `memory.propose-change` | `action`, `fact`, `reason`, revizie | Propunere de afirmație nouă sau înlocuire; faptele curente rămân intacte. |
-| `memory.apply-change` | `proposalId`, revizie | Aplică propunerea încă actuală și invalidează concluziile dependente. |
-| `memory.retract-fact` | `factId`, `reason`, revizie | Retrage faptul și invalidează tranzitiv concluziile derivate. |
-| `memory.assume` | `fact`, `branch`, revizie | Introduce o ipoteză separată de contextul confirmat. |
-| `memory.compare-branches` | `firstBranch`, `secondBranch` | Identități comune, valori egale și diferențe între ramuri. |
-| `task.list` | Opțional `status` | Taskuri, versiuni, părinți și stări ale ciclului de viață. |
-| `task.inspect` | `taskId` | Circuitul curent și registrul obligațiilor. |
-| `task.add` | `taskId`, `circuit`, opțional `expected`, `parent`, revizie | Creează un task în workspace; nu îl execută automat. |
-| `task.propose-revision` | `taskId`, `circuit`, `reason`, revizie | Verifică SG și păstrează preferințele/restricțiile protejate. |
-| `task.apply-revision` | `proposalId`, revizie | Aplică o propunere actuală și resetează suportul vechii cereri. |
-| `task.suspend` | `taskId`, `reason`, revizie | Suspendă taskul de lucru; nu anulează o operație externă în curs. |
-| `task.resume` | `taskId`, `reason`, revizie | Reactivează taskul; nu retransmite apelurile istorice. |
-| `task.progress` | `taskId` | Consumă inspecția și compară obligațiile cu suportul înregistrat. |
-| `question.list` | Opțional `status` | Întrebări, tipuri și alternativele oferite. |
-| `question.resolve` | `questionId`, `answer`, revizie | Înregistrează un răspuns tipat, fără a-l transforma singur în fapt de domeniu. |
+| `history.list-turns` | `limit`, optional `offset` | Turn identities, requested/effective concepts, statuses. |
+| `history.find-turns` | `text` or `concept` | Literal or exact-concept matches; does not search for unknown meanings. |
+| `history.get-request` | `turn` | The original and effective circuits and the status of that turn. |
+| `history.get-observations` | `turn`, optional `includeRejected` | Accepted observations; rejected ones only upon explicit request. |
+| `history.get-questions` | `turn` | The questions actually asked and their circuits. |
+| `history.get-answers` | `turn` | The responses actually provided. |
+| `history.get-task-status` | `turn` | Consumes the `history.get-request` result and indicates the archived status. |
+| `history.compare-requests` | `firstTurn`, `secondTurn` | Differences between wire records; also preserves the exact text difference. |
+| `history.provenance` | `operation` | The turn, the tool, and the acceptance of an operation's responses. |
+| `history.summarize` | The requested page | Consumes the complete list obtained and formulates the numbers by statuses. |
+| `memory.list-facts` | Optional `branch`, `includeInactive` | Active facts from `main` by default; hypotheses require the explicit branch. |
+| `memory.find-facts` | `concept`, `identity`, or `text` | Precise, inspectable selection of working memory. |
+| `memory.inspect-fact` | `factId` | Value, source, status, branch, revision, and supports. |
+| `memory.find-conflicts` | Optional `branch` | Unequal values for the same concept and the same identity. |
+| `memory.trace-support` | `factId`, optional `maxVisited` | Consumes the inspection and traverses the supports, reporting gaps and invalidations. |
+| `memory.propose-change` | `action`, `fact`, `reason`, revision | Propose a new assertion or replacement; current facts remain intact. |
+| `memory.apply-change` | `proposalId`, revision | Apply the still-current proposal and invalidate dependent conclusions. |
+| `memory.retract-fact` | `factId`, `reason`, revision | Retract the fact and transitively invalidate derived conclusions. |
+| `memory.assume` | `fact`, `branch`, revision | Introduce a hypothesis separate from the confirmed context. |
+| `memory.compare-branches` | `firstBranch`, `secondBranch` | Common identities, equal values, and differences between branches. |
+| `task.list` | Optional `status` | Tasks, versions, parents, and lifecycle states. |
+| `task.inspect` | `taskId` | The current circuit and the obligation register. |
+| `task.add` | `taskId`, `circuit`, optional `expected`, `parent`, revision | Create a task in the workspace; do not execute it automatically. |
+| `task.propose-revision` | `taskId`, `circuit`, `reason`, revision | Verify the SG and preserve protected preferences/constraints. |
+| `task.apply-revision` | `proposalId`, revision | Apply a current proposal and reset the support of the old request. |
+| `task.suspend` | `taskId`, `reason`, revision | Suspend the working task; do not cancel an in-progress external operation. |
+| `task.resume` | `taskId`, `reason`, revision | Reactivate the task; do not retransmit historical calls. |
+| `task.progress` | `taskId` | Consume the inspection and compare obligations against the recorded support. |
+| `question.list` | Optional `status` | Questions, types, and the alternatives offered. |
+| `question.resolve` | `questionId`, `answer`, revision | Record a typed response without turning it into a domain fact on its own. |
 
-`complete` se referă la calculul acestui tool. Un raport complet despre progres poate spune că taskul analizat este incomplet. Câmpul `epistemic` păstrează diferența dintre observație despre workspace, concluzie deductivă despre înregistrări, candidat și rezumat.
+`complete` refers to the computation of this tool. A complete progress report may state that the analyzed task is incomplete. The `epistemic` field preserves the distinction between workspace observation, deductive conclusion about records, candidate, and summary.
 
-## 3. Intrare semantic-goal reală
+## 3. Real semantic-goal input
 
-Cererea următoare folosește carrier-ele structurale upstream pentru argumentul `turn=1`:
+The following request uses the upstream structural carriers for the `turn=1` argument:
 
 ```sop
 @task semantic-goal.task concept="history.get-request" agent=assistant theme=$v_1
@@ -61,13 +61,13 @@ Cererea următoare folosește carrier-ele structurale upstream pentru argumentul
 @v_2 semantic-goal.info concept="value-field" property="turn" theme=1
 ```
 
-Bindingul îi transmite funcției recordul nativ. Răspunsul conține cele două circuite arhivate ca valori text, nu ca instrucțiuni de executat. CNL-ul fixture-ului este:
+The binding passes the native record to the record function. The response contains the two circuits archived as text values, not as instructions to execute. The fixture's CNL is:
 
 ```text
 Turn 1 requested count-wrods and used count-words.
 ```
 
-Răspunsul unei întrebări este și el un circuit concret:
+The response to a question is also a concrete circuit:
 
 ```sop
 @task semantic-goal.task concept="question.resolve" agent=assistant theme=$v_1
@@ -79,40 +79,40 @@ Răspunsul unei întrebări este și el un circuit concret:
 @v_6 semantic-goal.info concept="value-field" property="value" theme="north"
 ```
 
-`answer` conține exact un câmp `value`. Tipul acestuia este verificat față de întrebarea existentă: string, number, integer sau boolean. Dacă întrebarea prezintă alternative, valoarea trebuie să fie una dintre ele. Adaptarea unui răspuns liber în acest circuit aparține stratului anterior de analiză.
+`answer` contains exactly one `value` field. Its type is checked against the existing question: string, number, integer or boolean. If the question presents alternatives, the value must be one of them. Adapting a free-form response into this circuit belongs to the preceding analysis layer.
 
-## 4. Schimbarea faptelor și a taskurilor
+## 4. Changing facts and tasks
 
-Faptele workspace-ului au `id`, `concept`, `identity`, `value`, `source`, `status`, `branch`, `supports` și `revision`. Identitatea pentru conflict este perechea concept/identity în aceeași ramură. Un suport numește ID-ul unui fapt. Retragerea sau înlocuirea unui fapt invalidează tranzitiv înregistrările `derived` care îl folosesc. Versiunea anterioară și schimbarea rămân inspectabile prin jurnalul operației/propunerii.
+Workspace facts have `id`, `concept`, `identity`, `value`, `source`, `status`, `branch`, `supports` and `revision`. The conflict identity is the concept/identity pair within the same branch. A support names the ID of a fact. Retracting or replacing a fact transitively invalidates the `derived` records that use it. The previous version and the change remain inspectable through the operation/proposal journal.
 
-O modificare are două etape atunci când se folosește mecanismul de propuneri: `propose-change`/`propose-revision`, apoi `apply-change`/`apply-revision`. Propunerea consemnează revizia la care poate fi aplicată. Orice schimbare intermediară o face veche, inclusiv dacă apelantul furnizează ulterior cea mai recentă revizie. Este necesară o propunere nouă pe contextul actual.
+A modification has two stages when the proposal mechanism is used: `propose-change`/`propose-revision`, then `apply-change`/`apply-revision`. The proposal records the revision at which it can be applied. Any intermediate change makes it stale, even if the caller subsequently supplies the latest revision. A new proposal on the current context is required.
 
-Toate scrierile cer `expectedRevision`. Identitatea operației este injectată de gazdă din apelul executivului, nu aleasă din textul cererii. Repetarea aceleiași identități cu exact aceleași argumente întoarce receipt-ul original, fără a repeta mutația. Refolosirea identității cu alte argumente este respinsă. Verificarea replay-ului precede verificarea reviziei, pentru ca reluarea legitimă să funcționeze după schimbarea reviziei.
+All writes require `expectedRevision`. The operation identity is injected by the host from the executor's call, not chosen from the request text. Repeating the same identity with exactly the same arguments returns the original receipt, without repeating the mutation. Reusing the identity with different arguments is rejected. Replay verification precedes revision verification, so that a legitimate retry works after the revision changes.
 
-Revizuirea SG validează ambele circuite și păstrează identitatea firului rădăcină. Nu permite modificarea sau eliminarea firelor `constraint` și `preference`, a carrier-elor lor ori deconectarea lor din `given`. Păstrează și tipul lexical: `"asked"` nu poate fi schimbat în atomul `asked`. Acest operator este conservator; o schimbare intenționată a politicii aplicației se realizează explicit la stratul care deține politica.
+SG review validates both circuits and preserves the root wire identity. It does not allow modifying or removing the `constraint` and `preference` wires, their carriers, or disconnecting them from `given`. It also preserves the lexical type: `"asked"` cannot be changed in the `asked` atom. This operator is conservative; an intentional change of application policy is made explicitly at the layer that holds the policy.
 
-Modificarea unui task nu modifică arhiva și nu execută noul circuit. Gazda poate selecta explicit versiunea nouă pentru o nouă execuție. O operație externă incertă rămâne responsabilitatea jurnalului și reconcilierii executivului; `task.resume` nu înlocuiește această procedură.
+Modifying a task does not change the archive and does not execute the new circuit. The host can explicitly select the new version for a new run. An uncertain external operation remains the responsibility of the journal and the executor's reconciliation; `task.resume` does not replace this procedure.
 
-## 5. Progresul nu este declarat de toolul care dorește succesul
+## 5. Progress is not declared by the tool that wants to succeed
 
-Gazda poate apela `workspace.observeExecution(taskId, result, options)` cu rezultatul real al `runAgent`. Metoda verifică circuitul de progres și acordul dintre receipt, identitatea execuției și status. Extrage ultimele obligații `want` și suportul lor, apoi actualizează taskul. Această metodă este un adaptor al gazdei de încredere, nu unul dintre toolurile prin care agentul își poate atribui singur succes.
+The host can call `workspace.observeExecution(taskId, result, options)` with the real result of `runAgent`. The method checks the progress circuit and the agreement among the receipt, the execution identity and the status. It extracts the latest `want` obligations and their support, then updates the task. This method is an adapter of the trusted host, not one of the tools through which the agent can attribute success to itself.
 
-`task.progress` produce un rezumat al acestei evidențe. Nu estimează un procent de „distanță semantică” din numărul de cuvinte ori dintr-un scor neuronal. Un buget epuizat poate lăsa suporturi și rezultate intermediare utile, dar nu devine `solved` prin formularea unui rezumat favorabil.
+`task.progress` produces a summary of this evidence. It does not estimate a percentage of "semantic distance" from the word count or from a neural score. An exhausted budget may leave useful supports and intermediate results, but it does not become `solved` by formulating a favorable summary.
 
-Citirile depind de revizia workspace-ului. Catalogul implicit leagă citirile conversaționale de faptul canonic `conversation-revision`; scrierile reușite observă revizia nouă și invalidează receipt-urile citirilor. Gazda sincronizează și reviziile schimbate prin `observeExecution`. Identitatea inputului singură nu este suficientă pentru cache-ul unui `task.inspect` asupra unei stări schimbate.
+Reads depend on the workspace revision. The default catalog links conversational reads to the canonical fact `conversation-revision`; successful writes observe the new revision and invalidate the read receipts. The host also synchronizes revisions changed through `observeExecution`. The input identity alone is not sufficient for the cache of a `task.inspect` over a changed state.
 
-## 6. Persistență și limite
+## 6. Persistence and limits
 
-`exportText()` emite un document SOP cu un fir `conversation.workspace` și carrier-e SG de valori. Schema rădăcinii este exportată ca `conversationWorkspaceSchemas`; semantica structurii interne este verificată la restaurare. Snapshotul păstrează fapte, taskuri, întrebări, propuneri, evenimente și receipt-uri de idempotentă. Istoricul `createDialogue` rămâne o resursă separată, furnizată prin getter, și se persistă cu API-ul sesiunii.
+`exportText()` emits an SOP document with a `conversation.workspace` wire and SG carriers of values. The root schema is exported as `conversationWorkspaceSchemas`; the semantics of the internal structure are verified on restore. The snapshot preserves facts, tasks, questions, proposals, events and idempotency receipts. The `createDialogue` history remains a separate resource, provided through a getter, and is persisted with the session API.
 
-Restaurarea validează colecțiile, identitățile, reviziile, legătura operație/eveniment și propunerile SG înainte de a înlocui starea curentă. Snapshotul este pentru depozitul de încredere al aplicației; nu este un format cu autentificare criptografică a autorului. Limitele implicite sunt 10000 de înregistrări de workspace și 16 MiB per snapshot. Jurnalul intern este limitat împreună cu restul înregistrărilor și nu se compactează automat.
+Restore validates the collections, identities, revisions, the operation/event link and the SG proposals before replacing the current state. The snapshot is for the application's trusted store; it is not a format with cryptographic authentication of the author. The implicit limits are 10000 workspace records and 16 MiB per snapshot. The internal journal is limited together with the rest of the records and is not compacted automatically.
 
-Getterul de istoric este o integrare demonstrativă cu scanare limitată, nu un index pentru miliarde de fapte. Limita implicită a workspace-ului este 1000 de ture, iar wrapperul toolurilor are același plafon. Cunoașterea de domeniu mare se caută prin store-ul extern și prin indexuri; nu se copiază în acest workspace.
+The history getter is a demonstrative integration with bounded scanning, not an index for billions of facts. The default workspace limit is 1000 turns, and the tool wrapper has the same cap. Large domain knowledge is searched through the external store and through indexes; it is not copied into this workspace.
 
-## 7. Verificare
+## 7. Verification
 
 ```sh
 node --test tests/v7-conversation.test.mjs
 ```
 
-Cele 19 teste verifică executarea tuturor celor 30 de fixture-uri, dependențe reale, observații respinse, paginare, izolarea copiilor, conflicte, separarea ipotezelor, CAS, replay, invalidarea suporturilor, propuneri vechi, restricții SG, răspunsuri tipate, restaurare și progresul provenit dintr-un `runAgent` real. Fixture-ul creează date inițiale; nu întoarce rezultatul așteptat în locul implementării toolului.
+The 19 tests verify execution of all 30 fixtures, real dependencies, rejected observations, pagination, child isolation, conflicts, hypothesis separation, CAS, replay, support invalidation, stale proposals, SG constraints, typed responses, restoration, and progress from a real `runAgent`. The fixture creates seed data; it does not return the expected result in place of the tool implementation.

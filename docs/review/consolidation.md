@@ -1,60 +1,60 @@
-# Review și consolidare: versiunea 2
+# Review and consolidation: version 2
 
-Acesta este istoricul consolidării versiunii 2. Cele patru extensii propuse la final au fost implementate în versiunea 3; starea actuală este descrisă în [reviewul v3](version-3.md) și în [raportul verificării](verification.md).
+This is the consolidation history for version 2. Version 3 implemented the four proposed extensions. The [v3 review](version-3.md) and the [verification report](verification.md) describe the resulting system.
 
-Reviewul a verificat codul și contractele prin cazuri care puteau încălca proprietățile descrise. Au fost corectate șase erori ale mecanismului inițial și o problemă a normalizării valorilor structurate. Extensiile sunt însoțite de teste și exemple executabile; raportul final al verificării este în [verification.md](verification.md).
+The review verified the code and contracts through cases that could violate the described properties. Six errors in the original mechanism and one issue with normalization of structured values were corrected. The extensions are accompanied by tests and runnable examples; the final verification report is in [verification.md](verification.md).
 
-## 1. Erorile confirmate și corecțiile
+## 1. Confirmed errors and corrections
 
-| Problemă | Efect observat înaintea corecției | Comportament consolidat |
+| Issue | Effect observed before the correction | Consolidated behavior |
 |---|---|---|
-| Dependență de task reevaluată ca stare permanentă | „Creează temporarul, apoi șterge-l” alterna între creare și ștergere până la buget. | O dependență satisfăcută este încheiată o dată pe rulare. Scopul principal este reevaluat în starea curentă. |
-| Retry legat de întreaga amprentă a memoriei | Fiecare eroare cu alt ID putea prelungi reîncercările. | Limita este per acțiune concretă și rulare; epuizarea rămâne înregistrată. |
-| Variabilă opțională absentă într-o invalidare | Selectorul nelegat putea invalida toate faptele compatibile cu restul patternului. | Intrările folosite semantic sau în `argv` cer valoare obligatorie ori implicită; invalidările sunt verificate ca determinate înaintea apelului. |
-| Două stări contradictorii în același răspuns | Ultima înregistrare câștiga prin ordinea textului. | Lotul este respins atomic, păstrând cunoașterea precedentă. |
-| Dependență omisă între porturi viitoare | Un consumator putea fi marcat pregătit deși argumentul venea dintr-un apel viitor. | Muchiile includ și producătorii valorilor; decodorul verifică dependențele, ciclurile și tipurile porturilor. |
-| Ieșire scalară legată diferit în două fapte | Două observații obligatorii puteau da valori incompatibile aceleiași variabile. | Ieșirile `scope="call"` se unifică în întregul răspuns. `scope="row"` permite valori distincte între înregistrări, când este declarat explicit. |
-| Obiecte native speciale transformate în record gol | `Map`, `Set`, `Date` sau instanțe de clase puteau pierde date înainte de validare. | Se acceptă numai scalari, liste și recorduri simple la granița valorilor; obiectele speciale sunt respinse înaintea copierii. |
+| Task dependency reevaluated as permanent state | "Create the temp file, then delete it" alternated between creation and deletion until budget. | A satisfied dependency is closed once per run. The main goal is reevaluated in the current state. |
+| Retry tied to the entire memory fingerprint | Each error with a different ID could prolong retries. | The limit is per concrete action and run; exhaustion remains recorded. |
+| Optional variable absent in an invalidation | An unbound selector could invalidate all facts compatible with the rest of the pattern. | Inputs used semantically or in `argv` require a mandatory or default value; invalidations are verified as deterministic before the call. |
+| Two contradictory states in the same response | The last record won by text order. | The batch is rejected atomically, preserving the previous knowledge. |
+| Omitted dependency between future ports | A consumer could be marked ready although the argument came from a future call. | Edges include producers of values as well; the decoder verifies dependencies, cycles, and port types. |
+| Scalar output bound differently in two facts | Two mandatory observations could yield incompatible values for the same variable. | `scope="call"` outputs are unified across the entire response. `scope="row"` permits distinct values between records when explicitly declared. |
+| Special native objects converted to empty record | `Map`, `Set`, `Date`, or class instances could lose data before validation. | Only scalars, lists, and simple records are accepted at the value boundary; special objects are rejected before copying. |
 
-Primele șase au regresii în [review-regressions.test.mjs](../../tests/review-regressions.test.mjs), [calls.test.mjs](../../tests/calls.test.mjs) și [general-engine.test.mjs](../../tests/general-engine.test.mjs). Granița datelor structurate este verificată în [typed-values.test.mjs](../../tests/typed-values.test.mjs).
+The first six have regressions in [review-regressions.test.mjs](../../tests/review-regressions.test.mjs), [calls.test.mjs](../../tests/calls.test.mjs), and [general-engine.test.mjs](../../tests/general-engine.test.mjs). The structured data boundary is verified in [typed-values.test.mjs](../../tests/typed-values.test.mjs).
 
-## 2. Extensiile care cresc generalitatea
+## 2. Extensions that increase generality
 
-**Tipuri și valori structurate.** Parametrii, rezultatele și faptele pot conține recorduri și liste, inclusiv colecții goale, valori null și structuri imbricate. Există tipuri nominale, enumerări, intervale și uniuni. Circuitul de valori rămâne semantic-goal valid. Chei literale precum `$ref` sau `$var` nu sunt interpretate ca instrucțiuni interne.
+**Structured types and values.** Parameters, results, and facts can contain records and lists, including empty collections, null values, and nested structures. There are nominal types, enumerations, ranges, and unions. The value circuit remains semantic-goal valid. Literal keys such as `$ref` or `$var` are not interpreted as internal instructions.
 
-**Variabile locale explicite.** Un nume folosit pentru legarea precondițiilor este declarat prin `tool.local`, cu tip. Intrările, rezultatele și variabilele locale au responsabilități distincte. Compatibilitatea tipurilor este verificată și ține cont de rezultate alternative și de domeniul ieșirilor.
+**Explicit local variables.** A name used for binding preconditions is declared via `tool.local`, with a type. Inputs, results, and local variables have distinct responsibilities. Type compatibility is checked and accounts for alternative results and the output domain.
 
-**Reguli auxiliare reale.** În versiunea inițială, `derived` însemna păstrarea suporturilor unui rezultat, fără un motor de reguli. Acum regulile sunt folosite în regresia planului și în inferența pe cunoașterea confirmată. Concluziile au premise identificabile și sunt retrase după invalidarea suporturilor.
+**Real auxiliary rules.** In the initial version, `derived` meant retaining the supports of a result, without a rules engine. Now rules are used in plan regression and in inference over confirmed knowledge. Conclusions have identifiable premises and are retracted after the supports are invalidated.
 
-**Politici declarative.** Admisibilitatea unui tool este separată de costul lui și de adevărul precondițiilor. Pot exista interdicții condiționale și penalități. Dobândirea de informație prin query este implicit limitată la operații pure sau de citire.
+**Declarative policies.** The admissibility of a tool is separate from its cost and from the truth of the preconditions. There can be conditional prohibitions and penalties. Information acquisition via query is implicitly limited to pure or read-only operations.
 
-**Urme ale justificării.** Fiecare evaluare păstrează obligațiile, valorile legate, regula sau toolul candidat și faptele suport. Traseul poate arăta de ce un apel aparent indirect este necesar pentru scop. Aceste urme sunt generate din structurile efectiv folosite de motor.
+**Justification traces.** Each evaluation retains the obligations, the bound values, the candidate rule or tool, and the supporting facts. The trace can show why an apparently indirect call is necessary for the goal. These traces are generated from the structures actually used by the engine.
 
-**Memorie și repetare.** Potrivirea candidaților este indexată după concept. Apelurile încercate sunt corelate cu partea declarată a memoriei care le poate influența. Informațiile diagnostice fără legătură nu justifică reluarea aceleiași acțiuni.
+**Memory and repetition.** Candidate matching is indexed by concept. Attempted calls are correlated with the declared part of memory that can influence them. Unrelated diagnostic information does not justify retrying the same action.
 
-## 3. Dovezi de generalitate dincolo de fișiere
+## 3. Generality evidence beyond files
 
-Catalogul independent [workspace](../../examples/workspace/catalog.sop) combină un API mutabil cu o regulă despre proprietar și abonament. Execuțiile verifică activarea, scopul deja satisfăcut, lipsa eligibilității, schimbarea concurentă a proprietarului și reconcilierea unei activări incerte. Activarea normală folosește trei apeluri.
+The standalone [workspace](../../examples/workspace/catalog.sop) catalog combines a mutable API with an ownership and subscription rule. Executions verify activation, an already satisfied goal, lack of eligibility, concurrent ownership change, and reconciliation of an uncertain activation. Normal activation uses three calls.
 
-[Exemplul structurat](../../examples/structured/catalog.sop) transmite o configurație imbricată între două tooluri. Un tool normalizează lista modulelor, iar al doilea aplică rezultatul. Adaptoarele primesc recorduri native; rezultatele revin ca circuite semantic-goal. O configurație care încalcă tipul declarat este respinsă înaintea vreunui apel.
+[The structured example](../../examples/structured/catalog.sop) passes a nested configuration between two tools. One tool normalizes the list of modules, and the second applies the result. Adapters receive native records; results come back as semantic-goal circuits. A configuration that violates the declared type is rejected before any call.
 
-Aceste domenii folosesc același planificator, controler, mecanism de observații și decodor de apeluri. Numele domeniului și numele scenariului nu aleg ramuri în nucleu.
+These domains use the same planner, controller, observation mechanism, and call decoder. The domain name and the scenario name do not select branches in the core.
 
-## 4. Ce s-a corectat în documentație
+## 4. What was corrected in the documentation
 
-Documentația inițială descria mecanica principală, dar cititorul trebuia să reconstruiască singur relația dintre scop și apel. Lipseau un ghid complet al semanticii unui tool, distincția dintre reguli și rezultate derivate, precum și dovezile progresului.
+The initial documentation described the core mechanics, but the reader had to reconstruct the relationship between goal and call themselves. A complete guide to tool semantics, the distinction between rules and derived results, and evidence of progress were missing.
 
-Documentația consolidată separă [modelul](../architecture/model.md), [ghidul de integrare](../guides/tool-authoring.md), [referința schemelor](../reference/schemas.md), [algoritmul](../architecture/loop.md), [progresul](../architecture/progress.md) și [execuția comentată](../examples/workspace.md). Ghidurile trimit la cataloage complete și la rezultate efective.
+The consolidated documentation separates [the model](../architecture/model.md), [the integration guide](../guides/tool-authoring.md), [the schema reference](../reference/schemas.md), [the algorithm](../architecture/loop.md), [progress](../architecture/progress.md), and [the annotated execution](../examples/workspace.md). The guides point to complete catalogs and actual results.
 
-Sunt explicite și limitele semantice: unicitatea unui query este între valorile cunoscute, un scop de stare poate fi deja satisfăcut, costul nu garantează o politică global optimă, iar un contract nu demonstrează corectitudinea implementării externe a toolului. Aceste limite sunt relevante pentru integrare și pentru interpretarea lui `solved`.
+The semantic limits are also made explicit: the uniqueness of a query is among known values, a state goal can already be satisfied, cost does not guarantee a globally optimal policy, and a contract does not prove the correctness of the tool's external implementation. These limits are relevant for integration and for interpreting `solved`.
 
-## 5. Extensiile propuse atunci și implementate în versiunea 3
+## 5. Extensions proposed at that time and implemented in version 3
 
-La încheierea versiunii 2, următoarele extensii aveau granițe concrete:
+At the close of version 2, the following extensions had concrete boundaries:
 
-1. **Persistență și reluare după restart:** salvarea durabilă a scopului, cunoașterii, versiunilor și identităților operațiilor.
-2. **Prospețime și exhaustivitate:** contracte care cer o observație dintr-o anumită generație și dovezi că o căutare a parcurs întreaga sursă relevantă.
-3. **Planificare conjunctivă cu efecte conflictuale:** verificarea și căutarea globală pentru obiective care se pot invalida reciproc; profilul actual tratează obligații ordonate și replanifică.
-4. **Scalare:** indexuri pe roluri și chei, un magazin extern și inferență incrementală. Indexarea după concept nu este o demonstrație de capacitate pentru milioane de fire.
+1. **Persistence and restart recovery:** durable storage of the goal, knowledge, versions, and operation identities.
+2. **Freshness and exhaustiveness:** contracts that require an observation from a given generation and evidence that a search traversed the entire relevant source.
+3. **Conjunctive planning with conflicting effects:** verification and global search for objectives that can mutually invalidate each other; the current profile handles ordered obligations and replans.
+4. **Scaling:** indexes on roles and keys, an external store, and incremental inference. Indexing by concept is not a capacity demonstration for millions of wires.
 
-Versiunea 3 implementează aceste patru direcții, cu scheme, preferințe și regresii dedicate. Formularea de mai sus consemnează limita versiunii 2 și motivul extinderii; nu descrie limita pachetului curent.
+Version 3 implements these four directions, with dedicated schemas, preferences, and regressions. The formulation above records the boundary of version 2 and the reason for the extension; it does not describe the boundary of the current package.

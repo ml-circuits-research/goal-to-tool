@@ -1,98 +1,98 @@
-# O cerere API urmărită până la efectul confirmat
+# An API request traced through to the confirmed effect
 
-Acest exemplu folosește un catalog separat de cel pentru fișiere: [workspace/catalog.sop](../../examples/workspace/catalog.sop). Motorul primește un task `activate`; descoperă proprietarul resursei, caută abonamentul, deduce eligibilitatea și execută o activare condiționată de versiune. Operațiile sunt implementate de [un adaptor API cu stare](../../lib/workspace-simulation.mjs), fără condiții după numele scenariului.
+This example uses a catalog separate from the one for files: [workspace/catalog.sop](../../examples/workspace/catalog.sop). The engine receives a task `activate`; it discovers the resource owner, looks up the subscription, infers eligibility and performs an activation conditional on the version. The operations are implemented by [a stateful API adapter](../../lib/workspace-simulation.mjs), with no conditions based on the scenario name.
 
-Pentru reproducere:
+For reproduction:
 
 ```sh
 node --test tests/workspace.test.mjs
 node scripts/workspace-demo.mjs
 ```
 
-Fișierele generate sunt în `runs/workspace/`. [Ghidul de authoring](../guides/tool-authoring.md) explică toate deciziile de modelare; aici urmărim cum acele declarații devin o execuție.
+The generated files are in `runs/workspace/`. The [authoring guide](../guides/tool-authoring.md) explains all modeling decisions; here we follow how those declarations become an execution.
 
-## 1. Ce primește agentul și ce există numai în lume
+## 1. What the agent receives and what exists only in the world
 
-În [cazul normal](../../examples/workspace/01_normal/request.sop), cererea completă este:
+In the [normal case](../../examples/workspace/01_normal/request.sop), the full request is:
 
 ```sop
 @task semantic-goal.task concept="activate" agent=assistant theme="workspace-17"
 ```
 
-[Contextul](../../examples/workspace/01_normal/context.sop) este gol. Starea de mai jos este încărcată numai de simulator; nu este oferită planificatorului:
+[Context](../../examples/workspace/01_normal/context.sop) is empty. The state below is loaded only by the simulator; it is not provided to the planner:
 
 ```sop
 @resource workspace.resource name="workspace-17" status="draft" version=1 owner="account-7"
 @account workspace.account name="account-7" plan="pro" version=1
 ```
 
-Acestea sunt fire de configurare a lumii simulate, distincte de faptele `semantic-goal.info` pe care agentul le va primi din apeluri. Agentul nu știe încă dacă resursa există, ce stare are sau cine o deține.
+These are wires for configuring the simulated world, distinct from the facts `semantic-goal.info` that the agent will receive from calls. The agent does not yet know whether the resource exists, what state it has, or who holds it.
 
-`goal.want` traduce sensul taskului în condiția `workspace` cu `theme="workspace-17"` și `property="active"`. Acesta este rezultatul verificat la final. Nici existența unui plan, nici un răspuns etichetat `ok` nu satisfac singure condiția.
+`goal.want` translates the task's meaning into the `workspace` condition with `theme="workspace-17"` and `property="active"`. This is the result verified at the end. Neither the existence of a plan nor a response labeled `ok` alone satisfies the condition.
 
-## 2. Cum se desface obligația
+## 2. How the obligation is decomposed
 
-Catalogul oferă două capacități relevante pentru starea dorită:
+The catalog offers two relevant capabilities for the desired state:
 
-| Candidat | Ce poate aduce | Ce cere înainte |
+| Candidate | What it provides | What it requires beforehand |
 |---|---|---|
-| `workspace.inspect` | O observație a stării curente; resursa ar putea fi deja activă | ID-ul resursei |
-| `workspace.activate` | O stare activă după executarea operației | Workspace observat `draft`, versiunea așteptată și eligibilitate |
+| `workspace.inspect` | An observation of the current state; the resource might already be active | The resource ID |
+| `workspace.activate` | An active state after executing the operation | Observed workspace `draft`, expected version and eligibility |
 
-Prima inspectare este un candidat mai ieftin. Dacă observă `active`, scopul este deja satisfăcut. În acest caz observă `draft`; informația ajută la pregătirea activării, dar nu confirmă scopul.
+The first inspection is a cheaper candidate. If it observes `active`, the goal is already satisfied. In this case it observes `draft`; the information helps prepare the activation, but does not confirm the goal.
 
-Pentru activare, precondiția `eligible` este explicată de o regulă, nu de un tool care returnează arbitrar verdictul:
+For activation, the precondition `eligible` is justified by a rule, not by a tool that arbitrarily returns the verdict:
 
-| Obligație | Mod de justificare |
+| Obligation | Justification method |
 |---|---|
-| `workspace-17` trebuie activat | Candidat `workspace.activate` |
-| Trebuie cunoscută versiunea curentă a stării `draft` | Observația `workspace.inspect` |
-| `workspace-17` trebuie să fie eligibil | Regula `pro-owner-can-activate` |
-| Trebuie cunoscut proprietarul | Același fapt `workspace` observat |
-| Proprietarul trebuie să aibă abonament `pro` | Un fapt `subscription`, obținut prin `account.inspect` |
+| `workspace-17` must be activated | Candidate `workspace.activate` |
+| The current version of state `draft` must be known | Observation `workspace.inspect` |
+| `workspace-17` must be eligible | Rule `pro-owner-can-activate` |
+| The owner must be known | The same fact `workspace` observed |
+| The owner must have subscription `pro` | A fact `subscription`, obtained via `account.inspect` |
 
-Acesta este un arbore de obligații. Alternativele de furnizori sunt ramuri dintre care se alege; precondițiile unui furnizor trebuie satisfăcute împreună. Referințele și variabilele determină datele transmise între ramuri.
+This is an obligation tree. Provider alternatives are branches to choose among; a provider's preconditions must be satisfied together. References and variables determine the data passed between branches.
 
-Inspectarea resursei leagă proprietarul de `account-7`. Prin variabila comună din regula auxiliară, motorul află ce cont trebuie inspectat. Cererea inițială nu conține acel cont și nici numele toolului `account.inspect`.
+Resource inspection binds the owner to `account-7`. Through the shared variable in the auxiliary rule, the engine learns which account to inspect. The initial request does not contain that account or the name of tool `account.inspect`.
 
-## 3. Unde apare inferența și unde apare efectul
+## 3. Where inference appears and where the effect appears
 
-O observație a abonamentului `pro`, împreună cu observația proprietarului, justifică faptul:
+A subscription observation `pro`, together with the owner observation, justifies the fact:
 
 ```sop
 @eligibility semantic-goal.info concept="eligible" theme="workspace-17" purpose="activate"
 ```
 
-Acest fragment arată forma faptului derivat; identificatorul intern al dovezii se găsește în jurnalul de progres. Nu există un apel API suplimentar pentru aplicarea regulii. Memoria păstrează suporturile, astfel încât eligibilitatea poate fi retrasă dacă una dintre premise își pierde valabilitatea.
+This fragment shows the form of the derived fact; the internal proof identifier is found in the progress log. There is no additional API call to apply the rule. Memory retains the supports, so eligibility can be retracted if one of the premises loses validity.
 
-Activarea poate fi acum compilată cu două argumente determinate: `resource="workspace-17"` și `version=1`. Înainte de apel, executivul verifică din nou precondițiile confirmate. Adaptorul verifică independent versiunea și abonamentul efectiv, schimbă starea în `active`, incrementează versiunea și emite observația rezultatului.
+Activation can now be compiled with two determined arguments: `resource="workspace-17"` and `version=1`. Before the call, the executive re-checks the confirmed preconditions. The adapter independently verifies the version and the actual subscription, changes the state to `active`, increments the version, and emits the result observation.
 
-Regula a produs cunoaștere; toolul a produs un efect. Observația acelui efect produce noua stare cunoscută. Separarea poate fi urmărită în trei fișiere: circuitul planului, observația semantic-goal și `world.sop`, starea efectivă a simulatorului.
+The rule produced knowledge; the tool produced an effect. The observation of that effect produces the new known state. The separation can be traced in three files: the plan circuit, the semantic-goal observation, and `world.sop`, the simulator's actual state.
 
-Execuția normală a produs următoarele trei apeluri:
+Normal execution produced the following three calls:
 
-| Apel | Circuit și observație | Consecință confirmată |
+| Call | Circuit and observation | Confirmed consequence |
 |---|---|---|
-| 1. `workspace.inspect` | [Plan](../../runs/workspace/01_normal/iterations/001.plan.sop), [observație](../../runs/workspace/01_normal/iterations/001.observation.sop) | `draft`, versiunea `1`, proprietar `account-7` |
-| 2. `account.inspect` | [Plan](../../runs/workspace/01_normal/iterations/002.plan.sop), [observație](../../runs/workspace/01_normal/iterations/002.observation.sop) | Abonament `pro`; regula derivă eligibilitatea |
-| 3. `workspace.activate` | [Plan](../../runs/workspace/01_normal/iterations/003.plan.sop), [observație](../../runs/workspace/01_normal/iterations/003.observation.sop) | `active`, versiunea `2` |
+| 1. `workspace.inspect` | [Plan](../../runs/workspace/01_normal/iterations/001.plan.sop), [observation](../../runs/workspace/01_normal/iterations/001.observation.sop) | `draft`, version `1`, owner `account-7` |
+| 2. `account.inspect` | [Plan](../../runs/workspace/01_normal/iterations/002.plan.sop), [observation](../../runs/workspace/01_normal/iterations/002.observation.sop) | Subscription `pro`; the rule derives eligibility |
+| 3. `workspace.activate` | [Plan](../../runs/workspace/01_normal/iterations/003.plan.sop), [observation](../../runs/workspace/01_normal/iterations/003.observation.sop) | `active`, version `2` |
 
-Fiecare apel are o amprentă proprie a faptelor relevante. Observația abonamentului nu schimbă informația despre resursă de care depinde `workspace.inspect`, astfel încât acea citire nu este repetată. Această evitare a repetării nu constituie o garanție generală de minimizare a numărului de apeluri.
+Each call has its own fingerprint of relevant facts. The subscription observation does not change the resource information that `workspace.inspect` depends on, so that read is not repeated. This avoidance of repetition does not constitute a general guarantee of minimizing the number of calls.
 
-Observația finală este exact:
+The final observation is exactly:
 
 ```sop
 @observation semantic-goal.info concept="tool-result" name="workspace_01_normal_operation_3" property="ok" agent="workspace.activate" given=$observation_fact_1
 @observation_fact_1 semantic-goal.info concept="workspace" property="active" quantity=2 theme="workspace-17" possessor="account-7"
 ```
 
-Faptul al doilea satisface condiția cerută de task. În [jurnalul efectiv](../../runs/workspace/01_normal/events.sop), inferența apare ca eveniment separat de `observed` și de `invoked`.
+The second fact satisfies the condition required by the task. In [the actual log](../../runs/workspace/01_normal/events.sop), the inference appears as a separate event from `observed` and `invoked`.
 
-## 4. Ce înseamnă progres în această execuție
+## 4. What progress means in this execution
 
-[Jurnalul de progres al cazului normal](../../runs/workspace/01_normal/progress.sop) păstrează evaluarea obligațiilor, justificarea alegerii și modificările suporturilor. El permite întrebări concrete: ce lipsea; de ce era relevant apelul; ce s-a aflat; ce obligație a devenit susținută; și ce dovadă a fost invalidată.
+[The progress journal for the normal case](../../runs/workspace/01_normal/progress.sop) retains obligation assessments, choice rationale, and support modifications. It enables specific questions: what was missing; why the appeal was relevant; what was found; which obligation became substantiated; and which evidence was invalidated.
 
-Acest fragment este extras din jurnalul efectiv; referințele sunt definite în documentul complet:
+This fragment is extracted from the actual log; the references are defined in the full document:
 
 ```sop
 @inference_60 agent.inference iteration=1 rule="pro_eligibility" conclusion=$known_fact_3
@@ -100,25 +100,25 @@ Acest fragment este extras din jurnalul efectiv; referințele sunt definite în 
 @support_62 agent.support node=$inference_60 fact=$known_fact_2
 ```
 
-`known_fact_1` este workspace-ul observat cu proprietarul `account-7`; `known_fact_2` este abonamentul `pro` al acelui cont; `known_fact_3` este eligibilitatea derivată. Aplicarea regulii are astfel două suporturi identificabile. În același fișier, arborele `agent.proof` arată că regula a făcut relevant apelul `account.inspect`, iar evaluarea finală leagă obligația `active` de observația produsă de activare.
+`known_fact_1` is the observed workspace with owner `account-7`; `known_fact_2` is subscription `pro` of that account; `known_fact_3` is the derived eligibility. Applying the rule thus has two identifiable supports. In the same file, the tree `agent.proof` shows that the rule made the call `account.inspect` relevant, and the final evaluation links obligation `active` to the observation produced by activation.
 
-Numerele `iteration` pornesc de la zero, iar numele fișierelor din `iterations/` pornesc de la `001`. Câmpul `active` al unui `agent.fact` descrie starea sa la finalul jurnalului; evaluările intermediare referă faptele istorice folosite atunci. Semantica completă a acestor fire este explicată în [documentul despre progres](../architecture/progress.md).
+The numbers `iteration` start from zero, and the file names in `iterations/` start from `001`. The `active` field of a `agent.fact` describes its state at the end of the log; intermediate evaluations refer to the historical facts used at that time. The full semantics of these threads is explained in [the document on progress](../architecture/progress.md).
 
-Numărul faptelor nu este un procent de rezolvare. După inspectarea abonamentului pot exista mai multe fapte și o eligibilitate derivată, iar scopul `active` să fie încă nesatisfăcut. Un apel de inspectare poate întoarce aceeași stare și să nu adauge informație; excluderea acelei încercări în aceeași stare permite explorarea altei continuări.
+The number of facts is not a resolution percentage. After inspecting the subscription there may be several facts and a derived eligibility, while goal `active` is still unsatisfied. An inspection call may return the same state and add no information; excluding that attempt in the same state allows exploring another continuation.
 
-Nici numărul nodurilor din plan nu descrește obligatoriu. Regresia poate înlocui o obligație cu mai multe premise. O schimbare externă poate redeschide o obligație deja susținută. Singura condiție de succes este că obligațiile taskului sunt satisfăcute de memoria confirmată la verificarea finală.
+Nor does the number of nodes in the plan necessarily decrease. Regression can replace one obligation with several premises. An external change can reopen an already supported obligation. The only success condition is that the task's obligations are satisfied by the memory confirmed at final verification.
 
-## 5. Conflictul schimbă informația necesară
+## 5. The conflict changes the required information
 
-În [cazul conflictului](../../examples/workspace/04_conflict/events.sop), incidentul este:
+In [the conflict case](../../examples/workspace/04_conflict/events.sop), the incident is:
 
 ```sop
 @change workspace.incident handler="workspace.activate" occurrence=1 kind="change" resource="workspace-17" owner="account-8"
 ```
 
-Incidentul schimbă proprietarul și incrementează versiunea înaintea primei activări. Nu spune motorului ce să apeleze ulterior. Activarea primește versiunea veche și raportează `conflict`, fără efectul solicitat. Observația spune că resursa are acum versiunea `2` și proprietarul `account-8`.
+The incident changes the owner and increments the version before the first activation. It does not tell the engine what to call next. The activation receives the old version and reports `conflict`, without the requested effect. The observation states that the resource now has version `2` and owner `account-8`.
 
-Acesta este [răspunsul efectiv al apelului 3](../../runs/workspace/04_conflict/iterations/003.observation.sop):
+This is [the actual response of call 3](../../runs/workspace/04_conflict/iterations/003.observation.sop):
 
 ```sop
 @observation semantic-goal.info concept="tool-result" name="workspace_04_conflict_operation_3" property="conflict" agent="workspace.activate" given=$observation_fact_1 given=$observation_fact_2
@@ -126,30 +126,30 @@ Acesta este [răspunsul efectiv al apelului 3](../../runs/workspace/04_conflict/
 @observation_fact_2 semantic-goal.info concept="problem" property="conflict" theme="workspace-17"
 ```
 
-Vechea observație a resursei este înlocuită. Eligibilitatea întemeiată pe proprietarul `account-7` pierde un suport și este retrasă. Faptul că `account-7` are planul `pro` poate rămâne adevărat, însă nu mai justifică activarea acestui workspace.
+The old resource observation is replaced. Eligibility grounded on owner `account-7` loses one support and is withdrawn. The fact that `account-7` has plan `pro` may remain true, but it no longer justifies activating this workspace.
 
-Regula este reaplicată pentru noul proprietar. Trebuie obținut abonamentul lui `account-8`, apoi activarea poate fi încercată cu versiunea `2`. A doua activare produce starea `active`, versiunea `3`. Testul verifică explicit cele două versiuni transmise și inspectarea noului cont între încercări.
+The rule is reapplied for the new owner. `account-8`'s subscription must be obtained, then the activation can be attempted with version `2`. The second activation produces state `active`, version `3`. The test explicitly checks the two versions passed and inspects the new account between attempts.
 
-În [execuția înregistrată](../../runs/workspace/04_conflict/events.sop), apelul 5 inspectează `account-8`, iar apelul 6 activează folosind versiunea `2`. Apelul 4 inspectează din nou resursa: conflictul a modificat faptele relevante pentru acea citire. Rezultatul coincide cu informația primită la conflict, astfel încât nu produce fapte noi.
+In [the recorded execution](../../runs/workspace/04_conflict/events.sop), call 5 inspects `account-8`, and call 6 activates using version `2`. Call 4 inspects the resource again: the conflict changed the facts relevant to that read. The result matches the information received at the conflict, so it produces no new facts.
 
-[Jurnalul de progres al conflictului](../../runs/workspace/04_conflict/progress.sop) păstrează explicit retragerea vechii eligibilități:
+[The conflict's progress journal](../../runs/workspace/04_conflict/progress.sop) explicitly preserves the withdrawal of the old eligibility:
 
 ```sop
 @change_101 agent.change iteration=2 kind="invalidated" fact=$known_fact_1
 @change_102 agent.change iteration=2 kind="invalidated" fact=$known_fact_3
 ```
 
-Primul fapt este vechea stare a workspace-ului, iar al doilea este eligibilitatea care depindea de ea. Referințele sunt definite în jurnalul complet. Aceasta este dovada retragerii unei premise intermediare, chiar dacă taskul principal rămâne același.
+The first fact is the old workspace state, and the second is the eligibility that depended on it. The references are defined in the full journal. This is evidence of withdrawing an intermediate premise, even though the main task remains the same.
 
-## 6. Răspunsul pierdut nu justifică repetarea efectului
+## 6. The lost response does not justify repeating the effect
 
-În [cazul rezultatului incert](../../examples/workspace/05_uncertain/events.sop), activarea este aplicată, dar simulatorul întoarce `uncertain`. Identitatea operației originale rămâne în registru.
+In [the uncertain result case](../../examples/workspace/05_uncertain/events.sop), the activation is applied, but the simulator returns `uncertain`. The identity of the original operation remains in the registry.
 
-Contractul trimite executivul către `operation.status`, cu acea identitate drept argument. Toolul de verificare are propria identitate de apel; confirmarea din conținut trebuie să se refere la activarea originală. Executivul verifică și faptul `workspace active` în raport cu argumentele și precondițiile originale.
+The contract sends the executor to `operation.status`, with that identity as the argument. The verification tool has its own call identity; the confirmation from the content must refer to the original activation. The executor also checks fact `workspace active` against the original arguments and preconditions.
 
-Lumea ajunge la versiunea `2`, cu un singur efect de activare. Confirmarea observată permite declararea succesului; lipsa confirmării nu ar putea fi înlocuită cu presupunerea că apelul probabil a reușit.
+The world reaches version `2`, with a single activation effect. The observed confirmation allows declaring success; the lack of confirmation could not be replaced with the assumption that the call probably succeeded.
 
-[Observația apelului de verificare](../../runs/workspace/05_uncertain/iterations/004.observation.sop) arată ambele identități:
+[The verification call observation](../../runs/workspace/05_uncertain/iterations/004.observation.sop) shows both identities:
 
 ```sop
 @observation semantic-goal.info concept="tool-result" name="workspace_05_uncertain_operation_4" property="ok" agent="operation.status" given=$observation_fact_1 given=$observation_fact_2
@@ -157,24 +157,24 @@ Lumea ajunge la versiunea `2`, cu un singur efect de activare. Confirmarea obser
 @observation_fact_2 semantic-goal.info concept="workspace" property="active" quantity=2 theme="workspace-17" possessor="account-7"
 ```
 
-Operația `4` confirmă operația `3`. [Jurnalul efectelor](../../runs/workspace/05_uncertain/actual-effects/001.sop) conține o singură activare.
+Operation `4` confirms operation `3`. [The effects journal](../../runs/workspace/05_uncertain/actual-effects/001.sop) contains a single activation.
 
-## 7. Cum verifici rezultatele fără a confunda agentul cu simulatorul
+## 7. How to verify results without confusing the agent with the simulator
 
-Pentru fiecare caz, `report.sop` conține statusul, `events.sop` evenimentele, `progress.sop` justificările, iar `iterations/` perechile plan–observație. `beliefs.sop` este ceea ce știe agentul; `world.sop` este starea efectivă a API-ului virtual. Jurnalul `actual-effects/` verifică modificările aplicate și nu este accesibil direct planificatorului.
+For each case, `report.sop` contains the status, `events.sop` the events, `progress.sop` the justifications, and `iterations/` the plan–observation pairs. `beliefs.sop` is what the agent knows; `world.sop` is the actual state of the virtual API. Journal `actual-effects/` verifies the applied changes and is not directly accessible to the planner.
 
-[Testele](../../tests/workspace.test.mjs) verifică aceste două perspective separat. Cazul `basic` trebuie să rămână `draft`, fără apel de activare. Cazul deja activ trebuie să aibă zero apeluri. O politică suplimentară care interzice activarea trebuie să păstreze zero efecte chiar dacă lumea conține un abonament `pro`.
+[The tests](../../tests/workspace.test.mjs) verify these two perspectives separately. Case `basic` must remain `draft`, with no activation call. The already-active case must have zero calls. An additional policy that forbids activation must keep zero effects even if the world contains a subscription `pro`.
 
-Rezultatele generate pentru cele cinci fixture-uri sunt:
+The results generated for the five fixtures are:
 
-| Caz | Status observat | Apeluri | Activări aplicate | Starea finală a resursei |
+| Case | Observed status | Calls | Activations applied | Final state of the resource |
 |---|---|---:|---:|---|
-| [Normal](../../runs/workspace/01_normal/report.sop) | `solved` | 3 | 1 | `active`, versiunea `2`, proprietar `account-7` |
-| [Deja activ](../../runs/workspace/02_already_active/report.sop) | `solved` | 0 | 0 | `active`, versiunea `4`, proprietar `account-7` |
-| [Abonament basic](../../runs/workspace/03_ineligible/report.sop) | `blocked` | 2 | 0 | `draft`, versiunea `1`, proprietar `account-7` |
-| [Conflict de proprietar](../../runs/workspace/04_conflict/report.sop) | `solved` | 6 | 1 | `active`, versiunea `3`, proprietar `account-8` |
-| [Rezultat incert](../../runs/workspace/05_uncertain/report.sop) | `solved` | 4 | 1 | `active`, versiunea `2`, proprietar `account-7` |
+| [Normal](../../runs/workspace/01_normal/report.sop) | `solved` | 3 | 1 | `active`, version `2`, owner `account-7` |
+| [Already active](../../runs/workspace/02_already_active/report.sop) | `solved` | 0 | 0 | `active`, version `4`, owner `account-7` |
+| [Basic subscription](../../runs/workspace/03_ineligible/report.sop) | `blocked` | 2 | 0 | `draft`, version `1`, owner `account-7` |
+| [Owner conflict](../../runs/workspace/04_conflict/report.sop) | `solved` | 6 | 1 | `active`, version `3`, owner `account-8` |
+| [Indeterminate result](../../runs/workspace/05_uncertain/report.sop) | `solved` | 4 | 1 | `active`, version `2`, owner `account-7` |
 
-[Rezumatul SOP](../../runs/workspace/summary.sop) este produs de scriptul de demonstrație. Câmpul `expected` din manifest este folosit numai pentru verificare, fără să fie transmis motorului sau adaptorului.
+[The SOP summary](../../runs/workspace/summary.sop) is produced by the demonstration script. The `expected` field in the manifest is used only for verification, without being passed to the engine or the adapter.
 
-Același mecanism se extinde la alte API-uri printr-un vocabular de stări și relații, contracte pentru operații și adaptoare care raportează rezultatele la aceeași graniță semantică. Catalogul de workspace-uri nu adaugă concepte speciale în nucleul motorului.
+The same mechanism extends to other APIs through a vocabulary of states and relations, contracts for operations, and adapters that report results at the same semantic boundary. The workspace catalog does not add special concepts to the engine core.

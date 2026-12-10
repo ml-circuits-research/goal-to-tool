@@ -1,29 +1,29 @@
-# Relevanță dintr-un depozit extern: selecție indexată, bugete și ranking
+# Relevance from an external store: indexed selection, budgets, and ranking
 
-Implementarea [relevance-store.mjs](../../knowledge/relevance-store.mjs) leagă depozitul extern de modelul antrenat `intuition-relevance`. Ea caută prin selectori pe concept și roluri, formează o colecție limitată de fapte distincte și aplică modelul pe această colecție. Numărul total de fapte din depozit nu este un argument al modelului.
+The [relevance-store.mjs](../../knowledge/relevance-store.mjs) implementation links the external store to the trained `intuition-relevance` model. It searches by selectors on concepts and roles, forms a bounded collection of distinct facts, and applies the model to this collection. The total number of facts in the store is not an argument of the model.
 
-Sunt trei rezultate distincte: **faptele recuperate**, **ordinea propusă de model** și **dovada obținută ulterior de solver**. Acest adaptor produce primele două. Un scor mare nu este o dovadă, o probabilitate calibrată de adevăr sau un certificat că nicio altă premisă relevantă nu există.
+There are three distinct results: **the retrieved facts**, **the order proposed by the model**, and **the evidence later obtained by the solver**. This adapter produces the first two. A high score is not evidence, a calibrated probability of truth, or a certificate that no other relevant premise exists.
 
-## 1. Locul în arhitectură
+## 1. Its place in the architecture
 
 ```mermaid
 flowchart TD
-    G["Obligație și premise lipsă"] --> S["Selectori pe concept și roluri"]
-    S --> D["Depozit indexat; un snapshot"]
-    D --> P["Colecție limitată și deduplicată"]
-    P --> M["Features și model antrenat"]
-    M --> V["Verificator sau planificator simbolic"]
-    V -->|"Premisă lipsă"| S
-    V -->|"Dovadă verificată"| R["Rezultat susținut"]
+    G["Obligation and missing premises"] --> S["Select by concept and role"]
+    S --> D["Indexed store, one snapshot"]
+    D --> P["Bounded collection of unique premises"]
+    P --> M["Features and trained model"]
+    M --> V["Symbolic verifier or planner"]
+    V -->|"Missing premise"| S
+    V -->|"Verified proof"| R["Supported result"]
 ```
 
-`enumerateRetrievalFrontiers` din [retrieval-frontiers.mjs](../../knowledge/retrieval-frontiers.mjs) poate produce patternuri din obiectiv și precondițiile toolurilor/regulilor. Gazda selectează patternurile utile și le transmite adaptorului. Modelul poate prioritiza faptele efectiv găsite; nu poate recupera prin scoring o premisă pe care selectorii nu au adus-o.
+The `enumerateRetrievalFrontiers` in [retrieval-frontiers.mjs](../../knowledge/retrieval-frontiers.mjs) can produce patterns from the objective and the preconditions of tools/rules. The host selects the useful patterns and passes them to the adapter. The model can prioritize the facts actually found; it cannot recover by scoring a premise that the selectors did not bring.
 
-Acesta este un adaptor independent. Wrapperul de chat decide când îl apelează, ce rezultate verifică și ce fapte acceptă în starea executivului. Adaptorul nu schimbă istoricul, nu integrează implicit faptele recuperate și nu declară goal-ul rezolvat.
+This is a standalone adapter. The chat wrapper decides when to call it, which results to verify, and which facts to accept into the executive state. The adapter does not change history, does not implicitly integrate the retrieved facts, and does not declare the goal resolved.
 
-## 2. Schema faptelor și conversia explicită în candidați
+## 2. The fact schema and explicit conversion into candidates
 
-Pentru exemplul cu grafuri, schema canonică poate fi:
+For the graph example, the canonical schema can be:
 
 ```sop
 @edge fact.spec concept="edge" mode="state"
@@ -39,26 +39,26 @@ Pentru exemplul cu grafuri, schema canonică poate fi:
 @bz_source kb.evidence fact=$bz observedAt=100 source="fixture"
 ```
 
-Schema este încărcată separat ca un catalog, iar faptele se importă în depozit prin API-ul de import. Depozitul întoarce ID-ul său de înregistrare, faptul canonic, sursa și momentul observației. Callbackul `toCandidate(record, {goal})` realizează următoarea conversie, documentată de aplicație:
+The schema is loaded separately as a catalog, and facts are imported into the store through the import API. The store returns its record ID, the canonical fact, the source, and the observation moment. The `toCandidate(record, {goal})` callback performs the next conversion, documented by the application:
 
-| Element canonic | Element pentru ranking | Semnificație |
+| Canonical element | Ranking element | Meaning |
 |---|---|---|
-| ID-ul înregistrării | `candidate.id` | Identitate stabilă în acest depozit. |
-| `concept="edge"` | `candidate.concept="edge"` | Familia structurală cunoscută de features. |
-| `fromNode` | `candidate.roles.from` | Nod de plecare. |
-| `toNode` | `candidate.roles.to` | Nod de sosire. |
-| `cost` | `candidate.roles.cost` | Cost local nenegativ, dacă domeniul îl definește astfel. |
-| Sursa înregistrării | `candidate.source` | Proveniență, păstrată și în recordul original. |
+| The record ID | `candidate.id` | Stable identity in this store. |
+| `concept="edge"` | `candidate.concept="edge"` | The structural family known to features. |
+| `fromNode` | `candidate.roles.from` | Departure node. |
+| `toNode` | `candidate.roles.to` | Arrival node. |
+| `cost` | `candidate.roles.cost` | Non-negative local cost, if the domain defines it that way. |
+| Registration source. | `candidate.source` | Provenance, also preserved in the original record. |
 
-Callbackul este sincron și determinist, are un `mapperId` versionat și poate întoarce `null` pentru un tip de fapt pe care nu îl reprezintă. Numărul acestor excluderi rămâne în raport. Două fapte distincte nu pot primi același `candidate.id`.
+The callback is synchronous and deterministic, has a versioned `mapperId` and may return `null` for a fact type it does not represent. The number of such exclusions remains in the report. Two distinct facts cannot receive the same `candidate.id`.
 
-Această conversie nu este o presupunere că orice relație din orice domeniu înseamnă `from/to`. Pentru reguli Horn, adaptorul domeniului poate construi `concept="rule"`, `roles.head` și `roles.body`; pentru afirmații, `concept="assertion"` și `roles.atom`. Rolurile folosite de extractor sunt definite în [features.mjs](../../lib/intuition/features.mjs). Un concept necunoscut antrenării rămâne un caz nou pentru model, iar rezultatele trebuie verificate simbolic.
+This conversion is not an assumption that every relation in every domain means `from/to`. For Horn rules, the domain adapter can build `concept="rule"`, `roles.head` and `roles.body`; for assertions, `concept="assertion"` and `roles.atom`. The roles used by the extractor are defined in [features.mjs](../../lib/intuition/features.mjs). A concept unknown to training remains a new case for the model, and the results must be verified symbolically.
 
-## 3. Cerere SOP completă
+## 3. Full SOP request
 
-`retrieveText` folosește schema `store.packet` și carrier-ele structurale `semantic-goal.info` deja existente în [fact-store.mjs](../../knowledge/fact-store.mjs). `operation="relevance-query"` identifică cererea. Acesta este mesajul intern al adaptorului; `goal` este proiecția pentru features a obligației aflate în lucru, obținută după analiza circuitului semantic-goal al utilizatorului.
+`retrieveText` uses the `store.packet` schema and the structural carriers `semantic-goal.info` already present in [fact-store.mjs](../../knowledge/fact-store.mjs). `operation="relevance-query"` identifies the request. This is the adapter's internal message; `goal` is the feature projection of the obligation in progress, obtained after analyzing the user's semantic-goal circuit.
 
-Exemplul caută muchii care pleacă din `a` și muchii care ajung în `z`, cu cel mult patru pagini și 1024 de înregistrări examinate în ferestrele indexului:
+The example looks for edges leaving `a` and edges arriving at `z`, with at most four pages and 1024 records examined in the index windows:
 
 ```sop
 @packet store.packet operation="relevance-query" status="request" payload=$store_value_1
@@ -93,104 +93,104 @@ Exemplul caută muchii care pleacă din `a` și muchii care ajung în `z`, cu ce
 @store_value_29 semantic-goal.info concept="value-field" property="rankLimit" theme=8
 ```
 
-Răspunsul păstrează același envelope cu `status="ok"` pentru schimbul de mesaje reușit. În payload există separat `status`, care poate fi `partial` dacă bugetul nu a permis încheierea selecției sau rankingului. Payloadul, continuarea și toate valorile publice sunt reprezentate prin fire SOP; formatul nu cere fișiere de date într-o a doua notație.
+The response keeps the same envelope with `status="ok"` for the successful message exchange. The payload separately contains `status`, which may be `partial` if the budget did not allow completing the selection or ranking. The payload, the continuation and all public values are represented through SOP wires; the format does not require data files in a second notation.
 
-## 4. API și bugete precise
+## 4. API and precise budgets
 
-Factory: `createStoreRelevanceRetriever({store, model, toCandidate, mapperId, catalog, clock})`. `store` oferă contractul `query(pattern, options)` al depozitului existent. `model` este încărcat din SOP prin `loadModel`; adaptorul își copiază greutățile din sursă. `catalog` permite validarea schemei și deduplicarea după cheile declarate ale faptelor de stare. În absența catalogului, identitatea este conținutul complet al faptului normalizat. `clock` este opțional și trebuie să fie monoton; implicit folosește `performance.now()`.
+Factory: `createStoreRelevanceRetriever({store, model, toCandidate, mapperId, catalog, clock})`. `store` provides the `query(pattern, options)` contract of the existing store. `model` is loaded from SOP via `loadModel`; the adapter copies its weights from the source. `catalog` enables schema validation and deduplication by the declared keys of state facts. In the absence of a catalog, identity is the full content of the normalized fact. `clock` is optional and must be monotonic; by default it uses `performance.now()`.
 
-Metodele sunt `retrieve(request)` pentru integrarea în cod și `retrieveText(requestSop, {signal})` pentru mesaje SOP. Cererea conține `goal`, `selectors`, opțional `budgets`, `rankLimit`, `continuationText` și semnalul de anulare în API-ul nativ. Sunt acceptați între 1 și 128 de selectori diferiți, fiecare cu un concept legat și valori ground pentru rolurile prezente.
+The methods are `retrieve(request)` for code integration and `retrieveText(requestSop, {signal})` for SOP messages. The request contains `goal`, `selectors`, optionally `budgets`, `rankLimit`, `continuationText` and the cancellation signal in the native API. Between 1 and 128 different selectors are accepted, each with a bound concept and ground values for the present roles.
 
-| Buget | Implicit | Unitate și efect |
+| Budget | Default | Unit and effect |
 |---|---:|---|
-| `maxPages` | 8 | Apeluri `query` încercate în această invocare. |
-| `maxExamined` | 4096 | Totalul rândurilor din ferestrele candidate ale indexului în această invocare. |
-| `maxReturned` | 1024 | Înregistrări întoarse de pagini în această invocare, inclusiv duplicate. |
-| `maxRecords` | 1024 | Fapte distincte reținute cumulativ, inclusiv cele excluse de mapper. |
-| `maxCandidates` | 512 | Candidați reținuți cumulativ; cel mult 10000 și cel mult `maxRecords`. |
-| `pageSize` | 128 | Înregistrări solicitate într-o pagină; se reduce la bugetul rămas. |
-| `pageExamined` | 512 | Fereastra maximă de examinare a unei pagini; se reduce la bugetul rămas. |
-| `maxMillis` | 200 | Deadline cooperativ al invocării. |
-| `maxRecordBytes` | 65536 | Dimensiunea canonică maximă a unui record primit, verificată înaintea conversiei. |
-| `maxPoolBytes` | 4194304 | Dimensiunea canonică maximă a faptelor, candidaților și legăturilor lor reținute. |
-| `maxCheckpointBytes` | 16777216 | Dimensiunea SOP maximă a unei continuări citite sau emise. |
-| `rankLimit` | 32 | Câți candidați ordonați sunt întorși; nu reduce colecția reținută în continuare. |
+| `maxPages` | 8 | `query` attempted calls in this invocation. |
+| `maxExamined` | 4096 | Total rows in the candidate windows of the index in this invocation. |
+| `maxReturned` | 1024 | Records returned by pages in this invocation, including duplicates. |
+| `maxRecords` | 1024 | Distinct facts retained cumulatively, including those excluded by the mapper. |
+| `maxCandidates` | 512 | Candidates retained cumulatively; at most 10000 and at most `maxRecords`. |
+| `pageSize` | 128 | Records requested in a page; reduced to the remaining budget. |
+| `pageExamined` | 512 | Maximum window for examining a page; reduced to the remaining budget. |
+| `maxMillis` | 200 | Cooperative deadline of the invocation. |
+| `maxRecordBytes` | 65536 | Maximum canonical size of a received record, checked before conversion. |
+| `maxPoolBytes` | 4194304 | Maximum canonical size of the retained facts, candidates and their bindings. |
+| `maxCheckpointBytes` | 16777216 | Maximum SOP size of a continuation read or emitted. |
+| `rankLimit` | 32 | How many ordered candidates are returned; it does not reduce the collection retained downstream. |
 
-Primele trei bugete se reînnoiesc la fiecare invocare. Limitele colecției se aplică și datelor restaurate din continuare. Astfel, o continuare nu permite acumularea ascunsă a milioane de fapte în memoria modelului.
+The first three budgets renew on each invocation. Collection limits also apply to data restored from continuation. Thus, a continuation does not allow hidden accumulation of millions of facts in the model's memory.
 
-Deadline-ul anulează prin `AbortSignal` I/O cooperativ. Un apel sincron SQLite, un mapper sincron sau calculul features/ranking nu poate fi întrerupt de timer în mijlocul instrucțiunilor JavaScript. Dacă una dintre aceste secțiuni sau serializarea depășește deadline-ul, raportul consemnează timpul observat și `stopReason="time_budget"`. Cerința pentru un plafon strict de latență necesită izolarea acestor secțiuni într-un worker/proces terminabil. Dimensiunile finite ale paginilor și colecției rămân obligatorii și în acel caz.
+The deadline cancels via `AbortSignal` cooperative I/O. A synchronous SQLite call, a synchronous mapper, or features/ranking computation cannot be interrupted by the timer mid-JavaScript-instruction. If any of these sections or serialization exceeds the deadline, the report records the observed time and `stopReason="time_budget"`. A strict latency ceiling requirement calls for isolating these sections in a killable worker/process. The finite page and collection sizes remain mandatory in that case as well.
 
-## 5. Pașii executați și integritatea continuării
+## 5. Executed steps and continuation integrity.
 
-1. Adaptorul validează cererea și leagă continuarea prin SHA-256 de goal, selectori, versiunea mapperului, schema identităților și sursa exactă a modelului.
-2. Alege prin rotație următorul selector incomplet. O cerere generală nu consumă toate paginile înainte ca selectorii mai preciși să primească o oportunitate.
-3. Prima pagină fixează snapshotul. Paginile următoare trimit snapshotul și cursorul specific selectorului. Un snapshot diferit, un cursor nemișcat/ciclic în aceeași fereastră sau un cursor necorespunzător query-ului este respins.
-4. Verifică limitele raportate, schema și potrivirea fiecărui fapt cu selectorul. Deduplică după identitatea canonică, păstrează sursa și selectorii care au recuperat faptul și respinge valori incompatibile pentru aceeași identitate în același snapshot.
-5. Convertește numai faptele noi și verifică limitele colecției. O pagină se comite atomic: dacă nu încape în bugetul de memorie sau timpul expiră în conversie, cursorul nu este avansat peste o porțiune eliminată. O reluare cu buget suficient recitește pagina.
-6. Construiește features pe întreaga colecție reținută și apelează `rankCandidates` cu modelul antrenat. Graful local pentru features este cel al colecției, nu graful bazei globale.
-7. Emite un raport și o continuare SOP `operation="relevance-continuation"`. Reluarea revalidează și reconvertește candidații pentru a verifica acordul lor cu faptele și mapperul curent.
+1. The adapter validates the request and binds the continuation via SHA-256 to the goal, selectors, mapper version, identity schema, and the exact model source.
+2. Pick the next incomplete selector by rotation. A general request does not consume all pages before more precise selectors get a chance.
+3. The first page fixes the snapshot. Subsequent pages send the snapshot and the selector-specific cursor. A different snapshot, an unmoved/cyclic cursor within the same window, or a cursor that does not match the query is rejected.
+4. Check the reported limits, the schema, and the match of each fact with the selector. Deduplicate by canonical identity, keep the source and the selectors that retrieved the fact, and reject incompatible values for the same identity within the same snapshot.
+5. Convert only the new facts and check the collection limits. A page is committed atomically: if it does not fit in the memory budget or time expires during conversion, the cursor is not advanced past an eliminated portion. A restart with a sufficient budget re-reads the page.
+6. Build features over the entire retained collection and call `rankCandidates` with the trained model. The local graph for features is the collection's graph, not the global database graph.
+7. Emit a report and a SOP `operation="relevance-continuation"` continuation. The restart revalidates and reconverts the candidates to verify their agreement with the facts and the current mapper.
 
-Depozitul SQLite leagă opac fiecare cursor de ID-ul depozitului, generație și semnătura query-ului; vezi [fact-store-sqlite.mjs](../../knowledge/fact-store-sqlite.mjs). O schimbare a depozitului între pagini produce `stale_cursor`. Adaptorul nu amestecă apoi automat faptele vechi cu noua generație; gazda reîncepe achiziția.
+The SQLite store binds each cursor opaquely to the store ID, generation, and query signature; see [fact-store-sqlite.mjs](../../knowledge/fact-store-sqlite.mjs). A change of store between pages produces `stale_cursor`. The adapter does not then automatically mix old facts with the new generation; the host restarts acquisition.
 
-Continuarea este un checkpoint al aplicației, destinat stocării de încredere. Digestul leagă parametrii, dar nu este un MAC și nu autentifică autorul întregului payload. Pentru continuări returnate de clienți neîncrezuți, gazda păstrează checkpointul server-side sau îi adaugă autentificare înainte de a-l accepta. Nu trebuie acceptată o declarație editată manual că un selector este complet.
+The continuation is an application checkpoint, intended for trusted storage. The digest binds the parameters, but it is not a MAC and does not authenticate the author of the entire payload. For continuations returned by untrusted clients, the host keeps the checkpoint server-side or adds authentication before accepting it. A manually edited claim that a selector is complete must not be accepted.
 
-Un pool deja recuperat integral poate fi reordonat cu un `rankLimit` mai mare fără I/O. În acel caz `coverage.snapshotValidated=false`: raportul descrie snapshotul reținut, fără să afirme că acesta este încă generația curentă. Prospețimea sursei externe nu este dedusă din această generație; se evaluează separat din `record.observedAt` și contractul sursei.
+An already fully retrieved pool can be reordered with a larger `rankLimit` without I/O. In that case `coverage.snapshotValidated=false`: the report describes the retained snapshot, without claiming that it is still the current generation. The freshness of the external source is not inferred from this generation; it is evaluated separately from `record.observedAt` and the source contract.
 
-## 6. Cum se citește raportul
+## 6. How to read the report.
 
-| Câmp | Ce certifică |
+| Field | What it certifies |
 |---|---|
-| `complete=false`, `coverage.globalComplete=false` | Adaptorul nu certifică exhaustivitatea cunoașterii globale. Aceste valori sunt intenționat false și când toate query-urile s-au terminat. |
-| `coverage.selectorsComplete` | Toți selectorii expliciți au ajuns la final în snapshotul indicat. Nu înseamnă că selectorii includ toate premisele necesare. |
-| `coverage.rankingComplete` | Features și scoring au fost calculate pentru întreaga colecție reținută. |
-| `coverage.returnedAllCandidates` | Rezultatul conține toți candidații reținuți, fără tăiere prin `rankLimit`. |
-| `coverage.excludedRecords` | Fapte recuperate pe care mapperul a refuzat explicit să le reprezinte. |
-| `candidates` | Candidat, scor, rang, record original, identitate canonică și selectorii de proveniență. |
-| `records` | Recordurile originale corespunzătoare candidaților returnați. |
-| `accounting` | Pagini încercate/raportate, rânduri examinate/returnate, duplicate și timpi pe etape. |
-| `stopReason` | Bugetul care a oprit lucrul; nu este tradus în „nu există soluție”. |
-| `continuationText`, `resumable` | Starea necesară pentru o reluare care păstrează snapshotul și cursorii. |
+| `complete=false`, `coverage.globalComplete=false` | The adapter does not certify the exhaustiveness of global knowledge. These values are intentionally false even when all queries have completed. |
+| `coverage.selectorsComplete` | All explicit selectors reached the end in the indicated snapshot. It does not mean that the selectors include all necessary premises. |
+| `coverage.rankingComplete` | Features and scoring were computed for the entire retained collection. |
+| `coverage.returnedAllCandidates` | The result contains all retained candidates, without truncation via `rankLimit`. |
+| `coverage.excludedRecords` | Retrieved facts that the mapper explicitly refused to represent. |
+| `candidates` | Candidate, score, rank, original record, canonical identity, and provenance selectors. |
+| `records` | The original records corresponding to the returned candidates. |
+| `accounting` | Pages attempted/reported, rows examined/returned, duplicates, and per-stage times. |
+| `stopReason` | The budget that stopped the work; it is not translated into "no solution exists". |
+| `continuationText`, `resumable` | The state required for a resume that preserves the snapshot and cursors. |
 
-La timeout, costul exact al unei pagini fără răspuns nu este cunoscut. `unreportedExaminedUpperBound` și `unreportedReturnedUpperBound` păstrează limitele cerute acelei pagini; valorile zero ale contoarelor raportate nu înseamnă că serverul nu a lucrat. Dacă backendul ignoră propriul contract de buget, clientul nu poate demonstra cât I/O intern a făcut.
+On timeout, the exact cost of an unanswered page is unknown. `unreportedExaminedUpperBound` and `unreportedReturnedUpperBound` retain the limits requested for that page; zero values in the reported counters do not mean the server did no work. If the backend ignores its own budget contract, the client cannot prove how much internal I/O it performed.
 
-`maxCheckpointBytes` poate împiedica exportul. În acest caz `resumable=false`, continuarea este absentă și recomandarea este reluarea achiziției cu un buget adecvat. Nu se oferă un cursor din care ar dispărea fapte reținute anterior.
+`maxCheckpointBytes` may block the export. In this case `resumable=false`, continuation is absent and the recommendation is to resume acquisition with an adequate budget. No cursor is provided from which previously retained facts would disappear.
 
-## 7. Costul real: index, transfer, features, model
+## 7. Actual cost: index, transfer, features, model
 
-Implementarea SQLite alege identitatea exactă când sunt legate toate cheile unui fapt de stare. Altfel folosește un index pe concept sau o ancoră de rol. Înaintea filtrelor reziduale, materializează o fereastră limitată la `maxExamined`. Pentru alegerea unei ancore, verifică cel mult 33 de intrări pentru fiecare rol legat; aceste probe, navigarea indexurilor și verificările reziduale nu sunt numărate ca rânduri ale ferestrei. Contorul `examined` nu este un contor al tuturor operațiilor SQL sau al paginilor de disc.
+The SQLite implementation chooses exact identity when all keys of a state fact are bound. Otherwise it uses a concept index or a role anchor. Before residual filters, it materializes a window limited to `maxExamined`. For anchor selection, it checks at most 33 entries for each bound role; these probes, index navigation, and residual checks are not counted as rows of the window. The `examined` counter is not a count of all SQL operations or disk pages.
 
-Un rol foarte comun poate determina folosirea indexului de concept. Atunci apar pagini goale, dar finite, înainte de rezultatele relevante. Testul cu 60 de muchii inițiale nepotrivite și 40 de muchii potrivite verifică acest comportament și reluarea fără pierderea potrivirilor. O pagină goală incompletă nu justifică absența unui fapt.
+A very common role may cause the concept index to be used. This produces empty, but finite, pages before the relevant results. The test with 60 initial mismatching edges and 40 matching edges verifies this behavior and resumption without losing matches. An incomplete empty page does not justify the absence of a fact.
 
-Pe fiecare pagină sunt plătite și citirea, decodarea SOP, validarea, copierea și deduplicarea datelor. `maxRecordBytes` verifică un record după recepție/decodare; nu înlocuiește o limită de dimensiune a răspunsului HTTP la nivelul serverului sau transportului. Contractul serverului trebuie să aplice aceleași limite înainte de a produce un răspuns mare.
+Each page also incurs the cost of reading, SOP decoding, validation, copying, and deduplication of data. `maxRecordBytes` verifies a record after receipt/decoding; it does not replace an HTTP response size limit at the server or transport level. The server contract must enforce the same limits before producing a large response.
 
-Modelul demonstrativ are 32 de features, 24 de unități ascunse și 817 parametri. Pentru fiecare candidat, rețeaua face 768 de produse în stratul ascuns și 24 în stratul de ieșire, plus activări și adunări. Acesta este numai costul scoringului. Extracția construiește grafuri locale, proximități de cel mult patru pași, suprapuneri de roluri și termeni; apoi ordonarea costă în funcție de numărul candidaților. Implementarea de referință copiază și recalculează dimensiunea colecției la comiterea paginilor, deci multe pagini mici pot crește costul de administrare. Acest cost rămâne limitat de pagini și de dimensiunea colecției, dar trebuie măsurat în aplicație.
+The demonstration model has 32 features, 24 hidden units, and 817 parameters. For each candidate, the network performs 768 products in the hidden layer and 24 in the output layer, plus activations and additions. This is only the scoring cost. Extraction builds local graphs, proximities of up to four steps, role and term overlaps; then ranking costs according to the number of candidates. The reference implementation copies and recomputes the collection size when committing pages, so many small pages can increase the overhead cost. This cost remains bounded by pages and by the collection size, but must be measured in the application.
 
-Prin urmare, un benchmark util raportează separat timpul query-urilor, conversiei, rankingului și checkpointului, dimensiunea bazei, selectivitatea selectorilor și cache-ul cald/rece. Latența rețelei neuronale singură nu reprezintă latența recuperării dintr-o bază cu milioane de fapte. Adaptorul nu apelează `store.info()` pe calea de interogare; nu numără întreaga bază pentru a selecta câteva fapte.
+Therefore, a useful benchmark reports query time, conversion, ranking, and checkpoint time separately, along with database size, selector selectivity, and warm/cold cache. Neural network latency alone does not represent the latency of retrieval from a database with millions of facts. The adapter does not call `store.info()` on the query path; it does not count the entire database to select a few facts.
 
-## 8. Lărgire controlată și răspunsuri intermediare
+## 8. Controlled widening and intermediate responses
 
-Pentru goal-ul `a → z`, selecția inițială poate aduce `a → b` și `y → z`. Verificatorul stabilește că încă lipsește o legătură între frontiere. Gazda poate formula corect: „I found an edge from a to b and an edge from y to z. I have not verified a path from b to y.” Apoi adaugă selectori pentru `fromNode="b"` și `toNode="y"`, în limita unui nou buget. Acesta este un pas orientat de structura problemei, cu premise păstrate și o lipsă explicită.
+For the `a → z` goal, the initial selection may return `a → b` and `y → z`. The verifier determines that a link between frontiers is still missing. The host can correctly state: "I found an edge from a to b and an edge from y to z. I have not verified a path from b to y." It then adds selectors for `fromNode="b"` and `toNode="y"`, within a new budget. This is a step guided by the structure of the problem, with premises retained and an explicit gap.
 
-Sunt trei operații diferite:
+There are three distinct operations:
 
-- Creșterea `rankLimit` recuperează mai mulți candidați din aceeași colecție. Ajută dacă dovada există în pool, dar a fost tăiată de selecția inițială.
-- Continuarea paginării mărește colecția pentru aceiași selectori și același snapshot. Ajută dacă premisa se află după o frontieră de paginare.
-- Adăugarea selectorilor schimbă aria căutării. Se începe o nouă achiziție, deoarece continuarea precedentă este legată de selectorii originali. Gazda poate compara rezultatele, dar nu presupune aceeași generație fără verificare.
+- Increasing `rankLimit` retrieves more candidates from the same collection. It helps if the proof exists in the pool but was cut off by the initial selection.
+- Pagination continuation enlarges the collection for the same selectors and the same snapshot. It helps if the premise lies beyond a pagination frontier.
+- Adding selectors changes the search area. A new acquisition is started, since the previous continuation is bound to the original selectors. The host can compare the results, but does not assume the same generation without verification.
 
-Lista `widening` propune aceste operații; nu le execută fără bugetul gazdei. Nici epuizarea unui buget, nici rankingul slab nu devine dovadă de imposibilitate.
+The `widening` list proposes these operations; it does not execute them without the host's budget. Neither budget exhaustion nor poor ranking becomes proof of impossibility.
 
-## 9. Milioane și miliarde de fapte
+## 9. Millions and billions of facts
 
-Limita arhitecturală implementată este reală: modelul vede o colecție finită recuperată prin index, iar selecția unei cereri nu cere scanarea întregii baze globale. Testele acestui modul folosesc SQLite real și verifică un caz cu 1003 fapte, trei rezultate distincte și patru înregistrări examinate în cele două query-uri suprapuse. Acesta verifică protocolul și selectivitatea cazului, nu demonstrează performanța la un miliard de fapte.
+The implemented architectural limit is real: the model sees a finite collection retrieved through an index, and the selection of a request does not require scanning the entire global database. The tests of this module use real SQLite and verify a case with 1003 facts, three distinct results, and four records examined across the two overlapping queries. This verifies the protocol and the selectivity of the case; it does not demonstrate performance at one billion facts.
 
-La o bază distribuită mare, aplicația trebuie să furnizeze un backend care păstrează contractul: rutare către partiții după tenant/concept/cheie, indexuri adecvate, pagini limitate, identități canonice și un snapshot coerent. Adaptorul curent presupune un singur depozit logic și un singur token de snapshot. Nu implementează rutare între shards, snapshoturi distribuite sau un index vectorial global. Un serviciu extern le poate ascunde în același contract, cu propriile garanții și măsurători.
+On a large distributed store, the application must provide a backend that preserves the contract: routing to partitions by tenant/concept/key, suitable indexes, bounded pages, canonical identities, and a coherent snapshot. The current adapter assumes a single logical store and a single snapshot token. It does not implement routing across shards, distributed snapshots, or a global vector index. An external service can hide these behind the same contract, with its own guarantees and measurements.
 
-În browser, același adaptor folosește `createRemoteFactStore` și transportul SOP; SQLite rulează pe server. Modulul nu copiază baza în browser. În Node poate apela direct `openSqliteFactStore`. Separarea permite schimbarea backendului fără schimbarea algoritmului de ranking sau a circuitelor publice, dacă noul backend respectă contractul și bugetele.
+In the browser, the same adapter uses `createRemoteFactStore` and the SOP transport; SQLite runs on the server. The module does not copy the store into the browser. In Node it can call `openSqliteFactStore` directly. The separation allows changing the backend without changing the ranking algorithm or the public circuits, as long as the new backend respects the contract and the budgets.
 
-## 10. Verificare
+## 10. Verification
 
 ```sh
 node --test tests/v7-relevance-store.test.mjs
 ```
 
-Testele verifică query-uri SQLite și scoruri ale modelului antrenat, deduplicare, rotație, pagini goale, limite distincte, continuări legate de cerere/model/mapper, snapshoturi schimbate, cursor blocat, conflicte de identitate, rollback atomic al paginilor, timeout, transport SOP și intrări invalide. Compararea scorurilor folosește direct `rankCandidates` asupra colecției efectiv recuperate; nu înlocuiește modelul cu un clasament prestabilit.
+The tests verify SQLite queries and trained model scores, deduplication, rotation, empty pages, distinct limits, request/model/mapper-bound continuations, changed snapshots, locked cursor, identity conflicts, atomic rollback of pages, timeout, SOP transport, and invalid entries. Score comparison applies `rankCandidates` directly to the collection actually retrieved; it does not replace the model with a predetermined ranking.

@@ -1,7 +1,7 @@
-# Sursa pentru o extensie independentă
+# Source for an independent extension
 
-[weighted-mean.mjs](../../examples/learning-extension/weighted-mean.mjs) exportă `weightedMean(samples)`. Fiecare eșantion are o valoare numerică finită și o pondere numerică finită nenegativă. Suma ponderilor trebuie să fie strict pozitivă. Un lot conține între 1 și 10.000 de eșantioane. Operația este pură și sincronă; nu citește fișiere, rețea sau contextul conversației.
+[weighted-mean.mjs](../../examples/learning-extension/weighted-mean.mjs) exports `weightedMean(samples)`. Each sample has a finite numeric value and a non-negative finite numeric weight. The sum of weights must be strictly positive. A batch contains between 1 and 10.000 samples. The operation is pure and synchronous; it does not read files, network, or conversation context.
 
-Rezultatul are media ponderată, suma ponderilor și numărul eșantioanelor. Validarea tipurilor/limitelor produce `TypeError`, iar o sumă nulă sau un overflow produce `RangeError`. Calculele folosesc numere IEEE-754 din JavaScript; rezultatul nu reprezintă aritmetică rațională exactă.
+The result contains the weighted mean, the sum of weights, and the sample count. Type/bound validation produces `TypeError`, and a zero sum or overflow produces `RangeError`. Calculations use JavaScript IEEE-754 numbers; the result does not represent exact rational arithmetic.
 
-Acest modul servește testării independente a procedurii prin care un coding agent adaugă o capabilitate din cod și documentație. Extensia nu înlocuiește și nu crește catalogul implicit de 100 de tooluri.
+This module serves independent testing of the procedure by which a coding agent adds a capability from code and documentation. The extension does not replace or extend the default catalog of 100 tools.

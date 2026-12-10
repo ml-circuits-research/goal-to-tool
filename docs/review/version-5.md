@@ -1,53 +1,53 @@
-# Review v5 — cunoaștere adăugată printr-o procedură verificabilă
+# Review v5 — knowledge added through a verifiable procedure
 
-## Rezultatul acestei iterații
+## Result of this iteration
 
-V5 transformă adăugarea cunoașterii într-un flux implementat: manifest SOP, surse și mapări explicite, validare, simularea modificărilor, import atomic condiționat de snapshot și conținut, verificări de query și testarea utilizării prin motor. Skillul [SOP Knowledge Authoring](../../skills/sop-add-knowledge/SKILL.md) instruiește un coding agent să parcurgă acest flux și să extindă și regulile/contractele când datele singure nu sunt suficiente.
+V5 turns knowledge addition into an implemented flow: SOP manifest, sources and explicit mappings, validation, simulation of changes, atomic import conditional on snapshot and content, query checks, and engine-driven usage testing. The [SOP Knowledge Authoring](../../skills/sop-add-knowledge/SKILL.md) skill instructs a coding agent to follow this flow and to extend rules/contracts as well when data alone is not sufficient.
 
-| Problemă verificată în v4 | Schimbarea din v5 | Granița rămasă |
+| Problem verified in v4 | Change in v5 | Remaining boundary |
 |---|---|---|
-| Procedura de ingestie era lăsată adaptorului | Pachet și CLI `validate`, `preview`, `import`, `check` | CSV/SOP sunt implementate; SQL/RDF/OWL necesită adaptoare de pregătire explicite. |
-| Identități suprascrise fără compararea dovezii | Import verificat cu `reject-conflict` și `same-source-newer`, metadate per fapt și replay fără modificări | Nu există arbitraj automat între surse sau istorie completă a dovezilor alternative. |
-| Preview fără legătură obligatorie cu aplicarea | Snapshot CAS în tranzacție, digest al conținutului încărcat și copie compilată privată | Digestul nu autentifică sursa; workspace-ul local este controlat de gazdă. |
-| O schemă validă putea părea dovadă a utilității | Verificări de query distincte de teste `runAgent`; exemplu cu 7 cereri și compunere în 3 apeluri | Corectitudinea modelării domeniului cere teste/adaptoare adecvate fiecărei surse. |
-| O pagină mică putea examina foarte mulți candidați | Fereastră SQL limitată înaintea filtrelor reziduale, cursor pentru pagini parțiale chiar goale | Limita candidaților nu preemptă toate instrucțiunile SQL sau I/O. |
-| Un tool putea rămâne așteptat fără termen | `execution.call-timeout`, `AbortSignal`, ignorarea răspunsului întârziat, conservarea efectului incert | Anularea este cooperativă; CPU sincron, callbacks și jurnalul cer control suplimentar al gazdei. |
-| Lipsa unui ghid operațional coerent | [Import, ownership, timeout, recuperare, backup și migrare](../operations/README.md) | Jurnalul incremental, compactarea completă și coordonarea multiworker nu sunt implementate. |
+| The ingestion procedure was left to the adapter | Package and CLI `validate`, `preview`, `import`, `check` | CSV/SOP are implemented; SQL/RDF/OWL require explicit preparation adapters. |
+| Overwritten identities without evidence comparison | Import verified with `reject-conflict` and `same-source-newer`, per-fact metadata, and replay without changes | There is no automatic arbitration between sources or full history of alternative evidence. |
+| Preview with no mandatory link to application | CAS snapshot in a transaction, digest of the loaded content, and private compiled copy | The digest does not authenticate the source; the local workspace is host-controlled. |
+| A valid schema could appear as evidence of utility | Query checks distinct from tests `runAgent`; example with 7 requests and composition in 3 calls | Domain modeling correctness requires adequate tests/adapters for each source. |
+| A small page could examine very many candidates | SQL window limited before residual filters, cursor for partial pages even empty | The candidate limit does not preempt all SQL or I/O instructions. |
+| A tool could remain pending without a deadline | `execution.call-timeout`, `AbortSignal`, ignoring the delayed response, preserving the uncertain effect | Cancellation is cooperative; synchronous CPU, callbacks, and the journal require additional host control. |
+| Lack of a coherent operational guide | [Import, ownership, timeout, recovery, backup, and migration](../operations/README.md) | Incremental journaling, full compaction, and multi-worker coordination are not implemented. |
 
-## 1. Ce rulează efectiv
+## 1. What actually runs
 
-[Exemplul mentenanței](../knowledge/walkthrough.md) importă registrul echipamentelor, procedurile și bugetele într-o bază SQLite, o redeschide și execută cererile. Toate folosesc același catalog și aceiași cinci algoritmi expuși ca tooluri. Adaptorul nu primește identificatorul scenariului.
+[The maintenance example](../knowledge/walkthrough.md) imports the equipment register, procedures, and budgets into a SQLite database, reopens it, and executes queries. All use the same catalog and the same five algorithms exposed as tools. The adapter does not receive the scenario identifier.
 
-Sunt verificate: un răspuns din cunoaștere, o concluzie derivată prin join, un deviz prin calcul → comparare → formulare, un deviz peste buget, două cereri fără premise suficiente și o entitate nouă adăugată numai prin date. Rezultatele negative au zero apeluri. Un import repetat schimbă zero fapte; actualizarea veche și conflictul între surse sunt respinse atomic. Vezi [rezultatele SOP](../../runs/knowledge-authoring/summary.sop).
+Verified: a knowledge response, a conclusion derived via join, a quote via calculation → comparison → formulation, a quote over budget, two queries without sufficient premises, and a new entity added only via data. Negative results have zero calls. A repeated import changes zero facts; stale update and source conflict are rejected atomically. See [the SOP results](../../runs/knowledge-authoring/summary.sop).
 
 ```sh
 node scripts/knowledge-demo.mjs
 node --test tests/v5-knowledge-demo.test.mjs
 ```
 
-Testele de query ale pachetului nu execută reguli sau tooluri. Ele verifică faptele efectiv stocate și disting o limită inferioară deja demonstrată de o limită superioară ce cere parcurgere completă. Un buget epuizat fără dovadă suficientă este `inconclusive`, nu succes.
+The package query tests do not execute rules or tools. They verify the facts actually stored and distinguish an already demonstrated lower bound from an upper bound requiring full traversal. An exhausted budget without sufficient evidence is `inconclusive`, not success.
 
-## 2. Schema și controalele
+## 2. Schema and controls
 
-Schema semantic-goal upstream este păstrată. V5 adaugă două profile de autorare generate: [pachete](../../schemas/knowledge-package.sop) și [rapoarte de cunoaștere](../../schemas/knowledge-reports.sop). Rezultatele demonstrațiilor au propria [schemă](../../schemas/knowledge-demo.sop). Registrul are 41 de preferințe executate, inclusiv cele două noi pentru deadline și examinarea candidaților.
+The upstream semantic-goal schema is preserved. V5 adds two generated authoring profiles: [packages](../../schemas/knowledge-package.sop) and [knowledge reports](../../schemas/knowledge-reports.sop). Demonstration results have their own [schema](../../schemas/knowledge-demo.sop). The register has 41 executed preferences, including the two new ones for deadline and candidate examination.
 
-Pachetele sunt limitate implicit la 10.000 de fapte și 16 MiB. Aceasta este o unitate de lucru atomică și verificabilă; un corpus mare se pregătește în pachete deterministe. Pipeline-ul nu materializează un miliard de fapte în memoria unui agent și nu promite o tranzacție atomică peste toate pachetele.
+Packages are limited by default to 10.000 facts and 16 MiB. This is an atomic, verifiable unit of work; a large corpus is prepared in deterministic packages. The pipeline does not materialize a billion facts in an agent's memory and does not promise an atomic transaction across all packages.
 
-## 3. Verificare și limite ale dovezilor
+## 3. Verification and evidence limits
 
-[Logul suitei](../../runs/review-v5/test-run.txt) consemnează **222 de teste trecute, zero eșecuri și zero teste omise**, în aproximativ 2,6 secunde pentru această rulare a suitei (nu latența unei cereri). Testele noi verifică sursele/mapările, păstrarea provenienței, conflictele, CAS, identitatea pachetului compilat, paginile limitate, deadline/anulare și folosirea cunoașterii de către agent. [Verificatorul distribuției](../../scripts/verify-package.mjs) verifică schemele generate, circuitele SOP, circuitele de progres, legăturile documentației și absența fișierelor JSON publice.
+[The suite log](../../runs/review-v5/test-run.txt) records **222 tests passed, zero failures, and zero skipped tests**, in approximately 2,6 seconds for this suite run (not the latency of a query). The new tests verify sources/mappings, provenance preservation, conflicts, CAS, compiled package identity, bounded pages, deadline/cancellation, and agent use of knowledge. [The distribution verifier](../../scripts/verify-package.mjs) verifies generated schemas, SOP circuits, progress circuits, documentation links, and the absence of public JSON files.
 
-Mediul acestei revizii este Node 24.22.3, Linux x64, CPU. Rulările v4 din [reviewul anterior](version-4.md) rămân dovezi istorice pe altă versiune Node; nu sunt remăsurate și nu trebuie prezentate ca performanța v5. Nu a fost măsurat un corpus de un miliard de fapte și nu a fost realizată o comparație cu LLM.
+The environment for this revision is Node 24.22.3, Linux x64, CPU. The v4 runs in [the previous review](version-4.md) remain historical evidence on a different Node version; they are not remeasured and must not be presented as v5 performance. A corpus of one billion facts has not been measured and no comparison with an LLM was performed.
 
-## 4. Următoarea graniță de implementare
+## 4. Next implementation boundary
 
-Această revizie consolidează adăugarea și consumarea cunoașterii, precum și două limite operaționale concrete. Păstrează checkpointuri integrale; nu introduce inferență distribuită, lease-uri ale execuției, migrare automată de ontologii, `map` universal sau planificare contingentă. Pentru un pilot, folosește domeniul, adaptoarele și criteriile măsurabile din [ghidul de operare](../operations/README.md).
+This revision consolidates the addition and consumption of knowledge, as well as two concrete operational limits. It preserves full checkpoints; it does not introduce distributed inference, execution leases, automatic ontology migration, universal `map`, or contingent planning. For a pilot, use the domain, adapters, and measurable criteria from [the operating guide](../operations/README.md).
 
 
-## 5. Skill folosit pe o sursă nouă
+## 5. Skill used on a new source
 
-Skillul a fost aplicat într-un context separat, folosind alte nume de coloane, alte identități și sume în euro cu zecimale. Agentul a pregătit conversia exactă în eurocenți și mapările explicite, apoi a folosit catalogul și handler-ele existente. [Integrarea facility-register](../knowledge/facility-register.md) conține sursele, adaptorul de pregătire, pachetul și testele rezultate.
+The skill was applied in a separate context, using different column names, different identities, and amounts in euros with decimals. The agent prepared the exact conversion to euro cents and the explicit mappings, then used the existing catalog and handlers. [The facility-register integration](../knowledge/facility-register.md) contains the sources, the preparation adapter, the package, and the resulting tests.
 
-Cinci fapte importate permit devizul pentru `fan-63`: 13.813 eurocenți prin trei apeluri, în limita bugetului de 15.000. Pentru `fan-64`, starea `ready` nu justifică intervenția; motorul se oprește cu zero apeluri. Catalogul a rămas identic. Acesta este un exercițiu independent de folosire a skillului pe o sursă nouă; nu este o estimare statistică a succesului său pe orice domeniu.
+Five imported facts allow the quote for `fan-63`: 13.813 euro cents via three calls, within the budget of 15.000. For `fan-64`, the `ready` state does not justify intervention; the engine stops with zero calls. The catalog remained identical. This is an independent exercise of skill usage on a new source; it is not a statistical estimate of its success on any domain.
 
-Reviewul independent a găsit și o verificare insuficientă la granița magazinului extern: un checker putea număra rânduri din afara patternului sau din snapshoturi diferite. V5 verifică acum schema, potrivirea, snapshotul efectiv, avansarea cursorului și duplicatele înainte de a certifica numărul rezultatelor. Digestul pachetului este păstrat și în rapoartele de import respins. Testele de regresie reproduc aceste cazuri.
+The independent review also found an insufficient verification at the external store boundary: a checker could count rows from outside the pattern or from different snapshots. V5 now verifies the schema, matching, the actual snapshot, cursor advancement, and duplicates before certifying the result count. The package digest is also preserved in rejected import reports. Regression tests reproduce these cases.

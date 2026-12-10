@@ -1,61 +1,61 @@
-# Ce explică motorul când nu găsește un plan
+# What the engine explains when it cannot find a plan
 
-Un rezultat include `status`, `detail`, `failure`, `diagnosis`, `diagnosticText` și `cnlText`. Ultimele două sunt, respectiv, un circuit SOP și o explicație deterministă în engleză. Ele sunt construite din verificări și ramuri efectiv examinate. Nu se generează o poveste despre pași care nu au avut loc.
+A result includes `status`, `detail`, `failure`, `diagnosis`, `diagnosticText` and `cnlText`. The last two are, respectively, an SOP circuit and a deterministic explanation in English. They are built from checks and branches actually examined. No story is generated about steps that did not take place.
 
-Implementările sunt în [diagnostics.mjs](../../lib/diagnostics.mjs), [goals.mjs](../../lib/goals.mjs) și [planner.mjs](../../lib/planner.mjs). Schema generată este [diagnostics.sop](../../schemas/diagnostics.sop). [Testele reviewului](../../tests/v6-review.test.mjs) verifică inclusiv un plan parțial, o premisă lipsă, o interdicție și un buget epuizat.
+The implementations are in [diagnostics.mjs](../../lib/diagnostics.mjs), [goals.mjs](../../lib/goals.mjs) and [planner.mjs](../../lib/planner.mjs). The generated schema is [diagnostics.sop](../../schemas/diagnostics.sop). [The review tests](../../tests/v6-review.test.mjs) verify, among others, a partial plan, a missing premise, a prohibition and an exhausted budget.
 
-## Ce informație păstrează
+## What information it retains
 
-| Situație observată | Informație în diagnostic | Continuare justificată |
+| Observed situation | Information in the diagnostic | Justified continuation |
 |---|---|---|
-| Task necunoscut | `unknown_intent`, concept și fir | Alegerea unui sens declarat sau adăugarea unui `goal.intent` cu o condiție observabilă |
-| Argument absent | `missing_role`, fir și rol | Întrebare de valoare sau propunere susținută de context |
-| Mai multe răspunsuri distincte | `ambiguous_query`, rol și valori cu suport | Selectarea explicită a uneia dintre interpretări |
-| Premisă fără suport/producător în ramura examinată | `missing_premise`, pattern cu variabilele deja legate | O observație justificată, o regulă aplicabilă ori un tool care poate produce acea informație |
-| Parametru necesar nelegat | `unbound_parameter`, tool și parametru | Corectarea contractului sau furnizarea intrării |
-| Legătură incompatibilă cu un tip restrâns | `parameter_type` sau `local_type` | Corectarea datelor ori a contractului; apelul nu este executat |
-| Tool neînregistrat în host | `adapter_unavailable`, tool și motiv | Înregistrarea bindingului sau folosirea altui provider disponibil |
-| Tool interzis/dezactivat | `forbidden_tool` / `disabled_tool`, provider și politici | Explicarea blocajului, fără eliminarea automată a politicii |
-| Același apel fără informație nouă | `exhausted_action` | Informație nouă relevantă ori o altă strategie declarată |
-| Limita căutării | `budget` / `depth_budget` | Un buget explicit mai mare sau restrângerea spațiului de căutare |
-| Efect incert | `needs_observation` | Reluarea operației originale și reconciliere |
+| Unknown task | `unknown_intent`, concept and wire | Choosing a declared sense or adding a `goal.intent` with an observable condition |
+| Absent argument | `missing_role`, wire and role | A value question or a context-supported proposal |
+| Multiple distinct answers | `ambiguous_query`, role and values with support | Explicit selection of one among the interpretations |
+| Premise without support/producer in the examined branch | `missing_premise`, pattern with the variables already bound | A justified observation, an applicable rule or a tool that can produce that information |
+| Required parameter unbound | `unbound_parameter`, tool and parameter | Correcting the contract or providing the input |
+| Incompatible link with a constrained type | `parameter_type` or `local_type` | Correcting data or the contract; the call is not executed |
+| Tool not registered in the host | `adapter_unavailable`, tool and reason | Registering the binding or using another available provider |
+| Tool forbidden/disabled | `forbidden_tool` / `disabled_tool`, provider and policies | Explaining the blocker, without automatically removing the policy |
+| Same call without new information | `exhausted_action` | New relevant information or a different declared strategy |
+| Search limit | `budget` / `depth_budget` | An explicitly larger budget or narrowing the search space |
+| Uncertain effect | `needs_observation` | Retrying the original operation and reconciling |
 
-Un catalog invalid produce `invalid_catalog` înainte de apeluri. O schemă semantic-goal invalidă păstrează constatările validatorului. Rolurile necunoscute nu sunt șterse pentru a fabrica un plan.
+An invalid catalog produces `invalid_catalog` before calls. An invalid semantic-goal schema preserves the validator findings. Unknown roles are not deleted to fabricate a plan.
 
-## Exemplu concret: model fără procedură
+## Concrete example: model without procedure
 
-În [catalogul de mentenanță](../../examples/knowledge-authoring/catalog.sop), un deviz necesită o procedură pentru modelul echipamentului. Contextul poate conține:
+In the [maintenance catalog](../../examples/knowledge-authoring/catalog.sop), a quote requires a procedure for the equipment model. The context may contain:
 
 ```sop
 @equipment kb.fact concept="equipment" equipmentId="X" modelId="UNKNOWN" condition="service-needed"
 ```
 
-Cererea este:
+The request is:
 
 ```sop
 @task semantic-goal.task concept="quote-service" agent=assistant theme="X"
 ```
 
-Căutarea leagă echipamentul `X` de modelul `UNKNOWN`, apoi ajunge la o cerință `procedure(modelId="UNKNOWN")`. În acest exemplu nu există nici fapt, nici tool declarat care să o producă. Raportul conține un `diagnostic.issue kind="missing_premise"` legat de un `diagnostic.pattern concept="procedure" modelId="UNKNOWN"`; variabilele care rămân nelegate sunt păstrate. Nu este apelat un calculator cu o durată inventată.
+The search links equipment `X` to model `UNKNOWN`, then reaches a requirement `procedure(modelId="UNKNOWN")`. In this example there is neither a fact nor a declared tool that can produce it. The report contains a `diagnostic.issue kind="missing_premise"` linked to a `diagnostic.pattern concept="procedure" modelId="UNKNOWN"`; variables that remain unlinked are kept. No calculator is called with an invented duration.
 
-Textul CNL spune că o ramură respinsă cere procedura respectivă. **Nu spune că adăugarea ei garantează întregul deviz**: ulterior poate lipsi și bugetul. Raportul arată golurile găsite în ramuri, nu calculează un set minim și suficient de reparații ale întregii baze de cunoaștere.
+The CNL text says that a rejected branch requires the given procedure. **It does not say that adding it guarantees the entire quote**: the budget may also be missing later. The report shows the gaps found in branches, it does not compute a minimal and sufficient set of repairs for the entire knowledge base.
 
-## Ce înseamnă progresul
+## What progress means
 
-`diagnostic.achievement` provine din ultima evaluare a obligațiilor. `supported` înseamnă susținut acum; `completed` desemnează un subtask deja încheiat potrivit semanticii dependențelor; `bound` reprezintă o referință deja legată. Numărul de apeluri este numit **attempted**, deoarece o invocare poate eșua ori poate întoarce o observație respinsă.
+`diagnostic.achievement` comes from the latest obligation assessment. `supported` means now supported; `completed` denotes a subtask already closed according to dependency semantics; `bound` represents an already linked reference. The number of calls is named **attempted**, since an invocation may fail or may return a rejected observation.
 
-Într-o execuție reactivă care a realizat prima condiție, dar nu poate realiza a doua, raportul păstrează prima condiție ca susținută și descrie separat cerința rămasă. Numărul de pași nu este transformat într-un procent de înțelegere sau de finalizare.
+In a reactive execution that achieved the first condition but cannot achieve the second, the report keeps the first condition as supported and separately describes the remaining requirement. The number of steps is not turned into a percentage of understanding or completion.
 
-## Limite și semnificația lui `complete`
+## Limits and the meaning of `complete`
 
-Planificatorul păstrează cel mult 64 de motive distincte de respingere pentru o căutare, plus contoare. Dacă raportul se trunchiază sau căutarea își epuizează bugetul, `complete=false`. CNL afișează cel mult 12 motive; circuitul SOP păstrează motivele capturate. `complete` descrie diagnosticul acestei căutări, nu exhaustivitatea lumii sau imposibilitatea logică a cererii.
+The planner keeps at most 64 distinct rejection reasons for a search, plus counters. If the report is truncated or the search exhausts its budget, `complete=false`. CNL displays at most 12 reasons; the SOP circuit keeps the captured reasons. `complete` describes the diagnosis of this search, not the exhaustiveness of the world or the logical impossibility of the request.
 
-Motivele ramurilor alternative nu trebuie citite ca o conjuncție de condiții pe care utilizatorul trebuie să le furnizeze pe toate. O regulă cu o comparație falsă, o buclă regresivă și o lipsă de fapt pot proveni din alternative diferite. Catalogul nu permite deducerea inexistenței din absența unui fapt.
+The reasons of alternative branches must not be read as a conjunction of conditions that the user must supply all of. A rule with a false comparison, a regressive loop and a fact gap may come from different alternatives. The catalog does not allow inferring nonexistence from the absence of a fact.
 
-Pentru căutarea globală, contradicțiile și lipsurile modelului păstrează stările `inconsistent_goal` și `needs_model`; raportul nu inventează o explicație de nesatisfiabilitate mai puternică decât cea produsă de algoritm.
+For global search, the model's contradictions and gaps preserve states `inconsistent_goal` and `needs_model`; the report does not fabricate a stronger unsatisfiability explanation than the one produced by the algorithm.
 
-## Analiză fără execuție
+## Analysis without execution
 
-`diagnoseRequest({catalogText, requestText, contextText, domainContextText})` poate face o probă limitată fără a apela tooluri. Aplică validarea, proiecțiile declarate, inferența și căutarea regresivă asupra contextului furnizat. Nu interoghează un depozit extern, nu execută tranziții reale și nu înlocuiește planificarea globală a executivului. Un rezultat `planned` arată existența unui front de apel, nu finalizarea cererii.
+`diagnoseRequest({catalogText, requestText, contextText, domainContextText})` can make a limited probe without invoking tools. Apply validation, declared projections, inference, and backward chaining to the provided context. It does not query an external store, does not execute real transitions, and does not replace the executive's global planning. A `planned` result shows the existence of a call front, not the completion of the request.
 
-Când funcția primește `result` de la `runAgent`, returnează diagnosticul execuției efective. Acesta este traseul folosit de sesiunea conversațională. Preferința `execution.report="summary"` modifică detaliile afișate, nu dovezile confirmate care determină memoria sesiunii.
+When the function receives `result` from `runAgent`, it returns the diagnostic of the actual execution. This is the path used by the conversational session. The `execution.report="summary"` preference modifies the displayed details, not the confirmed evidence that determines the session memory.

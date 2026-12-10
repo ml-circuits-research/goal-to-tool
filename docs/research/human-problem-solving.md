@@ -1,54 +1,54 @@
-# Tehnici umane de problem solving și decizii de implementare
+# Human problem-solving techniques and implementation decisions
 
-Analiza de mai jos folosește lucrări primare pentru a identifica tehnici utile de proiectare. Corespondențele cu această bibliotecă sunt alegeri inginerești. Nu reprezintă o afirmație că arhitectura reproduce creierul sau că un catalog de operații dobândește automat înțelegerea umană.
+The analysis below uses primary works to identify useful design techniques. Correspondences with this library are engineering choices. They do not claim that the architecture replicates the brain or that an operations catalog automatically acquires human understanding.
 
-## 1. Diferențe, operatori și subscopuri
+## 1. Differences, operators and subgoals
 
-Newell și Simon tratează rezolvarea simbolică prin generarea și examinarea structurilor candidate, folosind cunoașterea problemei pentru a ghida căutarea. Analiza mijloace–scopuri alege operatori în raport cu diferențe relevante dintre situație și scop; aceasta cere o reprezentare a domeniului și a operatorilor. Lucrarea subliniază necesitatea verificării comportamentului sistemelor construite, inclusiv a dificultăților combinatorii. Sursa este [Computer Science as Empirical Inquiry: Symbols and Search, 1976](https://www.contrib.andrew.cmu.edu/~kk3n/80-300/newell-simon1976.pdf), publicată în Communications of the ACM, 19(3), 113–126, [DOI](https://doi.org/10.1145/360018.360022).
+Newell and Simon treat symbolic problem solving through the generation and examination of candidate structures, using problem knowledge to guide the search. Means–ends analysis selects operators relative to relevant differences between the situation and the goal; this requires a representation of the domain and of the operators. The work emphasizes the need to verify the behavior of built systems, including combinatorial difficulties. The source is [Computer Science as Empirical Inquiry: Symbols and Search, 1976](https://www.contrib.andrew.cmu.edu/~kk3n/80-300/newell-simon1976.pdf), published in Communications of the ACM, 19(3), 113–126, [DOI](https://doi.org/10.1145/360018.360022).
 
-În bibliotecă, diferența utilă este o obligație concretă încă nesusținută. O regulă poate produce o lemă intermediară; un tool poate calcula o închidere, elimina o valoare imposibilă dintr-un domeniu sau găsi un contraexemplu. Alegerea acelui pas trebuie legată de o frontieră explicită. Reducerea numărului de fire nu constituie singură progres: un rezultat intermediar poate introduce fapte noi și totuși reduce căutarea necesară.
+In the library, the useful difference is a concrete obligation not yet supported. A rule can produce an intermediate lemma; a tool can compute a closure, eliminate an impossible value from a domain or find a counterexample. The choice of that step must be tied to an explicit frontier. Reducing the number of wires is not by itself progress: an intermediate result can introduce new facts and still reduce the necessary search.
 
-Nu impunem că fiecare pas trebuie să micșoreze o funcție euristică. Uneori este necesară explorarea unei ramuri, ocolirea unui minim local sau retragerea unei ipoteze. Controlerul păstrează frontiera, dovezile și bugetul; verificatorul decide dacă scopul este îndeplinit.
+We do not impose that every step must decrease a heuristic function. Sometimes exploring a branch, bypassing a local minimum or retracting a hypothesis is necessary. The controller keeps the frontier, the evidence and the budget; the verifier decides whether the goal is met.
 
-## 2. Monitorizare și control metacognitiv
+## 2. Monitoring and metacognitive control
 
-Nelson și Narens separă nivelul obiectului de un nivel care îi modelează starea. Monitorizarea transmite informație către meta-nivel, iar controlul schimbă activitatea nivelului obiectului. Autorii discută explicit faptul că auto-raportarea nu oferă automat o descriere veridică a proceselor interne. Sursa este [Metamemory: A Theoretical Framework and New Findings, 1990](https://sites.socsci.uci.edu/~lnarens/1990/Nelson%26Narens_Book_Chapter_1990.pdf), The Psychology of Learning and Motivation, 26.
+Nelson and Narens separate the object level from a level that models its state. Monitoring transmits information to the meta-level, and control changes the activity of the object level. The authors explicitly discuss that self-report does not automatically provide a truthful description of internal processes. The source is [Metamemory: A Theoretical Framework and New Findings, 1990](https://sites.socsci.uci.edu/~lnarens/1990/Nelson%26Narens_Book_Chapter_1990.pdf), The Psychology of Learning and Motivation, 26.
 
-Implementarea separă citirea dovezilor de modificarea cererii. `history.provenance`, `memory.trace-support` și `task.progress` monitorizează înregistrări explicite. `task.propose-revision`, `task.suspend` și `question.resolve` controlează starea de lucru prin operații versionate. Un text precum „cred că am rezolvat” nu poate înlocui suportul unei obligații. Reacția utilizatorului poate ghida schimbarea scopului, iar originalul și propunerea rămân inspectabile.
+The implementation separates reading the evidence from modifying the request. `history.provenance`, `memory.trace-support` and `task.progress` monitor explicit records. `task.propose-revision`, `task.suspend` and `question.resolve` control the working state through versioned operations. A statement such as "I believe I have solved it" cannot replace the support of an obligation. The user's reaction can guide goal change, and the original and the proposal remain inspectable.
 
-## 3. Analogie structurală și ipoteze
+## 3. Structural analogy and hypotheses
 
-Gentner definește analogia prin corespondențe între structuri relaționale și distinge aceste corespondențe de simpla asemănare a atributelor. Relațiile și organizarea lor contează pentru inferențele candidate transferate între domenii. Sursa este [Structure-Mapping: A Theoretical Framework for Analogy, 1983](https://groups.psych.northwestern.edu/gentner/papers/Gentner83.2b.pdf), Cognitive Science, 7, 155–170, [DOI](https://doi.org/10.1207/s15516709cog0702_3).
+Gentner defines analogy through correspondences between relational structures and distinguishes these correspondences from mere attribute similarity. The relations and their organization matter for the candidate inferences transferred between domains. The source is [Structure-Mapping: A Theoretical Framework for Analogy, 1983](https://groups.psych.northwestern.edu/gentner/papers/Gentner83.2b.pdf), Cognitive Science, 7, 155–170, [DOI](https://doi.org/10.1207/s15516709cog0702_3).
 
-Consecința pentru reprezentarea SOP este că un candidat relevant trebuie să păstreze roluri și relații, nu doar tokenuri comune. Un rezultat analogic este o propunere. El poate indica un tool, un subscop sau o ipoteză de testat; nu certifică transferul proprietății. Ramurile de ipoteze și comparația lor fac explicită această diferență. Echivalările de vocabular folosite la execuție trebuie declarate ori verificate independent de scorul de asemănare.
+The consequence for SOP representation is that a relevant candidate must preserve roles and relations, not just common tokens. An analogous result is a proposal. It can indicate a tool, a subgoal, or a hypothesis to test; it does not certify the transfer of a property. Hypothesis branches and their comparison make this difference explicit. Vocabulary mappings used at execution time must be declared or verified independently of the similarity score.
 
-## 4. Învățarea procedurilor din trasee utile
+## 4. Learning procedures from useful traces
 
-Rosenbloom, Laird și Newell descriu chunking-ul ca dobândirea unor producții care rezumă rezultate de subscop. Condițiile relevante pot fi identificate urmărind înapoi traseele care au contribuit la rezultat; producțiile care schimbă doar preferințele influențează eficiența, nu justificarea rezultatului. Sursa este [The Chunking of Skill and Knowledge, 1987](https://iiif.library.cmu.edu/file/Newell_box00009_fld00565_doc0003/Newell_box00009_fld00565_doc0003.pdf), manuscris în arhiva Carnegie Mellon. Articolul anterior este [Chunking in Soar: The Anatomy of a General Learning Mechanism, 1986](https://mlanthology.org/mlj/1986/laird1986mlj-chunking/), [DOI](https://doi.org/10.1023/A:1022639103969).
+Rosenbloom, Laird, and Newell describe chunking as the acquisition of productions that summarize subgoal results. Relevant conditions can be identified by tracing back the traces that contributed to the result; productions that only change preferences affect efficiency, not the justification of the result. The source is [The Chunking of Skill and Knowledge, 1987](https://iiif.library.cmu.edu/file/Newell_box00009_fld00565_doc0003/Newell_box00009_fld00565_doc0003.pdf), manuscript in the Carnegie Mellon archive. The previous article is [Chunking in Soar: The Anatomy of a General Learning Mechanism, 1986](https://mlanthology.org/mlj/1986/laird1986mlj-chunking/), [DOI](https://doi.org/10.1023/A:1022639103969).
 
-În această arhitectură există două ținte de învățare distincte. Traseul verificat poate furniza exemple pentru relevanță și prioritizare. Separat, un coding agent poate extrage un algoritm sau o procedură repetabilă într-un tool cu contract și teste. O euristică învățată care ordonează căutarea nu devine regulă de deducție. O macroprocedură nouă trebuie să păstreze condițiile necesare rezultatului, nu doar o secvență care a funcționat o dată. Această revizie nu implementează compilarea automată completă a producțiilor Soar.
+In this architecture there are two distinct learning targets. The verified trace can provide examples for relevance and prioritization. Separately, a coding agent can extract a repeatable algorithm or procedure into a tool with a contract and tests. A learned heuristic that orders the search does not become a deduction rule. A new macroprocedure must preserve the conditions necessary for the result, not just a sequence that worked once. This revision does not implement the full automatic compilation of Soar productions.
 
-## 5. Reprezentări care schimbă costul căutării
+## 5. Representations that change the cost of search
 
-Larkin și Simon arată că reprezentări cu aceeași informație pot avea costuri diferite de acces și inferență. Organizarea externă poate face relații necesare imediat accesibile și poate evita recomputarea lor. Sursa este [Why a Diagram Is (Sometimes) Worth Ten Thousand Words, 1987](https://mechanism.ucsd.edu/bill/teaching/F12/cs200/Readings/larkin.whyadiagramissometimesworth.1987.pdf), Cognitive Science, 11, 65–99.
+Larkin and Simon show that representations with the same information can have different access and inference costs. External organization can make necessary relations immediately accessible and can avoid recomputing them. The source is [Why a Diagram Is (Sometimes) Worth Ten Thousand Words, 1987](https://mechanism.ucsd.edu/bill/teaching/F12/cs200/Readings/larkin.whyadiagramissometimesworth.1987.pdf), Cognitive Science, 11, 65–99.
 
-Pentru motor, consecința practică este normalizarea relațiilor și păstrarea unor structuri de lucru potrivite algoritmului: liste de adiacență pentru grafuri, domenii pentru CSP, indexuri pe roluri pentru fapte și suporturi pentru concluzii. Un tool care construiește o astfel de reprezentare poate contribui fără să producă încă răspunsul final. Un scor neuronal este util după o selecție structurală eficientă; evaluarea tuturor miliardelor de fapte la fiecare tură nu este justificată de această analogie.
+For the engine, the practical consequence is normalizing relations and keeping working structures suited to the algorithm: adjacency lists for graphs, domains for CSPs, indexes on roles for facts, and supports for conclusions. A tool that builds such a representation can contribute without yet producing the final answer. A neural score is useful after an efficient structural selection; evaluating all billions of facts at every turn is not justified by this analogy.
 
-## 6. Procesare rapidă și verificare deliberată
+## 6. Fast processing and deliberate verification
 
-Evans și Stanovich apără o distincție între procese autonome care produc răspunsuri implicite și procese care susțin raționament ipotetic cu solicitare mai mare a memoriei de lucru. Ei discută o familie de teorii, nu un model unic obligatoriu. Sursa este [Dual-Process Theories of Higher Cognition: Advancing the Debate, 2013](https://journals.sagepub.com/doi/10.1177/1745691612460685), Perspectives on Psychological Science, 8(3), 223–241.
+Evans and Stanovich defend a distinction between autonomous processes that produce implicit responses and processes that support hypothetical reasoning with higher working-memory demand. They discuss a family of theories, not a single mandatory model. The source is [Dual-Process Theories of Higher Cognition: Advancing the Debate, 2013](https://journals.sagepub.com/doi/10.1177/1745691612460685), Perspectives on Psychological Science, 8(3), 223–241.
 
-Aici, analogia funcțională este între propunerea rapidă de candidați și verificarea lor explicită. `intuition-relevance` poate ordona fapte, reguli sau pași; raționamentul simbolic verifică tipurile, premisele, restricțiile și rezultatul. Compunerea unor tooluri algoritmice poate fi rapidă fără a fi neuronală. Prin urmare, „System 1” nu este o definiție tehnică suficientă pentru a decide ce trebuie antrenat.
+Here, the functional analogy is between the rapid proposal of candidates and their explicit verification. `intuition-relevance` can order facts, rules, or steps; symbolic reasoning verifies types, premises, constraints, and the result. Composing algorithmic tools can be fast without being neural. Therefore, "System 1" is not a sufficient technical definition for deciding what must be trained.
 
-## 7. Ce trebuie să măsoare evaluarea
+## 7. What the evaluation must measure
 
-| Întrebare | Dovada necesară |
+| Question | The required evidence |
 |---|---|
-| Pasul intermediar ajută? | Aceeași problemă și același buget, cu și fără acel pas; rezultat verificat, expandări și timp. |
-| Selecția a găsit premisele utile? | Recall pentru suporturile verificate și rezolvabilitatea după selecție; nu doar scor de clasificare. |
-| Metacogniția reflectă execuția? | Raportul corespunde obligațiilor și observațiilor acceptate, inclusiv după invalidări. |
-| O ipoteză a fost confundată cu adevărul? | Nicio ramură ipotetică nu produce un fapt confirmat fără verificarea prevăzută. |
-| O întrebare ajută utilizatorul să continue? | Alternativele sunt circuite concrete și valide; alegerea produce diferența descrisă. |
-| Învățarea este generalizare? | Probleme/conversații separate între antrenare și test, plus ablații și cazuri negative. |
+| Does the intermediate step help? | Same problem and same budget, with and without that step; verified result, expansions, and time. |
+| Did the selection find the useful premises? | Recall for verified supports and solvability after selection; not just a classification score. |
+| Does metacognition reflect execution? | The report corresponds to obligations and accepted observations, including after invalidations. |
+| Was a hypothesis confused with truth? | No hypothetical branch produces a confirmed fact without the prescribed verification. |
+| Does a question help the user continue? | The alternatives are concrete and valid circuits; the choice produces the described difference. |
+| Is learning generalization? | Separate problems/conversations between training and test, plus ablations and negative cases. |
 
-Aceste criterii sunt propunerea inginerească a proiectului. Ele permit evaluarea contribuției fiecărui mecanism fără a deduce competența generală din numărul toolurilor sau din numele unei teorii cognitive.
+These criteria are the project's engineering proposal. They allow evaluating the contribution of each mechanism without inferring general competence from the number of tools or from the name of a cognitive theory.

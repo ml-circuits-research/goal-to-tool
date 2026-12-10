@@ -1,50 +1,50 @@
-# Consolidarea versiunii 3
+# Version 3 consolidation
 
-Această iterație implementează cele patru extensii cerute: prospețime și exhaustivitate, planificare globală pentru scopuri conjunctive, persistență cu reluare și scalarea cunoașterii. Opțiunile operaționale sunt declarate prin preferințe semantic-goal; sunt validate și au efect în motor.
+This iteration implements the four requested extensions: freshness and exhaustiveness, global planning for conjunctive goals, persistence with resumption, and knowledge scaling. The operational options are declared through semantic-goal preferences; they are validated and take effect in the engine.
 
-## 1. Ce s-a adăugat efectiv
+## 1. What was actually added
 
-| Componentă | Implementare și dovadă |
+| Component | Implementation and proof |
 |---|---|
-| Prospețime | Metadate distincte de faptele domeniului, politică temporală pe concept/query, filtrarea dovezilor, reobservare și înlocuirea unei dovezi expirate prin una proaspătă |
-| Exhaustivitate | Contract `tool.search`, selector/sursă/snapshot/cursor, enumerare validată, retragerea certificatului după modificări și refuzul concluziilor de absență fără acoperire |
-| Planificare globală | Modele explicite add/delete, căutare uniform-cost asupra conjuncției, identități funcționale, depistarea conflictelor și verificarea observațiilor reale |
-| Persistență | Snapshot SOP cu hash, identitatea intrării, jurnal atomic pe disc, adaptor IndexedDB, comparația generațiilor, operație salvată înaintea invocării și reconciliere după restart |
-| Scalare | Indexuri pe rol/valoare și chei, SQLite persistent, protocol HTTP SOP, selecție prin regresie și inferență incrementală |
-| Control din cerere | Registru închis de preferințe, precedență clară, bugete, strategie, selecție, surse, retry/replay și politici pentru tooluri |
+| Freshness | Metadata distinct from domain facts, temporal policy per concept/query, evidence filtering, reobservation and replacement of an expired proof with a fresh one |
+| Exhaustiveness | Contract `tool.search`, selector/source/snapshot/cursor, validated enumeration, certificate withdrawal after changes and refusal of absence conclusions without coverage |
+| Global planning | Explicit add/delete models, uniform-cost search over conjunctions, functional identities, conflict detection, and verification of real observations |
+| Persistence | SOP snapshot with hash, input identity, atomic on-disk journal, IndexedDB adapter, generation comparison, operation saved before invocation, and reconciliation after restart |
+| Scaling | Role/value and key indexes, persistent SQLite, SOP HTTP protocol, selection via regression and incremental inference |
+| Per-request control | Closed preference registry, clear precedence, budgets, strategy, selection, sources, retry/replay, and tool policies |
 
-Documentația noilor mecanisme este organizată în [preferințe](../guides/preferences.md), [calitatea cunoașterii](../guides/freshness-and-coverage.md), [planificare](../architecture/global-planning.md), [persistență](../architecture/persistence.md) și [stocare](../architecture/storage.md).
+Documentation of the new mechanisms is organized under [preferences](../guides/preferences.md), [knowledge quality](../guides/freshness-and-coverage.md), [planning](../architecture/global-planning.md), [persistence](../architecture/persistence.md), and [storage](../architecture/storage.md).
 
-## 2. Probleme reale găsite la integrare
+## 2. Real problems found during integration
 
-Testele au descoperit situații în care simpla adăugare a unor opțiuni ar fi produs afirmații incorecte:
+Tests uncovered situations where simply adding options would have produced incorrect assertions:
 
-- Un rezultat final reluat după expirarea faptelor putea păstra `solved` fără dovezi eligibile. Scopul este verificat din nou la reluare.
-- Un query reluat putea pierde politica sa de query și deveni apel de task. Scopul invocării este păstrat în checkpoint.
-- O excepție după un răspuns cu efect incert putea șterge identitatea operației. Identitatea se păstrează înaintea oricărui callback ulterior.
-- O concluzie derivată ascunsă de prospețime putea bloca adoptarea unei dovezi alternative. Suportul poate fi înlocuit atomic, cu actualizarea dependenților.
-- Pagini diferite puteau descrie contradictoriu aceeași identitate în același snapshot. Acest conflict este acum respins.
-- Un certificat complet putea supraviețui unei modificări ulterioare. Certificatul este retras pentru selectorii afectați.
-- O excepție permisivă pentru un query putea fi anulată de filtrarea globală prematură. Query-ul își aplică politica asupra candidaților originali.
-- O scanare a unui concept derivat din SQLite putea fi confundată cu evaluarea exhaustivă a regulilor. Cele două autorități sunt diferențiate.
-- Un argument de task provenit din query putea fi ales din nou după efectul propriului task. Versiunea stabilă a legării păstrează identitatea scopului aflat în execuție; modul live este explicit.
+- A final result resumed after fact expiration could retain `solved` without eligible evidence. The goal is re-verified on resume.
+- A resumed query could lose its query policy and become a task call. The invocation goal is preserved in the checkpoint.
+- An exception after a response with uncertain effect could erase the operation identity. The identity is preserved before any subsequent callback.
+- A hidden freshness-derived conclusion could block adoption of an alternative evidence. Support can be replaced atomically, with dependents updated.
+- Different pages could contradictorily describe the same identity within the same snapshot. This conflict is now rejected.
+- A complete certificate could survive a subsequent modification. The certificate is revoked for affected selectors.
+- A permissive exception for a query could be overridden by premature global filtering. The query applies its policy to the original candidates.
+- A scan of a concept derived from SQLite could be confused with exhaustive rule evaluation. The two authorities are differentiated.
+- A task argument originating from a query could be re-selected after its own task effect. The stable binding version preserves the identity of the goal in execution; the live mode is explicit.
 
-Regresiile verifică starea reală a simulatoarelor, nu doar eticheta raportului.
+Regressions verify the actual state of simulators, not just the report label.
 
-## 3. Ce demonstrează generalitatea
+## 3. What generality demonstrates
 
-Nucleul rulează domeniile de fișiere, API-uri cu eligibilitate, configurări structurate, inventar paginat și deployment cu efecte conflictuale. Modelele de domeniu rămân în cataloage și adaptoare. Nucleul nu alege o soluție după numele scenariului.
+The core runs file domains, APIs with eligibility, structured configurations, paginated inventory, and deployment with conflicting effects. Domain models remain in catalogs and adapters. The core does not choose a solution by scenario name.
 
-Pentru migrare și pornire, modelul global găsește `migrate → start`. Pentru o scriere ne-idempotentă întreruptă după efect, două procese reale ajung la o singură modificare, prin confirmarea operației originale. Pentru o listă completă, motorul așteaptă ultimul cursor coerent și poate respinge o presupusă unicitate.
+For migration and startup, the global model finds `migrate → start`. For a non-idempotent write interrupted after effect, two real processes converge on a single modification, through confirmation of the original operation. For a complete list, the engine waits for the last coherent cursor and can reject a presumed uniqueness.
 
-Un tool cu alt algoritm intern poate fi integrat prin contract și adaptor. Pentru căutarea globală sunt necesare efecte modelate; pentru exhaustivitate este necesar un protocol de acoperire; pentru restart este necesar un mecanism real de jurnalizare și de recunoaștere a operației. Aceste declarații au consumatori expliciți în motor.
+A tool with a different internal algorithm can be integrated through a contract and adapter. Global search requires modeled effects; exhaustiveness requires a coverage protocol; restart requires a real journaling and operation-recognition mechanism. These declarations have explicit consumers in the engine.
 
-## 4. Limite precise ale profilului livrat
+## 4. Precise limits of the delivered profile
 
-Căutarea globală este finită și limitată de bugete. Ea optimizează costul declarat al unei secvențe în modelul determinist ales; nu calculează o politică probabilistică pentru toate rezultatele posibile. Observația reală rămâne autoritatea pentru continuare.
+Global search is finite and bounded by budgets. It optimizes the declared cost of a sequence in the chosen deterministic model; it does not compute a probabilistic policy over all possible results. Real observation remains the authority for continuation.
 
-Acoperirea este relativă la o sursă și un snapshot. Nu reprezintă exhaustivitatea tuturor bazelor de date din lume. Contractul adaptorului rămâne responsabil pentru adevărul și identitatea sursei sale.
+Coverage is relative to a source and a snapshot. It does not represent exhaustiveness of all databases in the world. The adapter contract remains responsible for the truth and identity of its source.
 
-Jurnalul pe disc protejează scrierea unui snapshot și concurența prin generații. Efectul dintr-un serviciu extern este o operație separată, corelată prin ID și reconciliere. IndexedDB este implementat; raportul de verificare distinge testarea Node de verificarea funcțională a interfeței.
+The on-disk journal protects snapshot writing and concurrency through generations. The effect in an external service is a separate operation, correlated by ID and reconciliation. IndexedDB is implemented; the verification report distinguishes Node testing from functional interface verification.
 
-Benchmarkul folosește 50.000 de fapte, cu rezultate măsurate. Acest experiment nu justifică o afirmație despre latența oricărei reguli pe milioane de fapte. Se pot schimba backendul și indexurile fără schimbarea circuitelor cererii; costul joinurilor și numărul soluțiilor rămân proprietăți ale problemei.
+The benchmark uses 50.000 facts, with measured results. This experiment does not justify a claim about the latency of any rule over millions of facts. The backend and indexes can be changed without changing the request circuits; join cost and the number of solutions remain properties of the problem.

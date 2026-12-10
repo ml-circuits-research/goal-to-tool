@@ -1,37 +1,37 @@
-# Modelul semantic: ce trebuie să știe motorul
+# The semantic model: what the engine must know
 
-**Motorul caută o justificare executabilă pentru o condiție de succes declarată.** Aceasta este legătura dintre cererea semantic-goal și tooluri. O descriere a parametrilor nu definește singură condiția de succes sau contribuția operației la ea.
+**The engine searches for an executable justification for a declared success condition.** This is the link between the semantic-goal request and tools. A parameter description does not by itself define the success condition or the operation's contribution to it.
 
-Documentul descrie profilul implementat. [Ghidul de integrare](../guides/tool-authoring.md) îl aplică unui catalog complet, iar [walkthrough-ul](../examples/workspace.md) urmărește execuția acelui catalog.
+The document describes the implemented profile. [The integration guide](../guides/tool-authoring.md) applies it to a complete catalog, and the [walkthrough](../examples/workspace.md) traces the execution of that catalog.
 
-## 1. Componentele și responsabilitatea lor
+## 1. Components and their responsibilities
 
-| Componentă | Întrebarea precisă | Reprezentare |
+| Component | The precise question | Representation |
 |---|---|---|
-| Scop | Ce fapt trebuie să putem confirma la final? | `goal.intent`, `goal.want` |
-| Vocabular comun | Ce înseamnă fiecare fapt și când două observații descriu aceeași stare? | `fact.spec`, `fact.slot`, `fact.key` |
-| Interfață | Ce argumente primește operația și ce valori poate întoarce? | `tool.param`, `tool.local`, `tool.output`, tipuri declarate |
-| Capacitate | Ce rezultat posibil justifică explorarea acestei operații și ce cere înainte? | `tool.provide`, `tool.need` |
-| Protocol de rezultat | Ce s-a întâmplat, ce putem accepta și ce trebuie invalidat? | `tool.outcome`, `tool.observe`, `tool.invalidate`, `tool.reconcile` |
-| Cunoaștere logică | Ce concluzie rezultă din premise deja confirmate? | `rule.spec`, `rule.when`, `rule.then`, `rule.guard` |
-| Politică | Ce candidat este admis și cum ordonăm candidații admiși? | `policy.scope`, `policy.forbid`, `policy.penalty` |
-| Model al efectelor | Cum ar modifica o operație starea ipotetică folosită la căutarea globală? | `tool.transition`, `tool.effect` |
-| Acoperirea unei surse | Ce domeniu a fost parcurs integral, în ce snapshot? | `tool.search`, observații `search-page` |
-| Controlul cererii | Ce comportament și ce bugete cere utilizatorul? | `semantic-goal.preference`, interpretat prin registrul opțiunilor |
-| Continuitatea execuției | Ce operație a fost deja trimisă și ce poate fi reluat după restart? | Checkpoint SOP și jurnal cu generații |
+| Purpose | What fact must we be able to confirm at the end? | `goal.intent`, `goal.want` |
+| Common vocabulary | What does each fact mean and when do two observations describe the same state? | `fact.spec`, `fact.slot`, `fact.key` |
+| Interface | What arguments does the operation receive and what values can it return? | `tool.param`, `tool.local`, `tool.output`, declared types |
+| Capability | What possible result justifies exploring this operation and what does it require beforehand? | `tool.provide`, `tool.need` |
+| Result protocol | What happened, what can we accept and what must be invalidated? | `tool.outcome`, `tool.observe`, `tool.invalidate`, `tool.reconcile` |
+| Logical knowledge | What conclusion follows from already confirmed premises? | `rule.spec`, `rule.when`, `rule.then`, `rule.guard` |
+| Policy | Which candidate is admissible and how do we order admissible candidates? | `policy.scope`, `policy.forbid`, `policy.penalty` |
+| Effects model | How would an operation modify the hypothetical state used in global search? | `tool.transition`, `tool.effect` |
+| Source coverage | Which domain was fully traversed, in which snapshot? | `tool.search`, observations `search-page` |
+| Request control | What behavior and what budgets does the user request? | `semantic-goal.preference`, interpreted through the options register |
+| Execution continuity | Which operation has already been sent and what can be resumed after restart? | Checkpoint SOP and generation log |
 
 
-Numele unui concept și numele rolurilor formează vocabularul comun. Două tooluri se compun când rezultatele unuia se potrivesc cu precondițiile celuilalt, inclusiv valorile, tipurile și polaritatea. Nu este necesar ca toolurile să se cunoască reciproc.
+The name of a concept and the names of roles form the common vocabulary. Two tools compose when the results of one match the preconditions of the other, including values, types, and polarity. The tools do not need to know each other.
 
-## 2. Scopul real trebuie exprimat ca obligație verificabilă
+## 2. The real goal must be expressed as a verifiable obligation
 
-În domeniul API, cererea este:
+In the API domain, the request is:
 
 ```sop
 @task semantic-goal.task concept="activate" agent=assistant theme="workspace-17"
 ```
 
-Contractul semantic al taskului este:
+The semantic contract of the task is:
 
 ```sop
 @activate_intent goal.intent concept="activate"
@@ -39,29 +39,29 @@ Contractul semantic al taskului este:
 @activate_want goal.want intent=$activate_intent order=1 pattern=$activate_wanted
 ```
 
-Prin substituție, obligația este `workspace theme="workspace-17" property="active"`. Sensul acestei declarații este „asigură această stare”. Dacă o observație de încredere din context confirmă deja starea, taskul este satisfăcut fără o operație nouă.
+By substitution, the obligation is `workspace theme="workspace-17" property="active"`. The meaning of this declaration is "ensure this state". If a trusted observation in the context already confirms the state, the task is satisfied without a new operation.
 
-„Execută o activare nouă” are alt criteriu: ar trebui cerut un fapt de tip dovadă de operație, cu o identitate nouă furnizată în cerere. „Verifică din nou” poate cere `knowledge.freshness="current-run"` printr-o preferință semantic-goal; dacă se cere un eveniment de verificare identificat distinct, se declară și dovada sa în contract. Motorul nu deduce aceste diferențe din verb. Autorul semanticii le declară.
+"Execute a new activation" has a different criterion: it should require a fact of the type operation evidence, with a new identity provided in the request. "Re-check" can require `knowledge.freshness="current-run"` through a semantic-goal preference; if a distinct verification event is required, its evidence is also declared in the contract. The engine does not deduce these differences from the verb. The author of the semantics declares them.
 
-Această alegere este decisivă pentru apropierea de scopul real. Dacă obiectivul este livrarea unui raport corect, existența unui fișier cu numele dorit este un criteriu insuficient. Scopul trebuie să lege destinația de conținutul cerut sau de o dovadă de validare a lui. Succesiunea de apeluri poate fi perfect validă pentru un criteriu prea slab.
+This choice is decisive for proximity to the real goal. If the objective is delivery of a correct report, the existence of a file with the desired name is an insufficient criterion. The goal must bind the destination to the requested content or to evidence of its validation. A sequence of calls can be perfectly valid for a criterion that is too weak.
 
-## 3. Fapte, chei, dovezi și timp
+## 3. Facts, keys, evidence, and time
 
-Un `workspace` are cheia `theme`, iar `quantity` este versiunea API. O observație nouă despre același ID înlocuiește starea activă precedentă. Două versiuni contradictorii în același lot sunt respinse; ordinea firelor nu decide adevărul.
+A `workspace` has the key `theme`, and `quantity` is the API version. A new observation about the same ID replaces the previous active state. Two contradictory versions in the same batch are rejected; the order of the wires does not decide the truth.
 
-Cele trei moduri ale memoriei au efecte diferite:
+The three modes of memory have different effects:
 
-- `state`: descrie starea curentă cunoscută; înlocuirea se face după cheia declarată.
-- `derived`: descrie o concluzie susținută de alte fapte; retragerea unui suport o invalidează tranzitiv.
-- `receipt`: păstrează o dovadă istorică. Un rezultat vechi de operație nu devine automat starea actuală a resursei.
+- `state`: describes the current known state; replacement is done by the declared key.
+- `derived`: describes a conclusion supported by other facts; retracting a support invalidates it transitively.
+- `receipt`: preserves historical evidence. An old operation result does not automatically become the current state of the resource.
 
-„Curentă” înseamnă curentă în memoria confirmată a execuției, în interiorul cerințelor de prospețime. Un fapt poate exista în istoric și totuși să nu fie eligibil din cauza vârstei sau provenienței. Timpul observării este metadata a dovezii, separat de timpul evenimentului descris. Lumea poate evolua între două apeluri. Adaptorul trebuie să compare versiunea așteptată cu versiunea efectivă sau să ofere altă verificare adecvată operației. În simulatorul API, această comparație este executată efectiv înaintea activării.
+"Current" means current in the confirmed memory of the execution, within the freshness requirements. A fact can exist in the history and still not be eligible due to age or provenance. The observation time is metadata of the evidence, separate from the time of the described event. The world can evolve between two calls. The adapter must compare the expected version with the actual version or provide another verification appropriate to the operation. In the API simulator, this comparison is actually executed before activation.
 
-O dependență `task.depends` este muncă de terminat înaintea taskului părinte. După satisfacere, ea rămâne terminată în acea rulare. O condiție care trebuie să rămână adevărată înaintea unui apel se declară în `tool.need`. Această distincție permite „creează fișierul temporar, apoi șterge-l” fără recrearea lui după ștergere.
+A `task.depends` dependency is work to be completed before the parent task. After satisfaction, it remains completed in that run. A condition that must remain true before a call is declared in `tool.need`. This distinction allows "create the temporary file, then delete it" without recreating it after deletion.
 
-## 4. Regula logică și operația au efecte diferite
+## 4. The logical rule and the operation have different effects
 
-Regula de eligibilitate este:
+The eligibility rule is:
 
 ```sop
 @pro_eligibility rule.spec name="pro-owner-can-activate"
@@ -73,33 +73,33 @@ Regula de eligibilitate este:
 @eligibility_result rule.then rule=$pro_eligibility pattern=$rule_eligible
 ```
 
-Aplicarea regulii adaugă o concluzie în memorie. Nu modifică API-ul. Activarea propriu-zisă rămâne un apel `workspace.activate` care cere atât starea `draft`, cât și faptul `eligible`.
+Applying the rule adds a conclusion to memory. It does not modify the API. Actual activation remains a `workspace.activate` call that requires both the `draft` state and the `eligible` fact.
 
-Aceeași regulă servește două mecanisme:
+The same rule serves two mechanisms:
 
-1. **La căutare**, permite reducerea nevoii de `eligible` la proprietar și abonament. Astfel devin descoperibile toolurile de inspectare a workspace-ului și contului.
-2. **După observații**, permite derivarea efectivă a eligibilității din faptele confirmate. Concluzia păstrează identificatorii premiselor.
+1. **At query time**, it allows reducing the need for `eligible` to owner and subscription. This makes workspace and account inspection tools discoverable.
+2. **After observations**, it allows effectively deriving eligibility from confirmed facts. The conclusion preserves the identifiers of the premises.
 
-O regulă nu poate crea valori necunoscute în concluzie. Toate variabilele concluziei și gărzilor trebuie legate din corp. Gărzile compară valori, fără să inventeze valori noi. Negația explicită poate fi o premisă; lipsa unui fapt nu este interpretată ca negație.
+A rule cannot create unknown values in the conclusion. All conclusion and guard variables must be bound from the body. Guards compare values without inventing new ones. Explicit negation can be a premise; the absence of a fact is not interpreted as negation.
 
-## 5. Politicile sunt separate de adevărul de domeniu
+## 5. Policies are separate from domain truth
 
-Eligibilitatea poate fi adevărată, dar o politică a rulării poate interzice operația:
+Eligibility can be true, but a run policy may forbid the operation:
 
 ```sop
 @no_activation policy.forbid tool=$activate purpose="task"
 ```
 
-Referința `$activate` este definită în catalogul API complet. Această politică nu falsifică regula despre abonamente; exclude un apel. O penalitate adaugă un cost nenegativ pentru ordonarea alternativelor. Nu face permis un candidat interzis.
+The `$activate` reference is defined in the full API catalog. This policy does not falsify the subscription rule; it excludes a call. A penalty adds a non-negative cost for ordering alternatives. It does not make a forbidden candidate permitted.
 
-Condițiile politicilor folosesc fapte cunoscute și argumentele apelului. O interdicție condițională se aplică atunci când condiția ei este confirmată. Dacă necunoașterea unei permisiuni trebuie să împiedice execuția, acea permisiune se modelează ca precondiție obligatorie, nu ca absență a unei interdicții.
+Policy conditions use known facts and the call arguments. A conditional prohibition applies when its condition is confirmed. If not knowing a permission must prevent execution, that permission is modeled as a mandatory precondition, not as the absence of a prohibition.
 
-Implicit, dobândirea informației pentru un `query` admite tooluri `pure` și `read`. O modificare a lumii pentru a satisface un query cere o politică explicită. Taskurile pot folosi și tooluri `write`, în limitele politicilor declarate.
+By default, information gathering for a `query` admits `pure` and `read` tools. A world modification to satisfy a query requires an explicit policy. Tasks can also use `write` tools, within the limits of declared policies.
 
-## 6. În ce sens interfața este extensibilă
+## 6. In what sense the interface is extensible
 
-Porturile pot descrie scalari, recorduri, liste, uniuni, enumerări și intervale. Schemele sunt nominale, iar structurile sunt transmise prin fire semantic-goal de valori. Adaptorul primește recorduri și liste native. Valorile precum identificatori de fișiere, resurse externe sau obiecte binare pot fi reprezentate prin identificatori declarați.
+Ports can describe scalars, records, lists, unions, enumerations, and ranges. Schemas are nominal, and structures are transmitted through semantic-goal value wires. The adapter receives native records and lists. Values such as file identifiers, external resources, or binary objects can be represented through declared identifiers.
 
-Semantica implementată în nucleu este deliberat precisă: potrivire de fapte, reguli Horn sigure cu gărzi, scopuri conjunctive evaluate împreună, regresie reactivă ori căutare globală finită prin modele de efecte, query-uri cu selecție declarată și politici asupra apelurilor. Prospețimea și exhaustivitatea sunt condiții explicite ale dovezilor folosite. Un algoritm complex poate fi încapsulat într-un tool `pure` sau `read`: de exemplu un solver de constrângeri primește un model structurat și produce fapte despre o soluție verificată. Ceilalți consumatori se leagă de aceste fapte prin contracte.
+The semantics implemented in the core is deliberately precise: fact matching, safe Horn rules with guards, conjunctive scopes evaluated together, reactive regression or finite global search through effect models, queries with declared selection, and policies over calls. Freshness and exhaustiveness are explicit conditions of the proofs used. A complex algorithm can be encapsulated in a `pure` or `read` tool: for example, a constraint solver receives a structured model and produces facts about a verified solution. Other consumers bind to these facts through contracts.
 
-Această cale permite integrarea unor operații cu algoritmi foarte diferiți. Nu înseamnă că orice logică temporală, probabilistică sau orice propoziție semantic-goal are deja interpretare în nucleu. O astfel de semantică trebuie exprimată prin fapte și operații ale profilului sau implementată ca extensie explicită. [Ghidul](../guides/tool-authoring.md) indică exact obligațiile autorului și verificările necesare.
+This path allows integrating operations with very different algorithms. It does not mean that any temporal or probabilistic logic, or any semantic-goal proposition, already has an interpretation in the core. Such a semantics must be expressed through profile facts and operations or implemented as an explicit extension. The [Guide](../guides/tool-authoring.md) indicates exactly the author's obligations and the required checks.
