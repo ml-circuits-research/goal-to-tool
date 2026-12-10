@@ -40,7 +40,7 @@ test('held-out browser readings preserve exact operand order and abstain on loss
     stage.observe();
     assert.equal(stage.ground(known.goal, reading(known)).reason, 'missing-fresh-continuation-antecedent');
     stage.observe({ plan, response: { ...response, result: { ...response.result, observations: [] } } });
-    assert.equal(stage.ground(known.goal, reading(known)).status, 'unmatched');
+    assert.equal(stage.ground(known.goal, reading(known)).status, 'needs_input');
 });
 
 test('the continuation uses the actual scalar operand of a different read-only tool', async () => {
@@ -72,4 +72,64 @@ test('a previous success with extra supplied arguments cannot silently retain or
     assert.equal(result.status, 'solved');
     stage.observe({ plan: multiple, response: result });
     assert.equal(stage.ground(examples[0].goal, reading(examples[0])).reason, 'missing-fresh-continuation-antecedent');
+});
+
+test('an explicit orphaned operand is usable only through the next named operation’s typed question', async () => {
+    const chat = createThinkingSession({ sessionId: 'continuation_recovery' });
+    const stage = createContinuationGrounder({ catalog: chat.registered.catalog, ground: exact });
+    const example = examples.find(row => row.text === 'Repeat that with 2, 8 and 20.');
+    stage.beginTurn();
+    const mismatched = stage.ground(example.goal, { ...reading(example), text: 'Repeat that with 2, 8 and 21.' });
+    assert.equal(mismatched.status, 'unmatched');
+    const clarification = stage.ground(example.goal, reading(example));
+    assert.equal(clarification.status, 'needs_input');
+    assert.match(clarification.message, /which operation/i);
+    assert.equal(clarification.requestText, undefined);
+    assert.equal(stage.retainPending({ ...clarification }), false);
+    assert.equal(stage.retainPending(clarification), true);
+    assert.equal(stage.retainPending(clarification), false);
+    assert.equal(chat.registered.calls.length, 0);
+
+    stage.observe();
+    stage.beginTurn();
+    const plan = exact('@goal semantic-goal.task concept="calculate" agent=assistant theme="average"');
+    const response = await chat.submitText(plan.requestText);
+    assert.equal(response.status, 'needs_input', response.cnlText);
+    assert.equal(chat.registered.calls.length, 0);
+    const handoff = stage.takePending({ plan, response });
+    assert.equal(handoff?.questionId, response.question.id);
+    assert.deepEqual(handoff.evidence.value, [2, 8, 20]);
+    assert.equal(stage.takePending({ plan, response }), null);
+    assert.equal(chat.registered.calls.length, 0);
+    const resolved = await chat.submitText(handoff.sop);
+    assert.equal(resolved.status, 'solved');
+    assert.equal(resolved.observation.value.mean, 10);
+});
+
+test('unselected, expired and incompatible pending replacements are discarded', async () => {
+    const chat = createThinkingSession({ sessionId: 'continuation_recovery_expiry' });
+    const stage = createContinuationGrounder({ catalog: chat.registered.catalog, ground: exact });
+    const example = examples[0];
+    const plan = exact('@goal semantic-goal.task concept="calculate" agent=assistant theme="average"');
+    const response = await chat.submitText(plan.requestText);
+    stage.beginTurn();
+    const unselected = stage.ground(example.goal, reading(example));
+    stage.beginTurn();
+    assert.equal(stage.retainPending(unselected), false);
+    assert.equal(stage.takePending({ plan, response }), null);
+
+    stage.retainPending(stage.ground(example.goal, reading(example)));
+    stage.beginTurn();
+    stage.beginTurn();
+    assert.equal(stage.takePending({ plan, response }), null);
+
+    stage.retainPending(stage.ground(example.goal, reading(example)));
+    stage.beginTurn();
+    const incompatible = effect('history.get-request', {});
+    const other = createThinkingSession({ sessionId: 'continuation_incompatible' });
+    const question = await other.submitText(incompatible.requestText);
+    assert.equal(question.status, 'needs_input');
+    assert.equal(stage.takePending({ plan: incompatible, response: question }), null);
+    assert.equal(stage.takePending({ plan, response }), null);
+    assert.equal(other.registered.calls.length, 0);
 });

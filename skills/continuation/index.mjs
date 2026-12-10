@@ -143,22 +143,75 @@ function cognitiveInput(source, tool) {
     return decoded.handled && used.size === wires.length - 1 ? unboxData(decoded.value) : undefined;
 }
 
-function operand(tool, input, catalog) {
+function requiredOperand(tool, catalog) {
     const port = tool.params.find(param => param.name === 'input');
     const shape = catalog.types.get(port?.datatype);
-    if (shape?.kind !== 'record' || !input || typeof input !== 'object' || Array.isArray(input)) return null;
-    const keys = Object.keys(input), required = [...shape.fields].filter(([, field]) => field.required);
-    // Multiple editable values or additional prior constraints require a fresh
-    // full request rather than silently inheriting unspecified operands.
-    if (required.length !== 1 || keys.length !== 1 || keys[0] !== required[0][0]) return null;
-    return { name: keys[0], datatype: required[0][1].datatype, record: port.datatype };
+    if (shape?.kind !== 'record') return null;
+    const required = [...shape.fields].filter(([, field]) => field.required);
+    if (required.length !== 1) return null;
+    const [name, field] = required[0];
+    return { name, datatype: field.datatype, record: port.datatype };
+}
+const isRecord = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+
+function answerValue(source) {
+    const { wires } = parseSop(source);
+    const field = wires[0].theme;
+    const decoded = isRef(field) ? decodeValueReference(field, wires) : null;
+    return decoded?.handled ? unboxData(decoded.value) : field;
+}
+
+function explicitValues(text, expected) {
+    const parts = text.split(/,?\s+and\s+|,\s+/iu);
+    return parts.every(part => number.test(part) && Number.isFinite(Number(part))) &&
+        equal(parts.map(Number), expected);
 }
 
 export function createContinuationGrounder({ catalog, ground }) {
     if (!catalog?.types || !Array.isArray(catalog.tools) || typeof ground !== 'function')
         throw new TypeError('A compiled catalog and symbolic grounder are required');
     const tools = new Map(catalog.tools.map(tool => [tool.name, tool]));
-    let prior;
+    let prior, queued, pending;
+    let proposal = new WeakMap();
+    function beginTurn() {
+        pending = queued;
+        queued = undefined;
+        proposal = new WeakMap();
+    }
+    function retainPending(result) {
+        const candidate = proposal.get(result);
+        if (!candidate || queued) return false;
+        proposal.delete(result);
+        queued = candidate;
+        return true;
+    }
+
+    function takePending({ plan, response } = {}) {
+        const saved = pending;
+        pending = undefined;
+        const name = plan?.tool, tool = tools.get(name), question = response?.question;
+        if (!saved || !readonly(tool) || response?.status !== 'needs_input' || question?.kind !== 'value' ||
+            response.result?.calls?.length) return null;
+        try {
+            const editable = requiredOperand(tool, catalog);
+            const input = cognitiveInput(plan.requestText, name);
+            if (!editable || !isRecord(input) || Object.keys(input).length ||
+                !equal(input, cognitiveInput(response.effectiveRequestText, name)) ||
+                question.datatype !== editable.datatype || question.role !== 'theme' ||
+                question.inputPath !== '/' + editable.name || parseSop(question.circuit).wires[0]?.topic !== name)
+                return null;
+            const answer = interpretInputAnswer(saved.replacement, question, { catalog });
+            if (!answer.ok) return null;
+            const value = answerValue(answer.sop);
+            if (!equal(list(value), saved.values) || !matchesDatatype({ [editable.name]: value }, editable.record, catalog.types))
+                return null;
+            return { ...answer, evidence: { tool: name, operand: editable.name, value,
+                syntax: saved.syntax, semanticGoal: saved.semanticGoal } };
+        } catch {
+            return null;
+        }
+    }
+
     function observe({ plan, response } = {}) {
         prior = undefined;
         const name = plan?.tool, tool = tools.get(name), receipt = response?.observation;
@@ -172,8 +225,9 @@ export function createContinuationGrounder({ catalog, ground }) {
             const matching = calls.filter(call => call.tool === name && equal(call.args?.input, input));
             if (matching.length !== 1 || typeof matching[0].operation !== 'string' ||
                 !response.result?.observations?.some(observed => observed.tool === name && observed.operation === matching[0].operation)) return;
-            const editable = operand(tool, input, catalog);
-            if (editable) prior = { name, editable, operation: matching[0].operation, execution: response.result.executionId };
+            const editable = requiredOperand(tool, catalog);
+            if (editable && isRecord(input) && Object.keys(input).length === 1 && Object.hasOwn(input, editable.name))
+                prior = { name, editable, operation: matching[0].operation, execution: response.result.executionId };
         } catch {
             // A malformed or unavailable observation cannot become an antecedent.
         }
@@ -185,9 +239,15 @@ export function createContinuationGrounder({ catalog, ground }) {
             if (!reading) return { status: 'unmatched', reason: 'unsupported-continuation-syntax' };
             const values = selectedGoal(source, reading);
             if (!values) return { status: 'unmatched', reason: 'replacement-not-preserved-in-semantic-goal' };
-            if (!prior) return { status: 'unmatched', reason: 'missing-fresh-continuation-antecedent' };
             const replacement = replacementText(text, reading);
             if (!replacement) return { status: 'unmatched', reason: 'replacement-not-explicit-in-text' };
+            if (!prior) {
+                if (!explicitValues(replacement, values)) return { status: 'unmatched', reason: 'replacement-evidence-disagrees' };
+                const result = { status: 'needs_input', reason: 'missing-fresh-continuation-antecedent',
+                    message: 'Which operation should I apply to these numbers? Name the operation to use.' };
+                proposal.set(result, { replacement, values, syntax: syntax[0], semanticGoal: source });
+                return result;
+            }
             const { name: tool, editable, operation, execution } = prior;
             const circuit = emitSemantic([{ id: ref('operand'), type: 'semantic-goal.query',
                 concept: 'argument-value', property: editable.datatype, topic: tool }]);
@@ -195,10 +255,7 @@ export function createContinuationGrounder({ catalog, ground }) {
                 id: 'continuation_operand', kind: 'value', circuit, datatype: editable.datatype, inputPath: '/' + editable.name,
             }, { catalog });
             if (!parsed.ok) return { status: 'unmatched', reason: 'replacement-does-not-satisfy-operand-schema' };
-            const { wires } = parseSop(parsed.sop);
-            const field = wires[0].theme;
-            const decoded = isRef(field) ? decodeValueReference(field, wires) : null;
-            const operandValue = decoded?.handled ? unboxData(decoded.value) : field;
+            const operandValue = answerValue(parsed.sop);
             const input = { [editable.name]: operandValue };
             if (!equal(values, list(operandValue)) || !matchesDatatype(input, editable.record, catalog.types))
                 return { status: 'unmatched', reason: 'replacement-evidence-disagrees' };
@@ -214,5 +271,5 @@ export function createContinuationGrounder({ catalog, ground }) {
             return { status: 'unmatched', reason: 'invalid-continuation-evidence' };
         }
     }
-    return { ground: groundContinuation, observe };
+    return { ground: groundContinuation, observe, beginTurn, retainPending, takePending };
 }
