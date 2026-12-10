@@ -80,6 +80,7 @@ await writeFile(new URL('conversation-knowledge.zip', dist), zip({
 }));
 
 await copyFile(new URL('../skills/lexicon/lexicon.zip', import.meta.url), new URL('lexicon.zip',dist));
+await copyFile(new URL('../skills/world-facts/assets/world-facts.zip', import.meta.url), new URL('world-facts.zip', dist));
 await buildPassageQA(fileURLToPath(dist));
 await cp(new URL('../skills/passage-search/assets/', import.meta.url), new URL('passage-search/', dist), {recursive: true});
 await buildQuestionIndex(fileURLToPath(new URL('qa-questions.zip', dist)));

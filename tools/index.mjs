@@ -16,3 +16,4 @@ export {createReadingSource,groundPassageQuestion,recoverSuppliedPassageQuestion
 export {createPassageSearch} from '../skills/passage-search/index.mjs';
 export {createPassageDialogue} from '../skills/passage-dialogue/index.mjs';
 export {createHistorySelection} from '../skills/history-selection/index.mjs';
+export {groundWorldFact, loadWorldFactsZip} from '../skills/world-facts/index.mjs';

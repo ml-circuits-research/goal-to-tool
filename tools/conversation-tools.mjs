@@ -4,12 +4,13 @@ import { evidenceTools } from '../skills/evidence-qa/index.mjs';
 import { qaTools } from '../skills/qa-retrieval/index.mjs';
 import { lexicalTools } from '../skills/lexicon/index.mjs';
 import { claimTools } from '../skills/claims/index.mjs';
+import { worldFactTools } from '../skills/world-facts/index.mjs';
 import { factualTools } from '../skills/factual/index.mjs';
 import { defaultTools } from './default/index.mjs';
 import { knowledgeTools } from './knowledge-tools.mjs';
 
 export const conversationToolDefinitions = Object.freeze([
-    ...defaultTools, ...knowledgeTools, ...factualTools, ...claimTools, ...lexicalTools, ...qaTools, ...evidenceTools, ...passageDialogueTools, ...historySelectionTools,
+    ...defaultTools, ...knowledgeTools, ...worldFactTools, ...factualTools, ...claimTools, ...lexicalTools, ...qaTools, ...evidenceTools, ...passageDialogueTools, ...historySelectionTools,
 ]);
 
 export { groundDefinition, loadLexiconZip } from '../skills/lexicon/index.mjs';
