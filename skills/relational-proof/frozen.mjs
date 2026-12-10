@@ -1,4 +1,4 @@
-{
+export default {
   "revision": "3b2deebd85aa6ca070b7dc2ce94ff775fc891658",
   "rows": [
     {

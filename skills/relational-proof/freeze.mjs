@@ -54,4 +54,4 @@ for (const [id, type, entity, , properties] of records.values()) {
     }
 }
 const rows = [...worlds.values()].flatMap(entries => entries.sort((a,b) => a.id.localeCompare(b.id)).slice(0, 2));
-console.log(JSON.stringify({revision: manifest.revision, rows: rows.sort((a,b) => a.id.localeCompare(b.id))}, null, 2));
+console.log('export default ' + JSON.stringify({revision: manifest.revision, rows: rows.sort((a,b) => a.id.localeCompare(b.id))}, null, 2));
