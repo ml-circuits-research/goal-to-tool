@@ -258,9 +258,19 @@ export function readReferenceIntentResult(response) {
 }
 
 export function readReferenceIntentStop(response) {
-    const tool = response?.result?.calls?.at(-1)?.tool;
-    const receipt = tool && cognitiveResult(response.result,tool);
-    return receipt && receipt.status !== 'ok' ? receipt : null;
+    if(response?.status==='solved')return null;
+    const run=response?.result;
+    const tool=run?.calls?.at(-1)?.tool;
+    const receipt=tool&&cognitiveResult(run,tool);
+    if(receipt&&receipt.status!=='ok'&&receipt.value?.question)return receipt;
+    // A later local miss must not discard an earlier ambiguity for the same request.
+    if(receipt?.status==='not-found') {
+        const ambiguity=run?.facts?.findLast(fact=>fact.concept==='cognition-result'&&fact.status==='not-found'&&
+            stableKey(unboxData(fact.input))===stableKey(receipt.input)&&
+            unboxData(fact.value)?.reason==='ambiguous-source-identity');
+        if(ambiguity)return Object.fromEntries(Object.entries(ambiguity).map(([key,value])=>[key,unboxData(value)]));
+    }
+    return receipt&&receipt.status!=='ok'?receipt:null;
 }
 
 // Passage-reference retention uses the verifier's original semantic effect.

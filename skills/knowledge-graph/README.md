@@ -50,3 +50,11 @@ opens the graph on the first eligible read. Its provider advertises the
 shared verified-property effect and contributes exact source row citations.
 Without an explicit path this graph is not opened. The graph is not
 consulted in selected private passage, proof, or table scopes.
+
+The Node graph option also registers the existing factual snapshot and world
+catalog as independent providers of the same named-property goal. Each
+structured provider must resolve the complete checked semantic query and
+cite its own asserted record. A shared name across datasets does not link
+their record identities. Graph ambiguity removes only that provider attempt
+from the proof. If the other sources cannot establish the property, the
+conversation can show the graph's alternatives with their IDs.

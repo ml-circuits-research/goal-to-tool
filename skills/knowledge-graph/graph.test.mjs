@@ -12,8 +12,9 @@ import {exportGraphSop} from './export.mjs';
 import {openGraphStore} from './store.mjs';
 import {graphCatalogTools,graphTools,groundGraphCatalogProperty,groundGraphProperty} from './tools.mjs';
 import {parseSop} from '../../lib/sop.mjs';
+import {unboxData} from '../../lib/terms.mjs';
 import {createThinkingSession} from '../../lib/thinking-session.mjs';
-import {declareFocusedCatalog,focusedCatalogTool,namedCatalogTool,readCatalogGoalResult} from '../catalog-read/native-focus.mjs';
+import {declareFocusedCatalog,focusedCatalogTool,namedCatalogTool,namedCatalogRequest,readCatalogGoalResult} from '../catalog-read/native-focus.mjs';
 import {buildToolCatalog} from '../../tools/default/catalog.mjs';
 import {semanticTool} from '../../tools/default/semantic-tool.mjs';
 
@@ -127,4 +128,72 @@ test('snapshot import preserves all edges, aliases, exact identities, and usable
     assert.deepEqual(receipt.value.citations.map(row=>row.row),[1,3,2]);
     assert.equal(new Set(receipt.value.citations.map(row=>row.archiveUrl)).size,1);
     assert.equal(receipt.value.citations[0].predicateUrl,'https://www.wikidata.org/wiki/Property:P10');
+});
+
+test('a local identity ambiguity lets independent structured providers prove the same scoped property',async()=>{
+    const optional=await import('../catalog-read/structured-property.mjs');
+    const {readReferenceIntentStop}=await import('../agenda-routing/reference.mjs');
+    const [world]=optional.structuredPropertyTools.filter(tool=>tool.name.includes('world'));
+    const definitions=[namedCatalogTool,focusedCatalogTool,...graphCatalogTools,
+        {...world,name:'registry.replacement',cost:4}].map(semanticTool);
+    const original='@q semantic-goal.query concept="substrate" possessor=$owner\n@owner semantic-goal.query name="Cliff" name="fern"';
+    const root=groundGraphCatalogProperty(original,{text:'What substrate does Cliff fern grow on?'});
+    const citations=['a','b'].map(id=>({id,source:'Independent specimen ledger',url:'https://example.org/ledger#'+id}));
+    const owner={id:'independent/fern',name:'Cliff fern',world:'plants',type:'plant'};
+    let queried=0;
+    const graphStore={lookup:async()=>({status:'ambiguous',entityChoices:[
+        {id:'Q10',aliases:['Cliff fern','Cliff fern cultivar']},{id:'Q20',aliases:['Cliff fern','Cliff fern species']}
+    ],relationChoices:[]})};
+    const context={graphStore,catalogFacts:{read:async()=>null},worldCatalog:{
+        find:async entity=>{
+            assert.equal(entity,'cliff fern');
+            return {status:'ok',complete:true,candidates:[owner],bytes:512};
+        },
+        lookup:async selector=>{
+            queried++;
+            assert.deepEqual(selector,{entity:'cliff fern',attribute:'substrate',record:owner.id,type:owner.type,world:owner.world});
+            return {status:'ok',complete:true,entity:owner,schemaSlot:'plant.substrate',attribute:'substrate',
+                values:citations.map((citation,index)=>({...citation,value:['shale','sandstone'][index]}))};
+        },
+    }};
+    const required=await read('../catalog-read/native-goals.sop');
+    const execute=context=>createThinkingSession({definitions,context,
+        compiled:declareFocusedCatalog(buildToolCatalog(definitions),required)}).submitText(root.requestText);
+    const solved=await execute(context);
+    assert.equal(solved.status,'solved',solved.cnlText);
+    assert.equal(solved.result.calls.at(-1).tool,'registry.replacement');
+    assert.equal(readReferenceIntentStop(solved),null);
+    const receipt=readCatalogGoalResult(solved);
+    assert.equal(receipt.tool,'registry.replacement');
+    const selector=unboxData(solved.result.facts.find(fact=>fact.concept==='verified-source-property').selector);
+    assert.equal(selector.schemaSlot,'plant.substrate');
+    assert.equal(selector.sourceField,'substrate');
+    assert.equal(selector.sourceUrl,citations[0].url);
+    assert.deepEqual(receipt.value.citations,citations);
+    assert.deepEqual(receipt.value.values.map(row=>row.value),['shale','sandstone']);
+
+    const ambiguous=await execute({...context,worldCatalog:{...context.worldCatalog,
+        find:async()=>({status:'ok',complete:true,bytes:512,candidates:[owner,{...owner,id:'different'}]})}});
+    assert.notEqual(ambiguous.status,'solved');
+    assert.equal(queried,1,'The requested field must not disambiguate the owner.');
+    assert.match(readReferenceIntentStop(ambiguous)?.value?.question,/Cliff fern cultivar.*Q10.*Cliff fern species.*Q20/);
+    for(const output of [
+        {status:'ok',complete:true,entity:{...owner,id:'different'},schemaSlot:'plant.substrate',attribute:'substrate',values:[{...citations[0],value:'shale'}]},
+        {status:'partial',complete:false,entity:owner,schemaSlot:'plant.substrate',attribute:'substrate',values:[{...citations[0],value:'shale'}]},
+        {status:'ok',complete:true,entity:owner,schemaSlot:'plant.substrate',attribute:'substrate',values:[{id:'undocumented',value:'shale'}]},
+    ]) {
+        const stopped=await execute({...context,worldCatalog:{...context.worldCatalog,lookup:async()=>output}});
+        assert.notEqual(stopped.status,'solved');
+        assert.match(readReferenceIntentStop(stopped)?.value?.question,/Cliff fern cultivar/);
+    }
+    const foreign=namedCatalogRequest({sop:original,text:'',syntax:''},
+        {entity:'different subject',attribute:'substrate'});
+    const scoped=namedCatalogRequest({sop:original.replace('possessor=$owner','possessor=$owner condition="today"'),text:'',syntax:''},
+        {entity:'cliff fern',attribute:'substrate'});
+    for(const request of [foreign,scoped]) {
+        const stopped=await createThinkingSession({definitions,context,compiled:
+            declareFocusedCatalog(buildToolCatalog(definitions),required)}).submitText(request);
+        assert.notEqual(stopped.status,'solved');
+    }
+    assert.equal(queried,1,'Unproven owner or scope did not reach the world store.');
 });

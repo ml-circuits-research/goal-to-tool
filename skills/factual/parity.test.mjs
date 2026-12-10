@@ -8,6 +8,11 @@ import {openBrowserSqliteFactStore} from '../../knowledge/browser.mjs';
 import {createThinkingSession} from '../../lib/thinking-session.mjs';
 import {cognitiveRequest} from '../../tools/default/index.mjs';
 import {buildFactualKnowledge} from './build.mjs';
+import {structuredPropertyTools} from '../catalog-read/structured-property.mjs';
+import {groundGraphCatalogProperty} from '../knowledge-graph/tools.mjs';
+import {declareFocusedCatalog,focusedCatalogTool,namedCatalogTool,readCatalogGoalResult} from '../catalog-read/native-focus.mjs';
+import {buildToolCatalog} from '../../tools/default/catalog.mjs';
+import {semanticTool} from '../../tools/default/semantic-tool.mjs';
 import {answerFactualQuery, factualTools, readFactualQuery} from './index.mjs';
 
 const cases = [
@@ -59,6 +64,27 @@ test('import the same packaged facts into Node and browser SQLite and answer hel
         assert.equal((await answerFactualQuery('@g semantic-goal.query concept="color" possessor="France"', {store})).status, 'unknown');
         assert.equal((await answerFactualQuery('@g semantic-goal.query concept="capital" tense=past possessor="France"', {store})).status, 'unsupported');
     }
+
+    const [factual]=structuredPropertyTools;
+    const definitions=[namedCatalogTool,focusedCatalogTool,{...factual,name:'provider.imported-snapshot'}].map(semanticTool);
+    const compiled=declareFocusedCatalog(buildToolCatalog(definitions),
+        await readFile(new URL('../catalog-read/native-goals.sop',import.meta.url),'utf8'));
+    const property=groundGraphCatalogProperty(cases[5][0],{text:'What is the symbol for selenium?'});
+    const verified=await createThinkingSession({definitions,compiled,context:{factualStore:{
+        query:(...args)=>native.query(...args),
+        describeSource:name=>({url:[...pkg.manifest.sources.values()].find(row=>row.name===name)?.uri,
+            packageDigest:pkg.digest})
+    }}})
+        .submitText(property.requestText);
+    assert.equal(verified.status,'solved',verified.cnlText);
+    const observation=readCatalogGoalResult(verified);
+    assert.equal(observation.tool,'provider.imported-snapshot');
+    assert.equal(observation.value.entity,'pubchem:element:34');
+    assert.equal(observation.value.values[0].value,'Se');
+    assert.equal(observation.value.citations[0].source,'PubChem Elements');
+    assert.equal(observation.value.citations[0].id,observation.value.values[0].id);
+    assert.equal(observation.value.citations[0].packageDigest,pkg.digest);
+    assert.match(observation.value.citations[0].url,/^https:\/\/pubchem\.ncbi\.nlm\.nih\.gov\//);
 
     const session = createThinkingSession({sessionId: 'factual_roundtrip', definitions: factualTools, context: {factualStore: browser}});
     const input = cognitiveRequest('knowledge.lookup-fact', {sop: cases[4][0]});

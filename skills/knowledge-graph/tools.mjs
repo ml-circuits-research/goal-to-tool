@@ -26,7 +26,7 @@ export function groundGraphProperty(sop) {
 }
 
 const exactLabel=record=>record.aliases.length?record.aliases[0]+' ('+record.id+')':record.id;
-function ambiguous(value,{entity,attribute}) {
+function ambiguous(value,{entity,attribute},status = 'invalid') {
     function alternatives(choices,requested) {
         const labels=choices.slice(0,4).map(({id,aliases})=>{
             const alternative=aliases.find(label=>normalizeAlias(label)!==normalizeAlias(requested));
@@ -43,7 +43,7 @@ function ambiguous(value,{entity,attribute}) {
     const cropped=value.truncated||value.entityChoices.length>4||value.relationChoices.length>4;
     if(cropped)clauses.push('There are more matches. An exact entity or relation ID will narrow this down.');
     const question=clauses.join(' ');
-    return noResult(question,'invalid',{...value,question});
+    return noResult(question,status,{...value,reason:'ambiguous-source-identity',question});
 }
 function describe(value,relation,requestedEntity) {
     const participants=value.values.map(exactLabel).join(', ');
@@ -113,7 +113,7 @@ export const graphCatalogTools=[semanticTool({
             return noResult('The semantic subject or property differs from the requested relation.','invalid');
         const value=await context.graphStore?.lookup(reading,{signal:context.signal});
         if(!value||value.status==='not-found')return noResult('The graph snapshot did not establish the relation.','not-found',value);
-        if(value.status==='ambiguous')return ambiguous(value,{entity,attribute:field});
+        if(value.status==='ambiguous')return ambiguous(value,{entity,attribute:field},'not-found');
         if(value.status==='invalid')return noResult('The graph selector is invalid.','invalid',value);
         const summary=describe(value,field,entity);
         const citation=value.citations[0];

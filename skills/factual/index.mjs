@@ -93,7 +93,7 @@ async function records(store, pattern, signal, snapshot = null) {
 }
 
 /** Fetch asserted entity attributes through the shared read-only, bounded fact-store interface. */
-export async function answerFactualQuery(sop, {store, signal} = {}) {
+export async function answerFactualQuery(sop, {store, signal, includeIdentity = false} = {}) {
     const request = readFactualQuery(sop);
     if (!request) return unresolved('unsupported', 'This lookup needs a semantic query for one entity and one attribute.');
     if (typeof store?.query !== 'function') return unresolved('unavailable', 'The host has no factual knowledge store.');
@@ -115,11 +115,14 @@ export async function answerFactualQuery(sop, {store, signal} = {}) {
     const page = await records(store, {concept: 'world-attribute', entity: entity.entity, attribute: attribute.attribute}, signal, entityPage.snapshot);
     if (!page.complete) return unresolved('partial', 'Fact lookup did not complete within the fact-store budget.', request);
     if (!page.records.length) return unresolved('unknown', 'The registered source has no value for this entity and attribute.', request);
+    if (includeIdentity && page.records.some(({fact})=>fact?.concept!=='world-attribute'||
+        fact.entity!==entity.entity||fact.attribute!==attribute.attribute))
+        return unresolved('unavailable', 'The source rows do not match the resolved entity and attribute.');
     const values = page.records.map(({fact, id, source, observedAt}) => ({value: fact.value, ...(fact.unit && {unit: fact.unit}),
         id, source, observedAt: observedAt ?? null}));
     const shown = values.map(({value, unit}) => unit ? value + ' ' + unit : value).join(', ');
     const sources = [...new Set(values.map(({source}) => source))];
-    return result({entity: entity.label, attribute: attribute.attribute, values},
+    return result({entity: entity.label, ...(includeIdentity && {identity: entity.entity}), attribute: attribute.attribute, values},
         attribute.label + ' of ' + entity.label + ' is ' + shown + '. Source ' + sources.join(', ') + '.', {
             epistemic: 'observed',
             evidence: values.map(({id, source, observedAt}) => ({id, source, observedAt})),
