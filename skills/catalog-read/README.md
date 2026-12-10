@@ -28,3 +28,28 @@ node skills/catalog-read/build.mjs OUTPUT WORLD_CHECKOUT geonames-cities
 SOP_GEONAMES_SQLITE=OUTPUT/geonames-cities.sqlite SOP_GEONAMES_RAW=WORLD_CHECKOUT \
   node --test skills/catalog-read/geonames.test.mjs
 ```
+
+### Native catalog goals
+
+The tool bundle includes [native-goals.sop](native-goals.sop). It declares two
+wanted facts independently of provider registration. A named read asks for
+`verified-catalog-read` with the original validated request, its entity and its
+field. A follow-up asks for `source-field` with the exact selector bound by a
+nested `source-focus` query, a field and the current turn. The nested query
+constrains the owner, catalog profile and preceding user turn. A complete checked
+receipt supplies the record identifier, source revision and source citation.
+
+Each provider declares its own typed parameters and matched effect. Registering
+a substitute that provides the same fact is sufficient for planner discovery.
+The real SQLite regression registers two differently named providers per
+effect and checks that the less costly eligible one is used. It sends identical
+turn requirements to a fresh session and after an intervening turn to verify
+that absent or stale focus never supplies a record.
+
+The Node integration can test these contracts with
+`resources.nativeCatalogGoals = true` and matching tool assets. The follow-up
+projection requires a validated reading with a concrete name in the witnessed
+reference role and a single matching catalog field. The projection does not
+supply a record ID. Selected private sources and strict mode do not use
+referential catalog lowering. Unsupported reference forms can still require the
+user to name the entity explicitly.
