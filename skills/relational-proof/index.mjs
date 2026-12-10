@@ -70,21 +70,33 @@ export function groundRelationalProof(sop, {text,syntax} = {}) {
     if (!check.ok) return {status: 'unmatched'};
     const wires = new Map(check.wires.map(wire => [wire.id, wire]));
     let cursor = wires.get(check.root);
-    if (syntaxPath?.envelope==='copula' && cursor?.attrs.concept==='be') {
-        // The reader can encode a postposed WH as a copular question with a single asked theme.
-        const themes=cursor.slots.filter(slot=>slot.key==='theme');
-        const owner=themes.find(slot=>slot.kind==='ref');
-        if (cursor.type!=='semantic-goal.query' || cursor.attrs.tense!=='present' || cursor.slots.length!==4 ||
-            themes.length!==2 || !owner || !themes.some(slot=>slot.kind==='atom'&&slot.value==='asked'))
-            return {status:'unmatched'};
-        wires.delete(cursor.id);
-        cursor=wires.get(owner.value.$ref);
-    } else if (syntaxPath && syntaxPath.envelope!=='copula') {
-        if (cursor?.type!=='semantic-goal.query' || cursor.attrs.concept!=='tell' ||
-            cursor.attrs.agent!=='assistant' || cursor.attrs.recipient!=='user' ||
-            cursor.slots.length!==4 || !cursor.attrs.theme?.$ref) return {status:'unmatched'};
-        wires.delete(cursor.id);
-        cursor=wires.get(cursor.attrs.theme.$ref);
+    if (syntaxPath) {
+        const {arguments:participants,verb,auxiliary,form,punctuation}=syntaxPath;
+        if (cursor?.attrs.concept==='tell') {
+            const subject=participants.find(role=>role.role==='subject');
+            const recipient=participants.find(role=>role.role==='complement');
+            const interrogative=form==='interrogative' && punctuation==='?' && subject?.word==='you' &&
+                ['can','could','would','will'].includes(auxiliary) && participants.length===2;
+            const imperative=form==='imperative' && punctuation!=='?' && !auxiliary && !subject && participants.length===1;
+            if (cursor.type!=='semantic-goal.query' || cursor.attrs.agent!=='assistant' || cursor.attrs.recipient!=='user' ||
+                cursor.slots.length!==4 || !cursor.attrs.theme?.$ref || verb!==cursor.attrs.concept || recipient?.word!=='me' ||
+                !(interrogative||imperative)) return {status:'unmatched'};
+            wires.delete(cursor.id);
+            cursor=wires.get(cursor.attrs.theme.$ref);
+        } else {
+            const question=participants[0];
+            if (form!=='interrogative' || punctuation!=='?' || auxiliary || !['is','are'].includes(verb) ||
+                participants.length!==1 || question.word!=='what') return {status:'unmatched'};
+            if (cursor?.attrs.concept==='be') {
+                const themes=cursor.slots.filter(slot=>slot.key==='theme');
+                const owner=themes.find(slot=>slot.kind==='ref');
+                if (cursor.type!=='semantic-goal.query' || cursor.attrs.tense!=='present' || cursor.slots.length!==4 ||
+                    themes.length!==2 || !owner || !themes.some(slot=>slot.kind==='atom'&&slot.value==='asked'))
+                    return {status:'unmatched'};
+                wires.delete(cursor.id);
+                cursor=wires.get(owner.value.$ref);
+            }
+        }
     }
     for (let position = witness.length - 1; position > 0; position--) {
         if (canonical(nominalLabel(cursor,true)) !== canonical(witness[position])) return {status:'unmatched'};

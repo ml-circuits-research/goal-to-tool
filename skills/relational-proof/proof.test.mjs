@@ -289,6 +289,9 @@ test('matches fully consumed possessive and postposed property readings',()=>{
     const canonical='What is the population of the capital of Sweden?';
     deepEqual(groundRelationalProof(sop,{text:canonical}).input,expected);
     equal(groundRelationalProof(sop,{text:canonical,syntax:mixed}).status,'unmatched');
+    const swapped=reversed.replace('from=$x0 to=$x2','from=$x0 to=$x4').replace('from=$x2 to=$x4','from=$x4 to=$x2');
+    const otherMeaning=sop.replace('concept="capital" possessor="Sweden"','concept="Sweden" possessor="capital"');
+    equal(groundRelationalProof(otherMeaning,{text:postposed,syntax:swapped}).status,'unmatched');
     equal(groundRelationalProof(sop,{text:postposed,syntax:[reversed,reversed]}).status,'unmatched');
     equal(groundRelationalProof(wrapper.replace('present','past')+sop,{text:postposed,syntax:reversed}).status,'unmatched');
 });
