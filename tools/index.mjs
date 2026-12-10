@@ -8,3 +8,4 @@ export { createDialogueGrounder } from '../skills/dialogue/index.mjs';
 export { readFactualQuery, answerFactualQuery, factualTools } from '../skills/factual/index.mjs';
 export { createClaimMemory, createClaimGrounder, claimTools } from '../skills/claims/index.mjs';
 export { conversationToolDefinitions } from './conversation-tools.mjs';
+export { renderInputClarification, interpretInputAnswer } from '../skills/clarification/index.mjs';
