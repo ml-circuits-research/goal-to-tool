@@ -26,14 +26,15 @@ export function createConversationReader({readingSource,model,threshold=model?.t
       frame.subject=prior.subject;
     }
     reset();
-    const candidates=anchoredClauses(frame,source.text).map(span=>({...span,score:score(span.predicate,frame.relation)}))
+    const clauses=anchoredClauses(frame,source.text);
+    if(new Set(clauses.map(span=>span.polarity)).size>1)
+      return {answer:'unknown',reason:'competing-evidence',evidence:[]};
+    const candidates=clauses.map(span=>({...span,score:score(span.predicate,frame.relation)}))
       .filter(span=>Number.isFinite(span.score)&&span.score>=0&&span.score<=1)
       .sort((left,right)=>right.score-left.score||left.start-right.start);
     const top=candidates[0];
     if(!top||top.score<threshold)
       return {answer:'unknown',reason:top?'uncertain-relation':'missing-anchored-evidence',evidence:[]};
-    const opposite=candidates.find(span=>span.polarity!==top.polarity&&span.score>=Math.max(.5,threshold-.2));
-    if(opposite) return {answer:'unknown',reason:'competing-evidence',evidence:[]};
     if(source.text.slice(top.start,top.end)!==top.text)
       return {answer:'unknown',reason:'stale-source-span',evidence:[]};
     prior={turn,source,subject:frame.subject};

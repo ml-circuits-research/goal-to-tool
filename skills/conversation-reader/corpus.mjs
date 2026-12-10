@@ -28,10 +28,19 @@ const verbs = {
     classification:['is classified in the category of','is broadly categorized as a','is generally considered a'],
     unrelated:['is pictured beside','is compared alongside','is named in honor of','is reviewed together with'],
   },
+  'conflict-audit':{
+    location:['is situated in','sits at a site in','stands somewhere in'],
+    composition:['is primarily composed of','consists chiefly of','has been formed from'],
+    containment:['contains inside itself','holds within it','includes inside'],
+    membership:['is enrolled as a member of','is a recognized part of','belongs to the membership of'],
+    classification:['is identified as a','is described as a kind of','is classified under the category of'],
+    unrelated:['is inspected beside','is discussed before','was catalogued alongside'],
+  },
 };
-const counts = {train:720,validation:144,test:240};
-const seeds = {train:8519000,validation:9622000,test:17002000};
-const names = {train:['Vamex','Orulo','Sevin'],validation:['Pilnor','Jaledo','Quixa'],test:['Hovar','Nexali','Gutimo']};
+const counts = {train:720,validation:144,test:240,'conflict-audit':240};
+const seeds = {train:8519000,validation:9622000,test:17002000,'conflict-audit':27200101};
+const names = {train:['Vamex','Orulo','Sevin'],validation:['Pilnor','Jaledo','Quixa'],test:['Hovar','Nexali','Gutimo'],
+  'conflict-audit':['Brevoli','Tamis','Odrin']};
 const questions = {
   location:(s,o)=>`Is ${s} in ${o}?`,
   composition:(s,o)=>`Is ${s} made of ${o}?`,

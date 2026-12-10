@@ -10,9 +10,10 @@ import {words} from './language.mjs';
 
 if(!process.argv[2])throw Error('Expected the trained experiment directory');
 const directory=resolve(process.argv[2]);
+const split=process.argv[3]==='--conflict-audit'?'conflict-audit':'test';
 const grid=[.7,.8,.9,.95,.97,.98,.99,.995];
 const sha=value=>createHash('sha256').update(value).digest('hex');
-const train=makeCorpus('train'),validation=makeCorpus('validation'),test=makeCorpus('test');
+const train=makeCorpus('train'),validation=makeCorpus('validation'),test=makeCorpus(split);
 const encoder=new TextEncoder();
 const masked=fact=>words(fact.predicate).filter(word=>word!=='not'&&word!=='never').join(' ');
 const inventory=groups=>new Set(groups.flatMap(group=>group.facts.map(masked)));
@@ -45,7 +46,7 @@ for(const {model,root} of [linear,neural]){
     throw Error('Torch and JavaScript inference disagree');
 }
 
-const auditSource=await readFile(new URL('./natural-audit.sop',import.meta.url),'utf8');
+const auditSource=await readFile(new URL(split==='test'?'./natural-audit.sop':'./second-audit.sop',import.meta.url),'utf8');
 const audit=new Map();
 for(const wire of parseSop(auditSource).wires){
   if(wire.type==='reader.source')audit.set(wire.id.$ref,{id:wire.id.$ref,text:wire.text,turns:[]});
@@ -128,4 +129,4 @@ const summary={
     method,{synthetic:aggregate(synthetic),natural:aggregate(natural),naturalOutcomes:natural.applied},
   ])),
 };
-await writeFile(resolve(directory,'results.json'),JSON.stringify(summary,null,2)+'\n');
+await writeFile(resolve(directory,split==='test'?'results.json':'conflict-audit.json'),JSON.stringify(summary,null,2)+'\n');
