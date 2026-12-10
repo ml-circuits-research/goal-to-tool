@@ -5,7 +5,7 @@ export { createSkillGrounder, skillSchemas } from './skill-grounder.mjs';
 export { knowledgeTools } from './knowledge-tools.mjs';
 export { createArithmeticGrounder } from '../skills/arithmetic/index.mjs';
 export { createDialogueGrounder } from '../skills/dialogue/index.mjs';
-export { readFactualQuery, answerFactualQuery, factualTools } from '../skills/factual/index.mjs';
+export { readFactualQuery, groundLegacyFactualQuery, answerFactualQuery, factualTools } from '../skills/factual/index.mjs';
 export { createClaimMemory, createClaimGrounder, claimTools } from '../skills/claims/index.mjs';
 export { conversationToolDefinitions, groundDefinition, loadLexiconZip } from './conversation-tools.mjs';
 export { renderInputClarification, interpretInputAnswer } from '../skills/clarification/index.mjs';
@@ -22,3 +22,5 @@ export {clarifySemanticReading} from '../skills/clarification/index.mjs';
 export {groundProofQuery, loadProofExampleZip, loadProofWorkspace} from '../skills/proof-query/index.mjs';
 export {createRelationalCursor, groundRelationalProof} from '../skills/relational-proof/index.mjs';
 export {lowerReferenceIntent,prepareReferenceIntents,readReferenceIntentResult,readReferenceIntentStop,referenceObservationForDialogue} from '../skills/agenda-routing/reference.mjs';
+
+export {createGoalConsumer} from '../skills/agenda-routing/consumer.mjs';

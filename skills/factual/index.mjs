@@ -1,5 +1,6 @@
 import {parseSop} from '../../lib/sop.mjs';
 import {field, result} from '../../tools/default/reasoning-common.mjs';
+import {cognitiveRequest} from '../../tools/default/catalog.mjs';
 import {normalizeKey} from './keys.mjs';
 
 const ASSOCIATION = new Set(['have', 'use']);
@@ -58,6 +59,14 @@ export function readFactualQuery(sop) {
     const postpositive = modifiers.length === 1 ? normalizeKey(root.concept + ' ' + modifiers[0]) : attribute;
     return entity.length === 1 && attribute && consumed.size === wires.length ?
       {entity: entity[0], attribute, ...(postpositive !== attribute && {alternativeAttribute: postpositive})} : null;
+}
+
+/** Compatibility projection for hosts explicitly selecting direct factual reads. */
+export function groundLegacyFactualQuery(sop) {
+    return readFactualQuery(sop) ? {
+        status:'grounded', tool:'knowledge.lookup-fact', skill:'entity-attribute',
+        requestText:cognitiveRequest('knowledge.lookup-fact',{sop}),
+    } : {status:'unmatched'};
 }
 
 async function records(store, pattern, signal, snapshot = null) {

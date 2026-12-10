@@ -27,6 +27,7 @@ export async function loadToolZip(input) {
         ['passageRelationsText', 'passage-relations.sop'],
         ['passageRelationSchemaText', 'passage-relation-schema.sop'],
         ['routingText', 'routing.sop'],
+        ['consumerText', 'consumer.sop'],
     ]) {
         if (!files.has(name)) continue;
         compiled[field] = files.get(name);

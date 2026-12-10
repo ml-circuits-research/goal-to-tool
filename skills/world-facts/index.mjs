@@ -194,12 +194,12 @@ export async function loadWorldFactsZip(bytes) {
     return store;
 }
 
-export function groundWorldFact(sop, {store} = {}) {
+export function groundWorldFact(sop, {store, intent} = {}) {
     const goal = readGoal(sop), lookup = backend.get(store);
     const bindings = goal && lookup?.(goal);
     if (bindings?.size !== 1) return {status: 'unmatched'};
     const [{entity, policy, frame}] = bindings.values();
-    return {status: 'grounded', tool, skill: 'world-attribute', requestText: cognitiveRequest(tool, {sop}),
+    return {status: 'grounded', tool, ...(intent&&{intent}), skill: 'world-attribute', requestText: cognitiveRequest(intent??tool, {sop}),
         evidence: {entity: entity.name, domain: entity.domain, slot: policy.key, frame}};
 }
 

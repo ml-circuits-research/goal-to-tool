@@ -69,8 +69,10 @@ await writeFile(new URL('default-knowledge.zip', dist), zip({
 
 const conversation = buildToolCatalog(conversationToolDefinitions);
 const conversationFiles = {
+    'consumer.sop': await readFile(new URL('../skills/agenda-routing/consumer.sop', import.meta.url)),
     'routing.sop': strToU8((await Promise.all([
         readFile(new URL('../skills/agenda-routing/policy.sop', import.meta.url), 'utf8'),
+        readFile(new URL('../skills/agenda-routing/consumer-intents.sop', import.meta.url), 'utf8'),
         readFile(new URL('../catalog/default/intent-providers.sop', import.meta.url), 'utf8'),
     ])).join('\n')),
     'passage-dialogue.sop': await readFile(new URL('../skills/passage-dialogue/knowledge.sop', import.meta.url)),
