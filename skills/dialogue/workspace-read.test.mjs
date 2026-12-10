@@ -35,13 +35,13 @@ test('primary projection executes an abstract scoped read with no syntax consult
     assert.deepEqual(session.workspace.view(),before);
 });
 
-test('tolerant syntax recovers a typed modifier and preserves original reading',()=>{
+test('semantic state predicates preserve the original reading without syntax assistance',()=>{
     const plan=project(weak,{text});
     assert.equal(plan.intent,'answer.workspace-questions');
     assert.equal(plan.evidence.originalSemanticGoal,weakSemantic);
-    assert.equal(plan.evidence.syntax,beSyntax);
-    assert.equal(plan.evidence.projection,'syntax-corroborated');
-    assert.equal(project(weak,{text,mode:'strict'}),null);
+    assert.equal(plan.evidence.syntax,undefined);
+    assert.equal(plan.evidence.projection,'semantic');
+    assert.equal(project(weak,{text,mode:'strict'}).evidence.view.status,'resolved');
 });
 
 test('fail closed on writes, unread suffix, foreign source, mismatched scope and unvalidated semantic goals',()=>{
