@@ -12,3 +12,4 @@ export { renderInputClarification, interpretInputAnswer } from '../skills/clarif
 export { createSkillSuggester, loadSkillSelectionZip } from '../skills/skill-selection/index.mjs';
 export { createContinuationGrounder } from '../skills/continuation/index.mjs';
 export {loadQuestionIndex,createQuestionGrounder,isQuestionCandidate} from '../skills/qa-retrieval/index.mjs';
+export {groundPassageQuestion} from '../skills/evidence-qa/index.mjs';

@@ -1,3 +1,4 @@
+import { evidenceTools } from '../skills/evidence-qa/index.mjs';
 import { qaTools } from '../skills/qa-retrieval/index.mjs';
 import { lexicalTools } from '../skills/lexicon/index.mjs';
 import { claimTools } from '../skills/claims/index.mjs';
@@ -6,7 +7,7 @@ import { defaultTools } from './default/index.mjs';
 import { knowledgeTools } from './knowledge-tools.mjs';
 
 export const conversationToolDefinitions = Object.freeze([
-    ...defaultTools, ...knowledgeTools, ...factualTools, ...claimTools, ...lexicalTools, ...qaTools,
+    ...defaultTools, ...knowledgeTools, ...factualTools, ...claimTools, ...lexicalTools, ...qaTools, ...evidenceTools,
 ]);
 
 export { groundDefinition, loadLexiconZip } from '../skills/lexicon/index.mjs';
