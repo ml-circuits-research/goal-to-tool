@@ -11,12 +11,13 @@ const binding=(required,optional={})=>({fields:Object.fromEntries([
     ...Object.entries(optional).map(([key,type])=>[key,{type}])
 ])});
 const schemas={
-    'catalog-read.profile':binding({name:'string',world:'string',record:'string',title:'string'}),
-    'catalog-read.attribute':binding({profile:'ref',label:'string',field:'string',alias:'term'}),
-    'catalog-read.frame':binding({attribute:'ref',predicate:'string',entity:'string',tense:'string'},
-        {asked:'string',container:'string',qualifier:'string',value:'string'})
+    'catalog-read.profile':binding({name:'string',world:'string',record:'string',title:'string'},{note:'string'}),
+    'catalog-read.attribute':binding({profile:'ref',label:'string',field:'string',alias:'term'},{unit:'string'}),
+    'catalog-read.frame':binding({attribute:'ref',predicate:'string',entity:'string'},
+        {tense:'string',asked:'string',container:'string',qualifier:'string',value:'string',
+         scope:'string',demand:'string',demand_concept:'string',demand_role:'string'})
 };
-const rejectedSurface=/\b(?:not|never|and|or|unless|except|without|my|mine|our|used to|after|before|during|citizenship|nationality|exact date)\b|n['’]t\b/iu;
+const rejectedSurface=/\b(?:not|never|and|or|unless|except|without|my|mine|our|used to|after|before|during|citizenship|nationality|current|latest|today|now|exact date)\b|n['’]t\b/iu;
 const words=value=>normalizeKey(value).match(/[\p{L}\p{M}\p{N}]+/gu)?.join(' ')??'';
 const only=(wire,fields)=>wire&&wire.slots.every(slot=>fields.includes(slot.key));
 const marker=token=>/^[\p{L}\p{M}\p{N}][\p{L}\p{M}\p{N}'’. \-]{0,219}$/u.test(token);
@@ -39,10 +40,13 @@ export function compileCatalogRead(source) {
         }
     }
     const frames=of('frame');
-    for(const frame of frames) if(!attributes.has(frame.attribute.$ref)||(!frame.asked&&!frame.container)||
-        !['agent','theme','topic','possessor'].includes(frame.entity)||
+    for(const frame of frames) if(!attributes.has(frame.attribute.$ref)||(!frame.asked&&!frame.container&&!frame.scope&&!frame.demand)||
+        !['agent','theme','topic','possessor','location'].includes(frame.entity)||
         frame.asked&&!['theme','time','location','quantity','topic'].includes(frame.asked)||
-        frame.qualifier&&(!['purpose','manner'].includes(frame.qualifier)||typeof frame.value!=='string'))
+        frame.qualifier&&(!['purpose','manner'].includes(frame.qualifier)||typeof frame.value!=='string')||
+        frame.scope&&(!['location'].includes(frame.scope)||frame.scope===frame.entity||frame.scope===frame.asked)||
+        frame.demand&&(!['agent','location'].includes(frame.demand)||frame.demand===frame.entity||
+            !frame.demand_concept||!['quantity','property'].includes(frame.demand_role)||!frame.value))
         throw TypeError('Invalid declared catalog semantic frame');
 
     return (sop,text)=>{
@@ -69,12 +73,23 @@ export function compileCatalogRead(source) {
             const event=frame.container&&root.attrs.concept===frame.container&&only(root,['concept','property'])?
                 byId.get(root.attrs.property?.$ref):frame.container?null:root;
             if(event?.type!=='semantic-goal.query'||event.attrs.concept!==frame.predicate||event.attrs.tense!==frame.tense||
-                !only(event,['concept','tense',frame.entity,frame.asked,frame.qualifier]))continue;
+                !only(event,['concept','tense',frame.entity,frame.asked,frame.qualifier,frame.scope,frame.demand]))continue;
             const expected=frame.qualifier?'asked':frame.value??'asked';
             if(frame.asked&&event.attrs[frame.asked]!==expected||
                 frame.qualifier&&event.attrs[frame.qualifier]!==frame.value||
-                frame.value&&!frame.qualifier&&(!contains(frame.value)||!/\b(?:what|which)\b/iu.test(text)))continue;
+                frame.value&&!frame.qualifier&&!frame.demand&&(!contains(frame.value)||!/\b(?:what|which)\b/iu.test(text)))continue;
             used.add(event.id);
+            let scope;
+            if(frame.scope) {
+                scope=event.attrs[frame.scope];
+                if(typeof scope!=='string'||!marker(scope)||!contains(scope))continue;
+            }
+            if(frame.demand) {
+                const demand=byId.get(event.attrs[frame.demand]?.$ref);
+                if(demand?.type!=='semantic-goal.query'||!only(demand,['concept',frame.demand_role])||
+                    demand.attrs.concept!==frame.demand_concept||demand.attrs[frame.demand_role]!==frame.value)continue;
+                used.add(demand.id);
+            }
             const bound=event.attrs[frame.entity];
             const node=byId.get(bound?.$ref);
             let entity;
@@ -84,12 +99,12 @@ export function compileCatalogRead(source) {
                 used.add(node.id);
             } else if(typeof bound==='string'&&bound!=='user'&&bound!=='assistant')entity=bound;
             if(!entity||!marker(entity)||!contains(entity)||used.size!==checked.wires.length)continue;
-            candidate.push({entity,field:attributes.get(frame.attribute.$ref)});
+            candidate.push({entity,scope,field:attributes.get(frame.attribute.$ref)});
         }
-        const options=new Map(candidate.map(row=>[JSON.stringify([normalizeKey(row.entity),row.field.id.$ref]),row]));
+        const options=new Map(candidate.map(row=>[JSON.stringify([normalizeKey(row.entity),row.scope,row.field.id.$ref]),row]));
         if(options.size!==1)return null;
-        const [{entity,field}]=options.values();
-        return {entity,attribute:field.field,label:field.label,profile:profiles.get(field.profile.$ref)};
+        const [{entity,field,scope}]=options.values();
+        return {entity,scope,attribute:field.field,label:field.label,unit:field.unit,profile:profiles.get(field.profile.$ref)};
     };
 }
 
@@ -105,28 +120,36 @@ export function createCatalogFactReader({source,open}) {
         async read(input,{signal}={}) {
             const requested=project(input?.sop,input?.text);
             if(!requested)return null;
-            const {attribute,entity,label,profile}=requested;
+            const {attribute,entity,scope,label,unit,profile}=requested;
             const database=await open(profile.name);
             if(!database)return null;
-            const read=await database.lookup({entity,attribute,record:input.catalogChoice},{signal});
-            if(!read||read.status==='not-found'||read.status==='unmatched')return null;
+            const read=await database.lookup({entity,attribute,scope,record:input.catalogChoice},{signal});
+            if(!read||read.status==='unmatched')return null;
+            if(read.status==='not-found') {
+                if(!scope)return null;
+                const citations=[database.catalogCitation].filter(Boolean);
+                return result({reason:'no-qualified-record',citations},
+                    profile.title+' has no source record for “'+entity+'” in “'+scope+'”.',
+                    {status:'partial',epistemic:'observed',evidence:citations});
+            }
             if(read.status==='ambiguous') {
                 const choices=read.candidates.map(candidate=>({
                     label:candidate.name+' — '+(candidate.disambiguator||'record')+' ['+candidate.id+']',
-                    terms:[candidate.id,candidate.disambiguator].filter(Boolean),
+                    terms:[candidate.id,candidate.scope,candidate.disambiguator].filter(Boolean),
                     plan:{status:'grounded',reference:true,intent:'answer.source-question',
                         requestText:cognitiveRequest('answer.source-question',{...input,catalogChoice:candidate.id}),
                         evidence:{originalSemanticGoal:input.sop,record:candidate.id}}
                 }));
-                const output={question:'Which record for “'+entity+'” should I use?',choices,
-                    citations:read.candidates.map(candidate=>candidate.citation)};
+                const output={question:choices.length?'Which record for “'+entity+'” should I use?':
+                    'More than sixteen records share “'+entity+'”. Which country or more specific name should I look up?',choices,
+                    citations:choices.length?read.candidates.map(candidate=>candidate.citation):[database.catalogCitation].filter(Boolean)};
                 return result(output,output.question,{status:'invalid',epistemic:'summary'});
             }
             if(read.status==='unreported')return result(read,profile.title+' lists '+read.entity.name+
                 ', but its record has no reported '+label+'.',{status:'partial',epistemic:'observed',evidence:read.citations});
             if(read.status!=='ok'||read.values.length!==1)return null;
-            return result(read,'Recorded '+label+' of '+read.entity.name+': '+String(read.values[0].value)+
-                '. Source: '+profile.title+'.',{epistemic:'observed',evidence:read.citations});
+            return result(read,'Recorded '+label+' of '+read.entity.name+': '+String(read.values[0].value)+(unit?' '+unit:'')+
+                '. Source: '+profile.title+'.'+(profile.note?' '+profile.note:''),{epistemic:'observed',evidence:read.citations});
         }
     };
 }

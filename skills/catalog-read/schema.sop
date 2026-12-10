@@ -14,7 +14,13 @@
 @catalog-read.frame.predicate core.slot of=catalog-read.frame key=predicate kind=string present=true
 @catalog-read.frame.entity core.slot of=catalog-read.frame key=entity kind=string present=true
 @catalog-read.frame.asked core.slot of=catalog-read.frame key=asked kind=string
-@catalog-read.frame.tense core.slot of=catalog-read.frame key=tense kind=string present=true
+@catalog-read.frame.tense core.slot of=catalog-read.frame key=tense kind=string
 @catalog-read.frame.container core.slot of=catalog-read.frame key=container kind=string
 @catalog-read.frame.qualifier core.slot of=catalog-read.frame key=qualifier kind=string
 @catalog-read.frame.value core.slot of=catalog-read.frame key=value kind=string
+@catalog-read.profile.note core.slot of=catalog-read.profile key=note kind=string
+@catalog-read.frame.scope core.slot of=catalog-read.frame key=scope kind=string
+@catalog-read.frame.demand core.slot of=catalog-read.frame key=demand kind=string
+@catalog-read.frame.demand_concept core.slot of=catalog-read.frame key=demand_concept kind=string
+@catalog-read.frame.demand_role core.slot of=catalog-read.frame key=demand_role kind=string
+@catalog-read.attribute.unit core.slot of=catalog-read.attribute key=unit kind=string

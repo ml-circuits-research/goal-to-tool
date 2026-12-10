@@ -45,6 +45,8 @@ export async function buildCatalogFactDatabase(spec,destination,{checkout=proces
             BEGIN;`);
         const entity=db.prepare('INSERT INTO entity VALUES (?,?,?,?,?)');
         const alias=db.prepare('INSERT OR IGNORE INTO alias VALUES (?,?)');
+        if(spec.scope)db.exec('CREATE TABLE qualifier (entity TEXT PRIMARY KEY,value TEXT NOT NULL) WITHOUT ROWID;');
+        const insertScope=spec.scope?db.prepare('INSERT INTO qualifier VALUES (?,?)'):null;
         const assertion=db.prepare('INSERT INTO assertion VALUES (?,?,?)');
         for(const [index,{text}] of files.entries()) {
             const {wires,sourceLocations}=parseSop(text);
@@ -55,7 +57,9 @@ export async function buildCatalogFactDatabase(spec,destination,{checkout=proces
                 const at=sourceLocations[wire.id.$ref];
                 if(!id||id==='undefined'||!Number.isSafeInteger(at))throw Error('Invalid catalog entity identity');
                 entity.run(id,wire.name,spec.disambiguator.map(field=>wire[field]).filter(Boolean).join(', '),index,at);
-                const aliases=[wire.name,...spec.aliases.flatMap(key=>[].concat(wire[key]??[]))];
+                if(insertScope)insertScope.run(id,catalogName(wire[spec.scope]));
+                const aliases=[wire.name,...spec.aliases.flatMap(key=>[].concat(wire[key]??[])),
+                    ...spec.delimitedAliases?.flatMap(key=>wire[key]?.split(',')??[])??[]];
                 for(const label of aliases)if(typeof label==='string'&&label.trim())alias.run(catalogName(label),id);
                 counts.entities++;
                 for(const field of spec.fields) {
@@ -70,7 +74,7 @@ export async function buildCatalogFactDatabase(spec,destination,{checkout=proces
         if(counts.entities!==spec.entities)throw Error('Catalog distribution is missing source entities');
         const metadata=db.prepare('INSERT INTO metadata VALUES (?,?)');
         for(const [key,value] of Object.entries({format:'1',source:spec.name,revision:spec.revision,
-            accounting:JSON.stringify(counts),paths:JSON.stringify(files.map(file=>file.path)),
+            ...spec.scope&&{scope:spec.scope},accounting:JSON.stringify(counts),paths:JSON.stringify(files.map(file=>file.path)),
             origin:JSON.stringify({base:github+'/blob/'+spec.revision+'/',title:spec.title,source:spec.source,
                 license:spec.license,licenseUrl:spec.licenseUrl})}))metadata.run(key,value);
         db.exec('COMMIT;');
@@ -82,7 +86,7 @@ export async function buildCatalogFactDatabase(spec,destination,{checkout=proces
     return {...counts,rawBytes:bytes.length,sha256:sha(bytes)};
 }
 if(process.argv[1]&&fileURLToPath(import.meta.url)===resolve(process.argv[1])){
-    const [output,local]=process.argv.slice(2);
-    const {pantheon}=await import('./sources.mjs');
-    console.log(JSON.stringify(await buildCatalogFactDatabase(pantheon,output,{checkout:local})));
+    const [output,local,name='pantheon-1']=process.argv.slice(2);
+    const {catalogFactSources}=await import('./sources.mjs');
+    console.log(JSON.stringify(await buildCatalogFactDatabase(catalogFactSources[name],output,{checkout:local})));
 }

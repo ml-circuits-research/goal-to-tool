@@ -3,17 +3,17 @@ import initializeSqlite from 'sql.js/dist/sql-wasm-browser.js';
 import {makeVocabularyReader} from './read.mjs';
 
 const databaseLimit=16*1024*1024;
-export function sqliteVocabularyBytes(input) {
+export function sqliteVocabularyBytes(input,maxBytes=databaseLimit) {
     const bytes=input instanceof Uint8Array?input:new Uint8Array(input??0);
-    if(bytes.length<18||bytes.length>databaseLimit) throw Error('Invalid Schema.org SQLite size');
+    if(bytes.length<18||bytes.length>maxBytes) throw Error('Invalid Schema.org SQLite size');
     if(bytes[0]!==0x1f||bytes[1]!==0x8b) return bytes;
     const rawSize=new DataView(bytes.buffer,bytes.byteOffset+bytes.length-4,4).getUint32(0,true);
-    if(rawSize<100||rawSize>databaseLimit) throw Error('Invalid Schema.org gzip output size');
+    if(rawSize<100||rawSize>maxBytes) throw Error('Invalid Schema.org gzip output size');
     return gunzipSync(bytes,{out:new Uint8Array(rawSize)});
 }
 let initializer;
-export async function openReadonlySqliteDriver({database,wasmUrl,wasmBinary}={}) {
-    const bytes=sqliteVocabularyBytes(database);
+export async function openReadonlySqliteDriver({database,wasmUrl,wasmBinary,maxDatabaseBytes=databaseLimit}={}) {
+    const bytes=sqliteVocabularyBytes(database,maxDatabaseBytes);
     if(bytes.length<100) throw Error('Invalid Schema.org SQLite size');
     initializer??=initializeSqlite({...wasmBinary&&{wasmBinary},
         locateFile:()=>String(wasmUrl??new URL('./sql-wasm-browser.wasm',import.meta.url))})
