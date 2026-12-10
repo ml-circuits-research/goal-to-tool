@@ -3,10 +3,11 @@ import {env, InferenceSession, Tensor} from './vendor/ort.mjs';
 import {sha256} from '../../knowledge/sha256.mjs';
 import {hashes} from './assets.mjs';
 import {wordPiece} from './tokenizer.mjs';
+import {createPassageReaderV2} from '../passage-reader-v2/index.mjs';
 
 const MAX_PASSAGES = 6, MAX_CONTEXT = 16000, MAX_SEQUENCE = 384, MAX_QUESTION = 64;
 const MAX_WINDOWS = 12, BATCH = 4, OVERLAP = 96, MAX_ANSWER = 28, MAX_SPAN = 240;
-const DEFAULT_MARGIN = 10;
+const DEFAULT_MARGIN = 10, FOCUSED_MARGIN = 8;
 const CONFLICT_MARGIN = 2;
 const names = Object.keys(hashes);
 const decoder = new TextDecoder('utf-8', {fatal: true});
@@ -122,7 +123,7 @@ export async function openPassageQA({assets, minimumMargin = DEFAULT_MARGIN} = {
     }
     const session = await InferenceSession.create(files['model.int8.onnx'], {executionProviders: ['wasm']});
     let closed = false, pending = Promise.resolve();
-    async function run(input, signal) {
+    async function run(input, signal, margin = minimumMargin) {
         signal?.throwIfAborted();
         if (!eligible(input ?? {})) return abstain('input-budget');
         const {question, passages} = input, query = tokenize.pieces(question);
@@ -144,24 +145,39 @@ export async function openPassageQA({assets, minimumMargin = DEFAULT_MARGIN} = {
         }
         results.sort((a, b) => b.margin - a.margin);
         const best = results[0];
-        if (!best || best.margin < minimumMargin) return abstain('low-margin', best?.margin);
+        if (!best || best.margin < margin) return abstain('low-margin', best?.margin);
         const conflicting = results.find(item => item.passage.id !== best.passage.id &&
             item.text.normalize('NFC').toLowerCase() !== best.text.normalize('NFC').toLowerCase() &&
-            item.margin >= minimumMargin && best.margin - item.margin < CONFLICT_MARGIN);
+            item.margin >= margin && best.margin - item.margin < CONFLICT_MARGIN);
         if (conflicting) return abstain('conflicting-passages', best.margin);
         const {id: passageId, source, title, url} = best.passage;
         return {status: 'answered', answer: best.text, margin: best.margin,
-            confidence: 1 / (1 + Math.exp(-(best.margin - minimumMargin))),
+            confidence: 1 / (1 + Math.exp(-(best.margin - margin))),
             evidence: {passageId, source, ...(title && {title}), ...(url && {url}),
                 start: best.start, end: best.end, text: best.text}};
     }
+    const focus = createPassageReaderV2({
+        reader: {answer: async () => abstain('observed-first-pass-miss')},
+        focusedReader: {answer: (input,{signal} = {}) => run(input,signal,FOCUSED_MARGIN)},
+        policy: 'rescue',
+    });
+    async function focused(input, signal) {
+        signal?.throwIfAborted();
+        const passage = input?.passages?.length === 1 && input.passages[0];
+        if (passage?.sourceType !== 'user' || !eligible(input) ||
+            passage.id !== 'user-passage:sha256:' + await sha256(passage.text))
+            return abstain('ineligible-selected-source');
+        return focus.answer(input,{signal});
+    }
+    function enqueue(work) {
+        if (closed) throw Error('Passage QA is closed');
+        const operation = pending.then(work);
+        pending = operation.catch(() => {});
+        return operation;
+    }
     return {
-        answer(input, {signal} = {}) {
-            if (closed) throw Error('Passage QA is closed');
-            const operation = pending.then(() => run(input, signal));
-            pending = operation.catch(() => {});
-            return operation;
-        },
+        answer(input,{signal} = {}) { return enqueue(() => run(input,signal)); },
+        focusAnswer(input,{signal} = {}) { return enqueue(() => focused(input,signal)); },
         async close() {
             if (closed) return;
             closed = true;

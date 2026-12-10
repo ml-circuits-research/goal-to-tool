@@ -4,6 +4,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {test} from 'node:test';
+import {createHash} from 'node:crypto';
 import {buildPassageQA} from './build.mjs';
 
 test('offline reader grounds exact offsets and abstains on missing roles and dates', async context => {
@@ -36,6 +37,16 @@ test('offline reader grounds exact offsets and abstains on missing roles and dat
                 text: found.answer
             });
             assert.equal((await ask(reader, 'Who directed the film?', 'Nora Flynn wrote the screenplay. Jean-Paul Roy edited it.')).status, 'abstained');
+            const selected = {...passage, sourceType:'user',
+                id:'user-passage:sha256:' + createHash('sha256').update(passage.text).digest('hex')};
+            const answer = await reader.answer({question:'Who directed the film?',passages:[selected]});
+            assert.equal(answer.answer, found.answer);
+            assert.deepEqual(answer.evidence, {...found.evidence,passageId:selected.id});
+            assert.equal(answer.strategy, undefined);
+            const changed = {...selected,text:'Nora Flynn wrote the screenplay. Jean-Paul Roy edited it.'};
+            const mismatch = await reader.focusAnswer({question:'Who directed the film?',passages:[changed]});
+            assert.equal(mismatch.reason, 'ineligible-selected-source');
+            assert.equal(mismatch.strategy, undefined);
             assert.equal((await ask(reader, 'Who was mayor in 2001?', 'Nora Flynn was mayor in 2002.')).reason, 'missing-context');
             assert.equal((await ask(reader, 'When did Nora direct the film?', 'Nora won an award in 2019. She graduated in 2015.')).status, 'abstained');
             assert.equal((await reader.answer({question: 'Who directed the film?', passages: [passage, passage]})).reason, 'input-budget');

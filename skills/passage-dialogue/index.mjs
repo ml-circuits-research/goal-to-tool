@@ -201,15 +201,16 @@ function revisedGoal(reading, form, name, source, { roles }) {
 }
 
 /** Provides per-session context for one verified encyclopedia result. */
-export function createPassageDialogue({ knowledgeText = '', readingSource, groundQuestion = groundPassageQuestion } = {}) {
+export function createPassageDialogue({ knowledgeText = '', readingSource, groundQuestion = groundPassageQuestion, additionalVerifiers = [] } = {}) {
     if (typeof groundQuestion !== 'function') throw new TypeError('A passage grounder is required');
     const knowledge = dialogueKnowledge(knowledgeText);
+    const allowedVerifiers = new Set([verifyTool,...additionalVerifiers]);
     let prior, sequence = 0;
     function observe({ plan, response } = {}) {
         if (plan?.tool === recallTool && response?.status === 'solved' && performed(response, recallTool)) return;
         prior = undefined;
-        if (response?.status !== 'solved' || plan?.tool !== verifyTool ||
-            response.observation?.tool !== verifyTool || !performed(response, verifyTool)) return;
+        if (response?.status !== 'solved' || !allowedVerifiers.has(plan?.tool) ||
+            response.observation?.tool !== plan.tool || !performed(response, plan.tool)) return;
         try {
             const citation = cite(response.observation, readingSource);
             const question = questionInput(response.observation);

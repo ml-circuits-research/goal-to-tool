@@ -3,6 +3,7 @@ import {parseSop, serializeCircuit, validateWires} from '../../lib/sop.mjs';
 
 const fields = entries => Object.fromEntries(entries.map(([name,type,required=true]) => [name,{type,required}]));
 export const routingSchemas = {
+    'routing.need':{fields:fields([['tool','string'],['role','string'],['intent','ref']])},
     'routing.intent':{fields:fields([['name','string'],['description','string']])},
     'routing.effect':{fields:fields([['intent','ref'],['tool','string'],['cost','number'],['after','ref',false],['fallback','boolean',false]])},
 };
@@ -80,6 +81,24 @@ export function installIntentRoles(compiled, source) {
             miss.action='continue';
         }
     }
+    const assigned = new Set();
+    for (const row of declarations.filter(row => row.type === 'routing.need')) {
+        const intent = intents.get(row.intent.$ref);
+        const tool = catalog.find(native => native.type === 'tool.spec' && native.name === row.tool);
+        const key = row.tool + '/' + row.role;
+        const port = tool && catalog.find(native => native.type === 'tool.param' &&
+            native.tool.$ref === tool.id.$ref && native.name === 'evidence_' + row.role);
+        const need = port && catalog.filter(native => native.type === 'tool.need' && native.tool.$ref === tool.id.$ref)
+            .map(link => catalog.find(pattern => pattern.id.$ref === link.pattern.$ref))
+            .find(pattern => pattern?.concept === 'cognition-result' && pattern.value?.$var === port.variable.$var);
+        if (!intent || !need || assigned.has(key) || !declarations.some(candidate =>
+            candidate.type === 'routing.effect' && candidate.intent.$ref === row.intent.$ref))
+            throw Error('An intent prerequisite must bind a unique existing evidence port with declared producers');
+        assigned.add(key);
+        providers.add(row.tool);
+        Object.assign(need,{concept:'intent-result',intent:intent.name});
+        for (const field of ['tool','status','complete','usable']) delete need[field];
+    }
     const catalogText=serializeCircuit(catalog),bindingText=serializeCircuit(bindings);
     const loaded = loadCatalog(catalogText);
     const byName = new Map(loaded.tools.map(tool => [tool.name,tool]));
@@ -95,6 +114,13 @@ export function installIntentRoles(compiled, source) {
             // native planner can read a state prerequisite, never create it
             // with an undeclared write.
             if (loaded.facts.get(need.concept)?.mode === 'state' && !offered.has(need.concept)) continue;
+            if (need.concept === 'intent-result' && typeof need.intent === 'string') {
+                const alternatives = loaded.tools.filter(candidate => candidate.provides.some(pattern =>
+                    pattern.concept === 'intent-result' && pattern.intent === need.intent));
+                if (!alternatives.length) throw Error('An intent prerequisite has no registered provider');
+                for (const alternative of alternatives) checkProvider(alternative,ancestors);
+                continue;
+            }
             if (need.concept !== 'cognition-result' || typeof need.tool !== 'string')
                 throw Error('An intent provider must name its complete read-only evidence prerequisites');
             checkProvider(byName.get(need.tool),ancestors);
