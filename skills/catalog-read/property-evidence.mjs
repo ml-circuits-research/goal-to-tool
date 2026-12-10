@@ -2,11 +2,11 @@
 export const verifiedProperty='verified-source-property';
 export const propertyEffect={
     concept:verifiedProperty,inputRole:'input',parameters:{field:'field',entity:'entity'},required:true,
-    fields:{input:'Record',entity:'string',selector:'Record',field:'string',summary:'string',citation:'Record',
+    fields:{input:'Record',entity:'string',selector:'Record',field:'string',summary:'string',citation:'Record',citations:'Records?',
         textValue:'string?',numericValue:'number?'}
 };
 
-export function propertyObservation(input,entity,{selector,field,summary,citation,textValue,numericValue}) {
-    return {concept:verifiedProperty,input,entity,selector,field,summary,citation,
+export function propertyObservation(input,entity,{selector,field,summary,citation,citations,textValue,numericValue}) {
+    return {concept:verifiedProperty,input,entity,selector,field,summary,citation,...(citations&&{citations}),
         ...(textValue!==undefined&&{textValue}),...(numericValue!==undefined&&{numericValue})};
 }

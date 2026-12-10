@@ -1,0 +1,4 @@
+@graph_property_intent goal.intent concept="answer.recorded-graph-property" description="Look up a directed relation in the imported source snapshot."
+@graph_property_target kb.pattern concept="recorded-graph-property" input=?theme
+@graph_property_want goal.want intent=$graph_property_intent order=1 pattern=$graph_property_target
+@graph_property_summary query.binding concept="recorded-graph-property" role="summary"

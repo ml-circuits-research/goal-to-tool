@@ -1,0 +1,80 @@
+import {DatabaseSync} from 'node:sqlite';
+import {fileURLToPath} from 'node:url';
+import {format,graphNumber,normalizeAlias} from './format.mjs';
+
+const link=id=>'https://www.wikidata.org/wiki/'+(id.startsWith('P')?'Property:':'')+id;
+const aliasInput=value=>typeof value==='string'&&value.length<=240&&value.trim();
+
+export function openGraphStore(path,{expectedGraph,expectedAliases}={}) {
+    const db=new DatabaseSync(path instanceof URL?fileURLToPath(path):path,{readOnly:true});
+    try {
+        const metadata=Object.fromEntries(db.prepare('SELECT key,value FROM metadata').all()
+            .map(({key,value})=>[key,JSON.parse(value)]));
+        if(metadata.format!==format||!metadata.hashes||!metadata.counts||
+            expectedGraph&&metadata.hashes.graph!==expectedGraph||expectedAliases&&metadata.hashes.aliases!==expectedAliases)
+            throw Error('Unexpected graph SQLite snapshot');
+        const lookupAlias=db.prepare('SELECT DISTINCT owner FROM alias WHERE kind=? AND key=? ORDER BY owner LIMIT ?');
+        const displayAliases=db.prepare("SELECT text FROM alias INDEXED BY alias_display WHERE kind=? AND owner=? AND length(text) BETWEEN 1 AND 160 ORDER BY source_row,ordinal LIMIT 3");
+        const bySource=db.prepare('SELECT row,subject,predicate,object FROM edge WHERE subject=? AND predicate=? ORDER BY object,row LIMIT ?');
+        const byTarget=db.prepare('SELECT row,subject,predicate,object FROM edge WHERE object=? AND predicate=? ORDER BY subject,row LIMIT ?');
+        const idExists={
+            Q:db.prepare('SELECT 1 AS found WHERE EXISTS(SELECT 1 FROM alias INDEXED BY alias_display WHERE kind=\'Q\' AND owner=?) OR EXISTS(SELECT 1 FROM edge WHERE subject=?) OR EXISTS(SELECT 1 FROM edge WHERE object=?)'),
+            P:db.prepare('SELECT 1 AS found WHERE EXISTS(SELECT 1 FROM alias INDEXED BY alias_display WHERE kind=\'P\' AND owner=?) OR EXISTS(SELECT 1 FROM edge WHERE predicate=?)')
+        };
+        function record(kind,owner) {
+            const id=kind+owner;
+            const alternatives=[...new Set(displayAliases.all(kind,owner).map(row=>row.text))];
+            return {id,aliases:alternatives,url:link(id)};
+        }
+        function resolve(kind,value,limit) {
+            const id=graphNumber(value.trim().toUpperCase(),kind);
+            if(id!==null) {
+                const parameters=kind==='Q'?[id,id,id]:[id,id];
+                return idExists[kind].get(...parameters)?.found?[id]:[];
+            }
+            return lookupAlias.all(kind,normalizeAlias(value),limit).map(row=>row.owner);
+        }
+        function lookup({entity,attribute,direction='forward',limit=16}={}, {signal}={}) {
+            signal?.throwIfAborted();
+            if(!aliasInput(entity)||!aliasInput(attribute)||!['forward','reverse'].includes(direction)||
+                !Number.isSafeInteger(limit)||limit<1||limit>64)return {status:'invalid'};
+            const entities=resolve('Q',entity,limit+1);
+            const predicates=resolve('P',attribute,limit+1);
+            signal?.throwIfAborted();
+            if(!entities.length||!predicates.length)return {status:'not-found',
+                reason:!entities.length?'unresolved-entity':'unresolved-relation'};
+            if(entities.length>1||predicates.length>1)return {status:'ambiguous',
+                entityChoices:entities.slice(0,limit).map(id=>record('Q',id)),
+                relationChoices:predicates.slice(0,limit).map(id=>record('P',id)),
+                truncated:entities.length>limit||predicates.length>limit};
+            const [id]=entities,[pid]=predicates;
+            const query=direction==='forward'?bySource:byTarget;
+            const hits=query.all(id,pid,limit+1);
+            signal?.throwIfAborted();
+            if(!hits.length)return {status:'not-found',reason:'no-edge-in-snapshot',entity:record('Q',id),
+                relation:record('P',pid),direction};
+            const values=[], citations=[];
+            const preview=hits.slice(0,limit);
+            const seen=new Set();
+            for(const edge of preview) {
+                const target=direction==='forward'?edge.object:edge.subject;
+                const citation={id:'wikidata5m:'+edge.row,title:'Wikidata5M raw graph, row '+edge.row,
+                    source:'Wikidata5M raw graph',url:metadata.publisher,dataset:metadata.publisher,archiveUrl:metadata.graphUrl,
+                    subjectUrl:link('Q'+edge.subject),predicateUrl:link('P'+edge.predicate),objectUrl:link('Q'+edge.object),
+                    sourceRevision:metadata.hashes.graph,row:edge.row,subject:'Q'+edge.subject,
+                    predicate:'P'+edge.predicate,object:'Q'+edge.object};
+                citations.push(citation);
+                if(seen.has(target))continue;
+                seen.add(target);
+                values.push({...record('Q',target),value:'Q'+target,citation});
+            }
+            const complete=hits.length<=limit;
+            return {status:complete?'ok':'partial',complete,entity:record('Q',id),relation:record('P',pid),
+                attribute:'P'+pid,schemaSlot:'P'+pid,direction,values,citations};
+        }
+        return Object.freeze({lookup,snapshot:Object.freeze(metadata),close:()=>db.close()});
+    } catch(error) {
+        db.close();
+        throw error;
+    }
+}

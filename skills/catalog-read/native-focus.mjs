@@ -85,9 +85,11 @@ export function readCatalogGoalResult(response) {
     const {summary,citation}=item.fact, source=unboxData(citation);
     if(typeof summary!=='string'||source?.id!==unboxData(item.fact.selector)?.record||
         typeof source.url!=='string'||!source.url.startsWith('https://'))return null;
+    const citationSet=item.fact.citations===undefined?[source]:unboxData(item.fact.citations);
+    if(!Array.isArray(citationSet)||!citationSet.length||stableKey(citationSet[0])!==stableKey(source)||
+        citationSet.some(row=>!row?.id||typeof row.url!=='string'||!row.url.startsWith('https://')))return null;
     const receipt=cognitiveResult(run,item.source);
     if(receipt?.status==='ok'&&receipt.complete&&receipt.epistemic==='observed'&&
-        receipt.summary===summary&&receipt.value?.citations?.length===1&&
-        stableKey(receipt.value.citations[0])===stableKey(source))return receipt;
-    return {summary,value:{citations:[source]},epistemic:'observed'};
+        receipt.summary===summary&&stableKey(receipt.value?.citations)===stableKey(citationSet))return receipt;
+    return {summary,value:{citations:citationSet},epistemic:'observed'};
 }

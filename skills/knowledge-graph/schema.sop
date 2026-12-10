@@ -1,0 +1,25 @@
+@graph core.module name=graph version=1 exports=edge exports=alias exports=alias-owner exports=source exports=shard
+@graph.edge core.type of=graph.edge closed=true
+@graph.edge.subject core.slot of=graph.edge key=subject kind=string present=true
+@graph.edge.predicate core.slot of=graph.edge key=predicate kind=string present=true
+@graph.edge.object core.slot of=graph.edge key=object kind=string present=true
+@graph.edge.row core.slot of=graph.edge key=row kind=integer present=true
+@graph.alias core.type of=graph.alias closed=true
+@graph.alias.owner core.slot of=graph.alias key=owner kind=string present=true
+@graph.alias.row core.slot of=graph.alias key=row kind=integer present=true
+@graph.alias.ordinal core.slot of=graph.alias key=ordinal kind=integer present=true
+@graph.alias.text core.slot of=graph.alias key=text kind=string present=true
+@graph.source core.type of=graph.source closed=true
+@graph.source.graph core.slot of=graph.source key=graph kind=string present=true
+@graph.source.aliases core.slot of=graph.source key=aliases kind=string present=true
+@graph.source.publisher core.slot of=graph.source key=publisher kind=string present=true
+@graph.edge.source core.slot of=graph.edge key=source kind=ref type=graph.source present=true
+@graph.alias.source core.slot of=graph.alias key=source kind=ref type=graph.source present=true
+@graph.alias-owner core.type of=graph.alias-owner closed=true
+@graph.alias-owner.owner core.slot of=graph.alias-owner key=owner kind=string present=true
+@graph.alias-owner.row core.slot of=graph.alias-owner key=row kind=integer present=true
+@graph.alias-owner.source core.slot of=graph.alias-owner key=source kind=ref type=graph.source present=true
+@graph.shard core.type of=graph.shard closed=true
+@graph.shard.path core.slot of=graph.shard key=path kind=string present=true
+@graph.shard.rows core.slot of=graph.shard key=rows kind=integer present=true
+@graph.shard.digest core.slot of=graph.shard key=digest kind=string present=true
