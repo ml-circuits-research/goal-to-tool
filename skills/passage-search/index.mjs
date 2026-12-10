@@ -69,9 +69,14 @@ function phraseScore(terms, title, text, idf) {
     return score;
 }
 
+function simpleWikiRecord({record: [articleId]}) {
+    return {id: 'simplewiki:' + articleId + ':lead', articleId,
+        contributorsUrl: 'https://simple.wikipedia.org/w/index.php?curid=' + articleId + '&action=history'};
+}
+
 /** loadShard receives a relative asset path and returns bytes or a successful Response. */
-export function createPassageSearch({ loadShard, cacheShards = 48 } = {}) {
-    if (typeof loadShard !== 'function' || !bound(cacheShards, 0, 256))
+export function createPassageSearch({ loadShard, cacheShards = 48, describeRecord = simpleWikiRecord } = {}) {
+    if (typeof loadShard !== 'function' || typeof describeRecord !== 'function' || !bound(cacheShards, 0, 256))
         throw new TypeError('A passage shard loader and bounded cache are required');
     let manifestPromise;
     const cache = new Map();
@@ -153,14 +158,14 @@ export function createPassageSearch({ loadShard, cacheShards = 48 } = {}) {
             const shard = Math.floor(candidate.row / manifest.recordsPerShard);
             const values = await get('r' + String(shard).padStart(4, '0') + '.json.gz');
             if (!values) return null;
-            const [articleId, title, url, text] = values[candidate.row % manifest.recordsPerShard];
-            return { ...candidate, articleId, title, url, text,
+            const record = values[candidate.row % manifest.recordsPerShard];
+            const [, title, url, text] = record;
+            return { ...candidate, record, title, url, text,
                 score: candidate.score + phraseScore(queryTerms.slice(0, 12), title, text, idf) };
         }));
         signal?.throwIfAborted();
-        const passages = rows.filter(Boolean).sort(rankOrder).slice(0, limit).map(({ articleId, title, url, text, score }) => ({
-            id: 'simplewiki:' + articleId + ':lead', articleId, title, url, text, score,
-            contributorsUrl: 'https://simple.wikipedia.org/w/index.php?curid=' + articleId + '&action=history',
+        const passages = rows.filter(Boolean).sort(rankOrder).slice(0, limit).map(({ record, title, url, text, score }) => ({
+            ...describeRecord({record, manifest}), title, url, text, score,
             source: manifest.source, snapshot: manifest.snapshot, sourceRevision: manifest.sourceRevision,
             license: manifest.license, licenseUrl: manifest.licenseUrl, adaptation: manifest.adaptation,
         }));

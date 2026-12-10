@@ -42,3 +42,5 @@ The index is constructed solely from article text and titles. No QA data, labels
 The release pack contains 241,787 distinct article IDs, 1,457 compressed shards, and 80.92 MB of compressed shard data. The largest shard is 114,043 bytes. Each query in the 16-case positive control set reached its default budget without truncation. Five targets ranked first and 12 appeared among the first five results. All three empty and nonsense controls returned no passages. Cold queries transferred a median of about 1.44 MB including the manifest. The four top-five misses remain in the frozen set, including a title variant and searches where lexical neighbors outranked the intended article.
 
 Run `node skills/passage-search/evaluate.mjs` to repeat the experiment.
+
+A host with a compatible index for another corpus may supply `describeRecord({record, manifest})` to `createPassageSearch`. Return a stable passage ID and source coordinates. The search engine supplies the title, URL, text, score and manifest attribution from disk. The default identifies Simple English Wikipedia leads.

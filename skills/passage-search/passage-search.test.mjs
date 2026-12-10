@@ -44,3 +44,13 @@ test('explicit budgets and cancellation interrupt search', async () => {
     await assert.rejects(engine.search('Saturn', { signal: controller.signal }), { name: 'AbortError' });
     await assert.rejects(engine.search('Saturn', { limit: 0 }), /retrieval budget/);
 });
+
+test('a host can supply corpus-specific record identities while preserving the retrieved text', async () => {
+    const engine = createPassageSearch({loadShard: file, describeRecord({record, manifest}) {
+        return {id: 'edition/' + record[0], sourceEdition: manifest.snapshot, text: 'invalid override'};
+    }});
+    const [top] = (await engine.search('Jupiter moon volcanic activity innermost Galilean moon Io')).passages;
+    assert.match(top.id, /^edition\//);
+    assert.equal(top.sourceEdition, top.snapshot);
+    assert.notEqual(top.text, 'invalid override');
+});
