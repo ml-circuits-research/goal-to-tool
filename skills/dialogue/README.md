@@ -24,8 +24,8 @@ if (plan.status === 'grounded') {
 Only a solved read with validated input can supply a later antecedent.
 A supported follow-up can repeat that read or apply one status filter to
 the same collection. An unclear antecedent stops with a question instead
-of selecting an unrelated tool. The wrapper does not generalize writes or
-invent filters on behalf of the language reader.
+of selecting an unrelated tool. The projection covers read-only calls with
+supported filters.
 
 The [development examples](development.sop) are independent of the frozen
 workbench benchmark. Run the typed boundary checks with
