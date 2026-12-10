@@ -85,3 +85,27 @@ test('an abstaining reader stops the plan before verification', async () => {
     [searchTool, extractTool]
   );
 });
+
+test('a passage about a different named entity cannot enter extraction', async () => {
+  const request = groundPassageQuestion(
+    '@g semantic-goal.query concept="write" agent=asked theme=$t\n@t semantic-goal.query name="Aurelia" name="Bay"',
+    {
+      text: 'Who wrote Aurelia Bay?',
+      syntax: [syntax]
+    }
+  );
+  const session = createThinkingSession({
+    definitions: evidenceTools,
+    context: {
+      passageSearch: async () => ({
+        search: async () => ({passages: [passage], complete: true})
+      })
+    }
+  });
+  const response = await session.submit({requestText: request.requestText});
+  assert.equal(response.status, 'tool_stopped');
+  assert.deepEqual(
+    response.result.calls.map((c) => c.handler),
+    [searchTool]
+  );
+});

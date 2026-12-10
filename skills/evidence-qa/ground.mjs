@@ -98,7 +98,15 @@ export function publicQuestion({sop, text, syntax} = {}) {
     !recoveredQuestion(checked, syntax, first)
   )
     return null;
-  return {question, recovered: checked.wires[0].type !== query};
+  const namedEntities = checked.wires
+    .map((wire) =>
+      wire.slots
+        .filter((slot) => slot.key === 'name')
+        .map((slot) => String(slot.value))
+        .join(' ')
+    )
+    .filter(Boolean);
+  return {question, namedEntities, recovered: checked.wires[0].type !== query};
 }
 
 export function groundPassageQuestion(sop, {text, syntax = []} = {}) {

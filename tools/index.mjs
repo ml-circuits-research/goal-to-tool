@@ -13,3 +13,5 @@ export { createSkillSuggester, loadSkillSelectionZip } from '../skills/skill-sel
 export { createContinuationGrounder } from '../skills/continuation/index.mjs';
 export {loadQuestionIndex,createQuestionGrounder,isQuestionCandidate} from '../skills/qa-retrieval/index.mjs';
 export {groundPassageQuestion} from '../skills/evidence-qa/index.mjs';
+export {createPassageSearch} from '../skills/passage-search/index.mjs';
+export {createPassageDialogue} from '../skills/passage-dialogue/index.mjs';

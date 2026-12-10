@@ -1,4 +1,4 @@
-import { copyFile, mkdir, readFile, readdir, unlink, writeFile } from 'node:fs/promises';
+import { cp, copyFile, mkdir, readFile, readdir, unlink, writeFile } from 'node:fs/promises';
 import { basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
@@ -8,6 +8,7 @@ import { encodeInterchangeSop } from '../lib/sop-interchange.mjs';
 import { buildToolCatalog } from '../tools/default/index.mjs';
 import { conversationToolDefinitions } from '../tools/conversation-tools.mjs';
 import { buildQuestionIndex } from '../skills/qa-retrieval/build.mjs';
+import { buildPassageQA } from '../skills/passage-qa/build.mjs';
 import { buildFactualKnowledge } from '../skills/factual/build.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -56,6 +57,7 @@ await writeFile(new URL('default-knowledge.zip', dist), zip({
 
 const conversation = buildToolCatalog(conversationToolDefinitions);
 const conversationFiles = {
+    'passage-dialogue.sop': await readFile(new URL('../skills/passage-dialogue/knowledge.sop', import.meta.url)),
     'arithmetic.sop': files['arithmetic.sop'],
     'tools.sop': strToU8(encodeInterchangeSop(conversation.catalogText, 'catalog')),
     'knowledge.sop': strToU8(encodeInterchangeSop(conversation.knowledgeText, 'knowledge')),
@@ -78,6 +80,8 @@ await writeFile(new URL('conversation-knowledge.zip', dist), zip({
 }));
 
 await copyFile(new URL('../skills/lexicon/lexicon.zip', import.meta.url), new URL('lexicon.zip',dist));
+await buildPassageQA(fileURLToPath(dist));
+await cp(new URL('../skills/passage-search/assets/', import.meta.url), new URL('passage-search/', dist), {recursive: true});
 await buildQuestionIndex(fileURLToPath(new URL('qa-questions.zip', dist)));
 await buildFactualKnowledge(fileURLToPath(new URL('factual-knowledge.zip', dist)));
 const selectionDirectory = new URL('../skills/skill-selection/', import.meta.url);

@@ -35,6 +35,11 @@ function reading(circuit) {
   }catch{return null}
 }
 const stable=x=>JSON.stringify(x);
+function statementText(text) {
+  return typeof text === 'string' && text.trim().length > 0 &&
+    !text.trimEnd().endsWith('?') &&
+    !/^(?:who|whom|whose|what|where|when|which|why|how)\b/iu.test(text.trimStart());
+}
 function projections(circuit){
   const read=reading(circuit);
   if(!read)return null;
@@ -76,7 +81,7 @@ export function createClaimMemory(){
         return prior.id;
       }
       const rows=projections(circuit);
-      if(!rows || !operationId || !text || text.length>4000 || operations.size>=256)throw Error('This statement exceeds the local claim profile');
+      if(!rows || !operationId || !statementText(text) || text.length>4000 || operations.size>=256)throw Error('This statement exceeds the local claim profile');
       const id='statement_'+(operations.size+1);
       for(const {key,value} of rows){
         const list=records.get(key)??[];
@@ -92,7 +97,7 @@ export function createClaimGrounder({memory}){
   return (sop,{text}={})=>{
     const claim=projections(sop);
     const read=reading(sop);
-    if(claim && text)return {status:'grounded',skill:'record-user-statement',tool:'claims.record',
+    if(claim && statementText(text))return {status:'grounded',skill:'record-user-statement',tool:'claims.record',
       requestText:cognitiveRequest('claims.record',{circuit:sop,text})};
     if(read?.kind==='query' && (memory.has(stable(read.tree)) || read.tree.possessor==='user')){
       return {status:'grounded',skill:'recall-user-statement',tool:'claims.lookup',requestText:cognitiveRequest('claims.lookup',{circuit:sop})};
@@ -105,6 +110,7 @@ export const claimTools=[
     description:'Retain a user-reported statement with its source in this chat.',inputFields:[field('circuit','string'),field('text','string')],
     async run({circuit,text},{claimMemory,operationId}){
       if(!claimMemory)return result({},'The session has no claim store.',{status:'invalid'});
+      if(!statementText(text))return result({},'A question cannot establish a reported statement.',{status:'invalid'});
       const id=claimMemory.record(circuit,text,operationId);
       return result({id,source:'user'},'I’ll remember that for this session.',{epistemic:'observed',evidence:[{id,source:'user'}]});
     }},

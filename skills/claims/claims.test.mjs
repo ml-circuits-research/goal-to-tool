@@ -22,3 +22,11 @@ test('discharges exactly observed givens across local wire renaming',()=>{
   assert.equal(memory.resolveGivens(joined).request,query);
   assert.equal(memory.resolveGivens(joined.replace('Ada','Eve')),null);
 });
+test('an interrogative cannot become a stored assertion through a statement-shaped misreading',()=>{
+  const memory=createClaimMemory(),ground=createClaimGrounder({memory});
+  const reading='@g semantic-goal.info concept="be" theme="silver" theme=$t\n@t semantic-goal.info concept="medal"';
+  for(const text of ['what is a silver medal', 'The medal is silver?']){
+    assert.equal(ground(reading,{text}).status,'unmatched');
+    assert.throws(()=>memory.record(reading,text,'op'));
+  }
+});
