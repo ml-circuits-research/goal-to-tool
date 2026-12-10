@@ -1,0 +1,3 @@
+@public_proposition_intent goal.intent concept="answer.public-proposition" description="Verify the unchanged proposition against qualified source evidence."
+@public_proposition_wanted kb.pattern concept="verified-public-proposition" input=?theme
+@public_proposition_want goal.want intent=$public_proposition_intent pattern=$public_proposition_wanted order=1
