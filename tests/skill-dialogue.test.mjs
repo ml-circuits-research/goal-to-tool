@@ -118,6 +118,9 @@ test('host-visible history counts abstentions and clarifications without inventi
     const linked = await send('history.get-observations', { turn: 53 });
     assert.equal(linked.observation.value.rows.length, 2);
     assert.ok(linked.observation.value.rows.every(row => row.accepted));
+    turns.push({ order: 54, status: 'solved', engineTurns: [2, 3], text: 'Check older requests and find explanations' });
+    const combined = await send('history.get-observations', { turn: 54 });
+    assert.deepEqual(combined.observation.value.rows.map(row => row.tool), ['history.get-observations', 'history.find-turns']);
     const snapshot = chat.exportText();
     assert.ok(!snapshot.includes('Unsupported request 1'));
 });
