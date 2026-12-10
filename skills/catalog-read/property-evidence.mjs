@@ -1,0 +1,12 @@
+/** A property answer includes its resolved subject, value, and attributable source. */
+export const verifiedProperty='verified-source-property';
+export const propertyEffect={
+    concept:verifiedProperty,inputRole:'input',parameters:{field:'field',entity:'entity'},required:true,
+    fields:{input:'Record',entity:'string',selector:'Record',field:'string',summary:'string',citation:'Record',
+        textValue:'string?',numericValue:'number?'}
+};
+
+export function propertyObservation(input,entity,{selector,field,summary,citation,textValue,numericValue}) {
+    return {concept:verifiedProperty,input,entity,selector,field,summary,citation,
+        ...(textValue!==undefined&&{textValue}),...(numericValue!==undefined&&{numericValue})};
+}

@@ -5,27 +5,26 @@ import {field,result} from '../../tools/default/reasoning-common.mjs';
 import {matchRecord,stableKey,unboxData} from '../../lib/terms.mjs';
 import {catalogName} from './store.mjs';
 import {sourceRecordFacts} from './facts.mjs';
+import {propertyEffect,propertyObservation,verifiedProperty as accepted} from './property-evidence.mjs';
 
 const concept='answer.focused-source-field';
 export const namedCatalogIntent='answer.named-source-field';
-const accepted='verified-catalog-read';
 export const focusedCatalogIntent=concept;
 const tool='knowledge.read-focused-source-field';
 const reference=id=>({$ref:id});
 
-const decisionEffect={concept:accepted,inputRole:'input',parameters:{field:'field',entity:'entity'},required:true,fields:{input:'Record',entity:'string',selector:'Record',field:'string',summary:'string',citation:'Record'}};
 export const namedCatalogTool={
     name:'knowledge.read-named-source-field',kind:'read',family:'knowledge',nativeParameters:true,
     parameters:[field('entity','string'),field('field','string')],
     description:'Read the named record and field from an explicitly grounded typed public catalog request.',
     inputFields:[...['sop','text','syntax'].map(name=>field(name,'string')),field('catalogChoice','string',false)],
-    observedFacts:[...sourceRecordFacts,decisionEffect],
+    observedFacts:[...sourceRecordFacts,propertyEffect],
+    continueOnMiss:true,
     async run(input,{catalogFacts,signal,parameters}={}) {
         const output=await catalogFacts?.read(input,{signal,native:true,expected:parameters});
         if(output?.status==='ok') {
             const effect=output.facts.find(row=>row.concept==='source-field');
-            const {selector,field,summary,citation}=effect;
-            return {...output,facts:[...output.facts,{concept:accepted,input,entity:parameters.entity,selector,field,summary,citation}]};
+            return {...output,facts:[...output.facts,propertyObservation(input,parameters.entity,effect)]};
         }
         return output??result({reason:'catalog-field-unavailable'},'The typed catalog did not establish this record field.',
             {status:'not-found',epistemic:'summary'});
@@ -57,10 +56,10 @@ export function focusedCatalogRequest({name,attribute,profile,turn,previousField
     const writer=createValueWriter('focused');
     return emitSemantic([
         {id:reference('task'),type:'semantic-goal.task',concept,agent:'assistant',theme:reference('focus'),
-            property:writer.lower('property',attribute),quantity:turn},
-        {id:reference('focus'),type:'semantic-goal.query',concept:'source-focus',topic:writer.lower('topic',catalogName(name)),quantity:turn-1,
-            ...(profile&&{property:writer.lower('property',profile)}),
-            ...(previousField&&{manner:writer.lower('manner',previousField)})},
+            property:writer.lower('property',attribute),time:turn},
+        {id:reference('focus'),type:'semantic-goal.query',concept:'source-focus',topic:writer.lower('topic',catalogName(name)),time:turn-1,
+            ...(profile&&{source:writer.lower('source',profile)}),
+            ...(previousField&&{property:writer.lower('property',previousField)})},
         ...writer.wires
     ]);
 }

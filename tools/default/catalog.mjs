@@ -74,12 +74,21 @@ export function buildToolCatalog(definitions){
    row(id+'_need_'+index,'tool.need',{tool:ref(id),order:index+1,pattern:ref(pattern)});
    manifest.push({id:ref('dependency_'+at+'_'+index),type:'default.dependency',tool:def.name,provider:dep.tool,as:dep.as,allowPartial:dep.allowPartial===true});
   }
+  const typedNeeds=def.prerequisites??[];
+  for(const [index,need]of typedNeeds.entries()){
+   if(!/^[A-Za-z_][A-Za-z0-9_]*$/u.test(need.as)||typeof need.concept!=='string'||
+      typeof need.inputRole!=='string'||typeof need.valueRole!=='string')throw Error('Invalid typed prerequisite '+def.name);
+   const port='evidence_'+need.as, pattern=id+'_typed_need_'+index;
+   row(id+'_'+port,'tool.param',{tool:ref(id),name:port,variable:variable(port),datatype:'Record',required:true});
+   row(pattern,'kb.pattern',{concept:need.concept,[need.inputRole]:variable('input'),[need.valueRole]:variable(port)});
+   row(pattern+'_uses','tool.need',{tool:ref(id),order:deps.length+index+1,pattern:ref(pattern)});
+  }
   const direct=def.resultMode==='sop';
   const workspaceTool=def.family.startsWith('conversation-');
   if(workspaceTool&&kind==='read'){
    row(id+'_revision_local','tool.local',{tool:ref(id),variable:variable('workspace_revision'),datatype:'integer'});
    row(id+'_revision_need_pattern','kb.pattern',{concept:'conversation-revision',scope:'main',revision:variable('workspace_revision')});
-   row(id+'_revision_need','tool.need',{tool:ref(id),order:deps.length+1,pattern:ref(id+'_revision_need_pattern')});
+   row(id+'_revision_need','tool.need',{tool:ref(id),order:deps.length+typedNeeds.length+1,pattern:ref(id+'_revision_need_pattern')});
   }
   if(workspaceTool&&kind==='write')row(id+'_revision_output','tool.output',{tool:ref(id),name:'workspaceRevision',variable:variable('workspace_revision'),datatype:'integer'});
   for(const [field,datatype]of Object.entries(outputFields))if(!['status','complete','usable'].includes(field))row(id+'_output_'+field,'tool.output',{tool:ref(id),name:field,variable:variable(field),datatype});
@@ -90,7 +99,7 @@ export function buildToolCatalog(definitions){
    if(status==='ok')row(id+'_provide','tool.provide',{tool:ref(id),pattern:ref(pattern)});
    // Partial facts remain inspectable and may feed an explicit progress renderer.
    // They do not satisfy a complete-result goal.
-   row(outcome,'tool.outcome',{tool:ref(id),name:status,action:usable?'continue':'stop',applied:kind==='write'&&status==='ok'?'yes':'none'});
+   row(outcome,'tool.outcome',{tool:ref(id),name:status,action:usable||status==='not-found'&&def.continueOnMiss===true&&kind==='read'?'continue':'stop',applied:kind==='write'&&status==='ok'?'yes':'none'});
    row(id+'_observe_'+tag,'tool.observe',{outcome:ref(outcome),pattern:ref(pattern),required:true});
    for(const [index,effect]of (def.observedFacts??[]).entries()){
     if(!direct||!(effect.outcomes??['ok']).includes(status))continue;
@@ -132,7 +141,7 @@ export function buildToolCatalog(definitions){
    }
   }
   interpretation.push({id:ref(id+'_cnl'),type:'cnl.intent',concept:def.name,verb:def.cnl??def.name.replaceAll(/[.-]/g,' ')},{id:ref(id+'_cnl_input'),type:'cnl.role',concept:def.name,role:'theme',label:'problem'},{id:ref(id+'_slot'),type:'interpretation.slot',concept:def.name,role:'theme',datatype:inputType,label:'structured problem data'});
-  const fact={name:def.name,family:def.family,kind,description:def.description,semantics:String(def.semantics??def.description),limits:String(def.limits??'Finite input; bounded computation.'),prerequisites:deps.length};
+  const fact={name:def.name,family:def.family,kind,description:def.description,semantics:String(def.semantics??def.description),limits:String(def.limits??'Finite input; bounded computation.'),prerequisites:deps.length+typedNeeds.length};
   knowledge.push({id:ref('capability_'+at),type:'kb.fact',concept:'cognitive-capability',...fact});
   manifest.push({id:ref('definition_'+at),type:'default.capability',...fact,inputType});
  }
@@ -143,7 +152,7 @@ export function buildToolCatalog(definitions){
 export function registerToolDefinitions(definitions,{compiled=buildToolCatalog(definitions),context={},onCall}={}){
  const catalog=loadCatalog(compiled.catalogText),functions=Object.create(null),calls=[];
  for(const def of definitions)functions[def.name]=async(params,operationId,signal)=>{
-  const evidence=Object.fromEntries((def.dependencies??[]).map(dep=>[dep.as,structuredClone(params['evidence_'+dep.as])]));
+  const evidence=Object.fromEntries([...(def.dependencies??[]),...(def.prerequisites??[])].map(dep=>[dep.as,structuredClone(params['evidence_'+dep.as])]));
   const call={tool:def.name,input:structuredClone(params.input),operationId};calls.push(call);if(onCall)await onCall(structuredClone(call));
   const result=await def.run(structuredClone(params.input),{...context,evidence,operationId,signal,catalog,toolName:def.name,...(def.nativeParameters===true&&{parameters:structuredClone(params)})});
   if(def.resultMode==='sop')return result;

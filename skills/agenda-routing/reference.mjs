@@ -1,4 +1,5 @@
 import {declareFocusedCatalog,focusedCatalogTool,namedCatalogTool,readCatalogGoalResult} from '../catalog-read/native-focus.mjs';
+import {passagePropertyTools} from '../catalog-read/passage-property.mjs';
 import {sourceRecordFacts} from '../catalog-read/facts.mjs';
 import {semanticTool} from '../../tools/default/semantic-tool.mjs';
 import {buildToolCatalog,cognitiveRequest,cognitiveResult} from '../../tools/default/catalog.mjs';
@@ -224,7 +225,7 @@ export function prepareReferenceIntents(definitions,source,base) {
         effects.some(effect=>effect.intent.$ref===row.id.$ref)).map(row=>row.name));
     const hasSelectedSpan = declarations.some(row => row.type === 'routing.need' && row.tool === selectedVerifier);
     const all = [...definitions,factualAdapter,worldIntentTool,passageAdapter,...relationalIntentTools,...providers,
-        ...(base?.catalogGoalText ? [focusedCatalogTool,namedCatalogTool] : []),
+        ...(base?.catalogGoalText ? [focusedCatalogTool,namedCatalogTool,...passagePropertyTools] : []),
         ...(hasSelectedSpan ? selectedPassageTools : [])].map(semanticTool);
     const generated = buildToolCatalog(all);
     const combined = {...generated,...base};

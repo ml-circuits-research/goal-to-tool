@@ -1,13 +1,13 @@
 @source_focus_binding query.binding concept="source-focus" role="selector"
 @source_focus_name query.role concept="source-focus" semantic="topic" field="name"
-@source_focus_turn query.role concept="source-focus" semantic="quantity" field="turn"
-@source_focus_field query.role concept="source-focus" semantic="manner" field="field"
-@source_focus_profile query.role concept="source-focus" semantic="property" field="profile"
-@source_focus_named_summary query.binding concept="verified-catalog-read" role="summary"
+@source_focus_turn query.role concept="source-focus" semantic="time" field="turn"
+@source_focus_field query.role concept="source-focus" semantic="property" field="field"
+@source_focus_profile query.role concept="source-focus" semantic="source" field="profile"
+@source_focus_named_summary query.binding concept="verified-source-property" role="summary"
 @source_focus_focused_summary query.binding concept="source-field" role="summary"
 @source_focus_named_intent goal.intent concept="answer.named-source-field" description="Read the field of the identified catalog record."
-@source_focus_named_target kb.pattern concept="verified-catalog-read" input=?theme entity=?topic field=?property
+@source_focus_named_target kb.pattern concept="verified-source-property" input=?theme entity=?topic field=?property
 @source_focus_named_want goal.want intent=$source_focus_named_intent pattern=$source_focus_named_target order=1
 @source_focus_intent goal.intent concept="answer.focused-source-field" description="Read a field of the confirmed public source record."
-@source_focus_target kb.pattern concept="source-field" selector=?theme field=?property turn=?quantity
+@source_focus_target kb.pattern concept="source-field" selector=?theme field=?property turn=?time
 @source_focus_want goal.want intent=$source_focus_intent pattern=$source_focus_target order=1

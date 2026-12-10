@@ -7,3 +7,5 @@
 @evidence.relation.prefix core.slot of=evidence.relation key=prefix kind=string many=true present=true
 @evidence.relation.suffix core.slot of=evidence.relation key=suffix kind=string many=true present=true
 @evidence.relation.action core.slot of=evidence.relation key=action kind=string many=true
+@evidence.relation.field core.slot of=evidence.relation key=field kind=string
+@evidence.relation.value core.slot of=evidence.relation key=value enum=year enum=number enum=place enum=time-zone

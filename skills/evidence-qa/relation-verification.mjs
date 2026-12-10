@@ -15,7 +15,7 @@ const relationRows = parseSop(passageRelationText).wires.map(row=>{
   const surface = request.map(quote).sort((a,b)=>b.length-a.length).join('|');
   const prefix = array(row.prefix).map(quote).sort((a,b)=>b.length-a.length).join('|');
   const suffix = array(row.suffix).map(quote).sort((a,b)=>b.length-a.length).join('|');
-  return {id:row.id.$ref,label:row.label,family:row.family,request,concept:array(row.concept),action:array(row.action),
+  return {id:row.id.$ref,label:row.label,family:row.family,field:row.field,value:row.value,request,concept:array(row.concept),action:array(row.action),
     before:new RegExp(startBound+'(?<predicate>'+prefix+')'+gap+article+gap+'$','iu'),
     beforeNot:new RegExp(startBound+'(?<predicate>'+prefix+')\\s+(?:not|never)'+gap+article+gap+'$','iu'),
     after:new RegExp('^'+gap+'(?<predicate>'+suffix+')'+endBound,'iu'),
@@ -26,7 +26,16 @@ const relationRows = parseSop(passageRelationText).wires.map(row=>{
       '^what (?:is|was|are|were) .+?\x27s (?:'+surface+')\\?$','iu'),
   };
 });
-const concepts = new Set(relationRows.flatMap(row=>row.concept));
+const standardRelations=relationRows.filter(row=>!row.field);
+const nativeFields=new Set(relationRows.map(row=>row.field).filter(Boolean));
+export const hasNativePassageFieldSupport=field=>nativeFields.has(field);
+const concepts = new Set(standardRelations.flatMap(row=>row.concept));
+const valueTypes={
+  year:/^(?:[1-9][0-9]{2,3})(?:\s+(?:BCE|BC|CE|AD))?$/u,
+  number:/^(?:0|[1-9][0-9]*|[1-9][0-9]{0,2}(?:,[0-9]{3})+)$/u,
+  place:properSubject,
+  'time-zone':/^(?:UTC(?:[+-][0-9]{1,2}(?::[0-9]{2})?)?|[A-Za-z_]+\/[A-Za-z_]+(?:\/[A-Za-z_]+)?)$/u
+};
 
 function headName(rows,term) {
   if (typeof term==='string') return term;
@@ -37,11 +46,11 @@ function headName(rows,term) {
 function requested(input, allowAction) {
   const rows = parseSop(input.sop).wires;
   const root = rows[0], concept = normalized(root?.concept);
-  const typed = relationRows.filter(row=>
+  const typed = standardRelations.filter(row=>
     row.concept.includes(concept) || allowAction && row.action.includes(concept) || array(root?.property).some(property=>
       row.request.includes(normalized(property)) || row.request.includes(normalized(property)+' '+concept)));
   const phrase = normalized(input.text).replace(/\s+\?$/u,'?');
-  const surfaced = relationRows.filter(row=>row.question.test(phrase));
+  const surfaced = standardRelations.filter(row=>row.question.test(phrase));
   if (typed.length && surfaced.length && !typed.some(row=>surfaced.includes(row))) return {ambiguous:true};
   const choices = [...new Set([...typed,...surfaced])];
   if (choices.length>1) return {ambiguous:true};
@@ -76,10 +85,10 @@ function valuePrefixes(left) {
 }
 const tentative = /\b(?:not|never|allegedly|supposedly|reportedly|perhaps|possibly|purportedly|mistakenly)\s*$/iu;
 
-function witnesses(passage,{start,end},title) {
+function witnesses(passage,{start,end},title,relations) {
   const left = passage.slice(Math.max(0,start-176),start), right = passage.slice(end,end+130);
   const matches = [], prefixes = valuePrefixes(left);
-  for (const row of relationRows) {
+  for (const row of relations) {
     const object = prefixes.map(prefix=>row.objectOf.exec(prefix)).find(Boolean);
     const prefixWitness = prefixes.map(prefix=>{
       const denied = row.beforeNot.exec(prefix);
@@ -99,7 +108,8 @@ function witnesses(passage,{start,end},title) {
       // A simple article lead can name its subject before a copular description.
       const declared = title && new RegExp('^'+quote(title)+'\\s+(?:is|was)\\s+[^.,;:()]{1,100}\\s$','iu').test(subject) &&
         !/\b(?:and|or|but|who|which|that|whose|if|when|while|after|before|not|never|said|claims?|about|by)\b/iu.test(subject.slice(title.length));
-      matches.push({row,owner:ownerBefore(subject)||(declared?title:null),negative:denied||tentative.test(subject)});
+      const direct = row.field && properSubject.test(subject.trim()) ? subject.trim():null;
+      matches.push({row,owner:ownerBefore(subject)||direct||(declared?title:null),negative:denied||tentative.test(subject)});
     }
     if (after) {
       const rest = right.slice(after[0].length);
@@ -111,12 +121,21 @@ function witnesses(passage,{start,end},title) {
 }
 
 /** Detect an explicitly different relation attached to exactly the proposed literal span. */
-export function checkPassageRelation(input,passage,proposal,{requireOwner=false}={}) {
-  const ask = requested(input,requireOwner);
+export function checkPassageRelation(input,passage,proposal,{requireOwner=false,owner,field}={}) {
+  const candidates=field?relationRows.filter(row=>row.field===field):standardRelations;
+  const ask=field?(owner&&candidates.length===1?{relation:candidates[0],subject:owner}:null):requested(input,requireOwner);
   if (!ask) return {status:'unscoped'};
   if (ask.ambiguous) return {status:'ambiguous-question'};
-  const {relation,subject} = ask;
-  const evidence = witnesses(passage.text,proposal,requireOwner ? passage.title.replace(/\s+\([^()]+\)$/u,'') : undefined);
+  const {relation,subject=owner} = ask;
+  if (field) {
+    const answer=passage.text.slice(proposal.start,proposal.end);
+    const following=passage.text.slice(proposal.end,proposal.end+24);
+    if (/[\p{L}\p{N}]/u.test(passage.text[proposal.start-1]??'')||
+        /^[\p{L}\p{N}]|^,\d|^\s+(?:\p{Lu}[\p{L}\p{M}]|and\b)/u.test(following)||
+        relation.value&&!valueTypes[relation.value]?.test(answer))return {status:'unwitnessed',requested:relation.label};
+  }
+  if (owner && normalized(owner)!==normalized(subject)) return {status:'different-subject',requested:relation.label};
+  const evidence = witnesses(passage.text,proposal,requireOwner ? passage.title.replace(/\s+\([^()]+\)$/u,'') : undefined,candidates);
   const agreesOwner = witness=>subject && witness.owner ? normalized(subject)===normalized(witness.owner) : !requireOwner;
   const matching = evidence.filter(witness=>witness.row===relation && agreesOwner(witness));
   const contrary = evidence.filter(witness=>!witness.negative && witness.row!==relation && agreesOwner(witness));
