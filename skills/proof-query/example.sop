@@ -1,0 +1,38 @@
+# An example board for a fictional museum exhibit.
+@board proof-board.workspace name="Museum exhibit board"
+
+@launch proof-board.proposition label="launch readiness" alias="exhibit readiness"
+@front proof-board.proposition label="front room clearance"
+@power proof-board.proposition label="display power"
+@mount proof-board.proposition label="mount inspection"
+@host proof-board.proposition label="host briefing"
+@prepared proof-board.proposition label="gallery preparation"
+@permits proof-board.proposition label="permit approval"
+@legal proof-board.proposition label="permit signature"
+@stock proof-board.proposition label="shop inventory"
+@lighting proof-board.proposition label="corridor lighting"
+@signs proof-board.proposition label="wayfinding signs"
+@plinth proof-board.proposition label="spare plinth"
+@labels proof-board.proposition label="wall labels"
+@print proof-board.proposition label="printed map"
+@marketing proof-board.proposition label="marketing review"
+@event proof-board.proposition label="opening invitations"
+
+@inventory proof-board.assertion name="Inventory count" proposition=$stock
+@route_review proof-board.rule name="Review the directions" premise=$signs premise=$print conclusion=$front
+@display_service proof-board.assertion name="Display service check" proposition=$power
+@mounting_note proof-board.rule name="Alternative mount assessment" premise=$plinth premise=$legal conclusion=$mount
+@prepare_gallery proof-board.rule name="Prepare the gallery" premise=$front premise=$power premise=$mount conclusion=$prepared
+@circulation_note proof-board.rule name="Draft directions" premise=$print premise=$lighting conclusion=$signs
+@electrical_check proof-board.rule name="Confirm corridor lighting" premise=$signs conclusion=$lighting
+@launch_check proof-board.rule name="Final launch check" premise=$prepared premise=$host conclusion=$launch
+@mount_check proof-board.assertion name="Mount inspection record" proposition=$mount
+@front_review proof-board.assertion name="Front room review" proposition=$front
+@shop_update proof-board.rule name="Stock spare display" premise=$stock conclusion=$plinth
+@map_print proof-board.rule name="Prepare the visitor map" premise=$signs conclusion=$print
+@comms_check proof-board.rule name="Marketing approval" premise=$event premise=$print conclusion=$marketing
+@host_record proof-board.assertion name="Host has been briefed" proposition=$host
+@review_permit proof-board.rule name="Approve signed permit" premise=$legal conclusion=$permits
+@permits_route proof-board.rule name="Permit based launch review" premise=$permits premise=$prepared conclusion=$launch
+@label_planes proof-board.rule name="Plan labels" premise=$marketing conclusion=$labels
+@guest_mail proof-board.rule name="Prepare invitations" premise=$labels conclusion=$event

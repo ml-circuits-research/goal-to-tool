@@ -1,0 +1,13 @@
+@proof-board core.module name=proof-board version=1 exports=workspace exports=proposition exports=assertion exports=rule
+@proof-board.workspace core.type of=proof-board.workspace closed=true
+@proof-board.workspace.name core.slot of=proof-board.workspace key=name kind=string required=true present=true
+@proof-board.proposition core.type of=proof-board.proposition closed=true
+@proof-board.proposition.label core.slot of=proof-board.proposition key=label kind=string required=true present=true
+@proof-board.proposition.alias core.slot of=proof-board.proposition key=alias kind=string many=true
+@proof-board.assertion core.type of=proof-board.assertion closed=true
+@proof-board.assertion.name core.slot of=proof-board.assertion key=name kind=string required=true present=true
+@proof-board.assertion.proposition core.slot of=proof-board.assertion key=proposition kind=ref type=proof-board.proposition required=true present=true
+@proof-board.rule core.type of=proof-board.rule closed=true
+@proof-board.rule.name core.slot of=proof-board.rule key=name kind=string required=true present=true
+@proof-board.rule.premise core.slot of=proof-board.rule key=premise kind=ref type=proof-board.proposition many=true required=true present=true
+@proof-board.rule.conclusion core.slot of=proof-board.rule key=conclusion kind=ref type=proof-board.proposition required=true present=true
