@@ -58,7 +58,7 @@ const upstream=await readFile(resolve(root,'schemas/semantic-goal.sop'));assert.
 const registry=parseSop(await readFile(resolve(root,'catalog/control-options.sop'),'utf8')).wires;assert.deepEqual(validateWires(registry,controlSchemas),[]);
 assert.deepEqual(registry.filter(w=>w.type==='control.option').map(w=>w.concept+'.'+w.property),controlDefinitions.map(w=>w.concept+'.'+w.property));
 for(const option of registry.filter(w=>w.type==='control.option'&&w.kind==='duration'))assert.deepEqual(Object.fromEntries(registry.filter(w=>w.type==='control.unit'&&w.option.$ref===option.id.$ref).map(w=>[w.name,w.factor])),durationUnits);
-let links=0,progress=0,sop=0,documents=0;
+let links=0,progress=0,sop=0,documents=0,upstreamSchemas=0;
 for(const path of files){
  const name=relative(root,path);assert.ok(!/\.(?:json|jsonl|json5)$/i.test(name),'Unexpected public JSON file: '+name);
  if(name.endsWith('.md')){
@@ -69,8 +69,12 @@ for(const path of files){
    await access(resolve(dirname(path),decodeURIComponent(target)));links++;
   }
  }
- if(name.endsWith('.sop')&&!['schemas/semantic-goal.sop','schemas/interchange-catalog.sop','schemas/interchange-knowledge.sop'].includes(name)){
-  const text=await readFile(path,'utf8');const rows=parseSop(text).wires;sop++;
+ if(name.endsWith('.sop')){
+  const text=await readFile(path,'utf8');
+  // Core schemas allow a slot named type. The executable record dialect reserves it.
+  // verify:nlu reads these declarations with the upstream schema compiler.
+  if(/^@[\w.-]+\s+core\.module\s/m.test(text)){upstreamSchemas++;continue;}
+  const rows=parseSop(text).wires;sop++;
   if(rows.length&&rows.every(row=>Object.hasOwn(knowledgeReportSchemas,row.type)))assert.deepEqual(validateWires(rows,knowledgeReportSchemas),[],name);
   if(rows.length&&rows.every(row=>Object.hasOwn(knowledgeDemoSchemas,row.type)))assert.deepEqual(validateWires(rows,knowledgeDemoSchemas),[],name);
   for(const schema of [skillSchemas,bindingSchemas,interpretationSchemas,interpretationReportSchemas,dialogueSchemas,latencySchemas,availabilityReportSchemas,defaultToolSchemas,conversationWorkspaceSchemas,thinkingSessionSchemas,feedbackSchemas,modelSchemas,datasetSchemas,collectionSchemas,evaluationSchemas,defaultDemoSchemas,v7BenchmarkSchemas,chatFluencySchemas])
@@ -82,5 +86,5 @@ for(const path of files){
   if(basename(path)==='progress.sop'&&!name.startsWith('schemas/')){assert.deepEqual(validateProgress(text),[],name);progress++;}
  }
 }
-console.log('Verified '+profiles.length+' generated schema profiles, '+controlDefinitions.length+' controls, '+sop+' SOP files, '+progress+' progress circuits, '+documents+' documents and '+links+' local links.');
+console.log('Verified '+profiles.length+' generated schema profiles, '+upstreamSchemas+' upstream schema modules, '+controlDefinitions.length+' controls, '+sop+' SOP files, '+progress+' progress circuits, '+documents+' documents and '+links+' local links.');
 console.log('Upstream semantic-goal schema hash unchanged; no public JSON files or documentation outside docs and skills.');

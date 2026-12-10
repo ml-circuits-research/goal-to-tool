@@ -12,6 +12,17 @@ import { semanticGoalSchema } from '../lib/semantic-goal.mjs';
 
 const upstream = process.argv[2] ? pathToFileURL(resolve(process.argv[2]) + '/') : new URL('../../soplang-nlu/', import.meta.url);
 const { checkCircuit, checkSchema, loadSchema } = await import(new URL('lib/schema.mjs', upstream));
+let upstreamModules = 0;
+for (const directory of ['schemas', 'skills']) {
+    const base = new URL('../' + directory + '/', import.meta.url);
+    for (const file of await readdir(base, {recursive: true})) {
+        if (!file.endsWith('.sop')) continue;
+        const text = await readFile(new URL(file, base), 'utf8');
+        if (!/^@[\w.-]+\s+core\.module\s/m.test(text)) continue;
+        assert.deepEqual(checkSchema(text), [], directory + '/' + file);
+        upstreamModules++;
+    }
+}
 const schemaText = await readFile(new URL('../schemas/semantic-goal.sop', import.meta.url), 'utf8');
 assert.deepEqual(checkSchema(schemaText), []);
 const schema = loadSchema(schemaText);
@@ -70,4 +81,4 @@ for (const directory of ['catalog', 'data', 'examples', 'models', 'runs']) {
         counts[profile]++;
     }
 }
-console.log('Validated with soplang-nlu: ' + counts.semanticGoal + ' semantic-goal circuits, ' + counts.catalog + ' catalog circuits and ' + counts.knowledge + ' knowledge circuits.');
+console.log('Validated with soplang-nlu: '+upstreamModules+' upstream schema modules, ' + counts.semanticGoal + ' semantic-goal circuits, ' + counts.catalog + ' catalog circuits and ' + counts.knowledge + ' knowledge circuits.');
