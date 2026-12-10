@@ -12,6 +12,22 @@ import { semanticGoalSchema } from '../lib/semantic-goal.mjs';
 
 const upstream = process.argv[2] ? pathToFileURL(resolve(process.argv[2]) + '/') : new URL('../../soplang-nlu/', import.meta.url);
 const { checkCircuit, checkSchema, loadSchema } = await import(new URL('lib/schema.mjs', upstream));
+// World modules preserve qualified provenance slots and use their publishing world's schema dialect.
+const sourceGrammarDirectory = 'source-dialogue-grammar/grammar/';
+async function verifySourceGrammar(schemaText, base) {
+    const {World} = await import(new URL('../../sop-knowledge-worlds/tools/sopworld/sopworld.mjs', import.meta.url));
+    const world = new World({library: {'w.lang.en': schemaText}});
+    const schema = world.use('w.lang.en');
+    assert.equal(schema.ok, true, JSON.stringify(schema.violations));
+    const shards = (await readdir(base)).filter(name => name.endsWith('.sop') && name !== 'schema.sop').sort();
+    assert.ok(shards.length);
+    for (const name of shards) {
+        const loaded = world.tell(await readFile(new URL(name, base), 'utf8'));
+        assert.equal(loaded.ok, true, name + ': ' + JSON.stringify(loaded.violations));
+    }
+    return shards.length;
+}
+let worldShards = 0;
 let upstreamModules = 0;
 for (const directory of ['schemas', 'skills']) {
     const base = new URL('../' + directory + '/', import.meta.url);
@@ -19,6 +35,10 @@ for (const directory of ['schemas', 'skills']) {
         if (!file.endsWith('.sop')) continue;
         const text = await readFile(new URL(file, base), 'utf8');
         if (!/^@[\w.-]+\s+core\.module\s/m.test(text)) continue;
+        if (directory === 'skills' && file === sourceGrammarDirectory + 'schema.sop') {
+            worldShards = await verifySourceGrammar(text, new URL(sourceGrammarDirectory, base));
+            continue;
+        }
         assert.deepEqual(checkSchema(text), [], directory + '/' + file);
         upstreamModules++;
     }
@@ -81,4 +101,5 @@ for (const directory of ['catalog', 'data', 'examples', 'models', 'runs']) {
         counts[profile]++;
     }
 }
+console.log('Validated ' + worldShards + ' original world grammar shards against their native module.');
 console.log('Validated with soplang-nlu: '+upstreamModules+' upstream schema modules, ' + counts.semanticGoal + ' semantic-goal circuits, ' + counts.catalog + ' catalog circuits and ' + counts.knowledge + ' knowledge circuits.');
