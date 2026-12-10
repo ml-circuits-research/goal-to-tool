@@ -116,7 +116,7 @@ export function registerToolDefinitions(definitions,{compiled=buildToolCatalog(d
  for(const def of definitions)functions[def.name]=async(params,operationId,signal)=>{
   const evidence=Object.fromEntries((def.dependencies??[]).map(dep=>[dep.as,structuredClone(params['evidence_'+dep.as])]));
   const call={tool:def.name,input:structuredClone(params.input),operationId};calls.push(call);if(onCall)await onCall(structuredClone(call));
-  const result=await def.run(structuredClone(params.input),{...context,evidence,operationId,signal});
+  const result=await def.run(structuredClone(params.input),{...context,evidence,operationId,signal,...(def.nativeParameters===true&&{parameters:structuredClone(params)})});
   if(!result||!['ok','partial','invalid','not-found'].includes(result.status)||result.complete!==(result.status==='ok')||!['entailed','hypothesis','candidate','observed','summary'].includes(result.epistemic)||!result.value||typeof result.value!=='object'||Array.isArray(result.value)||!Array.isArray(result.evidence)||typeof result.summary!=='string')throw Error('Tool '+def.name+' returned an invalid reasoning envelope');
   return {...result,usable:['ok','partial'].includes(result.status)};
  };

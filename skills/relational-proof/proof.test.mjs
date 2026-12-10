@@ -225,3 +225,23 @@ test('the registered cursor evaluates fresh three- and four-hop requests',async(
         deepEqual(dispatched.slice(1).map(row=>row.observedType),attributes.slice(1).map(()=>type));
     }
 });
+
+test('a property chain retains ordered modifiers and the complete named entity', () => {
+    const text = 'What is the release date of the collection of Silver Valley?';
+    const sop = [
+        '@q semantic-goal.query concept="date" property="release" possessor=$c',
+        '@c semantic-goal.query concept="collection" possessor=$n',
+        '@n semantic-goal.query name="Silver" name="Valley"',
+    ].join('\n');
+    const result = groundRelationalProof(sop,{text});
+    equal(result.status,'grounded');
+    deepEqual(result.input,{entity:'Silver Valley',attributes:['collection','release date']});
+    for (const altered of [
+        sop.replace('name="Silver" name="Valley"', 'name="Valley" name="Silver"'),
+        sop.replace('property="release"','property="release" property="planned"'),
+        sop.replace('concept="collection"', 'concept="collection" quantity=several'),
+        sop + '\n@other semantic-goal.query name="Unrelated"',
+    ]) equal(groundRelationalProof(altered,{text}).status,'unmatched');
+    const compound = sop.replace('name="Silver" name="Valley"', 'concept="valley" property="silver"');
+    equal(groundRelationalProof(compound,{text}).status,'grounded');
+});

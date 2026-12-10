@@ -8,7 +8,7 @@ The reference skill lowers a complete validated semantic query into an abstract 
 
 The evaluator compares the default and opt-in workbench using rVSS and the actual packaged SQLite, encyclopedic and world catalog assets. Run `node skills/agenda-routing/evaluate.mjs /path/to/review/nlu-demo`. The frozen 13-question panel includes direct structured hits, observed misses and passage fallback, two-hop proofs, and four controls. It is a regression and route study. The nickname failure demonstrates that literal span verification does not decide whether the extracted text expresses the requested relation.
 
-The pilot currently covers narrowly validated standalone property queries and two-hop property chains. General dialogue, arithmetic, continuation, supplied passages, explicit proof workspaces, raw or corrected reading recovery, longer chains, and queries without a supported intent still use their existing routes. The source methods experiment is separate. Neither the held-out questions nor the failure diagnosis are consulted during execution.
+The initial pilot covered narrowly validated standalone property queries and two-hop property chains. General dialogue, arithmetic, continuation, supplied passages, explicit proof workspaces, raw or corrected reading recovery, longer chains, and queries without a supported intent still use their existing routes. The source methods experiment is separate. Neither the held-out questions nor the failure diagnosis are consulted during execution.
 
 The reviewed shared-session build admitted 9 of 13 turns. Three direct facts and two typed compositions matched the baseline supported answers. The encyclopedia pipeline reached a valid span for the Australia nickname question, but both hosts gave the official name, so that outcome counts as a semantic failure. The France motto question abstained after both observed lookup misses and article extraction. The two unresolved compositions stopped after typed reads. No control produced a complete proof. Four turns continued through the unchanged host paths. This panel shows that the native planner can replace the corresponding manual order while preserving its observed outcomes. It does not support a gain in answer accuracy.
 
@@ -47,8 +47,7 @@ qualification remain checked in their respective skills.
 
 Selected-passage repair, proof workspace selection, retained search,
 confirmation and paused record selection still use their scope or
-session witness. Longer relational chains retain their existing bounded
-cursor. The explicit legacy comparison mode can still exercise the
+session witness. In the Node implementation, validated property chains of two to four steps use nested semantic queries. Each query requires an observation with a typed input record, requested property and result record. The same registered read provider can satisfy every step. The verified result binds the next input. The bounded cursor remains available for comparison. The explicit legacy comparison mode can still exercise the
 earlier source lookup without native intent planning.
 
 [Consumer policy](consumer.sop) · [World and lexical intent contracts](consumer-intents.sop) · [Consumer tests](consumer.test.mjs)

@@ -1,6 +1,7 @@
 import {strict as assert} from 'node:assert';
 import {readFile} from 'node:fs/promises';
 import {test} from 'node:test';
+import {cognitiveRequest} from '../../tools/default/catalog.mjs';
 import {createThinkingSession} from '../../lib/thinking-session.mjs';
 import {factualTools} from '../factual/index.mjs';
 import {evidenceTools} from '../evidence-qa/index.mjs';
@@ -26,8 +27,8 @@ test('native composition binds a real typed world observation as the second tool
     for(let i=0;i<2;i++){
         const answer=await session.submitText(request);
         const observed=readReferenceIntentResult(answer);
-        assert.deepEqual(answer.result.calls.map(call=>call.handler),['knowledge.relational.first','knowledge.relational.finish']);
-        assert.equal(answer.result.calls[1].args.evidence_link.entity,'second');
+        assert.deepEqual(answer.result.calls.map(call=>call.handler),['knowledge.relational.read','knowledge.relational.read','knowledge.relational.finish']);
+        assert.equal(answer.result.calls[1].args.input.entity,'second');
         assert.deepEqual(observed.value.values,['s']);
         assert.equal(observed.value.citations.length,2);
         const trace={status:answer.status,observation:observed,calls:answer.result.calls,attempts:answer.result.facts};
@@ -35,8 +36,12 @@ test('native composition binds a real typed world observation as the second tool
         assert.equal(proof.complete,true);
         assert.deepEqual(proof.values,['s']);
         const changed=structuredClone(trace);
-        changed.calls[1].args.evidence_link.entity='changed';
+        changed.calls[1].args.input.entity='changed';
         assert.equal(readRelationalTrace(changed).complete,false);
+        const stale=cognitiveRequest('answer.composed-property',answer.result.calls.at(-1).args.input);
+        const replay=await session.submitText(stale);
+        assert.equal(readReferenceIntentResult(replay),null);
+        assert.ok(!replay.result?.calls.some(call=>call.handler==='knowledge.relational.finish'));
     }
 });
 
@@ -136,4 +141,44 @@ test('native second hop retains the first citation when the whole-chain deadline
     assert.equal(readReferenceIntentResult(response),null);
     assert.equal(readReferenceIntentStop(response).value.reason,'budget');
     assert.deepEqual(readReferenceIntentStop(response).value.citations,values);
+});
+
+test('nested semantic demands bind three and four independent runtime catalog observations',async()=>{
+    const attributes=['parent','member','capital','color'];
+    const type='k.example.entity';
+    for(const length of [3,4]) {
+        const path=attributes.slice(0,length);
+        const text='What is the '+path.slice().reverse().join(' of the ')+' of Alder?';
+        const sop=path.map((attribute,i)=>
+            '@h'+i+' semantic-goal.query concept="'+attribute+'" possessor='+(i?'$h'+(i-1):'"Alder"'))
+            .reverse().join('\n');
+        const request=lower({sop,text,syntax:''});
+        const catalogInputs=[];
+        let missing=false;
+        const catalog={async lookup(selector) {
+            catalogInputs.push(selector);
+            const i=path.indexOf(selector.attribute);
+            if(missing && i===length-1) return {status:'not-found',bytes:1024};
+            const values=[{id:path[i],url:'https://example.org/'+path[i],value:i===length-1?'ochre':'linked '+i}];
+            return {status:'ok',entity:{id:selector.entity,type,name:selector.entity},attribute:path[i],
+                schemaSlot:'declared',targetTypes:[type],values,citations:values,bytes:1024};
+        }};
+        const session=create({worldCatalog:catalog});
+        const answered=await session.submitText(request);
+        const observed=readReferenceIntentResult(answered);
+        assert.deepEqual(observed.value.values,['ochre']);
+        assert.deepEqual(catalogInputs.map(x=>x.attribute),path);
+        assert.deepEqual(catalogInputs.map(x=>x.entity),['Alder',...path.slice(1).map((_,i)=>'linked '+i)]);
+        assert.deepEqual(catalogInputs.slice(1).map(x=>x.type),path.slice(1).map(()=>type));
+        assert.deepEqual(observed.value.citations.map(x=>x.id),path);
+        assert.equal(answered.result.calls.length,length+1);
+
+        missing=true;
+        const failed=await session.submitText(request);
+        assert.equal(readReferenceIntentResult(failed),null);
+        const stopped=readReferenceIntentStop(failed).value;
+        assert.deepEqual(stopped.citations.map(x=>x.id),path.slice(0,-1));
+        assert.equal(stopped.verifiedStep.input.attribute,path.at(-2));
+        assert.equal(failed.result.calls.length,length);
+    }
 });

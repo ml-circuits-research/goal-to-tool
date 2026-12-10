@@ -42,23 +42,42 @@ function textPath(text) {
     return parts.length >= 3 && parts.length <= maxHops + 1 && parts.every(validPart) ? parts : null;
 }
 
+// A query nominal can carry its modifiers as separate property slots. Preserve
+// their surface order and consume every slot before using a catalog key.
+function nominalLabel(wire, ownerRequired) {
+    if (wire?.type !== 'semantic-goal.query') return undefined;
+    const slots = wire.slots;
+    if (!ownerRequired && slots.length && slots.every(slot => slot.key === 'name' && slot.kind === 'string')) {
+        return slots.map(slot => slot.value).join(' ');
+    }
+    if (slots.some(slot => !(slot.key === 'concept' || slot.key === 'property' ||
+        (ownerRequired && slot.key === 'possessor')))) return undefined;
+    if (ownerRequired !== Object.hasOwn(wire.attrs,'possessor') || !validPart(wire.attrs.concept)) return undefined;
+    const modifiers = slots.filter(slot => slot.key === 'property');
+    if (!modifiers.every(slot => slot.kind === 'string' && validPart(slot.value))) return undefined;
+    return [...modifiers.map(slot => slot.value),wire.attrs.concept].join(' ');
+}
+
 /** Ground only when the complete validated semantic circuit and full question agree. */
 export function groundRelationalProof(sop, {text} = {}) {
     const witness = textPath(text);
     if (!witness || typeof sop !== 'string' || sop.length > 8192) return {status: 'unmatched'};
     const check = checkSemanticGoal(sop);
-    if (!check.ok || check.wires.length !== witness.length - 1) return {status: 'unmatched'};
+    if (!check.ok) return {status: 'unmatched'};
     const wires = new Map(check.wires.map(wire => [wire.id, wire]));
     let cursor = wires.get(check.root);
     for (let position = witness.length - 1; position > 0; position--) {
-        if (cursor?.type !== 'semantic-goal.query' || cursor.slots.length !== 2 ||
-            !validPart(cursor.attrs.concept) || canonical(cursor.attrs.concept) !== canonical(witness[position]))
-            return {status: 'unmatched'};
-        const possessor = cursor.attrs.possessor;
-        if (position === 1 && (!validPart(possessor) || canonical(possessor) !== canonical(witness[0])))
-            return {status: 'unmatched'};
-        cursor = wires.get(possessor?.$ref);
+        if (canonical(nominalLabel(cursor,true)) !== canonical(witness[position])) return {status:'unmatched'};
+        wires.delete(cursor.id);
+        const owner = cursor.attrs.possessor;
+        cursor = wires.get(owner?.$ref);
+        if (position === 1) {
+            const entity = cursor ? nominalLabel(cursor,false) : owner;
+            if (canonical(entity) !== canonical(witness[0])) return {status:'unmatched'};
+            if (cursor) wires.delete(cursor.id);
+        }
     }
+    if (wires.size) return {status:'unmatched'};
     const [entity, ...attributes] = witness;
     return {status: 'grounded', tool: catalogTool, skill: 'relational-proof', input: {entity, attributes},
         evidence: {originalSemanticGoal: sop}};
