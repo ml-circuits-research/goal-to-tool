@@ -76,6 +76,7 @@ await writeFile(new URL('conversation-knowledge.zip', dist), zip({
     'knowledge.sop': conversationFiles['knowledge.sop'],
 }));
 
+await copyFile(new URL('../skills/lexicon/lexicon.zip', import.meta.url), new URL('lexicon.zip',dist));
 await buildFactualKnowledge(fileURLToPath(new URL('factual-knowledge.zip', dist)));
 const selectionDirectory = new URL('../skills/skill-selection/', import.meta.url);
 await writeFile(new URL('skill-selection.zip', dist), zip({

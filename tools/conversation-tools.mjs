@@ -1,8 +1,11 @@
+import { lexicalTools } from '../skills/lexicon/index.mjs';
 import { claimTools } from '../skills/claims/index.mjs';
 import { factualTools } from '../skills/factual/index.mjs';
 import { defaultTools } from './default/index.mjs';
 import { knowledgeTools } from './knowledge-tools.mjs';
 
 export const conversationToolDefinitions = Object.freeze([
-    ...defaultTools, ...knowledgeTools, ...factualTools, ...claimTools,
+    ...defaultTools, ...knowledgeTools, ...factualTools, ...claimTools, ...lexicalTools,
 ]);
+
+export { groundDefinition, loadLexiconZip } from '../skills/lexicon/index.mjs';
