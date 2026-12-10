@@ -1,6 +1,7 @@
 import {createHash} from 'node:crypto';
 import {readdirSync, readFileSync} from 'node:fs';
 import {gunzipSync} from 'node:zlib';
+import frozen from './frozen.mjs';
 import {normalizeName} from '../world-catalog/format.mjs';
 
 const assets = new URL('../world-catalog/assets/', import.meta.url);
@@ -12,7 +13,10 @@ for (const path of readdirSync(assets).sort()) {
     if (/^facts-/u.test(path)) for (const record of read(path)) records.set(record[0], record);
     if (/^names-/u.test(path)) for (const [name, matches] of read(path)) names.set(name, matches);
 }
-const rank = value => createHash('sha256').update('relational-proof-20261210-v1\n' + value).digest('hex');
+const followup = process.argv.includes('--followup');
+const rank = (value, version = 'v1') => createHash('sha256')
+    .update('relational-proof-20261210-' + version + '\n' + value).digest('hex');
+const reserved = new Set(frozen.rows.map(row => row.id));
 const display = value => value.replaceAll('_', ' ');
 const clean = value => /^[\p{L}\p{N}][\p{L}\p{N} -]{0,70}$/u.test(value);
 function options(entity, slot, types) {
@@ -43,7 +47,11 @@ for (const [id, type, entity, , properties] of records.values()) {
                 const terminal = one(nextProps, last);
                 if (!['boolean', 'number', 'string'].includes(typeof terminal.value) || terminal.value === initial.value) continue;
                 const world = manifest.types[type].world;
-                const row = {id: rank([id,first,last].join('|')).slice(0,16), world,
+                const key = [id,first,last].join('|');
+                const oldId = rank(key).slice(0,16);
+                if (followup && reserved.has(oldId)) continue;
+                const row = {id: followup ? rank(key, 'v2').slice(0,16) : oldId, world,
+                    ...(followup && {identity: oldId}),
                     entity, attributes: [display(first), display(last)],
                     question: 'What is the ' + display(last) + ' of the ' + display(first) + ' of ' + entity + '?',
                     intermediate: initial, terminal};
