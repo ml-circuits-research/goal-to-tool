@@ -147,3 +147,74 @@ test('context-inferred reply is eligible only for an explicit reference with the
     assert.equal(stage.ground(sop.replace(' inferred=concept',''),reading(example)).status,'unmatched');
     assert.equal(stage.ground(sop.replace('possessor=assistant','possessor=user'),reading(example)).status,'unmatched');
 });
+
+test('numeric noun fragments bind through declared operations with exact syntax and surface operands', async () => {
+    const chat = createThinkingSession({ sessionId: 'numeric_nominal' });
+    const stage = createContinuationGrounder({ catalog: chat.registered.catalog, ground: exact });
+    // Both fragment shapes were observed in the packaged brainVSS reader.
+    const numbers = [
+        '@n1 syntax.nominal head="5"',
+        '@n2 syntax.nominal head="14"',
+        '@n3 syntax.nominal head="38"',
+        '@items syntax.coordination conjunction="and" conjunct=$n1 conjunct=$n2 conjunct=$n3',
+    ];
+    function fragment(name, attached = true) {
+        return {
+            text: name + ' 5, 14 and 38.',
+            syntax: [[
+                '@name syntax.nominal head="' + name + '"', ...numbers,
+                ...(attached ? ['@edge syntax.relation from=$name to=$items'] : []),
+                '@phrase syntax.clause form=fragment complement=$name' + (attached ? '' : ' complement=$items'),
+            ].join('\n')],
+        };
+    }
+    const nominal = '@q semantic-goal.query name="Average" property="5" property="14" property="38"';
+    const plan = stage.ground(nominal, fragment('Average'));
+    assert.equal(plan.status, 'grounded', plan.reason);
+    const response = await chat.submitText(plan.requestText);
+    assert.equal(response.observation.value.mean, 19);
+    assert.deepEqual(response.observation.input.values, [5, 14, 38]);
+    assert.equal(stage.ground('@q semantic-goal.query name="Mean"', fragment('Mean', false)).tool, plan.tool);
+    assert.equal(stage.ground(nominal, { ...fragment('Average'), text: 'Average only 5, 14 and 38.' }).status, 'unmatched');
+    assert.equal(stage.ground(nominal, { ...fragment('Average'), text: 'Average 5, 14 or 38.' }).status, 'unmatched');
+    assert.equal(stage.ground(nominal, { ...fragment('Average'), text: 'Average 5, 14 and 38 metres.' }).status, 'unmatched');
+    assert.equal(stage.ground(nominal, { ...fragment('Average'), text: 'Average 5, 14 and 39.' }).status, 'unmatched');
+    assert.equal(stage.ground(nominal.replace('"38"', '"39"'), fragment('Average')).status, 'unmatched');
+    assert.equal(stage.ground(nominal.replaceAll('Average', 'Median'), fragment('Median')).status, 'unmatched');
+    assert.equal(stage.ground(nominal + ' polarity=negative', fragment('Average')).status, 'unmatched');
+    assert.equal(chat.registered.calls.length, 1);
+});
+
+test('a contextual old operand is eligible only inside the verified continuation lineage', async () => {
+    const chat = createThinkingSession({ sessionId: 'verified_numeric_lineage' });
+    const stage = createContinuationGrounder({ catalog: chat.registered.catalog, ground: exact });
+    async function execute(plan) {
+        assert.equal(plan.status, 'grounded', plan.reason);
+        const response = await chat.submitText(plan.requestText);
+        assert.equal(response.status, 'solved');
+        stage.observe({ plan, response });
+        stage.beginTurn();
+        return response;
+    }
+    const starting = exact('@g semantic-goal.query concept="compute" theme=$a topic=5 topic=14 topic=38\n@a semantic-goal.query concept="mean"');
+    const initial = await execute(starting);
+    const ordinary = examples.find(row => row.text === 'Repeat that with 2, 8 and 20.');
+    const second = await execute(stage.ground(ordinary.goal, reading(ordinary)));
+    const converted = ordinary.goal.replace('quantity=1 animacy=nonhuman', 'concept="mean" possessor=5 possessor=14 possessor=38');
+    assert.notEqual(converted, ordinary.goal);
+    const result = stage.ground(converted, reading(ordinary));
+    assert.equal(result.status, 'grounded', result.reason);
+    assert.equal(result.evidence.previousOperation, second.result.calls[0].operation);
+    assert.equal(result.evidence.referencedOperation, initial.result.calls[0].operation);
+    assert.equal(stage.ground(converted.replace('"mean"', '"median"'), reading(ordinary)).status, 'unmatched');
+    assert.equal(stage.ground(converted.replace('possessor=14', 'possessor=15'), reading(ordinary)).status, 'unmatched');
+    assert.equal(stage.ground(converted + ' polarity=negative', reading(ordinary)).status, 'unmatched');
+    assert.equal(stage.ground(converted, { ...reading(ordinary), text: 'Repeat that with 2, 8 or 20.' }).status, 'unmatched');
+
+    // A newly requested computation with identical last operands is a new lineage.
+    const newRequest = exact('@g semantic-goal.query concept="compute" theme=$a topic=2 topic=8 topic=20\n@a semantic-goal.query concept="mean"');
+    await execute(newRequest);
+    assert.equal(stage.ground(converted, reading(ordinary)).status, 'unmatched');
+    stage.observe();
+    assert.equal(stage.ground(converted, reading(ordinary)).status, 'unmatched');
+});

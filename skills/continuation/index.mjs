@@ -15,17 +15,14 @@ const number = /^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?$/iu;
 const keysWithin = (wire, keys) => Object.keys(wire).every(key => ['id', 'type', ...keys].includes(key));
 const equal = (left, right) => stableKey(left) === stableKey(right);
 
-function selectedSyntax(source) {
+function syntaxWires(source) {
     if (!Array.isArray(source) || source.length !== 1 || typeof source[0] !== 'string' || source[0].length > 16384) return null;
     const { wires } = parseSop(source[0]);
-    if (!wires.length || wires.length > 32) return null;
-    const root = wires[0];
-    if (root.type !== 'syntax.clause' || root.form !== 'imperative' || !keysWithin(root, ['form', 'verb', 'modifier', 'complement']) ||
-        typeof root.verb !== 'string') return null;
-    const verb = root.verb.toLowerCase(), modifier = root.modifier?.toLowerCase?.();
-    const initialNow = modifier === 'now';
-    const cue = initialNow ? undefined : modifier;
-    if (root.modifier !== undefined && !initialNow && !modifiers.has(cue)) return null;
+    return wires.length > 0 && wires.length <= 32 && new Set(wires.map(wire => wire.id.$ref)).size === wires.length
+        ? wires : null;
+}
+
+function syntaxGraph(wires, root) {
     const byId = new Map(wires.map(wire => [wire.id.$ref, wire])), used = new Set([root.id.$ref]);
     function pick(value, type, keys) {
         const wire = byId.get(value?.$ref);
@@ -37,8 +34,9 @@ function selectedSyntax(source) {
         const node = byId.get(reference?.$ref);
         if (node?.type === 'syntax.coordination') {
             const group = pick(reference, 'syntax.coordination', ['conjunct', 'conjunction']);
-            if (!group || group.conjunction !== 'and' || list(group.conjunct).length < 2) return null;
-            const values = group.conjunct.map(numericTerm);
+            const conjuncts = list(group?.conjunct);
+            if (!group || group.conjunction !== 'and' || conjuncts.length < 2) return null;
+            const values = conjuncts.map(numericTerm);
             return values.includes(null) ? null : values;
         }
         const value = numericTerm(reference);
@@ -49,6 +47,21 @@ function selectedSyntax(source) {
         return typeof node?.head === 'string' && number.test(node.head) && Number.isFinite(Number(node.head))
             ? Number(node.head) : null;
     }
+
+    return { byId, pick, terms, complete: () => used.size === wires.length };
+}
+
+function selectedSyntax(source) {
+    const wires = syntaxWires(source);
+    if (!wires) return null;
+    const [root] = wires;
+    if (root.type !== 'syntax.clause' || root.form !== 'imperative' || !keysWithin(root, ['form', 'verb', 'modifier', 'complement']) ||
+        typeof root.verb !== 'string') return null;
+    const verb = root.verb.toLowerCase(), modifier = root.modifier?.toLowerCase?.();
+    const initialNow = modifier === 'now';
+    const cue = initialNow ? undefined : modifier;
+    if (root.modifier !== undefined && !initialNow && !modifiers.has(cue)) return null;
+    const { byId, pick, terms, complete } = syntaxGraph(wires, root);
 
     let antecedent, values, prefix, suffix;
     if (verb === 'use' && cue === 'instead') {
@@ -83,12 +96,12 @@ function selectedSyntax(source) {
         }
         const nominal = antecedent === 'same' && byId.get(root.complement.$ref).dependent ? 'the same' : antecedent;
         prefix = [initialNow ? 'now' : '', verb, nominal, cue, connector].filter(Boolean).join(' ');
-        return values && used.size === wires.length ? { verb, cue, antecedent, connector, prefix, values } : null;
+        return values && complete() ? { verb, cue, antecedent, connector, prefix, values } : null;
     }
-    return values && used.size === wires.length ? { verb, cue, prefix, suffix, values } : null;
+    return values && complete() ? { verb, cue, prefix, suffix, values } : null;
 }
 
-function selectedGoal(source, syntax) {
+function selectedGoal(source, syntax, boundReferent) {
     if (typeof source !== 'string' || source.length > 16384 || !checkSemanticGoal(source).ok) return null;
     const { wires } = parseSop(source);
     const [root] = wires;
@@ -109,7 +122,7 @@ function selectedGoal(source, syntax) {
             wire.concept === 'reply' && wire.possessor === 'assistant' &&
             equal(list(wire.inferred).slice().sort(), ['concept','possessor']) && keysWithin(wire,['concept','possessor','inferred']);
         if (syntax.antecedent && !linkedAntecedent && wire.type === 'semantic-goal.query' &&
-            (inferredReply || (syntax.antecedent === 'same' ? wire.concept === 'same' && keysWithin(wire, ['concept']) :
+            (inferredReply || ['that', 'it'].includes(syntax.antecedent) && boundReferent(wire) || (syntax.antecedent === 'same' ? wire.concept === 'same' && keysWithin(wire, ['concept']) :
                 wire.quantity === 1 && wire.animacy === 'nonhuman' && keysWithin(wire, ['quantity', 'animacy'])))) {
             linkedAntecedent = true;
         } else if (syntax.connector === 'using' && !linkedUse && wire.type === 'semantic-goal.task' &&
@@ -173,10 +186,60 @@ function explicitValues(text, expected) {
         equal(parts.map(Number), expected);
 }
 
+// A nominal can identify a computation only if the resulting query binds to a
+// declared tool and all of its actual operands are accounted for.
+function nominalComputation(concept, values, { catalog, ground, tools }) {
+    if (typeof concept !== 'string' || !/^[\p{L}][\p{L} -]{0,63}$/u.test(concept) ||
+        !values.length || !values.every(Number.isFinite)) return null;
+    const projection = emitSemantic([
+        { id: ref('compute'), type: 'semantic-goal.query', concept: 'compute', theme: ref('operation'), topic: values },
+        { id: ref('operation'), type: 'semantic-goal.query', concept: concept.toLowerCase() },
+    ]);
+    const plan = ground(projection);
+    const tool = tools.get(plan.tool);
+    if (plan.status !== 'grounded' || !readonly(tool)) return null;
+    const editable = requiredOperand(tool, catalog);
+    const input = cognitiveInput(plan.requestText, plan.tool);
+    if (!editable || !isRecord(input) || Object.keys(input).length !== 1 ||
+        !equal(list(input[editable.name]), values) || !matchesDatatype(input, editable.record, catalog.types)) return null;
+    return { plan, input, projection };
+}
+
+function selectedFragment(source, syntax, text) {
+    const wires = syntaxWires(syntax);
+    if (!wires || !checkSemanticGoal(source).ok) return null;
+    const roots = wires.filter(wire => wire.type === 'syntax.clause' && wire.form === 'fragment');
+    const [root] = roots;
+    if (roots.length !== 1 || !keysWithin(root, ['form', 'complement'])) return null;
+    const { pick, terms, complete } = syntaxGraph(wires, root);
+    const complements = list(root.complement);
+    if (complements.length < 1 || complements.length > 2) return null;
+    const nominal = pick(complements[0], 'syntax.nominal', ['head']);
+    if (typeof nominal?.head !== 'string') return null;
+    let operand = complements[1];
+    if (!operand) {
+        const relation = wires.find(wire => wire.type === 'syntax.relation' && equal(wire.from, nominal.id));
+        operand = pick(relation?.id, 'syntax.relation', ['from', 'to'])?.to;
+    }
+    const values = terms(operand);
+    if (!values || !complete()) return null;
+    const { wires: goal } = parseSop(source);
+    const [node] = goal;
+    if (goal.length !== 1 || node.type !== 'semantic-goal.query' || !keysWithin(node, ['name', 'property']) ||
+        node.name?.toLowerCase?.() !== nominal.head.toLowerCase()) return null;
+    const properties = list(node.property);
+    if (properties.length && (!properties.every(term => typeof term === 'string' && number.test(term)) ||
+        !equal(properties.map(Number), values))) return null;
+    const replacement = replacementText(text, { prefix: nominal.head.toLowerCase() });
+    return replacement && explicitValues(replacement, values) ? { concept: nominal.head, values } : null;
+}
+
 export function createContinuationGrounder({ catalog, ground }) {
     if (!catalog?.types || !Array.isArray(catalog.tools) || typeof ground !== 'function')
         throw new TypeError('A compiled catalog and symbolic grounder are required');
     const tools = new Map(catalog.tools.map(tool => [tool.name, tool]));
+    const contract = { catalog, ground, tools };
+    const continuations = new WeakMap();
     let prior, queued, pending;
     let proposal = new WeakMap();
     function beginTurn() {
@@ -219,6 +282,7 @@ export function createContinuationGrounder({ catalog, ground }) {
     }
 
     function observe({ plan, response } = {}) {
+        const previous = prior;
         prior = undefined;
         const name = plan?.tool, tool = tools.get(name), receipt = response?.observation;
         if (!readonly(tool) || response?.status !== 'solved' || receipt?.tool !== name ||
@@ -227,13 +291,16 @@ export function createContinuationGrounder({ catalog, ground }) {
             const input = cognitiveInput(plan.requestText, name);
             if (!input || !equal(input, receipt.input) || !equal(input, cognitiveInput(response.effectiveRequestText, name))) return;
             const calls = response.result?.calls ?? [];
-            if (!calls.every(call => readonly(tools.get(call.tool)))) return;
-            const matching = calls.filter(call => call.tool === name && equal(call.args?.input, input));
-            if (matching.length !== 1 || typeof matching[0].operation !== 'string' ||
-                !response.result?.observations?.some(observed => observed.tool === name && observed.operation === matching[0].operation)) return;
+            const [call] = calls;
+            if (calls.length !== 1 || call.tool !== name || !equal(call.args?.input, input) ||
+                typeof call.operation !== 'string' || typeof response.result.executionId !== 'string' ||
+                !response.result?.observations?.some(observed => observed.tool === name && observed.operation === call.operation)) return;
             const editable = requiredOperand(tool, catalog);
-            if (editable && isRecord(input) && Object.keys(input).length === 1 && Object.hasOwn(input, editable.name))
-                prior = { name, editable, operation: matching[0].operation, execution: response.result.executionId };
+            if (editable && isRecord(input) && Object.keys(input).length === 1 && Object.hasOwn(input, editable.name)) {
+                const inherited = previous && continuations.get(plan) === previous ? previous.lineage : [];
+                const verified = { input, operation: call.operation, execution: response.result.executionId };
+                prior = { name, editable, ...verified, lineage: [verified, ...inherited].slice(0, 8) };
+            }
         } catch {
             // A malformed or unavailable observation cannot become an antecedent.
         }
@@ -242,8 +309,20 @@ export function createContinuationGrounder({ catalog, ground }) {
     function groundContinuation(source, { syntax, text } = {}) {
         try {
             const reading = selectedSyntax(syntax);
-            if (!reading) return { status: 'unmatched', reason: 'unsupported-continuation-syntax' };
-            const values = selectedGoal(source, reading);
+            if (!reading) {
+                const fragment = selectedFragment(source, syntax, text);
+                const computed = fragment && nominalComputation(fragment.concept, fragment.values, contract);
+                return computed ? { ...computed.plan, evidence: { syntax: syntax[0], semanticGoal: source,
+                    projection: computed.projection } } : { status: 'unmatched', reason: 'unsupported-continuation-syntax' };
+            }
+            let referent;
+            const values = selectedGoal(source, reading, wire => {
+                if (!prior || !keysWithin(wire, ['concept', 'possessor'])) return false;
+                const computation = nominalComputation(wire.concept, list(wire.possessor), contract);
+                if (computation?.plan.tool !== prior.name) return false;
+                referent = prior.lineage.find(rec => equal(rec.input, computation.input));
+                return Boolean(referent);
+            });
             if (!values) return { status: 'unmatched', reason: 'replacement-not-preserved-in-semantic-goal' };
             const replacement = replacementText(text, reading);
             if (!replacement) return { status: 'unmatched', reason: 'replacement-not-explicit-in-text' };
@@ -269,10 +348,13 @@ export function createContinuationGrounder({ catalog, ground }) {
             const validated = ground(requestText);
             if (validated.status !== 'grounded' || validated.tool !== tool)
                 return { status: 'unmatched', reason: 'replacement-rejected-by-symbolic-grounder' };
-            return { ...validated, skill: 'replace-input', evidence: {
+            const result = { ...validated, skill: 'replace-input', evidence: {
                 previousExecution: execution, previousOperation: operation, operand: editable.name,
                 datatype: editable.datatype, value: operandValue, syntax: syntax[0], semanticGoal: source,
+                ...(referent && { referencedExecution: referent.execution, referencedOperation: referent.operation }),
             } };
+            continuations.set(result, prior);
+            return result;
         } catch {
             return { status: 'unmatched', reason: 'invalid-continuation-evidence' };
         }

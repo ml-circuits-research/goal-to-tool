@@ -6,6 +6,10 @@ After each completed turn, call `stage.observe({ plan, response })` once, using 
 
 The adapter supports a single clearly declared numeric scalar or list operand. It does not carry over a second operand or an optional input that the prior request supplied. It accepts a bounded family of repeat and replacement forms when the original text, selected syntax and semantic goal retain all numeric values in the same order. The typed clarification parser reads the explicit replacement, then the symbolic grounder revalidates the new complete request.
 
+An NLU reader can resolve an explicit pronoun to an older nominal computation instead of its generic reply reference. The adapter accepts that reference when the catalog grounds the same read-only tool and the complete old operands match one of up to eight verified calls in the uninterrupted replacement chain. The next request still uses the newest operation and the new explicit operands. The trace records both the newest call and the referenced call. Pass the actual selected plan object to `observe` so lineage is carried only when that specific continuation executes. A fresh independent request starts a new lineage.
+
+The same grounding entry point accepts complete numeric noun fragments such as “Average 8, 20 and 41.” The nominal must yield a declared computation whose single editable operand agrees with the number sequence in syntax and text. If the semantic reading retains operands, those must also agree. Scope modifiers, unknown operations, alternate lists, and units fall outside this grammar.
+
 The [captured browser-reader cases](observed.sop) include 9 valid replacements and 11 abstentions. Bare ellipses with no semantic goal, missing values, negation, qualifiers, and readings that lost a sign or decimal do not execute. The regression suite also repeats an archive lookup with its declared scalar turn number. Run `node skills/continuation/observe.mjs` to compare the packaged brainVSS reader in the adjacent nlu-demo checkout against the captured evidence. This command writes its observed SOP to stdout.
 
 ## Ask which operation to use
