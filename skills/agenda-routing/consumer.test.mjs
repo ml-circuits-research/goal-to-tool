@@ -38,8 +38,8 @@ test('only a declared session-claim binding can produce a registered write',()=>
 });
 
 test('native mode omits the legacy fallback and soft prior-source clarification stays scoped',()=>{
-    const source=declaration('legacy',' legacy-only=true')+'\n'+declaration('prior',' soft=true')+'\n'+
-        declaration('definition',' intent="answer.lexical-senses" reference-on-miss=true');
+    const source=declaration('legacy',' legacy=true')+'\n'+declaration('prior',' soft=true')+'\n'+
+        declaration('definition',' intent="answer.lexical-senses" reference=true');
     const definitions=[tool('legacy.lookup'),tool('dictionary.define')];
     const intentSource='@lexical routing.intent name="answer.lexical-senses" description="Return senses."';
     const consume=createGoalConsumer({source,definitions,nativeIntents:true,intentSource,lowerers:{

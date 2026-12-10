@@ -2,7 +2,7 @@ import {parseSop,validateWires} from '../../lib/sop.mjs';
 
 const field=(type,required=true)=>({type,required});
 const fields={binding:field('string'),access:field('string'),soft:field('boolean',false),
-    intent:field('string',false),'legacy-only':field('boolean',false),'reference-on-miss':field('boolean',false)};
+    intent:field('string',false),'legacy':field('boolean',false),'reference':field('boolean',false)};
 const schemas={'consumer.lowerer':{open:false,fields}};
 const unmatched=Object.freeze({status:'unmatched'});
 const referenceConflict=Object.freeze({status:'needs_input',reason:'conflicting-goal-projections',
@@ -13,7 +13,7 @@ export function createGoalConsumer({source,lowerers,definitions,nativeIntents=fa
     const errors=validateWires(wires,schemas);
     if(errors.length||wires.length>32||new Set(wires.map(row=>row.binding)).size!==wires.length)
         throw new Error('Invalid semantic consumer declarations '+errors.join('; '));
-    const bindings=wires.filter(row=>!nativeIntents||!row['legacy-only']);
+    const bindings=wires.filter(row=>!nativeIntents||!row['legacy']);
     if(bindings.some(row=>typeof lowerers[row.binding]!=='function'||
         !['read','claim'].includes(row.access)||row.intent&&!/^answer\.[a-z][a-z0-9.-]+$/u.test(row.intent)))
         throw new Error('Invalid semantic consumer binding');
@@ -43,7 +43,7 @@ export function createGoalConsumer({source,lowerers,definitions,nativeIntents=fa
                 if(!permits(row,next))continue;
                 const previous=actions.get(next.requestText);
                 if(!previous||previous.status!=='grounded')
-                    actions.set(next.requestText,row['reference-on-miss']?{...next,referenceOnMiss:true}:next);
+                    actions.set(next.requestText,row['reference']?{...next,referenceOnMiss:true}:next);
             }else{
                 (row.soft?deferred:decisive).push(next);
             }

@@ -66,13 +66,14 @@ for (const profile of ['catalog', 'knowledge']) {
     assert.deepEqual(checkSchema(text), []);
     interchange[profile] = loadSchema(text);
 }
-for (const [folder, filename] of [
+for (const [folder, filename, schemaFile = 'schema.sop'] of [
     ['arithmetic', 'grammar.sop'], ['passage-search', 'controls.sop'],
+    ['agenda-routing', 'consumer.sop', 'consumer-schema.sop'], ['agenda-routing', 'consumer-intents.sop'],
     ['agenda-routing', 'policy.sop'], ['agenda-routing', '../../catalog/default/intent-providers.sop'],
     ['passage-dialogue', 'knowledge.sop'], ['qa-retrieval', 'roles.sop'],
 ]) {
     const base = new URL('../skills/' + folder + '/', import.meta.url);
-    const schemaText = await readFile(new URL('schema.sop', base), 'utf8');
+    const schemaText = await readFile(new URL(schemaFile, base), 'utf8');
     assert.deepEqual(checkSchema(schemaText), [], folder + ' schema');
     const schema = loadSchema(schemaText);
     assert.deepEqual(checkCircuit(await readFile(new URL(filename, base), 'utf8'), schema), [], folder + '/' + filename);

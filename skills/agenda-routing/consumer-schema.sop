@@ -1,0 +1,8 @@
+@consumer core.module name=consumer version=1 exports=lowerer
+@consumer.lowerer core.type of=consumer.lowerer closed=true
+@consumer.lowerer.binding core.slot of=consumer.lowerer key=binding kind=string present=true
+@consumer.lowerer.access core.slot of=consumer.lowerer key=access kind=string present=true
+@consumer.lowerer.soft core.slot of=consumer.lowerer key=soft enum=true enum=false
+@consumer.lowerer.legacy core.slot of=consumer.lowerer key=legacy enum=true enum=false
+@consumer.lowerer.reference core.slot of=consumer.lowerer key=reference enum=true enum=false
+@consumer.lowerer.intent core.slot of=consumer.lowerer key=intent kind=string

@@ -6,5 +6,5 @@
 @arithmetic consumer.lowerer binding="arithmetic" access="read"
 @continuation consumer.lowerer binding="continuation" access="read"
 @world consumer.lowerer binding="typed-world" access="read" intent="answer.typed-world-property"
-@lexicon consumer.lowerer binding="definition" access="read" intent="answer.lexical-senses" reference-on-miss=true
-@legacy consumer.lowerer binding="legacy-factual" access="read" legacy-only=true reference-on-miss=true
+@lexicon consumer.lowerer binding="definition" access="read" intent="answer.lexical-senses" reference=true
+@legacy consumer.lowerer binding="legacy-factual" access="read" legacy=true reference=true
