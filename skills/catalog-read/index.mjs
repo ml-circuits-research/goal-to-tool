@@ -126,12 +126,13 @@ export function createCatalogFactReader({source,open,referenceGrammar}) {
         lowerFocused:referenceGrammar&&createFocusedCatalogProjection({project,referenceGrammar,request:focusedCatalogRequest}),
         beginTurn(turn) {if(Number.isSafeInteger(turn)&&turn>currentTurn)currentTurn=turn;},
         lower(sop,{text,syntax,native=false}={}) {
-            if(!project(sop,text))return null;
+            const projected=project(sop,text);
+            if(!projected)return null;
             const original=Array.isArray(syntax)?syntax.join('\n'):syntax;
             const input={sop,text,syntax:original??''};
-            return native?namedCatalogRequest(input):cognitiveRequest('answer.source-question',input);
+            return native?namedCatalogRequest(input,projected):cognitiveRequest('answer.source-question',input);
         },
-        async read(input,{signal,native=false}={}) {
+        async read(input,{signal,native=false,expected}={}) {
             const bound=input?.catalogBinding && context?.resolve(input);
             if(input?.catalogBinding && !bound)return result({reason:'stale-catalog-reference'},
                     'The previous catalog reference is no longer available.',{status:'invalid',epistemic:'summary'});
@@ -140,7 +141,7 @@ export function createCatalogFactReader({source,open,referenceGrammar}) {
                 return result({question,citations:[bound.prior.citation]},question,{status:'invalid',epistemic:'summary'});
             }
             const requested=bound?.projection??project(input?.sop,input?.text);
-            if(!requested)return null;
+            if(!requested||native&&(expected?.field!==requested.attribute||expected?.entity!==requested.entity))return null;
             const {attribute,entity,scope,label,unit,profile}=requested;
             const database=await open(profile.name);
             if(!database)return null;
@@ -158,7 +159,7 @@ export function createCatalogFactReader({source,open,referenceGrammar}) {
                     label:candidate.name+' — '+(candidate.disambiguator||'record')+' ['+candidate.id+']',
                     terms:[candidate.id,candidate.scope,candidate.disambiguator].filter(Boolean),
                     plan:{status:'grounded',reference:true,intent:native?namedCatalogIntent:'answer.source-question',
-                        requestText:native?namedCatalogRequest({...input,catalogChoice:candidate.id}):
+                        requestText:native?namedCatalogRequest({...input,catalogChoice:candidate.id},requested):
                             cognitiveRequest('answer.source-question',{...input,catalogChoice:candidate.id}),
                         evidence:{originalSemanticGoal:input.sop,record:candidate.id}}
                 }));

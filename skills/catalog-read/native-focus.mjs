@@ -1,6 +1,6 @@
 import {createValueWriter,emitSemantic} from '../../lib/values.mjs';
 import {parseSop,serializeCircuit} from '../../lib/sop.mjs';
-import {cognitiveRequest,cognitiveResult} from '../../tools/default/catalog.mjs';
+import {cognitiveResult} from '../../tools/default/catalog.mjs';
 import {field,result} from '../../tools/default/reasoning-common.mjs';
 import {matchRecord,stableKey,unboxData} from '../../lib/terms.mjs';
 import {catalogName} from './store.mjs';
@@ -13,24 +13,30 @@ export const focusedCatalogIntent=concept;
 const tool='knowledge.read-focused-source-field';
 const reference=id=>({$ref:id});
 
-const decisionEffect={concept:accepted,inputRole:'input',required:true,fields:{input:'Record',selector:'Record',field:'string',summary:'string',citation:'Record'}};
+const decisionEffect={concept:accepted,inputRole:'input',parameters:{field:'field',entity:'entity'},required:true,fields:{input:'Record',entity:'string',selector:'Record',field:'string',summary:'string',citation:'Record'}};
 export const namedCatalogTool={
-    name:'knowledge.read-named-source-field',kind:'read',family:'knowledge',
+    name:'knowledge.read-named-source-field',kind:'read',family:'knowledge',nativeParameters:true,
+    parameters:[field('entity','string'),field('field','string')],
     description:'Read the named record and field from an explicitly grounded typed public catalog request.',
     inputFields:[...['sop','text','syntax'].map(name=>field(name,'string')),field('catalogChoice','string',false)],
     observedFacts:[...sourceRecordFacts,decisionEffect],
-    async run(input,{catalogFacts,signal}={}) {
-        const output=await catalogFacts?.read(input,{signal,native:true});
+    async run(input,{catalogFacts,signal,parameters}={}) {
+        const output=await catalogFacts?.read(input,{signal,native:true,expected:parameters});
         if(output?.status==='ok') {
             const effect=output.facts.find(row=>row.concept==='source-field');
             const {selector,field,summary,citation}=effect;
-            return {...output,facts:[...output.facts,{concept:accepted,input,selector,field,summary,citation}]};
+            return {...output,facts:[...output.facts,{concept:accepted,input,entity:parameters.entity,selector,field,summary,citation}]};
         }
         return output??result({reason:'catalog-field-unavailable'},'The typed catalog did not establish this record field.',
             {status:'not-found',epistemic:'summary'});
     }
 };
-export const namedCatalogRequest=input=>cognitiveRequest(namedCatalogIntent,input);
+export function namedCatalogRequest(input,{entity,attribute}) {
+    const writer=createValueWriter('named');
+    return emitSemantic([{id:reference('task'),type:'semantic-goal.task',concept:namedCatalogIntent,agent:'assistant',
+        theme:writer.lower('theme',input),topic:writer.lower('topic',entity),property:writer.lower('property',attribute)},
+    ...writer.wires]);
+}
 
 export const focusedCatalogTool={
     name:tool,kind:'read',family:'knowledge',nativeParameters:true,
