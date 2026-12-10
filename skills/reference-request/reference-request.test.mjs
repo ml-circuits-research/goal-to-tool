@@ -162,3 +162,21 @@ test('a singular embedded nominal can corroborate only an exact one-letter plura
         syntax:input.syntax.map(wire=>wire.replace('dependent="a"','dependent="the"'))}),null);
     assert.equal(ground({...input,sop:input.sop.replace('quantity=several','quantity=all')}),null);
 });
+
+test('overview tries an exact dictionary lookup after a bounded article miss',async()=>{
+    const words=[];
+    const context={passageSearch:async()=>({async search(){return {passages:[unrelated]};}}),
+        lexicon:async()=>({metadata:{source:'Fixture lexicon'},lookup(word){
+            words.push(word);
+            return word==='Catkin'?[{id:'dictionary.catkin',gloss:'A hanging flower cluster.'}]:[];
+        }})};
+    const session=createThinkingSession({...registered,context});
+    const submit=word=>session.submitText(cognitiveRequest('answer.topic-overview',{topic:word}));
+    const found=await submit('Catkin');
+    assert.deepEqual(found.result.calls.map(call=>call.handler),
+        ['knowledge.lookup-topic-overview','knowledge.lookup-topic-senses']);
+    assert.match(readReferenceIntentResult(found).summary,/hanging flower cluster/u);
+    const miss=await submit('Veldrim');
+    assert.match(readReferenceIntentStop(miss).summary,/public article search.*English dictionary entry.*Veldrim/u);
+    assert.deepEqual(words,['Catkin','Veldrim']);
+});

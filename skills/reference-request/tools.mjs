@@ -4,6 +4,7 @@ import {lexicalTools} from '../lexicon/index.mjs';
 import {comparable,overviewIntent} from './index.mjs';
 
 const overviewTool='knowledge.lookup-topic-overview';
+const overviewDictionary='knowledge.lookup-topic-senses';
 const dictionaryProvider='knowledge.lookup-reference-senses';
 const articleProvider='knowledge.lookup-term-explanation';
 const dictionary=lexicalTools.find(tool=>tool.name==='dictionary.define');
@@ -99,6 +100,8 @@ export const referenceRequestTools=[
             if(input.selectedTitle && !(input.related?relatedTitle(input.selectedTitle,input.topic):
                 [comparable(input.selectedTitle),comparable(stems(input.selectedTitle)?.[1])].includes(key)))
                 return unavailable('That article is outside the requested topic.','invalid');
+            if (typeof context.passageSearch!=='function')
+                return unavailable('The public article index is unavailable for “'+input.topic+'”.','invalid');
             const candidates=await search(input.selectedTitle??input.topic,context);
             const matched=input.selectedTitle ? exact(input.selectedTitle,candidates).filter(row=>row.id===input.selectedId) :
                 candidates.filter(row=>comparable(row.title)===key||comparable(stems(row.title)?.[1])===key)
@@ -119,7 +122,8 @@ export const referenceRequestTools=[
                             {status:'partial',epistemic:'summary',evidence:[citation]});
                     }
                 }
-                return unavailable('I found no directly named public article for “'+input.topic+'”.');
+                if (input.selectedTitle) return unavailable('I could not verify the selected article.','invalid');
+                return unavailable('The public article search found no direct or related title for “'+input.topic+'”.');
             }
             if(matched.length>1) {
                 const choices=bindingChoices(input.topic,matched);
@@ -128,6 +132,16 @@ export const referenceRequestTools=[
             }
             const citation=excerpt(matched[0]);
             return observed(citation.title,[citation],citation.title+' — '+quoted(citation));
+        }},
+    {...dictionary,name:overviewDictionary,description:'Look up the exact topic in the English dictionary after an article search miss.',
+        inputFields:[field('topic','string')],
+        async run(input,context) {
+            if (!validTerm(input?.topic)||input.selectedTitle||input.selectedId||input.related)
+                return unavailable('A complete unselected topic is required.','invalid');
+            const lookup=await dictionary.run({word:input.topic},context);
+            if (lookup.status==='not-found')
+                return unavailable('I found no article in the public article search and no exact English dictionary entry for “'+input.topic+'”.');
+            return lookup;
         }},
     {...dictionary,name:dictionaryProvider},
     {name:articleProvider,kind:'read',family:'knowledge',

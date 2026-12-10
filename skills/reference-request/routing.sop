@@ -1,5 +1,6 @@
 @overview_request routing.intent name="answer.topic-overview" description="Read an overview of an identified public topic."
-@overview_source routing.effect intent=$overview_request tool="knowledge.lookup-topic-overview" cost=1
+@overview_source routing.effect intent=$overview_request tool="knowledge.lookup-topic-overview" cost=1 fallback=true
+@overview_dictionary routing.effect intent=$overview_request tool="knowledge.lookup-topic-senses" after=$overview_source cost=2
 @definition_request routing.intent name="answer.source-backed-definition" description="Read source-backed senses or explanations of an identified term."
 @definition_dictionary routing.effect intent=$definition_request tool="knowledge.lookup-reference-senses" cost=1 fallback=true
 @definition_article routing.effect intent=$definition_request tool="knowledge.lookup-term-explanation" after=$definition_dictionary cost=2
