@@ -1,0 +1,2 @@
+@ontology_read routing.intent name="answer.schema-vocabulary" description="Read declarations from the explicitly requested Schema.org release."
+@ontology_provider routing.effect intent=$ontology_read tool="schema-vocabulary.read" cost=1

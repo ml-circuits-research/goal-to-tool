@@ -1,3 +1,4 @@
+import { schemaVocabularyTools } from '../skills/schema-vocabulary/index.mjs';
 import { historySelectionTools } from '../skills/history-selection/index.mjs';
 import { passageDialogueTools } from '../skills/passage-dialogue/index.mjs';
 import { evidenceTools } from '../skills/evidence-qa/index.mjs';
@@ -11,7 +12,7 @@ import { defaultTools } from './default/index.mjs';
 import { knowledgeTools } from './knowledge-tools.mjs';
 
 export const conversationToolDefinitions = Object.freeze([
-    ...defaultTools, ...knowledgeTools, ...proofQueryTools, ...worldFactTools, ...worldCatalogTools, ...factualTools, ...claimTools, ...lexicalTools, ...evidenceTools, ...passageDialogueTools, ...historySelectionTools,
+    ...defaultTools, ...schemaVocabularyTools, ...knowledgeTools, ...proofQueryTools, ...worldFactTools, ...worldCatalogTools, ...factualTools, ...claimTools, ...lexicalTools, ...evidenceTools, ...passageDialogueTools, ...historySelectionTools,
 ]);
 
 export { groundDefinition, loadLexiconZip } from '../skills/lexicon/index.mjs';

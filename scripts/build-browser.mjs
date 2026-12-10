@@ -10,6 +10,7 @@ import { conversationToolDefinitions } from '../tools/conversation-tools.mjs';
 import { buildPassageQA } from '../skills/passage-qa/build.mjs';
 import { readPassageRelations } from '../skills/evidence-qa/build-relation-asset.mjs';
 import { buildFactualKnowledge } from '../skills/factual/build.mjs';
+import { buildSchemaVocabulary } from '../skills/schema-vocabulary/build.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const dist = new URL('../dist/', import.meta.url);
@@ -17,7 +18,8 @@ const passageRelations = await readPassageRelations();
 await mkdir(dist, { recursive: true });
 const bundle = await build({
     absWorkingDir: root,
-    entryPoints: { runtime: 'lib/index.mjs', tools: 'tools/index.mjs', knowledge: 'knowledge/browser.mjs' },
+    entryPoints: { runtime: 'lib/index.mjs', tools: 'tools/index.mjs', knowledge: 'knowledge/browser.mjs',
+        'schema-vocabulary': 'skills/schema-vocabulary/browser.mjs' },
     outdir: 'dist',
     outExtension: { '.js': '.mjs' },
     chunkNames: 'chunks/[name]-[hash]',
@@ -75,6 +77,7 @@ const conversationFiles = {
         readFile(new URL('../skills/agenda-routing/policy.sop', import.meta.url), 'utf8'),
         readFile(new URL('../skills/agenda-routing/consumer-intents.sop', import.meta.url), 'utf8'),
         readFile(new URL('../skills/reference-request/routing.sop', import.meta.url), 'utf8'),
+        readFile(new URL('../skills/schema-vocabulary/routing.sop', import.meta.url), 'utf8'),
         readFile(new URL('../catalog/default/intent-providers.sop', import.meta.url), 'utf8'),
     ])).join('\n')),
     'passage-dialogue.sop': await readFile(new URL('../skills/passage-dialogue/knowledge.sop', import.meta.url)),
@@ -128,3 +131,5 @@ for (const name of await readdir(chunks)) {
     if (/^[a-z0-9_-]+-[A-Z0-9]{8}\.mjs$/u.test(name) && !currentChunks.has(name))
         await unlink(new URL(name, chunks));
 }
+
+await buildSchemaVocabulary(fileURLToPath(dist));
