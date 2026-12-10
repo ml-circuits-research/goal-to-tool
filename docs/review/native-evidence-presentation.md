@@ -1,6 +1,6 @@
 # Goal-aware presentation of native evidence
 
-The optional presentation flag on `createDialogue` and `createThinkingSession` exposes evidence the native executor already confirmed. It leaves execution and the existing default reply behavior intact. Hosts that already format receipt rows can omit the flag to avoid duplicate presentation.
+The optional presentation flag on `createDialogue` and `createThinkingSession` exposes evidence the native executor already confirmed. It leaves execution and the existing default reply behavior intact. Hosts that already format receipt rows can omit the flag. With the flag enabled, a response with `presentedEvidence === true` can use `cnlText` directly to avoid duplicating the native rows.
 
 ```js
 const session = createThinkingSession({presentEvidence: true, ...workspace});

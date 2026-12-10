@@ -23,6 +23,8 @@ test('native read presents only the selected active fact binding and preserves e
     const candidate=createDialogue({catalogText,contextText,invoke:sim.invoke,presentEvidence:true});
     const next=await candidate.submit({requestText});
     assert.equal(next.cnlText, 'Selected bytes.');
+    assert.equal(next.presentedEvidence,true);
+    assert.equal(old.presentedEvidence,undefined);
     assert.equal(parseSop(next.responseText).wires[0].cnl,'Selected bytes.');
     assert.equal(next.status,old.status);
     assert.deepEqual(next.result.facts,old.result.facts);
@@ -56,6 +58,8 @@ test('explicit row presentation hides unrelated rows and nested fields while pre
     const snapshot=candidate.workspace.view();
     const [before,after]=await Promise.all([original.submitText(request),candidate.submitText(request)]);
     assert.deepEqual(after.observation,before.observation);
+    assert.equal(after.presentedEvidence,true);
+    assert.equal(before.presentedEvidence,undefined);
     assert.match(after.cnlText,/requested.*Which location\?/u);
     assert.doesNotMatch(after.cnlText,/private|unrequested/u);
     assert.doesNotMatch(before.cnlText,/Which location/u);
