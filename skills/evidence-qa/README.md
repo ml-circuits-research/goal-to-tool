@@ -98,3 +98,11 @@ Among seven independently authored [brainVSS probes](reading-repair-probes.sop),
 the lexical and syntax witnesses recovered two factual questions with modal
 verbs. The other five remained unresolved, including the mixed question and
 instruction cases.
+
+## Explicit relation verification
+
+The registered verifier checks the proposed span against typed relation labels in [the SOP relation vocabulary](relation-knowledge.mjs). An explicit source predicate can identify the span as a different property, attach it to a different named subject, or mark the requested relationship as denied or ambiguous. Those cases stop the verification chain before an observed citation is emitted. The same check applies to retrieved and selected passages and to callers that register an alias of the verifier. Ordinary unknown wording stays on the usual exact-span path. This is a check for bounded explicit predicate evidence, not a general entailment model.
+
+The tests exercise independent names, publication roles, subject mismatch, contradictory wording, partial labels and a documented nickname/official-name error. A real-reader replay used the pinned MiniLM archive and two frozen retrieved candidate sets, plus eighteen already-sealed supplied-passage questions. The old and new extraction proposals matched on all twenty. The new verifier rejected the one explicitly wrong-label answer in the retrieved replay. Both versions accepted nine of the eighteen supplied-passage spans, with identical outputs case by case.
+
+Run `node --test skills/evidence-qa/*.test.mjs` for the registered-chain tests. `node skills/evidence-qa/measure-relations.mjs <recorded intent trace> <legacy evidence-qa index.mjs> <shipped reader directory> <report.json>` repeats the reader comparison. The replay SHA-256 was `f28997d21ab43bf030e90f43deb8d14a59e3ae9b09ff75ae47ecda792818dcb5`.
