@@ -35,6 +35,8 @@ Record a versioned SOP source manifest, conversion version, artifact hash, licen
 
 Group near duplicates, all turns of a conversation, related proof modules and generated variants before splitting. Keep a persistent `intuition.group` registry. Freeze the test set before experimentation. Test features for candidate-ID, label, split, proof and solution leakage; rename entities to expose accidental memorization. Mine hard negatives only within permitted data partitions.
 
+For a local Ploinky Worker run of the frozen v3 experiment, use the [offline workflow reference](references/pworker-v3.md). It runs the repository’s existing generator, trainer, and evaluator in an isolated loopback proxy.
+
 ## Collect and prepare offline
 
 Use the actual collector methods `begin`, `select`, `resolve`, `exportText` and the preparation API; inspect their contracts in the project. Configure a trusted synchronous `verifySupport` callback for a new domain. Only its verified support and checked negatives may become labels. Keep group identity stable across rotated logs and corrections.
