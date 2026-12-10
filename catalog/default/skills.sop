@@ -43,13 +43,25 @@
 @occurrence_theme skill.match skill=$occurrence path="theme.concept" value="fact"
 @occurrence_concept skill.argument skill=$occurrence parameter="concept" path="topic"
 
-@stats skill.spec name="describe-statistics" action="calculate" action="compute" action="describe" tool="math.statistics.describe"
+@stats skill.spec kind="task" kind="query" name="describe-statistics" action="calculate" action="compute" action="describe" tool="math.statistics.describe"
 @stats_theme skill.match skill=$stats path="theme.concept" value="statistic"
 @stats_values skill.argument skill=$stats parameter="values" path="topic" collect=true
+@stats_requester skill.allow skill=$stats path="beneficiary" value=user
 
-@mean skill.spec name="calculate-average" action="calculate" action="compute" action="find" tool="math.statistics.describe"
+@stats_members skill.spec kind="task" kind="query" name="describe-statistics-of-values" action="calculate" action="compute" action="describe" tool="math.statistics.describe"
+@stats_members_theme skill.match skill=$stats_members path="theme.concept" value="statistic"
+@stats_members_values skill.argument skill=$stats_members parameter="values" path="theme.possessor" collect=true
+@stats_members_requester skill.allow skill=$stats_members path="beneficiary" value=user
+
+@mean skill.spec kind="task" kind="query" name="calculate-average" action="calculate" action="compute" action="find" tool="math.statistics.describe"
 @mean_theme skill.match skill=$mean path="theme.concept" value="average"
 @mean_values skill.argument skill=$mean parameter="values" path="topic" collect=true
+@mean_requester skill.allow skill=$mean path="beneficiary" value=user
+
+@mean_members skill.spec kind="task" kind="query" name="calculate-average-of-values" action="calculate" action="compute" action="find" tool="math.statistics.describe"
+@mean_members_theme skill.match skill=$mean_members path="theme.concept" value="average"
+@mean_members_values skill.argument skill=$mean_members parameter="values" path="theme.possessor" collect=true
+@mean_members_requester skill.allow skill=$mean_members path="beneficiary" value=user
 
 @routes skill.spec name="find-shortest-path" action="find" action="calculate" action="compute" tool="graph.shortest-path"
 @routes_theme skill.match skill=$routes path="theme.concept" value="path"

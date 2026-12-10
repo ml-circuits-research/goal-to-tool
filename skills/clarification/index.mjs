@@ -113,7 +113,7 @@ function jsonValue(text) {
 function parseAnswer(text, type, types) {
     if (type.kind === 'record' || (type.kind === 'list' && text.startsWith('['))) return jsonValue(text);
     if (type.kind === 'list' && numeric(types.get(type.item), types)) {
-        const list = text.replace(/\.$/u, '');
+        const list = text.replace(/^use\s+/iu, '').replace(/\.$/u, '');
         if (!numberList.test(list)) throw Error('Expected a numeric list');
         return list.split(listDelimiter).map(Number);
     }
