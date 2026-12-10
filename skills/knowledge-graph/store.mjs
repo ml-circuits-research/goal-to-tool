@@ -14,6 +14,7 @@ export function openGraphStore(path,{expectedGraph,expectedAliases}={}) {
             expectedGraph&&metadata.hashes.graph!==expectedGraph||expectedAliases&&metadata.hashes.aliases!==expectedAliases)
             throw Error('Unexpected graph SQLite snapshot');
         const lookupAlias=db.prepare('SELECT DISTINCT owner FROM alias WHERE kind=? AND key=? ORDER BY owner LIMIT ?');
+        const exactAlias=db.prepare('SELECT 1 AS found FROM alias WHERE kind=? AND key=? AND owner=? LIMIT 1');
         const displayAliases=db.prepare("SELECT text FROM alias INDEXED BY alias_display WHERE kind=? AND owner=? AND length(text) BETWEEN 1 AND 160 ORDER BY source_row,ordinal LIMIT 3");
         const bySource=db.prepare('SELECT row,subject,predicate,object FROM edge WHERE subject=? AND predicate=? ORDER BY object,row LIMIT ?');
         const byTarget=db.prepare('SELECT row,subject,predicate,object FROM edge WHERE object=? AND predicate=? ORDER BY subject,row LIMIT ?');
@@ -26,7 +27,14 @@ export function openGraphStore(path,{expectedGraph,expectedAliases}={}) {
             const alternatives=[...new Set(displayAliases.all(kind,owner).map(row=>row.text))];
             return {id,aliases:alternatives,url:link(id)};
         }
-        function resolve(kind,value,limit) {
+        function resolve(kind,value,limit,selected) {
+            if(selected!==undefined) {
+                const id=graphNumber(selected,kind);
+                if(id===null)return [];
+                const literal=graphNumber(value.trim().toUpperCase(),kind);
+                if(literal===null)return exactAlias.get(kind,normalizeAlias(value),id)?.found?[id]:[];
+                if(literal!==id)return [];
+            }
             const id=graphNumber(value.trim().toUpperCase(),kind);
             if(id!==null) {
                 const parameters=kind==='Q'?[id,id,id]:[id,id];
@@ -34,19 +42,22 @@ export function openGraphStore(path,{expectedGraph,expectedAliases}={}) {
             }
             return lookupAlias.all(kind,normalizeAlias(value),limit).map(row=>row.owner);
         }
-        function lookup({entity,attribute,direction='forward',limit=16}={}, {signal}={}) {
+        function lookup({entity,attribute,direction='forward',limit=16}={}, {signal,selection}={}) {
+            if(selection!==undefined&&(!selection||selection.graph!==metadata.hashes.graph||selection.aliases!==metadata.hashes.aliases))
+                return {status:'not-found',reason:'source-snapshot-changed'};
             signal?.throwIfAborted();
             if(!aliasInput(entity)||!aliasInput(attribute)||!['forward','reverse'].includes(direction)||
                 !Number.isSafeInteger(limit)||limit<1||limit>64)return {status:'invalid'};
-            const entities=resolve('Q',entity,limit+1);
-            const predicates=resolve('P',attribute,limit+1);
+            const entities=resolve('Q',entity,limit+1,selection?.entity);
+            const predicates=resolve('P',attribute,limit+1,selection?.relation);
             signal?.throwIfAborted();
             if(!entities.length||!predicates.length)return {status:'not-found',
                 reason:!entities.length?'unresolved-entity':'unresolved-relation'};
             if(entities.length>1||predicates.length>1)return {status:'ambiguous',
                 entityChoices:entities.slice(0,limit).map(id=>record('Q',id)),
                 relationChoices:predicates.slice(0,limit).map(id=>record('P',id)),
-                truncated:entities.length>limit||predicates.length>limit};
+                truncated:entities.length>limit||predicates.length>limit,
+                graph:metadata.hashes.graph,aliases:metadata.hashes.aliases};
             const [id]=entities,[pid]=predicates;
             const query=direction==='forward'?bySource:byTarget;
             const hits=query.all(id,pid,limit+1);

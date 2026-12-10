@@ -111,7 +111,7 @@ export function buildToolCatalog(definitions){
    for(const [index,effect]of (def.observedFacts??[]).entries()){
     if(!direct||!(effect.outcomes??['ok']).includes(status))continue;
     const observed=id+'_effect_'+tag+'_'+index;
-    row(observed,'kb.pattern',{concept:effect.concept,...Object.fromEntries(
+    row(observed,'kb.pattern',{concept:effect.concept,...effect.constants,...Object.fromEntries(
      Object.entries(effect.parameters??{}).map(([role,name])=>[role,variable(name)])),
      ...(effect.inputRole&&{[effect.inputRole]:variable('input')})});
     row(observed+'_observe','tool.observe',{outcome:ref(outcome),pattern:ref(observed),required:effect.required===true});

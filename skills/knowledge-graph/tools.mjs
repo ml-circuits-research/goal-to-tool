@@ -26,15 +26,13 @@ export function groundGraphProperty(sop) {
 }
 
 const exactLabel=record=>record.aliases.length?record.aliases[0]+' ('+record.id+')':record.id;
+function clarifyingLabel({id,aliases},requested) {
+    const label=aliases.find(alias=>normalizeAlias(alias)!==normalizeAlias(requested))??aliases[0];
+    return label?'“'+label+'” ('+id+')':id;
+}
 function ambiguous(value,{entity,attribute},status = 'invalid') {
-    function alternatives(choices,requested) {
-        const labels=choices.slice(0,4).map(({id,aliases})=>{
-            const alternative=aliases.find(label=>normalizeAlias(label)!==normalizeAlias(requested));
-            const label=alternative??aliases[0];
-            return label?'“'+label+'” ('+id+')':id;
-        });
-        return new Intl.ListFormat('en',{type:'disjunction'}).format(labels);
-    }
+    const alternatives=(choices,requested)=>new Intl.ListFormat('en',{type:'disjunction'})
+        .format(choices.slice(0,4).map(record=>clarifyingLabel(record,requested)));
     const clauses=[];
     if(value.entityChoices.length>1)
         clauses.push('For “'+entity+'”, did you mean '+alternatives(value.entityChoices,entity)+'?');
@@ -97,13 +95,40 @@ export function groundGraphCatalogProperty(sop,{text,syntax}={}) {
         requestText:namedCatalogRequest(input,reading),evidence:{originalSemanticGoal:sop}};
 }
 
+const refinements=[['graphEntity','entity','entityChoices'],['graphRelation','relation','relationChoices']];
+const ambiguityEffect=binding=>({concept:'observed-input-ambiguity',inputRole:'input',provide:false,outcomes:['not-found'],
+    constants:{binding},fields:{input:'Record',binding:'string',label:'string',options:'Records'}});
+function refinableAmbiguity(value,input,request) {
+    const ambiguity=ambiguous(value,request,'not-found');
+    if(!value.graph||!value.aliases)return ambiguity;
+    const facts=refinements.flatMap(([binding,role,choices])=>{
+        const records=value[choices].slice(0,4);
+        if(records.length<2)return [];
+        const requested=role==='entity'?request.entity:request.attribute;
+        return [{concept:'observed-input-ambiguity',input,binding,label:(role==='entity'?'entity':'relation')+' for “'+requested+'”',
+            options:records.map(record=>({id:record.id,label:clarifyingLabel(record,requested),value:{
+                id:record.id,graph:value.graph,aliases:value.aliases}}))}];
+    });
+    return {...ambiguity,facts};
+}
+function sourceSelection(input) {
+    const values=refinements.filter(([binding])=>Object.hasOwn(input,binding))
+        .map(([binding,role])=>[role,input[binding]]);
+    if(!values.length)return undefined;
+    const first=values[0][1];
+    if(!first||values.some(([,item])=>!item||Object.keys(item).length!==3||typeof item.id!=='string'||
+        item.graph!==first.graph||item.aliases!==first.aliases))return null;
+    return {graph:first.graph,aliases:first.aliases,...Object.fromEntries(values.map(([role,item])=>[role,item.id]))};
+}
+
 export const graphCatalogTools=[semanticTool({
     name:'knowledge.offer-graph-source-property',kind:'read',family:'knowledge',cost:2,
     description:'Establish a fully scoped recorded property from the local directed graph snapshot.',
     nativeParameters:true,continueOnMiss:true,
-    inputFields:[field('sop','string'),field('text','string'),field('syntax','string')],
+    inputFields:[field('sop','string'),field('text','string'),field('syntax','string'),
+        ...refinements.map(([binding])=>field(binding,'Record',false))],
     parameters:[field('entity','string'),field('field','string')],
-    observedFacts:[propertyEffect,...graphTools[0].observedFacts.filter(fact=>fact.concept==='wikidata5m-source-edge')],
+    observedFacts:[propertyEffect,...refinements.map(([binding])=>ambiguityEffect(binding)),...graphTools[0].observedFacts.filter(fact=>fact.concept==='wikidata5m-source-edge')],
     async run(input,context) {
         if(input.catalogChoice!==undefined||input.sourceId!==undefined||
             !groundGraphCatalogProperty(input.sop,input))return noResult('The source query is not an unqualified readable relation.','not-found');
@@ -111,9 +136,11 @@ export const graphCatalogTools=[semanticTool({
         const {entity,field}=context.parameters??{};
         if(reading.entity!==entity||reading.attribute!==field)
             return noResult('The semantic subject or property differs from the requested relation.','invalid');
-        const value=await context.graphStore?.lookup(reading,{signal:context.signal});
+        const selection=sourceSelection(input);
+        if(selection===null)return noResult('The selected identities disagree about source revision.','not-found');
+        const value=await context.graphStore?.lookup(reading,{signal:context.signal,selection});
         if(!value||value.status==='not-found')return noResult('The graph snapshot did not establish the relation.','not-found',value);
-        if(value.status==='ambiguous')return ambiguous(value,{entity,attribute:field},'not-found');
+        if(value.status==='ambiguous')return refinableAmbiguity(value,input,{entity,attribute:field});
         if(value.status==='invalid')return noResult('The graph selector is invalid.','invalid',value);
         const summary=describe(value,field,entity);
         const citation=value.citations[0];

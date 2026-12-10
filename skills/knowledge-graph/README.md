@@ -58,3 +58,20 @@ cite its own asserted record. A shared name across datasets does not link
 their record identities. Graph ambiguity removes only that provider attempt
 from the proof. If the other sources cannot establish the property, the
 conversation can show the graph's alternatives with their IDs.
+
+When the native planner exhausts a property read and the graph reports two or
+more exact alias matches, the session can ask for one listed ID or its number.
+If both the entity and relation need clarification, it asks in succession.
+Each reply adds a typed input binding while preserving the original semantic
+goal and previously selected bindings. The graph checks that the selected ID
+matches the unresolved alias in the same graph and alias snapshots before it
+reads the property. The resulting answer uses the selected graph record's
+available labels and row citations. Replying with an unlisted value leaves the
+question pending. Use Cancel to discard it and ask a new question.
+
+The shared mechanism accepts an `observed-input-ambiguity` fact only from a
+contract-checked read whose continuing miss declares that exact optional input
+binding. Options are data records and display labels. They carry no executable
+plan. Once the user selects one, the planner searches again with the remaining
+step and cost budgets and considers only read contracts that support the
+selected bindings.

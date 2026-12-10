@@ -29,7 +29,7 @@ test('snapshot import preserves all edges, aliases, exact identities, and usable
     const graph=join(folder,'source.gz'),archive=join(folder,'alias.tar.gz'),destination=join(folder,'snapshot.sqlite');
     const lines='Q1\tP10\tQ2\r\nQ1\tP10\tQ3\r\nQ1\tP10\tQ2\r\nQ3\tP999\tQ100\r\n';
     const entities='Q1\tBlue Book\tShared Book\tBlue Book\nQ2\tInez\nQ3\tJules\tShared Book\nQ7\n';
-    const relations='P10\tauthor\tshared label\nP20\tauthored by\tshared label\n';
+    const relations='P10\tauthor\tshared\nP20\tauthored by\tshared\n';
     await Promise.all([
         writeFile(graph,gzipSync(lines)),
         writeFile(join(folder,'wikidata5m_entity.txt'),entities),
@@ -60,7 +60,7 @@ test('snapshot import preserves all edges, aliases, exact identities, and usable
     assert.deepEqual(direct.values.map(row=>row.id),['Q2','Q3']);
     assert.deepEqual(direct.citations.map(row=>row.row),[1,3,2]);
     assert.equal(graphStore.lookup({entity:'Shared Book',attribute:'author'}).status,'ambiguous');
-    assert.equal(graphStore.lookup({entity:'Blue Book',attribute:'shared label'}).status,'ambiguous');
+    assert.equal(graphStore.lookup({entity:'Blue Book',attribute:'shared'}).status,'ambiguous');
     const inverse=graphStore.lookup({entity:'Inez',attribute:'P10',direction:'reverse'});
     assert.deepEqual(inverse.values.map(row=>row.id),['Q1']);
     assert.deepEqual(inverse.citations.map(row=>[row.subject,row.object]),[['Q1','Q2'],['Q1','Q2']]);
@@ -128,6 +128,42 @@ test('snapshot import preserves all edges, aliases, exact identities, and usable
     assert.deepEqual(receipt.value.citations.map(row=>row.row),[1,3,2]);
     assert.equal(new Set(receipt.value.citations.map(row=>row.archiveUrl)).size,1);
     assert.equal(receipt.value.citations[0].predicateUrl,'https://www.wikidata.org/wiki/Property:P10');
+    const unresolved='@g semantic-goal.query concept="shared" possessor=$name\n'+
+        '@name semantic-goal.query name="Shared" name="Book"';
+    const request=groundGraphCatalogProperty(unresolved,{text:'What is shared for Shared Book?'}).requestText;
+    const newSession=(limits)=>createThinkingSession({sessionId:'graph_refinement',definitions:optional,
+        compiled:declareFocusedCatalog(buildToolCatalog(optional),required),
+        context:{graphStore,catalogFacts:{read:async()=>null}},runOptions:{limits}});
+    const first=newSession();
+    const subjectQuestion=await first.submitText(request);
+    assert.equal(subjectQuestion.question?.kind,'observed-choice',subjectQuestion.cnlText);
+    assert.deepEqual(subjectQuestion.question.choices.map(row=>row.id),['Q1','Q3']);
+    const invalid=await first.submitText('Q2');
+    assert.equal(invalid.question.id,subjectQuestion.question.id);
+    assert.equal(invalid.result,undefined);
+    const unrelated=await first.submitText('What is the population of France?');
+    assert.equal(unrelated.question.id,subjectQuestion.question.id);
+    const relationQuestion=await first.submitText('Q1');
+    assert.equal(relationQuestion.question?.kind,'observed-choice',relationQuestion.cnlText);
+    assert.deepEqual(relationQuestion.question.choices.map(row=>row.id),['P10','P20']);
+    assert.equal(relationQuestion.originalRequestText,request);
+    const restored=newSession();
+    restored.restoreText(first.exportText());
+    const resolved=await restored.submitText('P10');
+    assert.equal(resolved.status,'solved',resolved.cnlText);
+    assert.equal(resolved.originalRequestText,request);
+    assert.deepEqual(readCatalogGoalResult(resolved).value.citations.map(row=>row.row),[1,3,2]);
+    assert.deepEqual(resolved.result.calls.map(row=>row.tool),['alternate.source-relation']);
+    const pin=resolved.result.calls[0].args.input;
+    assert.equal(pin.sop,unresolved);
+    assert.equal(pin.graphEntity.id,'Q1');
+    assert.equal(pin.graphRelation.id,'P10');
+    assert.equal(graphStore.lookup({entity:'Shared Book',attribute:'shared'},
+        {selection:{graph:expectedGraph,aliases:expectedAliases,entity:'Q2',relation:'P10'}}).status,'not-found');
+    assert.equal(graphStore.lookup({entity:'Shared Book',attribute:'shared'},
+        {selection:{graph:expectedGraph,aliases:'wrong',entity:'Q1',relation:'P10'}}).reason,'source-snapshot-changed');
+    assert.equal((await first.submitText('Cancel')).status,'cancelled');
+
 });
 
 test('a local identity ambiguity lets independent structured providers prove the same scoped property',async()=>{
