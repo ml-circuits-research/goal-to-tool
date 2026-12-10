@@ -22,8 +22,10 @@ function selectedSyntax(source) {
     const root = wires[0];
     if (root.type !== 'syntax.clause' || root.form !== 'imperative' || !keysWithin(root, ['form', 'verb', 'modifier', 'complement']) ||
         typeof root.verb !== 'string') return null;
-    const verb = root.verb.toLowerCase(), cue = root.modifier?.toLowerCase?.();
-    if (root.modifier !== undefined && !modifiers.has(cue)) return null;
+    const verb = root.verb.toLowerCase(), modifier = root.modifier?.toLowerCase?.();
+    const initialNow = modifier === 'now';
+    const cue = initialNow ? undefined : modifier;
+    if (root.modifier !== undefined && !initialNow && !modifiers.has(cue)) return null;
     const byId = new Map(wires.map(wire => [wire.id.$ref, wire])), used = new Set([root.id.$ref]);
     function pick(value, type, keys) {
         const wire = byId.get(value?.$ref);
@@ -67,8 +69,9 @@ function selectedSyntax(source) {
         const relation = pick(relations[0].id, 'syntax.relation', ['from', 'to', 'marker']);
         if (!relation) return null;
         let connector;
-        if (relation.marker?.toLowerCase?.() === 'with') {
-            connector = 'with';
+        if (relation.marker?.toLowerCase?.() === 'with' ||
+            antecedent === 'same' && relation.marker?.toLowerCase?.() === 'for') {
+            connector = relation.marker.toLowerCase();
             values = terms(relation.to);
         } else if (relation.marker === undefined) {
             const clause = pick(relation.to, 'syntax.clause', ['form', 'verb', 'complement']);
@@ -79,7 +82,7 @@ function selectedSyntax(source) {
             return null;
         }
         const nominal = antecedent === 'same' && byId.get(root.complement.$ref).dependent ? 'the same' : antecedent;
-        prefix = [verb, nominal, cue, connector].filter(Boolean).join(' ');
+        prefix = [initialNow ? 'now' : '', verb, nominal, cue, connector].filter(Boolean).join(' ');
         return values && used.size === wires.length ? { verb, cue, antecedent, connector, prefix, values } : null;
     }
     return values && used.size === wires.length ? { verb, cue, prefix, suffix, values } : null;
@@ -99,12 +102,15 @@ function selectedGoal(source, syntax) {
     const semantic = [];
     let linkedUse = false, linkedAntecedent = false;
     for (const term of list(root.theme)) {
-        if (typeof term === 'number' && syntax.verb === 'use') { semantic.push(term); continue; }
+        if (typeof term === 'number' && (syntax.verb === 'use' || syntax.connector === 'for')) { semantic.push(term); continue; }
         const wire = byId.get(term?.$ref);
         if (!wire || used.has(wire.id.$ref)) return null;
+        const inferredReply = ['that','it'].includes(syntax.antecedent) &&
+            wire.concept === 'reply' && wire.possessor === 'assistant' &&
+            equal(list(wire.inferred).slice().sort(), ['concept','possessor']) && keysWithin(wire,['concept','possessor','inferred']);
         if (syntax.antecedent && !linkedAntecedent && wire.type === 'semantic-goal.query' &&
-            (syntax.antecedent === 'same' ? wire.concept === 'same' && keysWithin(wire, ['concept']) :
-                wire.quantity === 1 && wire.animacy === 'nonhuman' && keysWithin(wire, ['quantity', 'animacy']))) {
+            (inferredReply || (syntax.antecedent === 'same' ? wire.concept === 'same' && keysWithin(wire, ['concept']) :
+                wire.quantity === 1 && wire.animacy === 'nonhuman' && keysWithin(wire, ['quantity', 'animacy'])))) {
             linkedAntecedent = true;
         } else if (syntax.connector === 'using' && !linkedUse && wire.type === 'semantic-goal.task' &&
             wire.concept === 'use' && wire.agent === 'assistant' && keysWithin(wire, ['concept', 'agent', 'theme'])) {

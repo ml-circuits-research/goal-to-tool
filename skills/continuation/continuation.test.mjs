@@ -133,3 +133,17 @@ test('unselected, expired and incompatible pending replacements are discarded', 
     assert.equal(stage.takePending({ plan, response }), null);
     assert.equal(other.registered.calls.length, 0);
 });
+
+test('context-inferred reply is eligible only for an explicit reference with the same numeric operands',async()=>{
+    const chat=createThinkingSession({sessionId:'inferred_reply'});
+    const stage=createContinuationGrounder({catalog:chat.registered.catalog,ground:exact});
+    const plan=effect('math.statistics.describe',{values:[4,6]});
+    stage.observe({plan,response:await chat.submitText(plan.requestText)});
+    const example=examples.find(row=>row.text==='Repeat that with 2, 8 and 20.');
+    const lines=example.goal.split('\n');
+    const id=lines[1].split(' ')[0];
+    const sop=lines[0]+'\n'+id+' semantic-goal.query concept="reply" possessor=assistant inferred=concept inferred=possessor';
+    assert.equal(stage.ground(sop,reading(example)).status,'grounded');
+    assert.equal(stage.ground(sop.replace(' inferred=concept',''),reading(example)).status,'unmatched');
+    assert.equal(stage.ground(sop.replace('possessor=assistant','possessor=user'),reading(example)).status,'unmatched');
+});
