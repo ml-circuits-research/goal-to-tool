@@ -18,6 +18,11 @@ const scopes = new Set(['typical', 'class', 'definition', 'convention']);
 const licenses = Object.freeze({license: 'CC0-1.0', licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/'});
 const pin = 'https://github.com/ml-circuits-research/sop-knowledge-worlds/blob/' + revision + '/';
 const backend = new WeakMap();
+function sourceField(row, current, legacy) {
+    if (row[current] !== undefined && row[legacy] !== undefined && row[current] !== row[legacy])
+        throw Error('Conflicting world fact metadata ' + current);
+    return row[current] ?? row[legacy];
+}
 
 function add(map, key, value) {
     if (!map.has(key)) map.set(key, []);
@@ -89,7 +94,9 @@ export async function loadWorldFactsZip(bytes) {
         if (schema?.type !== 'world.schema-slot' || row.domain !== schema.domain || row.key !== schema.key ||
             !datatype.length || !datatype.every(kind => ['atom', 'string', 'integer', 'boolean'].includes(kind)) ||
             typeof row.label !== 'string' || !scopes.has(row.scope) || policies.has(key)) throw Error('Invalid world slot declaration');
-        const policy = Object.freeze({...row, datatype, declaredBy: schema.declaredBy, many: schema.many === true,
+        const declaredBy = sourceField(schema, 'declared_by', 'declaredBy');
+        if (typeof declaredBy !== 'string') throw Error('Missing source schema slot declaration');
+        const policy = Object.freeze({...row, datatype, declaredBy, many: schema.many === true,
             allowed: list(schema.allowed), minimum: schema.minimum});
         policies.set(key, policy);
         slots.set(row.id.$ref, policy);
@@ -137,17 +144,19 @@ export async function loadWorldFactsZip(bytes) {
         const entity = entities.get(identity(row.domain, row.entity));
         const policy = policies.get(propertyKey(row.domain, row.slot));
         const values = list(row.value);
-        if (row.type !== 'world.fact' || !entity || !policy || typeof row.upstreamId !== 'string' ||
+        const upstreamId = sourceField(row, 'upstream_id', 'upstreamId');
+        const ruleUrl = sourceField(row, 'rule_url', 'ruleUrl');
+        if (row.type !== 'world.fact' || !entity || !policy || typeof upstreamId !== 'string' ||
             typeof row.url !== 'string' || !row.url.startsWith(pin) || typeof row.derived !== 'boolean' ||
             !values.length || !policy.many && values.length > 1 ||
             !values.every(value => matchingSlotDatatype(policy, value)) ||
-            (row.derived ? !/^rule [\w.]+$/u.test(row.source) || !row.ruleUrl?.startsWith(pin) : row.source !== 'hand-core 1'))
-            throw Error('Invalid source fact ' + row.upstreamId);
+            (row.derived ? !/^rule [\w.]+$/u.test(row.source) || (typeof ruleUrl !== 'string' || !ruleUrl.startsWith(pin)) : row.source !== 'hand-core 1'))
+            throw Error('Invalid source fact ' + upstreamId);
         for (const value of values) {
             add(facts, stableKey([entity.domain, entity.name, policy.key]), Object.freeze({
-                value, id: row.upstreamId, url: row.url, source: 'SOP Knowledge Worlds · ' + row.source,
+                value, id: upstreamId, url: row.url, source: 'SOP Knowledge Worlds · ' + row.source,
                 title: 'SOP Knowledge Worlds · ' + entity.domain, sourceRevision: revision, derived: row.derived, ...licenses,
-                ...(row.named && {named: row.named}), ...(row.ruleUrl && {ruleUrl: row.ruleUrl}),
+                ...(row.named && {named: row.named}), ...(ruleUrl && {ruleUrl}),
             }));
             valueCount++;
             if (row.derived) derivedCount++;

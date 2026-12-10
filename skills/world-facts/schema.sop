@@ -20,8 +20,8 @@
 @world.schema-slot.domain core.slot of=world.schema-slot key=domain kind=string present=true
 @world.schema-slot.key core.slot of=world.schema-slot key=key kind=string present=true
 @world.schema-slot.datatype core.slot of=world.schema-slot key=datatype kind=string many=true present=true
-@world.schema-slot.many core.slot of=world.schema-slot key=many kind=boolean present=true
-@world.schema-slot.declaredBy core.slot of=world.schema-slot key=declaredBy kind=string present=true
+@world.schema-slot.many core.slot of=world.schema-slot key=many enum=true enum=false present=true
+@world.schema-slot.declared_by core.slot of=world.schema-slot key=declared_by kind=string present=true
 @world.schema-slot.allowed core.slot of=world.schema-slot key=allowed kind=string many=true
 @world.schema-slot.minimum core.slot of=world.schema-slot key=minimum kind=integer
 
@@ -33,13 +33,13 @@
 @world.fact.domain core.slot of=world.fact key=domain kind=string present=true
 @world.fact.entity core.slot of=world.fact key=entity kind=string present=true
 @world.fact.slot core.slot of=world.fact key=slot kind=string present=true
-@world.fact.value core.slot of=world.fact key=value kind=string kind=integer kind=boolean many=true present=true
-@world.fact.upstreamId core.slot of=world.fact key=upstreamId kind=string present=true
+@world.fact.value core.slot of=world.fact key=value kind=string kind=integer kind=atom many=true present=true
+@world.fact.upstream_id core.slot of=world.fact key=upstream_id kind=string present=true
 @world.fact.source core.slot of=world.fact key=source kind=string present=true
 @world.fact.url core.slot of=world.fact key=url kind=string present=true
-@world.fact.derived core.slot of=world.fact key=derived kind=boolean present=true
+@world.fact.derived core.slot of=world.fact key=derived enum=true enum=false present=true
 @world.fact.named core.slot of=world.fact key=named kind=string
-@world.fact.ruleUrl core.slot of=world.fact key=ruleUrl kind=string
+@world.fact.rule_url core.slot of=world.fact key=rule_url kind=string
 
 @world.lexeme core.type of=world.lexeme closed=true
 @world.lexeme.label core.slot of=world.lexeme key=label kind=string many=true present=true

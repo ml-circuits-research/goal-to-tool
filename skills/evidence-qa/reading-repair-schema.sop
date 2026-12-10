@@ -1,6 +1,6 @@
 @reading-repair core.module name=reading-repair version=1 exports=example
 @reading-repair.example core.type of=reading-repair.example closed=true
-@reading-repair.example.idText core.slot of=reading-repair.example key=idText kind=string
+@reading-repair.example.id_text core.slot of=reading-repair.example key=id_text kind=string
 @reading-repair.example.question core.slot of=reading-repair.example key=question kind=string present=true
 @reading-repair.example.expected core.slot of=reading-repair.example key=expected enum=recover enum=grounded enum=unmatched present=true
 @reading-repair.example.syntax core.slot of=reading-repair.example key=syntax kind=string many=true present=true

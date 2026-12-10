@@ -47,7 +47,7 @@ export async function buildWorldFactsZip(output, checkout = new URL('../../../so
         const term = value => value.startsWith('"') ? JSON.parse(value) : value;
         return {
             id: policy.id, type: 'world.schema-slot', domain: policy.domain, key: policy.key,
-            datatype: a.kind ?? ['atom'], many: a.many?.[0] === 'true', declaredBy: slot.id,
+            datatype: a.kind ?? ['atom'], many: a.many?.[0] === 'true', declared_by: slot.id,
             ...(a.enum && {allowed: a.enum.map(term)}), ...(a.min && {minimum: Number(a.min[0])}),
         };
     }));
@@ -93,9 +93,9 @@ export async function buildWorldFactsZip(output, checkout = new URL('../../../so
                     facts.push({
                         id: ref('fact_' + facts.length), type: 'world.fact',
                         domain: wire.type, entity: wire.name, slot: policy.key, value: values,
-                        upstreamId: wireId, source: origin, url, derived,
+                        upstream_id: wireId, source: origin, url, derived,
                         ...(wire.named && {named: wire.named}),
-                        ...(derived && {ruleUrl: original + 'docs/worlds/k.kinds/schema.sop'}),
+                        ...(derived && {rule_url: original + 'docs/worlds/k.kinds/schema.sop'}),
                     });
                 }
                 if (!derived) facts.push({id: ref('entity_' + facts.length), type: 'world.entity', domain: wire.type, entity: wire.name});

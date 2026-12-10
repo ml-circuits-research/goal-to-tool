@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {test} from 'node:test';
+import {strToU8, zipSync} from 'fflate';
+import {readZipFiles} from '../../knowledge/zip-files.mjs';
 import {createThinkingSession} from '../../lib/thinking-session.mjs';
 import {answerWorldFact, groundWorldFact, loadWorldFactsZip, worldFactTools} from './index.mjs';
 
@@ -67,4 +69,16 @@ test('missing, ambiguous, unrelated, and qualified requests do not assert facts'
         controller.abort();
         answerWorldFact(fields('concept="round" polarity=asked theme="ellipse"'), {store, signal: controller.signal});
     }, {name: 'AbortError'});
+});
+
+test('legacy ZIP metadata and current archive produce identical public receipts', async () => {
+    const files = await readZipFiles(bytes, {maxBytes: 2_000_000, maxFiles: 5});
+    files.set('registry.sop', files.get('registry.sop').replaceAll(' declared_by=', ' declaredBy='));
+    files.set('facts.sop', files.get('facts.sop').replaceAll(' upstream_id=', ' upstreamId=')
+        .replaceAll(' rule_url=', ' ruleUrl='));
+    const legacy = await loadWorldFactsZip(zipSync(Object.fromEntries(
+        [...files].map(([name, text]) => [name, strToU8(text)]))));
+    const sop = fields('concept="kind_of" possessor="cube"');
+    assert.deepEqual(legacy.counts, store.counts);
+    assert.deepEqual(answerWorldFact(sop, {store: legacy}), answerWorldFact(sop, {store}));
 });

@@ -24,13 +24,13 @@ test('actual train-only formalizations repair one complete source question witho
   for (const example of fixture) {
     const input = options(example);
     assert.equal(input.goals.length === 1 ?
-      groundPassageQuestion(input.goals[0].sop, input).status : 'unmatched', 'unmatched', example.idText);
+      groundPassageQuestion(input.goals[0].sop, input).status : 'unmatched', 'unmatched', example.id_text);
     const plan = recoverSuppliedPassageQuestion(input);
     if (example.expected === 'unmatched') {
-      assert.equal(plan.status, 'unmatched', example.idText);
+      assert.equal(plan.status, 'unmatched', example.id_text);
       continue;
     }
-    assert.equal(plan.status, 'grounded', example.idText);
+    assert.equal(plan.status, 'grounded', example.id_text);
     assert.equal(plan.tool, verifyTool);
     assert.equal(plan.evidence.originalQuestion, example.question);
     assert.deepEqual(plan.evidence.originalSemanticGoals, input.goals.map(goal => goal.sop));

@@ -2,4 +2,4 @@
 @world-test.case core.type of=world-test.case closed=true
 @world-test.case.text core.slot of=world-test.case key=text kind=string present=true
 @world-test.case.status core.slot of=world-test.case key=status enum=ok enum=unknown enum=unmatched present=true
-@world-test.case.value core.slot of=world-test.case key=value kind=atom kind=string kind=integer kind=boolean
+@world-test.case.value core.slot of=world-test.case key=value kind=atom kind=string kind=integer

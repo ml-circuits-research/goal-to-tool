@@ -33,6 +33,25 @@ test('the pinned upstream schema checker accepts the complete world fact pack an
 });
 
 const nlu = new URL('../../../soplang-nlu/lib/semantic-goal.mjs', import.meta.url);
+const nluSchema = new URL('../../../soplang-nlu/lib/schema.mjs', import.meta.url);
+test('the upstream NLU checker accepts every archived SOP file and the held-out circuit',
+    {skip: existsSync(nluSchema) ? false : 'Requires the adjacent soplang-nlu checker.'}, async () => {
+    const {checkCircuit, checkSchema, loadSchema} = await import(nluSchema);
+    const schema = await read('schema.sop');
+    const gold = await read('heldout-schema.sop');
+    assert.deepEqual(checkSchema(schema), []);
+    assert.deepEqual(checkSchema(gold), []);
+    const pack = await readZipFiles(await readFile(new URL('assets/world-facts.zip', import.meta.url)),
+        {maxBytes: 2_000_000, maxFiles: 5});
+    const schemaDefinition = loadSchema(schema);
+    assert.deepEqual([...pack.keys()].filter(name => name.endsWith('.sop')).sort(),
+        ['aliases.sop', 'facts.sop', 'projection.sop', 'registry.sop']);
+    for (const [name, text] of pack) {
+        if (name.endsWith('.sop')) assert.deepEqual(checkCircuit(text, schemaDefinition, {order: true}), [], name);
+    }
+    assert.deepEqual(checkCircuit(await read('HELDOUT.sop'), loadSchema(gold), {order: true}), []);
+});
+
 test('instantiated projection frames conform to the upstream semantic-goal schema',
     {skip: existsSync(nlu) ? false : 'Requires the adjacent soplang-nlu checker.'}, async () => {
     const {checkForm} = await import(nlu);
