@@ -1,0 +1,86 @@
+@auth fact.spec concept="local-transition-authority" mode="state"
+@auth_id fact.slot fact=$auth role="resourceId" datatype="string" required=true
+@auth_from fact.slot fact=$auth role="fromState" datatype="string" required=true
+@auth_to fact.slot fact=$auth role="toState" datatype="string" required=true
+@auth_key fact.key fact=$auth role="resourceId" order=1
+
+@snapshot fact.spec concept="local-task-snapshot" mode="state"
+@snapshot_id fact.slot fact=$snapshot role="resourceId" datatype="string" required=true
+@snapshot_status fact.slot fact=$snapshot role="status" datatype="string" required=true
+@snapshot_version fact.slot fact=$snapshot role="version" datatype="integer" required=true
+@snapshot_rev fact.slot fact=$snapshot role="revision" datatype="integer" required=true
+@snapshot_key fact.key fact=$snapshot role="resourceId" order=1
+
+@commit fact.spec concept="local-task-commit" mode="receipt"
+@commit_id fact.slot fact=$commit role="resourceId" datatype="string" required=true
+@commit_status fact.slot fact=$commit role="status" datatype="string" required=true
+@commit_version fact.slot fact=$commit role="version" datatype="integer" required=true
+@commit_rev fact.slot fact=$commit role="revision" datatype="integer" required=true
+
+@verified fact.spec concept="local-task-verified" mode="state"
+@verified_id fact.slot fact=$verified role="resourceId" datatype="string" required=true
+@verified_status fact.slot fact=$verified role="status" datatype="string" required=true
+@verified_version fact.slot fact=$verified role="version" datatype="integer" required=true
+@verified_rev fact.slot fact=$verified role="revision" datatype="integer" required=true
+@verified_key fact.key fact=$verified role="resourceId" order=1
+
+@intent goal.intent concept="reach-local-task-state" description="Reach and verify the requested local task lifecycle state."
+@target kb.pattern concept="local-task-verified" resourceId=?theme status=?property
+@intent_want goal.want intent=$intent order=1 pattern=$target
+
+@inspect tool.spec name="resource.inspect" handler="local.inspect" kind="read" cost=1 retries=0 idempotent=true
+@inspect_id tool.param tool=$inspect name="resourceId" variable=?id datatype="string" required=true
+@inspect_status tool.output tool=$inspect name="status" variable=?status datatype="string"
+@inspect_version tool.output tool=$inspect name="version" variable=?version datatype="integer"
+@inspect_revision tool.output tool=$inspect name="revision" variable=?revision datatype="integer"
+@snapshot_view kb.pattern concept="local-task-snapshot" resourceId=?id status=?status version=?version revision=?revision
+@snapshot_selector kb.pattern concept="local-task-snapshot" resourceId=?id
+@inspect_offer tool.provide tool=$inspect pattern=$snapshot_view
+@inspect_ok tool.outcome tool=$inspect name="ok" action="continue" applied="none"
+@inspect_ok_view tool.observe outcome=$inspect_ok pattern=$snapshot_view required=true
+@inspect_clear tool.invalidate outcome=$inspect_ok pattern=$snapshot_selector
+@inspect_missing tool.outcome tool=$inspect name="missing" action="stop" applied="none"
+
+@change tool.spec name="resource.compare-and-transition" handler="local.transition" kind="write" cost=5 retries=0 idempotent=true
+@change_id tool.param tool=$change name="resourceId" variable=?id datatype="string" required=true
+@change_from tool.param tool=$change name="fromState" variable=?from datatype="string" required=true
+@change_to tool.param tool=$change name="toState" variable=?to datatype="string" required=true
+@change_version tool.param tool=$change name="version" variable=?version datatype="integer" required=true
+@change_rev tool.param tool=$change name="revision" variable=?revision datatype="integer" required=true
+@change_new_version tool.output tool=$change name="newVersion" variable=?newVersion datatype="integer"
+@change_new_rev tool.output tool=$change name="newRevision" variable=?newRevision datatype="integer"
+@authority kb.pattern concept="local-transition-authority" resourceId=?id fromState=?from toState=?to
+@source kb.pattern concept="local-task-snapshot" resourceId=?id status=?from version=?version revision=?revision
+@written kb.pattern concept="local-task-commit" resourceId=?id status=?to version=?newVersion revision=?newRevision
+@change_permission tool.need tool=$change order=1 pattern=$authority
+@change_source tool.need tool=$change order=2 pattern=$source
+@change_offer tool.provide tool=$change pattern=$written
+@written_ok tool.outcome tool=$change name="ok" action="continue" applied="yes"
+@written_observe tool.observe outcome=$written_ok pattern=$written required=true
+@written_invalidate tool.invalidate outcome=$written_ok pattern=$snapshot_selector
+@write_conflict tool.outcome tool=$change name="conflict" action="stop" applied="none"
+@write_unverified tool.outcome tool=$change name="unverified" action="stop" applied="unknown"
+
+@same tool.spec name="resource.verify-unchanged" handler="local.verify" kind="read" cost=2 retries=0 idempotent=true
+@same_id tool.param tool=$same name="resourceId" variable=?id datatype="string" required=true
+@same_status tool.param tool=$same name="status" variable=?status datatype="string" required=true
+@same_version tool.param tool=$same name="version" variable=?version datatype="integer" required=true
+@same_rev tool.param tool=$same name="revision" variable=?revision datatype="integer" required=true
+@same_need tool.need tool=$same order=1 pattern=$snapshot_view
+@verified_view kb.pattern concept="local-task-verified" resourceId=?id status=?status version=?version revision=?revision
+@same_offer tool.provide tool=$same pattern=$verified_view
+@same_ok tool.outcome tool=$same name="ok" action="continue" applied="none"
+@same_observe tool.observe outcome=$same_ok pattern=$verified_view required=true
+@same_conflict tool.outcome tool=$same name="conflict" action="stop" applied="none"
+
+@final tool.spec name="resource.verify-transition" handler="local.verify" kind="read" cost=1 retries=0 idempotent=true
+@final_id tool.param tool=$final name="resourceId" variable=?id datatype="string" required=true
+@final_status tool.param tool=$final name="status" variable=?status datatype="string" required=true
+@final_version tool.param tool=$final name="version" variable=?version datatype="integer" required=true
+@final_rev tool.param tool=$final name="revision" variable=?revision datatype="integer" required=true
+@final_commit kb.pattern concept="local-task-commit" resourceId=?id status=?status version=?version revision=?revision
+@final_need tool.need tool=$final order=1 pattern=$final_commit
+@final_offer tool.provide tool=$final pattern=$verified_view
+@final_ok tool.outcome tool=$final name="ok" action="continue" applied="none"
+@final_observe tool.observe outcome=$final_ok pattern=$verified_view required=true
+@final_conflict tool.outcome tool=$final name="conflict" action="stop" applied="none"

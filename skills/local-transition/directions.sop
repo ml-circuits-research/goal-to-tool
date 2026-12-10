@@ -1,0 +1,2 @@
+@suspend local-transition.direction action="suspend" resource="task" scope="workspace" from="active" to="suspended" mutation="task.suspend"
+@resume local-transition.direction action="resume" resource="task" scope="workspace" from="suspended" to="active" mutation="task.resume"
