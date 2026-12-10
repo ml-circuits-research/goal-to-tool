@@ -1,0 +1,7 @@
+# English grammar import
+
+These are unmodified SOP files from `sop-knowledge-worlds`, world `w.lang.en`, revision `3b2deebd85aa6ca070b7dc2ce94ff775fc891658`. Each shard identifies its source and CC0-1.0 license in the original header. Wires keep their original IDs, types and `core.source`. The accompanying original schema declares the original vocabulary. [English grammar world](https://github.com/ml-circuits-research/sop-knowledge-worlds/tree/3b2deebd85aa6ca070b7dc2ce94ff775fc891658/docs/worlds/w.lang.en).
+
+The executable adapter loads complete shards and projects specific types and role values for the source-bound read policy. Ellipsis leads license named replacement questions. The clauses and pronouns shards tell the adapter which word asks for a time, place or person and which pronouns can have a subject role. The time shard supplies weekday/month lexical values and frame role provenance. The calendar frames target today's local date, so the adapter imports the topic distinction without executing the calendar request. Irregular form entries preserve verb agreement in source witnesses.
+
+The included question frames cover inventory and count questions, the context-property frames request writes, and discourse templates express rhetorical moves for composition. The experiment preserves these catalogs for inspection. It does not execute them as supplied-passage query templates. They do not provide the source-bound roles this route requires.
