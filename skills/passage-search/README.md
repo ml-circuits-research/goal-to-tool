@@ -44,3 +44,29 @@ The release pack contains 241,787 distinct article IDs, 1,457 compressed shards,
 Run `node skills/passage-search/evaluate.mjs` to repeat the experiment.
 
 A host with a compatible index for another corpus may supply `describeRecord({record, manifest})` to `createPassageSearch`. Return a stable passage ID and source coordinates. The search engine supplies the title, URL, text, score and manifest attribution from disk. The default identifies Simple English Wikipedia leads.
+
+### Optional exact-title lookup
+
+Build the derived title sidecar from an existing passage pack. The output directory must be new.
+
+```sh
+node skills/passage-search/build-title-index.mjs skills/passage-search/assets /tmp/passage-titles
+SOP_PASSAGE_TITLE_INDEX_DIR=/tmp/passage-titles node --test skills/passage-search/title-index.test.mjs
+```
+
+Pass a separate `loadTitleShard` to `createPassageSearch` to enable
+`findTitle(title, {limit, maxBytes, maxShards, signal})`. The Node workspace
+pipeline accepts the local output path as `passageTitleIndexDirectory`. A
+lookup does not change the ordinary full-text ranking.
+
+The sidecar pins the source revision and SHA-256 of the compressed passage
+manifest. Its pointers retain every matching record, including title
+collisions, and each loaded record shard is checked against its compressed
+byte digest. A routine lookup reads one title bucket and up to the configured
+number of record shards. The two lazily loaded manifests are outside the
+per-request data shard counters. Cached data shards still count toward those
+logical limits. A truncated lookup reports known match count when available.
+Title equivalence folds case, canonical Unicode composition, whitespace,
+and periods on standalone initials. Other punctuation, diacritics, and title
+qualifiers remain significant. The match identifies a title in this source
+snapshot. A claim about a subject still needs independent verification.

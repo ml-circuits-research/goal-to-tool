@@ -5,6 +5,7 @@ import {parseSop} from '../../lib/sop.mjs';
 import {matchRecord,stableKey,unboxData} from '../../lib/terms.mjs';
 import {cognitiveRequest} from '../../tools/default/catalog.mjs';
 import {field,result} from '../../tools/default/reasoning-common.mjs';
+import {exactTitleKey} from '../passage-search/title-index.mjs';
 import {verifyPassageIdentity} from '../catalog-read/passage-identity.mjs';
 import {rankSemanticEvidence} from '../semantic-evidence-search/index.mjs';
 import {proveSemanticPolarity} from '../semantic-polarity/index.mjs';
@@ -43,6 +44,9 @@ function read(sop){
     return {named,anchors:[...named,...other],concept:tokens(root.attrs.concept)};
 }
 const signature=page=>createHash('sha256').update(JSON.stringify([page.id,page.sourceRevision,page.url,page.text])).digest('hex');
+const verifiesTitle=(page,subject)=>page.titleMatch==='exact-index'
+    ?typeof page.title==='string'&&exactTitleKey(page.title)===exactTitleKey(subject)
+    :verifyPassageIdentity(page,subject);
 const miss=reason=>result({reason},'The sources did not establish an attributable proposition excerpt.',
     {status:'not-found',epistemic:'summary'});
 const inputs=[field('sop','string'),field('text','string'),field('syntax','Strings')];
@@ -74,11 +78,18 @@ export const publicPropositionTools=[
             const pages=[];
             const search=passageSearch();
             for(const anchor of query.named.slice(0,2)){
-                const retrieved=await search.search(anchor.value,{limit:4,maxBytes:1_000_000,maxShards:16,signal});
-                const matches=retrieved.passages.filter(page=>validText(page.sourceRevision,220)&&
-                    String(page.url).startsWith('https://')&&verifyPassageIdentity(page,anchor.value));
-                if(matches.length!==1||pages.some(page=>page.id===matches[0].id))continue;
-                const [page]=matches;
+                const exact=await search.findTitle?.(anchor.value,{signal});
+                let page;
+                if(exact?.status==='ok'&&exact.complete&&exact.matches===1&&exact.passages.length===1){
+                    page={...exact.passages[0],titleMatch:'exact-index'};
+                }else if(!exact||exact.status==='not-found'&&exact.complete){
+                    const retrieved=await search.search(anchor.value,{limit:4,maxBytes:1_000_000,maxShards:16,signal});
+                    const matches=retrieved.passages.filter(candidate=>validText(candidate.sourceRevision,220)&&
+                        String(candidate.url).startsWith('https://')&&verifyPassageIdentity(candidate,anchor.value));
+                    if(matches.length===1)[page]=matches;
+                }
+                if(!page||!validText(page.sourceRevision,220)||!String(page.url).startsWith('https://')||
+                    !verifiesTitle(page,anchor.value)||pages.some(previous=>previous.id===page.id))continue;
                 pages.push({...page,subject:anchor.value,version:signature(page)});
             }
             return pages.length?result({pages},'Located bounded public title matches.',{epistemic:'candidate'}):miss('unverified-page-identity');
@@ -103,7 +114,7 @@ export const publicPropositionTools=[
             const quotes=[], proofs=[], polarities=new Set();
             for(const {source,assertions,ranked} of evidence.assertions.pages){
                 if(signature(source)!==source.version||!evidence.pages.pages.some(page=>page.version===source.version&&
-                    stableKey(page)===stableKey(source))||!verifyPassageIdentity(source,source.subject))continue;
+                    stableKey(page)===stableKey(source))||!verifiesTitle(source,source.subject))continue;
                 const citation=row=>({id:source.id,title:source.title,url:source.url,source:source.source,
                     sourceRevision:source.sourceRevision,version:source.version,
                     ...(source.license&&{license:source.license}),...(source.licenseUrl&&{licenseUrl:source.licenseUrl}),

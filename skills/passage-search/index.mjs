@@ -1,3 +1,4 @@
+import {createExactTitleLookup,passageDigest,passageShardBytes} from './title-index.mjs';
 /** Bounded, source-attributed passage retrieval over compact static shards. */
 const stops = new Set('a an and are at be been being but by did do does for from had has have how i in is it its of on or s she that the their them they this to was were what when where which who why will with would you your'.split(' '));
 const encode = new TextEncoder();
@@ -14,10 +15,7 @@ function bucket(term, count) {
 }
 
 async function decodeShard(raw) {
-    const response = raw instanceof Response ? raw : null;
-    if (response && !response.ok) throw new Error('Passage shard request failed: ' + response.status);
-    const value = response ? await response.arrayBuffer() : raw;
-    const bytes = value instanceof Uint8Array ? value : new Uint8Array(value);
+    const bytes=await passageShardBytes(raw);
     if (bytes[0] !== 31 || bytes[1] !== 139) return JSON.parse(decode.decode(bytes));
     const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
     return new Response(stream).json();
@@ -75,13 +73,24 @@ function simpleWikiRecord({record: [articleId]}) {
 }
 
 /** loadShard receives a relative asset path and returns bytes or a successful Response. */
-export function createPassageSearch({ loadShard, cacheShards = 48, describeRecord = simpleWikiRecord } = {}) {
-    if (typeof loadShard !== 'function' || typeof describeRecord !== 'function' || !bound(cacheShards, 0, 256))
+export function createPassageSearch({ loadShard, loadTitleShard, cacheShards = 48, describeRecord = simpleWikiRecord } = {}) {
+    if (typeof loadShard !== 'function' || typeof describeRecord !== 'function' ||
+        loadTitleShard!==undefined&&typeof loadTitleShard!=='function' || !bound(cacheShards, 0, 256))
         throw new TypeError('A passage shard loader and bounded cache are required');
+    function describe({record,score},manifest){
+        const [,title,url,text]=record;
+        return {...describeRecord({record,manifest}),title,url,text,...(score!==undefined&&{score}),
+            source:manifest.source,snapshot:manifest.snapshot,sourceRevision:manifest.sourceRevision,
+            license:manifest.license,licenseUrl:manifest.licenseUrl,adaptation:manifest.adaptation};
+    }
     let manifestPromise;
     const cache = new Map();
     function source() {
-        return manifestPromise ??= Promise.resolve().then(() => loadShard('manifest.json.gz')).then(decodeShard).then(manifestOf).catch(error => {
+        return manifestPromise ??= Promise.resolve().then(async () => {
+            const bytes=await passageShardBytes(await loadShard('manifest.json.gz'));
+            const manifest=manifestOf(await decodeShard(bytes));
+            return {manifest,...(loadTitleShard&&{sha256:await passageDigest(bytes)})};
+        }).catch(error => {
             manifestPromise = undefined;
             throw error;
         });
@@ -115,7 +124,7 @@ export function createPassageSearch({ loadShard, cacheShards = 48, describeRecor
         let examined = 0, bytes = 0;
         const seen = new Map();
         if (!terms.length) return { passages: [], complete, examined, bytes, shards: 0 };
-        const manifest = await source();
+        const {manifest} = await source();
         signal?.throwIfAborted();
         async function get(path) {
             signal?.throwIfAborted();
@@ -164,12 +173,8 @@ export function createPassageSearch({ loadShard, cacheShards = 48, describeRecor
                 score: candidate.score + phraseScore(queryTerms.slice(0, 12), title, text, idf) };
         }));
         signal?.throwIfAborted();
-        const passages = rows.filter(Boolean).sort(rankOrder).slice(0, limit).map(({ record, title, url, text, score }) => ({
-            ...describeRecord({record, manifest}), title, url, text, score,
-            source: manifest.source, snapshot: manifest.snapshot, sourceRevision: manifest.sourceRevision,
-            license: manifest.license, licenseUrl: manifest.licenseUrl, adaptation: manifest.adaptation,
-        }));
+        const passages = rows.filter(Boolean).sort(rankOrder).slice(0,limit).map(row=>describe(row,manifest));
         return { passages, complete, examined, bytes, shards: seen.size };
     }
-    return { search };
+    return { search,...(loadTitleShard&&{findTitle:createExactTitleLookup({loadTitleShard,loadShard,source,decodeShard,describe,cacheShards})}) };
 }
