@@ -1,0 +1,15 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createClaimGrounder,createClaimMemory} from './index.mjs';
+test('keeps the source of conflicting observations and supports later role queries',()=>{
+  const memory=createClaimMemory(),ground=createClaimGrounder({memory});
+  const fact='@g semantic-goal.profile concept="live" tense=present agent=user location="Paris"';
+  const query='@q semantic-goal.query concept="live" tense=present agent=user location=asked';
+  assert.equal(ground(query).status,'unmatched');
+  assert.equal(ground(fact,{text:'I live in Paris.'}).tool,'claims.record');
+  assert.equal(memory.record(fact,'I live in Paris.','op1'),memory.record(fact,'I live in Paris.','op1'));
+  memory.record(fact.replace('Paris','Rome'),'I live in Rome.','op2');
+  assert.equal(ground(query).tool,'claims.lookup');
+  assert.deepEqual(memory.lookup('{"agent":"user","concept":"live","location":"asked","tense":"present"}').map(x=>x.value),['Paris','Rome']);
+  assert.equal(ground(query.replace('user','assistant')).status,'unmatched');
+});
