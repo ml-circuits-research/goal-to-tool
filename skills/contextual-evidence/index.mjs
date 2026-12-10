@@ -62,9 +62,10 @@ function readFrame({sop,text,syntax}, fragment = false) {
         wires.length !== (complement ? 3 : 2)) return null;
     const subjectText = [...list(subject.dependent),subject.head].join(' ');
     const subjectAsWh = lower(subjectText) === 'who';
-    const wh = lower(main.modifier) || (subjectAsWh ? 'who' : '');
+    const complementAsWh = complement && !complement.dependent && whWords.has(lower(complement.head));
+    const wh = lower(main.modifier) || (subjectAsWh ? 'who' : complementAsWh ? lower(complement.head) : '');
     const aux = lower(main.auxiliary), verb = lower(main.verb);
-    const tail = complement ? [...list(complement.dependent),complement.head].join(' ') : '';
+    const tail = complement && !complementAsWh ? [...list(complement.dependent),complement.head].join(' ') : '';
     if (!whWords.has(wh) || !/^[a-z]{2,32}$/u.test(verb) || (aux && !auxiliaries.has(aux)) ||
         relatives.test(tail) || lex(tail).some(term => pronouns.has(term))) return null;
     const surface = [discourse,wh,aux,subjectAsWh ? '' : subjectText,verb,tail].filter(Boolean).join(' ');
@@ -93,14 +94,14 @@ function subjectPronoun(rows, index, name) {
     const next = lex(rows[index].text)[0];
     return prefix && pronouns.has(next) && cleanSubjectSentence(preceding,name,prefix) ? next : '';
 }
-function verbForms(verb) {
-    const lemma = [...irregular].find(([,forms]) => forms.includes(verb))?.[0] ?? verb;
+function verbForms(verb, forms = irregular) {
+    const lemma = [...forms].find(([,forms]) => forms.includes(verb))?.[0] ?? verb;
     const base = lemma.endsWith('ed') ? lemma.slice(0,-2) : lemma;
     const doubled = /[^aeiou][aeiou][b-df-hj-np-tv-z]$/u.test(lemma) ? lemma + lemma.at(-1) + 'ed' : lemma;
-    return new Set([verb,lemma,base,lemma+'s',lemma+'ed',lemma+'d',doubled,base+'e',...(irregular.get(lemma) ?? [])]);
+    return new Set([verb,lemma,base,lemma+'s',lemma+'ed',lemma+'d',doubled,base+'e',...(forms.get(lemma) ?? [])]);
 }
-function eventWindows(rows, name, frame, expectedPronoun = '') {
-    const allowedVerbs = verbForms(frame.verb), tail = lex(frame.tail);
+function eventWindows(rows, name, frame, expectedPronoun = '', forms = irregular) {
+    const allowedVerbs = verbForms(frame.verb,forms), tail = lex(frame.tail);
     return rows.filter((row,index) => {
         const agreement = subjectPronoun(rows,index,name);
         const alias = agreement && (!expectedPronoun || agreement === expectedPronoun) ? agreement : null;
@@ -113,10 +114,13 @@ function eventWindows(rows, name, frame, expectedPronoun = '') {
     });
 }
 
-function acceptedReceipt(response,input,passage) {
+function acceptedReceipt(response,input,passage,chains = [verifiedTools]) {
     const observation = response?.observation, result = response?.result;
     const citation = observation?.value?.citations?.[0];
-    if (response?.status !== 'solved' || observation?.tool !== verifyTool || observation.status !== 'ok' ||
+    const execution = chains.find(chain => result?.calls?.length === chain.length &&
+        result.calls.every((call,index)=>call.handler===chain[index]&&call.tool===chain[index]));
+    const verifier = execution?.at(-1);
+    if (!verifier || response?.status !== 'solved' || observation?.tool !== verifier || observation.status !== 'ok' ||
         observation.epistemic !== 'observed' || observation.complete !== true || observation.usable !== true ||
         stableKey(observation.input) !== stableKey(input) || observation.value.citations?.length !== 1 ||
         citation?.id !== passage.id || citation.text !== passage.text || citation.sourceType !== 'user' ||
@@ -124,10 +128,9 @@ function acceptedReceipt(response,input,passage) {
         citation.start < 0 || citation.end <= citation.start || citation.end > passage.text.length ||
         passage.text.slice(citation.start,citation.end) !== observation.value.answer ||
         !observation.evidence?.some(item => stableKey(item) === stableKey(citation)) ||
-        stableKey(cognitiveResult(result ?? {},verifyTool)) !== stableKey(observation) ||
-        typeof result?.executionId !== 'string' || result.calls?.length !== verifiedTools.length ||
-        !result.calls.every((call,index) => call.handler === verifiedTools[index] && call.tool === verifiedTools[index] &&
-            stableKey(call.args.input) === stableKey(input) && result.observations?.some(event => event.operation === call.operation &&
+        stableKey(cognitiveResult(result ?? {},verifier)) !== stableKey(observation) ||
+        typeof result?.executionId !== 'string' ||
+        !result.calls.every(call => stableKey(call.args.input) === stableKey(input) && result.observations?.some(event => event.operation === call.operation &&
                 event.tool === call.tool))) return null;
     return {answer:observation.value.answer,start:citation.start,end:citation.end,execution:result.executionId,
         operation:result.calls.at(-1).operation};
@@ -151,10 +154,20 @@ const clarify = reason => ({status:'needs_input',reason,message:'Please name the
 const abstain = reason => ({status:'abstained',reason});
 
 /** Per-session, opt-in reader wrapper. Grounding and span verification stay in the existing tool chain. */
-export function createContextualEvidence({readingSource, reader, mode = 'whole'} = {}) {
-    if (!reader || typeof reader.answer !== 'function' || !readingSource || !['whole','window'].includes(mode)) {
+export function createContextualEvidence({
+    readingSource,reader,mode='whole',questionTopics=false,formText='',chains,
+} = {}) {
+    if (!reader || typeof reader.answer !== 'function' || !readingSource || !['whole','window','witness'].includes(mode)) {
         throw new TypeError('A supplied reading source and passage reader are required');
     }
+    const forms = new Map([...irregular].map(([lemma,values])=>[lemma,new Set(values)]));
+    for (const row of parseSop(formText).wires) {
+        if (row.type !== 'w.lang.en.irregular_form' || !/^[a-z]+$/u.test(row.lemma) || !/^[a-z]+$/u.test(row.form))
+            throw new TypeError('Invalid licensed verb morphology');
+        if (!forms.has(row.lemma)) forms.set(row.lemma,new Set());
+        forms.get(row.lemma).add(row.form);
+    }
+    const indexedForms=new Map([...forms].map(([lemma,values])=>[lemma,[...values]]));
     let prior, pending;
     const issued = new WeakMap();
     function observe({turn,response,selectionEligible} = {}) {
@@ -164,18 +177,40 @@ export function createContextualEvidence({readingSource, reader, mode = 'whole'}
             const input = response?.observation?.input;
             const passage = selectedReadingSource(readingSource,input?.sourceId);
             const frame = passage && input.originalGoals === undefined && readFrame(input);
-            const receipt = frame && acceptedReceipt(response,input,passage);
+            const receipt = frame && acceptedReceipt(response,input,passage,chains);
             if (!receipt) return;
             const name = cleanName(frame.subjectAsWh ? receipt.answer : frame.subject);
             if (!proper.test(name)) return;
             // An object-WH answer and an explicitly named subject may both be people.
             if (frame.wh === 'who' && !frame.subjectAsWh && proper.test(receipt.answer)) return;
             const rows = sentences(passage.text);
-            const windows = eventWindows(rows,name,frame);
+            const windows = eventWindows(rows,name,frame,'',indexedForms);
             if (windows.length !== 1 || receipt.start < windows[0].start || receipt.end > windows[0].end) return;
             prior = {turn,passage,name,frame,receipt,rows};
         } catch {
             // Discard malformed or incomplete observations.
+        }
+    }
+    function observeQuestion({turn,sop,text,syntax,sourceId,unread} = {}) {
+        // A previous verified receipt is stronger and retains priority.
+        if (!questionTopics || prior?.turn === turn || !validTurn(turn) || unread?.length ||
+            !Array.isArray(syntax) || syntax.length !== 1) return;
+        prior = pending = undefined;
+        try {
+            const frame = readFrame({sop,text,syntax:syntax[0]});
+            const passage = selectedReadingSource(readingSource,sourceId);
+            if (!frame || !passage) return;
+            const name = cleanName(frame.subjectAsWh ? frame.tail : frame.subject);
+            if (!proper.test(name) || !key(text).includes(key(name))) return;
+            const rows = sentences(passage.text);
+            const assertions = rows.filter(row => {
+                const prefix = subjectPrefix(row.text,name);
+                return prefix && cleanSubjectSentence(row.text,name,prefix);
+            });
+            if (!assertions.length) return;
+            prior = {turn,passage,name,frame,rows,receipt:null};
+        } catch {
+            // Rank only a complete previous question with a supported, explicit named topic.
         }
     }
     function ground(sop,{turn,text,syntax,sourceId,unread} = {}) {
@@ -188,24 +223,33 @@ export function createContextualEvidence({readingSource, reader, mode = 'whole'}
                 return clarify('missing-current-evidence');
             let frame;
             if (reading.fragment) {
+                if (!prior.receipt) return clarify('unverified-prior-event');
                 if (!['when','where'].includes(prior.frame.wh) || prior.frame.wh === reading.wh) return clarify('ambiguous-event');
                 frame = {...prior.frame,wh:reading.wh};
             } else {
+                const names = parseSop(sop).wires.map(wire => list(wire.name).join(' ')).filter(Boolean);
+                if (names.some(name=>key(name)!==key(prior.name))) return clarify('conflicting-reference-reading');
                 const agreements = new Set(prior.rows.map((_,index) => subjectPronoun(prior.rows,index,prior.name)).filter(Boolean));
                 if (agreements.size !== 1 || !agreements.has(lower(reading.subject)))
                     return clarify('missing-pronoun-agreement');
                 frame = reading;
             }
-            const windows = eventWindows(prior.rows,prior.name,frame,reading.fragment ? '' : lower(reading.subject));
+            const windows = eventWindows(prior.rows,prior.name,frame,reading.fragment ? '' : lower(reading.subject),indexedForms);
             if (windows.length !== 1) return clarify('ambiguous-or-unsupported-event');
+            const window = windows[0], index = prior.rows.indexOf(window);
+            if (unsafe.test(window.text)) return clarify('qualified-witness');
+            if (!prior.receipt && (reading.fragment || !subjectPronoun(prior.rows,index,prior.name)))
+                return clarify('missing-source-reference-link');
+            const named = index>0 && subjectPronoun(prior.rows,index,prior.name) ? prior.rows[index-1] : window;
             const input = {...expanded(frame,prior.name),sourceId};
             const plan = groundPassageQuestion(input.sop,{text:input.text,syntax:[input.syntax],sourceId});
             if (plan.status !== 'grounded') return clarify('unusable-resolved-question');
             plan.skill = 'contextual-passage-evidence';
             plan.evidence = {...plan.evidence,resolvedText:input.text,originalText:text,originalSyntax:syntax[0],
-                originalSemanticGoal:sop,referent:prior.name,previousExecution:prior.receipt.execution,
-                previousOperation:prior.receipt.operation,window:{start:windows[0].start,end:windows[0].end}};
-            pending = {prior,turn,plan,input,window:windows[0]};
+                originalSemanticGoal:sop,referent:prior.name,...(prior.receipt ? {previousExecution:prior.receipt.execution,previousOperation:prior.receipt.operation} :
+                    {previousQuestion:prior.turn,antecedentWitness:{start:named.start,end:named.end}}),
+                window:{start:window.start,end:window.end}};
+            pending = {prior,turn,plan,input,window,named};
             issued.set(plan,pending);
             return plan;
         } catch {
@@ -218,7 +262,8 @@ export function createContextualEvidence({readingSource, reader, mode = 'whole'}
         const {passage} = active.prior, {window} = active;
         const current = () => pending === active && selectedReadingSource(readingSource,passage.id) === passage;
         if (!current() || request.passages?.length !== 1 || request.passages[0] !== passage) return abstain('source-changed');
-        const target = mode === 'window' ? {...passage,text:window.text} : passage;
+        const offset = mode === 'window' ? window.start : mode === 'witness' ? active.named.start : 0;
+        const target = mode === 'whole' ? passage : {...passage,text:passage.text.slice(offset,window.end)};
         const result = await reader.answer({question:request.question,passages:[target]},options);
         if (!current()) return abstain('source-changed');
         if (result?.status !== 'answered') return result;
@@ -227,7 +272,6 @@ export function createContextualEvidence({readingSource, reader, mode = 'whole'}
             !Number.isSafeInteger(evidence.end) || evidence.start < 0 || evidence.end <= evidence.start ||
             evidence.end > target.text.length || target.text.slice(evidence.start,evidence.end) !== result.answer)
             return abstain('invalid-span');
-        const offset = mode === 'window' ? window.start : 0;
         const start = evidence.start+offset, end = evidence.end+offset;
         if (start < window.start || end > window.end || passage.text.slice(start,end) !== result.answer ||
             key(result.answer) === key(active.prior.name)) return abstain('outside-referent-event');
@@ -238,10 +282,10 @@ export function createContextualEvidence({readingSource, reader, mode = 'whole'}
         if (!proof || proof !== pending || proof.turn !== turn ||
             selectedReadingSource(readingSource,proof.prior.passage.id) !== proof.prior.passage) return false;
         try {
-            const receipt = acceptedReceipt(response,proof.input,proof.prior.passage);
+            const receipt = acceptedReceipt(response,proof.input,proof.prior.passage,chains);
             return Boolean(receipt && receipt.start >= proof.window.start && receipt.end <= proof.window.end &&
                 key(receipt.answer) !== key(proof.prior.name));
         } catch { return false; }
     }
-    return {observe,ground,answer,validate};
+    return {observe,observeQuestion,ground,answer,validate};
 }
