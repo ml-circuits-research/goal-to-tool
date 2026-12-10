@@ -1,0 +1,50 @@
+# The selected typed slots and the epistemic scope of their answers.
+@animal_legs world.slot domain=k.animals.animal key=legs label="Walking leg count" scope=typical
+@class_legs world.slot domain=k.animals.class key=legs label="Walking leg count" scope=class
+@animal_cover world.slot domain=k.animals.animal key=covering label="Body covering" scope=typical
+@class_cover world.slot domain=k.animals.class key=covering label="Body covering" scope=class
+@animal_sound world.slot domain=k.animals.animal key=sound label="Sound" scope=typical
+@animal_home world.slot domain=k.animals.animal key=habitat label="Habitat" scope=typical
+@animal_diet world.slot domain=k.animals.animal key=diet label="Diet" scope=typical
+@animal_food world.slot domain=k.animals.animal key=eats label="Typical food" scope=typical
+@animal_baby world.slot domain=k.animals.animal key=baby label="Name for the young" scope=typical
+@animal_group world.slot domain=k.animals.animal key=group label="Group name" scope=typical
+@animal_class world.slot domain=k.animals.animal key=class label="Animal class" scope=typical
+@shape_sides world.slot domain=k.shapes.shape key=sides label="Side count" scope=definition
+@shape_edges world.slot domain=k.shapes.shape key=edges label="Edge count" scope=definition
+@shape_corners world.slot domain=k.shapes.shape key=corners label="Corner count" scope=definition
+@shape_faces world.slot domain=k.shapes.shape key=faces label="Face count" scope=definition
+@shape_kind world.slot domain=k.shapes.shape key=kind label="Shape kind" scope=definition
+@shape_round world.slot domain=k.shapes.shape key=round label="Round" scope=definition
+@shape_ancestor world.slot domain=k.shapes.shape key=kind_of label="Broader shape kinds" scope=definition
+@shape_examples world.slot domain=k.shapes.shape key=thing label="Typical examples" scope=typical
+@colour_family world.slot domain=k.colours.colour key=family label="Colour family" scope=convention
+@colour_lighter world.slot domain=k.colours.colour key=lighter label="Lighter shade" scope=convention
+@colour_darker world.slot domain=k.colours.colour key=darker label="Darker shade" scope=convention
+@colour_opposite world.slot domain=k.colours.colour key=complement label="Colour-wheel opposite" scope=convention
+
+# Aliases below supplement the upstream core.word declarations only where a
+# semantic concept differs from the published lexical name.
+@faces world.term alias=face slot=$shape_faces
+@class_leg world.term alias=leg slot=$class_legs
+@kind_of world.term alias="broader shape" slot=$shape_ancestor
+@colour_family_alias world.term alias="colour family" alias="color family" slot=$colour_family
+@opposite_alias world.term alias="colour-wheel opposite" alias="color-wheel opposite" slot=$colour_opposite
+@young world.term alias=young slot=$animal_baby
+
+# Exact semantic circuit patterns. A variable binds once. Every input wire and
+# field must participate, aside from present tense. Typed nominal variables
+# admit only an entity name with generic singular/plural quantity.
+@attribute world.frame pattern="@q semantic-goal.query concept=?attribute possessor=?entity" attribute=attribute kind=noncount
+@plural_attribute world.frame pattern="@q semantic-goal.query concept=?attribute possessor=?entity quantity=several" attribute=attribute kind=noncount
+@quantity world.frame pattern="@q semantic-goal.query concept=have agent=?entity theme=$attribute\n@attribute semantic-goal.query concept=?attribute quantity=asked" attribute=attribute kind=integer
+@round world.frame pattern="@q semantic-goal.query concept=?attribute polarity=asked theme=?entity" attribute=attribute kind=boolean
+@eating world.frame pattern="@q semantic-goal.query concept=eat agent=?entity theme=asked" slot=$animal_food
+@living world.frame pattern="@q semantic-goal.query concept=live agent=?entity location=asked" slot=$animal_home
+@make_sound world.frame pattern="@q semantic-goal.query concept=sound property=$make\n@make semantic-goal.query concept=make agent=?entity" slot=$animal_sound
+@young_call world.frame pattern="@q semantic-goal.query concept=call theme=$young theme=asked\n@young semantic-goal.query concept=?entity property=baby" slot=$animal_baby
+@young_call_alias world.frame pattern="@q semantic-goal.query concept=call theme=$young theme=asked\n@young semantic-goal.query concept=?entity property=young" slot=$animal_baby
+@family world.frame pattern="@q semantic-goal.query concept=family property=colour property=$belong\n@belong semantic-goal.query concept=belong agent=?entity" slot=$colour_family
+@family_us world.frame pattern="@q semantic-goal.query concept=family property=color property=$belong\n@belong semantic-goal.query concept=belong agent=?entity" slot=$colour_family
+@darker world.frame pattern="@q semantic-goal.query concept=colour more=dark standard=?entity" slot=$colour_darker
+@lighter world.frame pattern="@q semantic-goal.query concept=colour more=light standard=?entity" slot=$colour_lighter

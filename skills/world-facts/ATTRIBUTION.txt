@@ -1,0 +1,15 @@
+SOP Knowledge Worlds authors, hand-core 1, CC0-1.0.
+Source revision 3b2deebd85aa6ca070b7dc2ce94ff775fc891658.
+https://github.com/ml-circuits-research/sop-knowledge-worlds/tree/3b2deebd85aa6ca070b7dc2ce94ff775fc891658
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Selected facts and vocabulary from k.animals, k.shapes, and k.colours.
+Schema definitions are from those worlds and their k.named and k.kinds dependencies.
+The animal rows are model-authored (named=model upstream) and may be incomplete.
+Projection rules were authored in goal-to-tool. Each answer preserves its original
+SOP wire ID and line URL. Shape rule conclusions are limited to those supported
+by the included hand-core assertions. Imported PSys2, WordNet, and other non-selected
+shards are excluded.
+
+Upstream licensing policy:
+https://github.com/ml-circuits-research/sop-knowledge-worlds/blob/3b2deebd85aa6ca070b7dc2ce94ff775fc891658/LICENSE
