@@ -63,3 +63,16 @@ test('expressed foreign qualifiers veto a local semantic plan in tolerant mode',
     assert.equal(project({...recorded,syntax:[foreignSyntax]},
         {text:'Which questions are in my email?'}),null);
 });
+
+test('requires an original whole scope token and retains a corroborated omitted count',()=>{
+    assert.equal(project(recorded,{text:'How many open questions are there?',mode:'strict'}),null);
+    const input={goals:[{sop:semantic.replace('quantity=asked','quantity=several')}],unread:[],syntax:[
+        '@n syntax.nominal dependent="How" dependent="many" dependent="open" head="questions"\n'+
+        '@c syntax.clause form=interrogative verb="are" subject=$n\n'+
+        '@r syntax.relation marker="in" from=$c to=$s\n'+
+        '@s syntax.nominal dependent="this" head="workspace"',
+    ]};
+    const text='How many open questions are in this workspace?';
+    assert.equal(project(input,{text,mode:'strict'}).evidence.requestedView,undefined);
+    assert.equal(project(input,{text}).evidence.requestedView,'count');
+});

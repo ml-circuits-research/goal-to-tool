@@ -219,7 +219,8 @@ export function createWorkspaceReadProjector({source,routingText,definitions}){
         const syntax=mode==='strict'?null:readSyntax(reading.syntax);
         if(primary&&syntaxVeto(syntax,primary))return null;
         const corroborated=syntaxMeaning(syntax,categories,text);
-        if(primary&&corroborated&&(primary.category!==corroborated.category||primary.status!==corroborated.status))return null;
+        if(primary&&corroborated&&(primary.category!==corroborated.category||primary.status!==corroborated.status||
+            primary.count&&!corroborated.count))return null;
         const selected=primary??corroborated;
         if(!selected)return null;
         // The original circuit must independently identify the requested category.
@@ -231,7 +232,9 @@ export function createWorkspaceReadProjector({source,routingText,definitions}){
             if(root.type===taskType&&!readAction)return null;
             if(!checked.wires.some(wire=>categories.get(wire.attrs.concept)===selected.category))return null;
         }
-        const {category,status,count}=selected;
+        const {category,status}=selected;
+        if(!words(text).some(word=>category.scopes.has(word)))return null;
+        const count=selected.count||corroborated?.count;
         const input={...(status&&{status}),...(category.mode==='summary'&&{limit:1000})};
         return {status:'grounded',intent:category.intent,tool:category.tool,
             requestText:cognitiveRequest(category.intent,input),skill:'workspace-read',
