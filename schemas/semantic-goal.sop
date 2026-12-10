@@ -1,4 +1,4 @@
-# The semantic-goal layer. DRAFT 1 of 2026-12-04, under discussion with the owner; 20 wire types since 2026-12-07.
+# The semantic-goal layer: 20 wire types since 2026-12-07 (decisions and their state: docs/semantic-goal/README.md).
 # The layer starts from the syntax reading and writes what was understood, without the grammar of the language.
 # One wire is one action, state or described thing: its content word in base form (`concept`) and standard
 # roles. The type of the wire says what a later stage must do with it. Articles, pronouns, auxiliaries,
@@ -14,11 +14,19 @@
 @semantic-goal core.module name=semantic-goal version=1 exports=info exports=query exports=task exports=constraint exports=expressive exports=attachment exports=profile exports=preference exports=desire exports=intention exports=opinion exports=suggestion exports=commitment exports=declaration exports=answer exports=correction exports=agreement exports=disagreement exports=acknowledgement exports=topic
 
 # The keys shared by every wire type.
-@semantic-goal.wire core.type of=semantic-goal.wire closed=true
+# Complete wires (owner, 2026-12-07; docs/semantic-goal/form.md, "Complete wires"): a wire holds a content word, a name,
+# a text, the alternatives it lists (`either`), the thing it is about (`topic`, settled case 1) or the whole it is a part
+# of (`whole`, "one of the actors"); a wire with none of
+# them is a fragment. The head word of an action or a state (`concept`) has the arguments its valency needs (lexicon
+# en.valency, read by lib/semantic-goal.mjs): a doer (`subject`: agent), what it is done to (`object`: theme or topic),
+# and for a state or a passive the thing in the state (`holder`: theme or agent). A query wire with no content key but
+# with criteria (a number, animacy, gender, a property, a possessor, a role; not `asked`) is complete: an unresolved
+# thing, to be found from the context first, then from a knowledge base (lib/semantic-goal.mjs checkComplete).
+@semantic-goal.wire core.type of=semantic-goal.wire closed=true content=concept content=name content=text content=either content=topic content=whole
 
 # Content.
 # The content word of the wire in its base form: an action, a state or a thing.
-@semantic-goal.wire.concept core.slot of=semantic-goal.wire key=concept kind=string
+@semantic-goal.wire.concept core.slot of=semantic-goal.wire key=concept kind=string head=true
 # The words of a proper name, in order.
 @semantic-goal.wire.name core.slot of=semantic-goal.wire key=name kind=string many=true
 # A describing word in base form.
@@ -38,6 +46,14 @@
 @semantic-goal.wire.minimum core.slot of=semantic-goal.wire key=minimum kind=integer
 # At most this many.
 @semantic-goal.wire.maximum core.slot of=semantic-goal.wire key=maximum kind=integer
+# Criteria of a thing the text does not identify (owner, 2026-12-07; docs/semantic-goal/form.md, "Unresolved things"):
+# a pronoun or pointing word that nothing in the text or the session fits is written as a query wire with no head word
+# that holds the criteria the text gives: its number (quantity=1 or several), and from the pronoun its animacy and its
+# gender. "Can you fix it?" with nothing before: theme=$q1, @q1 semantic-goal.query quantity=1 animacy=nonhuman.
+# Animacy: human for a person ("he", "she", "who"), nonhuman for a thing or an animal ("it", "this", "that").
+@semantic-goal.wire.animacy core.slot of=semantic-goal.wire key=animacy enum=human enum=nonhuman
+# Grammatical gender of a person pronoun ("he": male, "she": female); never guessed from a name.
+@semantic-goal.wire.gender core.slot of=semantic-goal.wire key=gender enum=female enum=male
 # The unit a quantity is measured in: "8 ounces of milk" is concept="milk" quantity=8 unit="ounce"; "the volume in
 # cubic feet" is concept="volume" unit=$t1 (a unit with a describing word gets a wire).
 @semantic-goal.wire.unit core.slot of=semantic-goal.wire key=unit kind=string kind=ref type=semantic-goal.wire
@@ -83,9 +99,9 @@
 
 # Roles: who and what takes part, and the circumstances.
 # Who does it, or who is in the state.
-@semantic-goal.wire.agent core.slot of=semantic-goal.wire key=agent kind=string kind=integer kind=atom kind=ref type=semantic-goal.wire many=true
+@semantic-goal.wire.agent core.slot of=semantic-goal.wire key=agent kind=string kind=integer kind=atom kind=ref type=semantic-goal.wire many=true argument=subject argument=holder
 # What it is done to, or what it is about.
-@semantic-goal.wire.theme core.slot of=semantic-goal.wire key=theme kind=string kind=integer kind=atom kind=ref type=semantic-goal.wire many=true
+@semantic-goal.wire.theme core.slot of=semantic-goal.wire key=theme kind=string kind=integer kind=atom kind=ref type=semantic-goal.wire many=true argument=object argument=holder
 # Who receives it or is told.
 @semantic-goal.wire.recipient core.slot of=semantic-goal.wire key=recipient kind=string kind=integer kind=atom kind=ref type=semantic-goal.wire many=true
 # Whose it is.
@@ -115,7 +131,7 @@
 # Under what condition. The condition is a query: it must be checked.
 @semantic-goal.wire.condition core.slot of=semantic-goal.wire key=condition kind=string kind=integer kind=atom kind=ref type=semantic-goal.wire many=true
 # About what.
-@semantic-goal.wire.topic core.slot of=semantic-goal.wire key=topic kind=string kind=integer kind=atom kind=ref type=semantic-goal.wire many=true
+@semantic-goal.wire.topic core.slot of=semantic-goal.wire key=topic kind=string kind=integer kind=atom kind=ref type=semantic-goal.wire many=true argument=object
 # For how long.
 @semantic-goal.wire.duration core.slot of=semantic-goal.wire key=duration kind=string kind=integer kind=atom kind=ref type=semantic-goal.wire many=true
 # How often.
@@ -135,6 +151,12 @@
 @semantic-goal.wire.given core.slot of=semantic-goal.wire key=given kind=ref type=semantic-goal.info type=semantic-goal.constraint type=semantic-goal.attachment type=semantic-goal.profile type=semantic-goal.preference type=semantic-goal.desire type=semantic-goal.intention type=semantic-goal.opinion type=semantic-goal.commitment type=semantic-goal.declaration type=semantic-goal.answer type=semantic-goal.correction type=semantic-goal.agreement type=semantic-goal.disagreement many=true
 # Requests whose result is needed first.
 @semantic-goal.wire.depends core.slot of=semantic-goal.wire key=depends kind=ref type=semantic-goal.query type=semantic-goal.task many=true
+
+# Said or inferred (owner, 2026-12-07). The keys of this wire whose values were inferred from the context, not said in
+# the text: a doer, an object, a time, a place, a beneficiary, a purpose or a condition carried over from an earlier
+# sentence, the implied addressee, the object of an elliptical verb. Every value of a key named here is inferred;
+# a key not named is said. "He buys a sandwich to eat": @i2 … concept="eat" agent=$q1 inferred=agent. Written last.
+@semantic-goal.wire.inferred core.slot of=semantic-goal.wire key=inferred kind=atom many=true
 
 # The wire types.
 # To keep in mind: what the user states, or a new thing the user brings in.

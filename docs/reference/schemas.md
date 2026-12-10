@@ -54,7 +54,7 @@ Acest document descrie formatul efectiv acceptat de implementare. [Exemplul cu v
 | [knowledge-package.sop](../../schemas/knowledge-package.sop) | Profil v6 | `packageSchemas`, mapări CSV/SOP și verificări declarative |
 | [knowledge-reports.sop](../../schemas/knowledge-reports.sop) | Profil v6 | `knowledgeReportSchemas`, rapoarte de validare/import/query |
 | [knowledge-demo.sop](../../schemas/knowledge-demo.sop) | Profil v6 | `knowledgeDemoSchemas`, cazuri și invariante ale demonstrațiilor |
-| [semantic-goal.sop](../../schemas/semantic-goal.sop) | Modul upstream 1, 20 de tipuri | Commit `e6fd8303b95fc46b3f527d2d03f7fa4c4ecc3b94`, fixat în `SEMANTIC_GOAL_UPSTREAM` |
+| [semantic-goal.sop](../../schemas/semantic-goal.sop) | Modul upstream 1, 20 de tipuri | Commit `acff08dbf502dc627c8f81548b8baea0ec113c7b`, fixat în `SEMANTIC_GOAL_UPSTREAM` |
 
 Schema upstream nu este modificată. Versiunea 2 a introdus literale structurate, variabile locale și verificarea porturilor. Versiunea 3 adaugă modele ale efectelor, capacități de căutare exhaustivă, preferințe operaționale, checkpointuri și transportul depozitului extern. Nu există negociere automată între versiuni.
 
