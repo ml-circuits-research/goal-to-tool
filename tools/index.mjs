@@ -20,3 +20,6 @@ export {openWorldCatalog, groundWorldCatalogFact} from '../skills/world-catalog/
 export {groundWorldFact, loadWorldFactsZip} from '../skills/world-facts/index.mjs';
 export {clarifySemanticReading} from '../skills/clarification/index.mjs';
 export {groundProofQuery, loadProofExampleZip, loadProofWorkspace} from '../skills/proof-query/index.mjs';
+
+export {loadDialogueGrammar} from '../skills/source-dialogue-grammar/grammar.mjs';
+export {createSourceDialogue} from '../skills/source-dialogue-grammar/index.mjs';
