@@ -2,7 +2,7 @@ import {field, result} from '../../tools/default/reasoning-common.mjs';
 import {publicQuestion, verifyTool} from './ground.mjs';
 import {selectedReadingSource} from './reading-source.mjs';
 
-export {groundPassageQuestion} from './ground.mjs';
+export {groundPassageQuestion, recoverSuppliedPassageQuestion} from './ground.mjs';
 export {createReadingSource, maxReadingSourceLength} from './reading-source.mjs';
 export const searchTool = 'knowledge.search-passages';
 export const extractTool = 'knowledge.extract-passage-answer';
@@ -10,7 +10,8 @@ const fields = [
   field('text', 'string'),
   field('sop', 'string'),
   field('syntax', 'string'),
-  field('sourceId', 'string', false, 'The exact ID of the currently selected user passage, when supplied.')
+  field('sourceId', 'string', false, 'The exact ID of the currently selected user passage, when supplied.'),
+  field('originalGoals', 'Strings', false, 'Original semantic circuits for a syntax-verified repair against a supplied passage.')
 ];
 const sample = {
   input: {

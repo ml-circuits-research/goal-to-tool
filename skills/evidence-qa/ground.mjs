@@ -2,11 +2,12 @@ import {checkSemanticGoal} from '../../lib/semantic-goal.mjs';
 import {parseSop} from '../../lib/sop.mjs';
 import {cognitiveRequest} from '../../tools/default/catalog.mjs';
 import {isReadingSourceId} from './reading-source.mjs';
+import {ownsWhWord, passageRepairGoal, readingRepairFrame, whWord} from './reading-repair.mjs';
 
 export const verifyTool = 'knowledge.verify-passage-answer';
 const query = 'semantic-goal.query';
 const info = 'semantic-goal.info';
-const wh = /^(who|whom|whose|what|which|when|where|how|why)\b/iu;
+const wh = whWord;
 const personal = /\b(?:i|my|mine|me|we|ours?|us|you|yours?)\b/iu;
 const live =
   /\b(?:current(?:ly)?|latest|now|today|tomorrow|yesterday|(?:this|next|last) (?:week|month|year))\b/iu;
@@ -62,17 +63,12 @@ function scopedInterrogative(text, syntax) {
   try { ({wires} = parseSop(syntax)); } catch { return null; }
   const clauses = wires.filter(wire => wire.type === 'syntax.clause' && wire.form === 'interrogative');
   if (clauses.length !== 1) return null;
-  const clause = clauses[0], word = questionWords[0];
-  const refs = [...asList(clause.subject), ...asList(clause.complement),
-    ...wires.filter(w => w.type === 'syntax.relation' && w.from?.$ref === clause.id.$ref && w.marker).map(w => w.to)];
-  return refs.some(ref => {
-    const noun = wires.find(w => w.id.$ref === ref?.$ref && w.type === 'syntax.nominal');
-    return noun && [noun.head, ...asList(noun.dependent)].some(value => String(value).toLowerCase() === word);
-  }) ? word : null;
+  const word = questionWords[0];
+  return ownsWhWord(wires, clauses[0], word) ? word : null;
 }
 
 /** Validate the request again at the tool boundary, including the syntax witness for a recovered reading. */
-export function publicQuestion({sop, text, syntax, sourceId} = {}) {
+export function publicQuestion({sop, text, syntax, sourceId, originalGoals} = {}) {
   if (
     (sourceId !== undefined && !isReadingSourceId(sourceId)) ||
     typeof text !== 'string' ||
@@ -83,6 +79,10 @@ export function publicQuestion({sop, text, syntax, sourceId} = {}) {
       (typeof syntax !== 'string' || syntax.length > 16384))
   )
     return null;
+  if (originalGoals !== undefined)
+    return !personal.test(text) && !live.test(text)
+      ? readingRepairFrame({sop, text, syntax, sourceId, originalGoals}) : null;
+  if (sop === passageRepairGoal) return null;
   const question = text.trim(),
     first = wh.exec(question)?.[1].toLowerCase() ?? (sourceId && scopedInterrogative(question, syntax));
   if (
@@ -141,6 +141,31 @@ export function groundPassageQuestion(sop, {text, syntax = [], sourceId} = {}) {
     skill: frame.sourceId ? 'supplied-passage-question' : 'encyclopedia-question',
     tool: verifyTool,
     evidence: {originalSemanticGoal: sop, recoveredQuestion: frame.recovered, ...(frame.sourceId && {sourceId: frame.sourceId})},
+    requestText: cognitiveRequest(verifyTool, input)
+  };
+}
+
+/** Recover only a fully read question against the exact selected user source. */
+export function recoverSuppliedPassageQuestion({text, syntax, sourceId, goals, unread} = {}) {
+  if (!Array.isArray(syntax) || syntax.length !== 1 ||
+      !Array.isArray(unread) || unread.length !== 0 ||
+      !Array.isArray(goals) || goals.length > 4 ||
+      goals.some(goal => typeof goal?.sop !== 'string' || goal.sop.length > 8192))
+    return {status: 'unmatched'};
+  const originals = goals.map(goal => goal.sop);
+  const input = {sop: passageRepairGoal, text, syntax: syntax[0], sourceId, originalGoals: originals};
+  if (!publicQuestion(input)) return {status: 'unmatched'};
+  return {
+    status: 'grounded',
+    skill: 'supplied-passage-question',
+    tool: verifyTool,
+    evidence: {
+      recoveredQuestion: true,
+      originalQuestion: text,
+      originalSemanticGoals: originals,
+      originalSyntax: syntax[0],
+      sourceId
+    },
     requestText: cognitiveRequest(verifyTool, input)
   };
 }
