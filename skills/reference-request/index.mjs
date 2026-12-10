@@ -145,10 +145,11 @@ function embeddedDefinition(root,byId,frame,consumed) {
     frame.used.add(edges[0].id.$ref);
     frame.used.add(inner.id.$ref);
     const predicate=comparable(inner.verb), operands=[inner.subject,...list(inner.complement)].filter(Boolean);
-    let lexicalTerm;
+    let lexicalTerm, targetNominal;
     if(['is','are'].includes(predicate)) {
         if(operands.length!==2 || operands.filter(ref=>frame.lexical(ref)==='what').length!==1)return null;
         const target=operands.find(ref=>frame.lexical(ref)!=='what');
+        targetNominal=frame.byId.get(target.$ref);
         frame.used.add(operands.find(ref=>frame.lexical(ref)==='what').$ref);
         lexicalTerm=attachNominal(target,frame);
     } else if (predicate==='means') {
@@ -165,6 +166,18 @@ function embeddedDefinition(root,byId,frame,consumed) {
         frame.used.add(subject.id.$ref);
     } else return null;
     let semanticTerm=term(root.theme,byId,consumed);
+    if (!semanticTerm && predicate==='is' && targetNominal?.type===nominal &&
+        list(targetNominal.dependent).length===1 &&
+        ['a','an'].includes(comparable(list(targetNominal.dependent)[0]))) {
+        const shortened=byId.get(root.theme?.$ref), head=comparable(targetNominal.head);
+        if (shortened?.type===query&&only(shortened,['concept','quantity'])&&shortened.quantity==='several'&&
+            typeof shortened.concept==='string'&&/^[\p{L}]+s$/u.test(head)&&head===comparable(shortened.concept)+'s') {
+            consumed.add(shortened.id.$ref);
+            semanticTerm=lexicalTerm;
+            frame.semanticMismatch={semanticConcept:shortened.concept,semanticQuantity:'several',
+                surfaceTerm:lexicalTerm,surfaceNumber:'singular'};
+        }
+    }
     if (!semanticTerm && predicate==='means') {
         const innerGoal=byId.get(root.theme?.$ref);
         if(innerGoal?.type!==query)return null;
@@ -236,6 +249,8 @@ export function lowerReferenceRequest(sop,{text,syntax,wholeQuestion,sourceId,al
         const definition=frame.clauses.length===2;
         const topic=(definition?embeddedDefinition:overview)(root,byId,frame,used);
         if(used.size!==wires.length||frame.used.size!==frame.wires.length)return null;
-        return plan(sop,topic,definition,'syntax-assisted',availableIntents);
+        const projected=plan(sop,topic,definition,'syntax-assisted',availableIntents);
+        return projected && frame.semanticMismatch ? {...projected,evidence:{...projected.evidence,
+            semanticMismatch:frame.semanticMismatch}} : projected;
     } catch {return null;}
 }

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {test} from 'node:test';
+import {cognitiveRequest} from '../../tools/default/catalog.mjs';
 import {createThinkingSession} from '../../lib/thinking-session.mjs';
 import {prepareReferenceIntents,readReferenceIntentResult,readReferenceIntentStop} from '../agenda-routing/reference.mjs';
 import {evidenceTools} from '../evidence-qa/index.mjs';
@@ -123,4 +124,41 @@ test('a sourced component survives an unresolved companion without attributing a
     const stopped=readReferenceIntentStop(negative);
     assert.equal(stopped.status,'not-found');
     assert.equal(stopped.value.citations,undefined);
+});
+
+test('related titles narrow a miss without silently choosing a new subject',async()=>{
+    const pollen=passage('Orchard pollination','Orchard pollination moves pollen between trees.');
+    const history=passage('History of the orchard','The history of the orchard begins with records of grafted trees.');
+    const decoy=passage('Orchardists Association','The Orchardists Association publishes a newsletter.');
+    const context={passageSearch:async()=>({async search(text){
+        return {passages:text===pollen.title?[pollen]:[pollen,history,decoy]};
+    }})};
+    const session=createThinkingSession({...registered,context});
+    const plan=ground({...topic,sop:topic.sop.replace('Cedar','Orchard'),text:topic.text.replace('Cedar','Orchard')});
+    const stop=readReferenceIntentStop(await session.submitText(plan.requestText));
+    assert.equal(stop.value.disposition,'related-choices');
+    assert.deepEqual(stop.value.citations.map(row=>row.id),[pollen.id,history.id]);
+    assert.match(stop.summary,/related article/u);
+    const selection=stop.value.choices[0].plan.requestText;
+    const answer=readReferenceIntentResult(await session.submitText(selection));
+    assert.equal(answer.value.citations[0].id,pollen.id);
+    for (const override of [{selectedTitle:decoy.title,selectedId:decoy.id},{selectedId:'obsolete identity'}]) {
+        const stale=cognitiveRequest('answer.topic-overview',{topic:'Orchard',selectedTitle:pollen.title,
+            selectedId:pollen.id,related:true,...override});
+        assert.equal(readReferenceIntentResult(await session.submitText(stale)),null);
+    }
+});
+
+test('a singular embedded nominal can corroborate only an exact one-letter pluralization loss',()=>{
+    const input={...term,text:'Do you know what is a lens?',
+        sop:term.sop.replace('concept="notebook" property="GL"','concept="len" quantity=several'),
+        syntax:term.syntax.map(wire=>wire.replace('dependent="GL" head="notebook"','head="lens"'))};
+    assert.equal(ground(input,{allowSyntax:false}),null);
+    assert.deepEqual(ground(input).evidence.semanticMismatch,{semanticConcept:'len',
+        semanticQuantity:'several',surfaceTerm:'lens',surfaceNumber:'singular'});
+    assert.equal(ground(input).evidence.topic,'lens');
+    assert.equal(ground({...input,sop:input.sop.replace('concept="len"','concept="camera"')}),null);
+    assert.equal(ground({...input,text:input.text.replace('a lens','the lens'),
+        syntax:input.syntax.map(wire=>wire.replace('dependent="a"','dependent="the"'))}),null);
+    assert.equal(ground({...input,sop:input.sop.replace('quantity=several','quantity=all')}),null);
 });

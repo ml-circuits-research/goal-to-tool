@@ -61,12 +61,17 @@ function brief(citation) {
     return content.length<=100?content:content.slice(0,100).replace(/\s+\S*$/u,'')+'…';
 }
 
-function bindingChoices(topic,passages) {
+function relatedTitle(title,topic) {
+    const wanted=comparable(topic);
+    return wanted && (' '+comparable(title)+' ').includes(' '+wanted+' ');
+}
+
+function bindingChoices(topic,passages,related=false) {
     return passages.slice(0,6).map(row=>{
         const qualifiers=stems(row.title);
         const terms=[row.title,...(qualifiers?[qualifiers[2]]:[])];
         return {label:row.title+' — '+brief(excerpt(row)),terms,plan:{status:'grounded',reference:true,intent:overviewIntent,
-            requestText:cognitiveRequest(overviewIntent,{topic,selectedTitle:row.title,selectedId:row.id}),
+            requestText:cognitiveRequest(overviewIntent,{topic,selectedTitle:row.title,selectedId:row.id,...(related&&{related:true})}),
             evidence:{selectedSource:row.id}}};
     });
 }
@@ -85,18 +90,37 @@ function aliasExpansion(alias,passages) {
 export const referenceRequestTools=[
     {name:overviewTool,kind:'read',family:'knowledge',
         description:'Find directly named public articles or disambiguate a topic using sourced candidates.',
-        inputFields:[field('topic','string'),field('selectedTitle','string',false),field('selectedId','string',false)],
+        inputFields:[field('topic','string'),field('selectedTitle','string',false),field('selectedId','string',false),field('related','boolean',false)],
         async run(input,context) {
             if(!validTerm(input?.topic)||Boolean(input.selectedTitle)!==Boolean(input.selectedId) ||
-                input.selectedTitle&&!validTerm(input.selectedTitle))return unavailable('A complete public topic is required.','invalid');
+                input.selectedTitle&&!validTerm(input.selectedTitle)||input.related&&!input.selectedTitle)
+                return unavailable('A complete public topic is required.','invalid');
             const key=comparable(input.topic);
-            if(input.selectedTitle&&![comparable(input.selectedTitle),comparable(stems(input.selectedTitle)?.[1])].includes(key))
+            if(input.selectedTitle && !(input.related?relatedTitle(input.selectedTitle,input.topic):
+                [comparable(input.selectedTitle),comparable(stems(input.selectedTitle)?.[1])].includes(key)))
                 return unavailable('That article is outside the requested topic.','invalid');
             const candidates=await search(input.selectedTitle??input.topic,context);
             const matched=input.selectedTitle ? exact(input.selectedTitle,candidates).filter(row=>row.id===input.selectedId) :
                 candidates.filter(row=>comparable(row.title)===key||comparable(stems(row.title)?.[1])===key)
                     .filter(row=>comparable(stems(row.title)?.[2])!=='disambiguation');
-            if(!matched.length)return unavailable('I found no directly named public article for “'+input.topic+'”.');
+            if(!matched.length) {
+                if (!input.selectedTitle) {
+                    const related=candidates.filter(row=>validTerm(row.title)&&relatedTitle(row.title,input.topic)&&
+                        comparable(stems(row.title)?.[2])!=='disambiguation').slice(0,6);
+                    if (related.length>1) {
+                        const question='I found no direct title for “'+input.topic+'”. Which related article would you like?';
+                        return unavailable(question,'invalid',{question,disposition:'related-choices',
+                            choices:bindingChoices(input.topic,related,true),citations:related.map(excerpt)});
+                    }
+                    if (related.length===1) {
+                        const citation=excerpt(related[0]);
+                        return result({topic:input.topic,missing:['direct-topic'],citations:[citation]},
+                            'I found no direct title for “'+input.topic+'”. A related article is '+citation.title+' — '+quoted(citation),
+                            {status:'partial',epistemic:'summary',evidence:[citation]});
+                    }
+                }
+                return unavailable('I found no directly named public article for “'+input.topic+'”.');
+            }
             if(matched.length>1) {
                 const choices=bindingChoices(input.topic,matched);
                 return unavailable('Which “'+input.topic+'” did you mean?','invalid',
