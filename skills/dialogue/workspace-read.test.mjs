@@ -5,7 +5,7 @@ import {conversationToolDefinitions as definitions} from '../../tools/conversati
 import {buildToolCatalog} from '../../tools/default/catalog.mjs';
 import {createThinkingSession} from '../../lib/thinking-session.mjs';
 import {installIntentRoles} from '../agenda-routing/catalog.mjs';
-import {createWorkspaceReadProjector} from './workspace-read.mjs';
+import {createWorkspaceReadProjector,describeWorkspaceView} from './workspace-read.mjs';
 
 const read=path=>readFileSync(new URL(path,import.meta.url),'utf8');
 const source=read('./workspace-read.sop'), routingText=read('../../catalog/default/intent-providers.sop');
@@ -101,4 +101,48 @@ test('a copular status predicate stays bound to the workspace query', async()=>{
     assert.equal(response.status,'solved');
     assert.deepEqual(response.observation.value.rows.map(row=>row.id),['kept']);
     assert.deepEqual(session.workspace.view(),before);
+});
+
+test('a verified view only uses eligible provider receipts and preserves scoped filters',()=>{
+    const sop='@q semantic-goal.query concept="task" property="suspended" quantity=asked location=$w\n'+
+        '@w semantic-goal.query concept="workspace" relation=across possessor=user';
+    const input={goals:[{sop}],unread:[],get syntax(){throw Error('Strict mode must not read syntax');}};
+    const plan=project(input,{text:'How many suspended tasks are there across our workspace?',mode:'strict'});
+    assert.deepEqual(plan.evidence.scope,{noun:'workspace',owner:'user'});
+    assert.equal(plan.evidence.view.status,'suspended');
+    const observation={tool:'task.list',status:'ok',complete:true,usable:true,input:{status:'suspended',limit:1000},
+        value:{rows:[{id:'hidden-count-identity',status:'suspended'}],total:1,offset:0,nextOffset:-1}};
+    const render=receipt=>describeWorkspaceView(plan,{status:'solved',observation:receipt});
+    assert.equal(render(observation),'1 matching record.');
+    assert.match(render({...observation,input:{status:'active'}}),/could not verify/u);
+    assert.match(render({...observation,tool:'memory.list-facts'}),/could not verify/u);
+    assert.match(render({...observation,value:{...observation.value,total:2}}),/could not verify/u);
+});
+
+test('fact list shows the declared stored values and no provenance or inactive payload columns',()=>{
+    const sop='@g semantic-goal.query concept="fact" property=$d quantity=several\n'+
+        '@d semantic-goal.query concept="store" tense=present location=$w\n'+
+        '@w semantic-goal.query concept="workspace" possessor=user';
+    const plan=project({goals:[{sop}],unread:[]},{text:'Which facts are stored in our workspace?',mode:'strict'});
+    const result=describeWorkspaceView(plan,{status:'solved',observation:{tool:'memory.list-facts',
+        status:'ok',complete:true,usable:true,input:{},value:{
+            rows:[{identity:'parcel',value:{label:'blue'},status:'accepted',source:'private_source_text'}],
+            total:1,offset:0,nextOffset:-1
+        }}});
+    assert.match(result,/parcel · .*blue/u);
+    assert.doesNotMatch(result,/private_source_text/u);
+});
+
+test('explicit summary preserves the local recipient and reports an execution distribution',()=>{
+    const sop='@g semantic-goal.task concept="give" agent=assistant theme=$s recipient=user\n'+
+        '@s semantic-goal.task concept="summary" property="status" possessor=$w\n'+
+        '@w semantic-goal.query concept="session" possessor=user';
+    const text='Give me a status summary of our session.';
+    const plan=project({goals:[{sop}],unread:[]},{text,mode:'strict'});
+    assert.equal(plan.evidence.recipient,'user');
+    const observation={tool:'history.summarize',status:'ok',complete:true,usable:true,
+        value:{turns:3,statusCounts:{solved:2,needs_input:1}}};
+    assert.equal(describeWorkspaceView(plan,{status:'solved',observation}),
+        'Execution status summary: 3 turns · 2 solved · 1 needs input.');
+    assert.equal(project({goals:[{sop:sop.replace('recipient=user','recipient="neighbour"')}],unread:[]},{text,mode:'strict'}),null);
 });
