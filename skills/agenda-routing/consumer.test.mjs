@@ -52,3 +52,42 @@ test('native mode omits the legacy fallback and soft prior-source clarification 
     assert.equal(consume('supported').referenceOnMiss,true);
     assert.equal(consume('other').reason,'missing-verified-source');
 });
+
+test('distinct bounded input scopes are rendered from the actual projected reads', async()=>{
+    const {cognitiveRequest}=await import('../../tools/default/catalog.mjs');
+    const source=declaration('first')+'\n'+declaration('second');
+    const definition={...tool('g9z'),description:'List matching workspace questions.'};
+    const grounded=scope=>plan('g9z',cognitiveRequest('g9z',{status:scope}));
+    const selected=createGoalConsumer({source,definitions:[definition],lowerers:{
+        first:()=>grounded('open'),second:()=>grounded('answered')
+    }})('goal',{});
+    assert.equal(selected.kind,'read-intent');
+    assert.deepEqual(selected.choices.map(choice=>choice.label),[
+        'List matching workspace questions (status "answered")',
+        'List matching workspace questions (status "open")',
+    ]);
+    const unrenderable=createGoalConsumer({source,definitions:[definition],lowerers:{
+        first:()=>grounded({token:'a'}),second:()=>grounded({token:'b'})
+    }})('goal',{});
+    assert.equal(unrenderable.choices,undefined);
+});
+
+test('mixed effects and non-action grounding issues do not create selectable plans',()=>{
+    const source=declaration('read')+'\n@claim consumer.lowerer binding="claim" access="claim"';
+    const definitions=[
+        {...tool('f7'),description:'List workspace facts.'},
+        {...tool('w8','write','session-claims'),description:'Record the asserted fact.'},
+    ];
+    const conflict=createGoalConsumer({source,definitions,lowerers:{
+        read:()=>plan('f7'),claim:()=>plan('w8'),
+    }})('goal',{});
+    assert.equal(conflict.choices,undefined);
+    assert.equal(conflict.reason,'conflicting-goal-projections');
+    const issues=createGoalConsumer({source,definitions,lowerers:{
+        read:()=>({status:'needs_input',reason:'missing-source',message:'Identify the source.'}),
+        claim:()=>({status:'needs_input',reason:'missing-subject',message:'Identify the subject.'}),
+    }})('goal',{});
+    assert.equal(issues.choices,undefined);
+    assert.equal(issues.reason,'competing-grounding-issues');
+    assert.equal(issues.message,'Identify the source.\nIdentify the subject.');
+});
