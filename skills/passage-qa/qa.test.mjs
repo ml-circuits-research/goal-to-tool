@@ -1,10 +1,17 @@
 import assert from 'node:assert/strict';
-import {readFile} from 'node:fs/promises';
+import {mkdtemp, readFile, rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {pathToFileURL} from 'node:url';
 import {test} from 'node:test';
-import {openPassageQA} from './dist/passage-qa.mjs';
+import {buildPassageQA} from './build.mjs';
 
-test('offline reader grounds exact offsets and abstains on missing roles and dates', async () => {
-    const assets = await readFile(new URL('./dist/passage-qa-assets.zip', import.meta.url));
+test('offline reader grounds exact offsets and abstains on missing roles and dates', async context => {
+    const directory = await mkdtemp(join(tmpdir(), 'passage-qa-test-'));
+    context.after(() => rm(directory, {recursive:true, force:true}));
+    await buildPassageQA(directory);
+    const {openPassageQA} = await import(pathToFileURL(join(directory, 'passage-qa.mjs')));
+    const assets = await readFile(join(directory, 'passage-qa-assets.zip'));
     const originalFetch = globalThis.fetch;
     globalThis.fetch = () => { throw Error('Unexpected network request'); };
     const passage = {
