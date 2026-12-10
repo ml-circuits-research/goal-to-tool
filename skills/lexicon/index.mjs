@@ -33,7 +33,7 @@ const allowed = (wire, fields) =>
   Object.keys(wire).every((key) => ['id', 'type', ...fields].includes(key));
 
 /** Require agreement on the entire term, including modifiers, before lookup. */
-export function groundDefinition(sop, {text = ''} = {}) {
+export function groundDefinition(sop, {text = '', intent} = {}) {
   let wires;
   try {
     ({wires} = parseSop(sop));
@@ -79,7 +79,8 @@ export function groundDefinition(sop, {text = ''} = {}) {
         status: 'grounded',
         tool: 'dictionary.define',
         skill: 'word-definition',
-        requestText: cognitiveRequest('dictionary.define', input),
+        ...(intent && {intent}),
+        requestText: cognitiveRequest(intent ?? 'dictionary.define', input),
         evidence: {frame, term: input.word}
       };
     }

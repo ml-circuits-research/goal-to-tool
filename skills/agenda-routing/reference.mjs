@@ -77,19 +77,20 @@ export const relationalIntentTools = [
 ];
 
 /** Lower only the fully qualified query into a symbolic intent. No provider is chosen here. */
-export function lowerReferenceIntent(sop,{text,syntax,wholeQuestion}={}) {
+export function lowerReferenceIntent(sop,{text,syntax,wholeQuestion,allowPassage=false}={}) {
     if (!wholeQuestion || typeof sop !== 'string' || sop.length > 8192 || !checkSemanticGoal(sop).ok ||
         typeof text !== 'string' || typeof syntax !== 'string') return null;
     const composition = groundRelationalProof(sop,{text});
     if (composition.status === 'grounded' && composition.input.attributes.length === 2)
         return cognitiveRequest('answer.composed-property', composition.input);
-    if (!readFactualQuery(sop) || !publicQuestion({sop,text,syntax})) return null;
+    if ((!allowPassage && !readFactualQuery(sop)) || !publicQuestion({sop,text,syntax})) return null;
     return cognitiveRequest('answer.source-question',{sop,text,syntax});
 }
 
 const factualAdapter = {
     ...factualTools[0], name:'knowledge.intent.lookup-fact',
     async run(input,context) {
+        if (!readFactualQuery(input?.sop)) return stop('no-factual-projection');
         const observed = await factualTools[0].run(input,context);
         return observed.status === 'not-found' && observed.value?.reason === 'ambiguous' ?
             {...observed,status:'invalid'} : observed;

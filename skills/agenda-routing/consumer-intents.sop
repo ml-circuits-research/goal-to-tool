@@ -1,0 +1,4 @@
+@typed_world routing.intent name="answer.typed-world-property" description="Return a source-typed attribute of a category or concept."
+@typed_world_source routing.effect intent=$typed_world tool="knowledge.lookup-world-fact" cost=1
+@lexical routing.intent name="answer.lexical-senses" description="Return attested senses of the identified lexical term."
+@lexical_source routing.effect intent=$lexical tool="dictionary.define" cost=1

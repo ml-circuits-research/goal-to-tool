@@ -26,3 +26,29 @@ The session derives the effective provider from a matching operation and
 accepted result. Seeded workspace state is a permitted read prerequisite
 when the catalog offers no tool to produce it. Data-dependent typed repairs,
 writes, and explicit named tool requests keep their original entry points.
+
+## Semantic request consumption in chat
+
+The conversation ZIP includes a declarative list of local semantic
+lowerers. The consumer checks each applicable interpretation, carries
+equivalent requests through once, and asks when independent readings
+propose different effects. The installed tool's capability controls
+execution eligibility. The only write allowed by this consumer is an
+explicitly grounded session claim from the declared claim binding.
+
+Qualified property questions, including a public source retry after an
+explicitly declared definite miss, use the native source intent. The
+default consumer no longer submits the literal fact-store provider as
+a speculative fallback. The same native provider contracts select
+which source to read and when a miss permits further evidence.
+Typed world properties and attested lexical senses use separate intents
+with the pre-existing read contracts; their source and lexical
+qualification remain checked in their respective skills.
+
+Selected-passage repair, proof workspace selection, retained search,
+confirmation and paused record selection still use their scope or
+session witness. Longer relational chains retain their existing bounded
+cursor. The explicit legacy comparison mode can still exercise the
+earlier source lookup without native intent planning.
+
+[Consumer policy](consumer.sop) · [World and lexical intent contracts](consumer-intents.sop) · [Consumer tests](consumer.test.mjs)
