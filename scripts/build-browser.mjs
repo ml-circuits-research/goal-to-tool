@@ -76,6 +76,10 @@ const conversationFiles = {
     'consumer.sop': await readFile(new URL('../skills/agenda-routing/consumer.sop', import.meta.url)),
     'catalog-read.sop': Buffer.from((await Promise.all(catalogFactPolicies.map(name=>
         readFile(new URL('../skills/catalog-read/'+name,import.meta.url),'utf8')))).join('\n')),
+    'catalog-continuation-routing.sop': await readFile(new URL('../skills/catalog-read/continuation-routing.sop',import.meta.url)),
+    'catalog-reference-grammar.sop': Buffer.from((await Promise.all([
+        '../skills/source-dialogue-grammar/grammar/pronouns.sop','../skills/catalog-read/reference-forms.sop'
+    ].map(name=>readFile(new URL(name,import.meta.url),'utf8')))).join('\n')),
     'workspace-read.sop': await readFile(new URL('../skills/dialogue/workspace-read.sop', import.meta.url)),
     'routing.sop': strToU8((await Promise.all([
         readFile(new URL('../skills/agenda-routing/policy.sop', import.meta.url), 'utf8'),

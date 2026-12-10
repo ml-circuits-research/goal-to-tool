@@ -30,6 +30,8 @@ export async function loadToolZip(input) {
         ['consumerText', 'consumer.sop'],
         ['workspaceReadText', 'workspace-read.sop'],
         ['catalogReadText', 'catalog-read.sop'],
+        ['catalogContinuationRoutingText', 'catalog-continuation-routing.sop'],
+        ['catalogReferenceGrammarText', 'catalog-reference-grammar.sop'],
     ]) {
         if (!files.has(name)) continue;
         compiled[field] = files.get(name);
