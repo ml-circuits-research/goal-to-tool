@@ -47,6 +47,8 @@ test('import the same packaged facts into Node and browser SQLite and answer hel
             assert.equal(answer.evidence[0].observedAt, null, sop);
         }
         assert.equal((await answerFactualQuery(cases[6][0], {store})).value.values[0].unit, 'u');
+        const modified = await answerFactualQuery('@g semantic-goal.query concept="capital" property="city" possessor="Poland"', {store});
+        assert.equal(modified.value.values[0].value, 'Warsaw');
         const ambiguous = await answerFactualQuery('@g semantic-goal.query concept="capital" possessor="Congo"', {store});
         assert.equal(ambiguous.status, 'ambiguous');
         assert.equal(ambiguous.value.options.length, 2);

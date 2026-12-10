@@ -55,7 +55,9 @@ export function readFactualQuery(sop) {
     }
     const entity = [...new Set(entities.map(normalizeKey).filter(Boolean))];
     const attribute = normalizeKey([...modifiers, root.concept].join(' '));
-    return entity.length === 1 && attribute && consumed.size === wires.length ? {entity: entity[0], attribute} : null;
+    const postpositive = modifiers.length === 1 ? normalizeKey(root.concept + ' ' + modifiers[0]) : attribute;
+    return entity.length === 1 && attribute && consumed.size === wires.length ?
+      {entity: entity[0], attribute, ...(postpositive !== attribute && {alternativeAttribute: postpositive})} : null;
 }
 
 async function records(store, pattern, signal, snapshot = null) {
@@ -83,11 +85,15 @@ export async function answerFactualQuery(sop, {store, signal} = {}) {
     if (entities.length === 0) return unresolved('unknown', 'There is no known entity for this name in the registered facts.', request);
     if (entities.length > 1) return unresolved('ambiguous', 'This name matches more than one entity.', {...request, options: entities.map(entity => entity.label)});
     const [entity] = entities;
-    const attributePage = await records(store, {concept: 'world-attribute-alias', alias: request.attribute}, signal, entityPage.snapshot);
-    if (!attributePage.complete) return unresolved('partial', 'Attribute lookup did not complete within the fact-store budget.', request);
-    if (!attributePage.records.length) return unresolved('unknown', 'This attribute is absent from the registered vocabulary.', request);
-    if (attributePage.records.length > 1) return unresolved('ambiguous', 'This name matches more than one attribute.', request);
-    const attribute = attributePage.records[0].fact;
+    const attributes = new Map();
+    for (const alias of [request.attribute, request.alternativeAttribute].filter(Boolean)) {
+        const page = await records(store, {concept: 'world-attribute-alias', alias}, signal, entityPage.snapshot);
+        if (!page.complete) return unresolved('partial', 'Attribute lookup did not complete within the fact-store budget.', request);
+        for (const {fact} of page.records) attributes.set(fact.attribute, fact);
+    }
+    if (!attributes.size) return unresolved('unknown', 'This attribute is absent from the registered vocabulary.', request);
+    if (attributes.size > 1) return unresolved('ambiguous', 'This name matches more than one attribute.', request);
+    const [attribute] = attributes.values();
     const page = await records(store, {concept: 'world-attribute', entity: entity.entity, attribute: attribute.attribute}, signal, entityPage.snapshot);
     if (!page.complete) return unresolved('partial', 'Fact lookup did not complete within the fact-store budget.', request);
     if (!page.records.length) return unresolved('unknown', 'The registered source has no value for this entity and attribute.', request);

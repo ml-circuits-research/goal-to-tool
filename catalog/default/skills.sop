@@ -54,12 +54,12 @@
 @stats_members_requester skill.allow skill=$stats_members path="beneficiary" value=user
 
 @mean skill.spec kind="task" kind="query" name="calculate-average" action="calculate" action="compute" action="find" tool="math.statistics.describe"
-@mean_theme skill.match skill=$mean path="theme.concept" value="average"
+@mean_theme skill.match skill=$mean path="theme.concept" value="average" value="mean"
 @mean_values skill.argument skill=$mean parameter="values" path="topic" collect=true
 @mean_requester skill.allow skill=$mean path="beneficiary" value=user
 
 @mean_members skill.spec kind="task" kind="query" name="calculate-average-of-values" action="calculate" action="compute" action="find" tool="math.statistics.describe"
-@mean_members_theme skill.match skill=$mean_members path="theme.concept" value="average"
+@mean_members_theme skill.match skill=$mean_members path="theme.concept" value="average" value="mean"
 @mean_members_values skill.argument skill=$mean_members parameter="values" path="theme.possessor" collect=true
 @mean_members_requester skill.allow skill=$mean_members path="beneficiary" value=user
 

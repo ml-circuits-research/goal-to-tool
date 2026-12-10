@@ -47,7 +47,8 @@ function compileSkillCatalog(catalogText, definitions) {
         const skill = skills.get(row.skill.$ref);
         if (!skill) throw new TypeError('Unknown skill: ' + row.skill.$ref);
         if (['skill.match', 'skill.allow'].includes(row.type)) {
-            if (!scalar(row.value)) throw new TypeError('Skill selectors require scalar values');
+            if (!(row.type === 'skill.match' ? [row.value].flat().every(scalar) : scalar(row.value)))
+                throw new TypeError('Skill selectors require scalar values');
             (row.type === 'skill.match' ? skill.matches : skill.allowed).push({ path: pathOf(row.path), value: row.value });
         } else {
             const parameter = skill.definition.inputFields.find(field => field.name === row.parameter);
@@ -89,7 +90,7 @@ function applySkill(skill, root, wires, byId, lexical) {
             if (!wire || !['semantic-goal.info', 'semantic-goal.query'].includes(wire.type)) return undefined;
         }
     }
-    if (!skill.matches.every(({ path, value }) => read(path) === value)) return null;
+    if (!skill.matches.every(({ path, value }) => [value].flat().includes(read(path)))) return null;
     if (!skill.allowed.every(({ path, value }) => {
         const observed = read(path);
         return observed === undefined || observed === value;
