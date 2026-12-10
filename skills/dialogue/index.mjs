@@ -192,7 +192,7 @@ function assessGoal(wires, prior) {
     if (!(subject && subject !== root ? [root, subject] : [root]).every(wire => wire.slots.every(slot => allowed(slot, wire))) ||
         marked.size !== wires.length || statuses.size > 1 || (followup && statuses.size !== 1))
         return null;
-    if (followup && types.has(attrs.concept) && types.get(attrs.concept) !== tool)
+    if (followup && attrs.concept !== undefined && !references.has(attrs.concept) && types.get(attrs.concept) !== tool)
         return null;
     if (statuses.size === 1) input.status = statuses.values().next().value;
     return {tool, input, referenced};

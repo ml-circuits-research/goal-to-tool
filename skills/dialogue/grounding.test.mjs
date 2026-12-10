@@ -39,6 +39,7 @@ test('resolved context narrows an existing read and never repeats a stale reques
 @q semantic-goal.query concept="reply" possessor=assistant inferred=concept inferred=possessor`;
     assert.equal(session.ground(continuation).status, 'ambiguous');
     session.observe({plan: prior, response: {status: 'solved', observation: {input: {}}}});
+    assert.equal(session.ground(continuation.replace('concept="question"', 'concept="delivery"')).status, 'unmatched');
     const narrowed = session.ground(continuation);
     assert.equal(narrowed.tool, 'question.list');
     assert.equal(narrowed.projection, 'continued-query');
