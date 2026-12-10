@@ -17,6 +17,28 @@ The evaluated goals use the concepts `prove`, `route`, or `bound`, with `target`
 
 The ranking result always includes `complete=false` and `scope="supplied-candidate-pool"`. These fields state that the selection does not certify the exhaustiveness of the source. The default limit is 16 results, from at most 10.000 explicitly provided candidates. The application circuit keeps separate what the verifier subsequently demonstrated.
 
+## Opt-in graph ranker
+
+The browser build emits the standalone `intuition-graph.mjs` module and its trained `intuition-graph.zip` archive. A host can load both when it enables graph ranking:
+
+```js
+import {createThinkingSession} from './runtime.mjs';
+import {loadGraphZip, rankGraphCandidates} from './intuition-graph.mjs';
+
+const asset = await fetch('./intuition-graph.zip');
+if (!asset.ok) throw new Error('Unable to load graph intuition weights');
+const model = await loadGraphZip(await asset.arrayBuffer());
+const session = createThinkingSession({
+    intuitionRanker: request => rankGraphCandidates({...request, model}),
+});
+```
+
+The Node host can pass bytes from `readFile` into the same ZIP loader. To use an existing v1–v3 model, continue passing `intuitionModel`. A supplied `intuitionRanker` takes precedence for that session.
+
+The callback receives `{goal, candidates, limit, signal}` and may return a promise. It returns a `modelId`, the number of candidates `examined`, and `candidates` in score order as `{candidate, score}` records. Scores must be finite and may be negative. The host preserves candidate identities and assigns the displayed ranks from the returned order. An injected ranker can return only candidates from the supplied pool, up to the requested limit. The graph ranker supports at most 512 candidates and 4,096 premise endpoint incidences.
+
+`intuition-relevance` returns a typed `candidate` receipt with `retrievalComplete: false`. The graph model selects premises for later checking. A separate tool such as `graph.path.verify` checks the concrete witness against the supplied graph. See the [graph experiment protocol](../../skills/intuition-graph/PROTOCOL.md) for more about the model and its evaluation.
+
 ## Delivered artifacts
 
 - [SOP neural model](../../models/intuition-relevance/intuition-relevance-v1.sop): 817 parameters, 32 features, a hidden layer of 24 units `tanh`, a sigmoid output.

@@ -78,7 +78,39 @@ export async function runBundleSmoke({ runtime, tools, knowledge, read, openStor
         requireValue(ranked.observation?.value?.modelId === 'intuition-relevance-v3' &&
             ranked.observation.value.ranked.every(row => row.candidate.id !== 'decoy'),
         'ZIP model did not rank the viable path premises');
-        return { capabilities: imported.imported, historyTurns: summary.observation.value.turns, model: model.id, factualRows: factualPack.entries.length, recalled: recalled.observation.value.values[0] };
+        const { loadGraphZip, rankGraphCandidates } = await import('../dist/intuition-graph.mjs');
+        const graphModel = await loadGraphZip(await read('intuition-graph.zip'));
+        const graphSession = createThinkingSession({
+            intuitionModel: model,
+            intuitionRanker: input => rankGraphCandidates({ ...input, model: graphModel }),
+        });
+        const proposed = await graphSession.submitText(cognitiveRequest('intuition-relevance', {
+            goal: { concept: 'route', start: 'a', target: 'c', maxCost: 3 },
+            candidates: [
+                { id: 'first', concept: 'edge', roles: { from: 'a', to: 'b', cost: 1 } },
+                { id: 'second', concept: 'edge', roles: { from: 'b', to: 'c', cost: 2 } },
+                { id: 'decoy', concept: 'edge', roles: { from: 'a', to: 'c', cost: 9 } },
+                { id: 'unrelated', concept: 'edge', roles: { from: 'x', to: 'y', cost: 5 } },
+            ],
+            limit: 2,
+        }));
+        const proposal = proposed.observation;
+        requireValue(proposed.status === 'solved' && proposal?.tool === 'intuition-relevance' &&
+            proposal.epistemic === 'candidate' && proposal.value.retrievalComplete === false &&
+            proposal.value.modelId === graphModel.id && proposal.value.examined === 4 &&
+            proposal.value.ranked.map(row => row.candidate.id).sort().join(',') === 'first,second',
+        'The graph ZIP did not return the viable path premises as candidates');
+        const edges = proposal.value.ranked.map(({ candidate: { roles: { from, to, cost } } }) => ({
+            from, to, weight: cost,
+        }));
+        const graph = { nodes: ['a', 'b', 'c'], edges };
+        const checked = await graphSession.submitText(cognitiveRequest('graph.path.verify', { graph, path: ['a', 'b', 'c'] }));
+        const rejected = await graphSession.submitText(cognitiveRequest('graph.path.verify', { graph, path: ['a', 'c'] }));
+        requireValue(checked.observation?.value?.verified === true && checked.observation.value.cost === 3 &&
+            rejected.observation?.value?.verified === false,
+        'The symbolic verifier did not distinguish a supported route from an unsupported edge');
+        return { capabilities: imported.imported, historyTurns: summary.observation.value.turns, model: model.id,
+            graphModel: graphModel.id, factualRows: factualPack.entries.length, recalled: recalled.observation.value.values[0] };
     } finally {
         if (factualStore) await factualStore.close();
         await store.close();
