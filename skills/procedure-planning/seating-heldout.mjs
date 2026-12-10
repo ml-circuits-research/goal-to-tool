@@ -1,0 +1,17 @@
+export default [
+    {text:'Set a table for 3 in the seating plan.', seats:3},
+    {text:'Set a table for 12 in the seating chart.', seats:12},
+    {text:'Set a table in the table plan.', seats:4},
+    {text:'Set the table for 7 in the seating plan.', seats:7},
+    {text:'Set a table for 10 in the seating plan.', seats:10},
+    {text:'Set a table for nine in the seating plan.', seats:9},
+    {text:'Please set a table for 11 in the seating chart.', seats:11},
+    {text:'Arrange a table for 6 in this seating plan.', seats:6},
+    {text:'Set a table for 41 in the seating plan.', refusal:true},
+    {text:'Set a table for 0 in the seating plan.', refusal:true},
+    {text:'Set a table for 8 or 9 in the seating plan.', refusal:true},
+    {text:'Set a table for 5 at the restaurant.', refusal:true},
+    {text:'Do not set a table for 5 in the seating plan.', refusal:true},
+    {text:'Set a table for 5 in the seating plan, then email all attendees.', refusal:true},
+    {text:'Set a table for 5 in the seating plan if the meeting moves.', refusal:true},
+];
