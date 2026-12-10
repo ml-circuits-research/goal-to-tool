@@ -16,6 +16,7 @@ export {createReadingSource,groundPassageQuestion,recoverSuppliedPassageQuestion
 export {createPassageSearch} from '../skills/passage-search/index.mjs';
 export {createPassageDialogue} from '../skills/passage-dialogue/index.mjs';
 export {createHistorySelection} from '../skills/history-selection/index.mjs';
+export {openWorldCatalog, groundWorldCatalogFact} from '../skills/world-catalog/index.mjs';
 export {groundWorldFact, loadWorldFactsZip} from '../skills/world-facts/index.mjs';
 export {clarifySemanticReading} from '../skills/clarification/index.mjs';
 export {groundProofQuery, loadProofExampleZip, loadProofWorkspace} from '../skills/proof-query/index.mjs';

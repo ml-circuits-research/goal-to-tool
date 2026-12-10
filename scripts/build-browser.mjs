@@ -97,7 +97,9 @@ await writeFile(new URL('proof-example.zip', dist), zip({
     'example.sop': await readFile(new URL('example.sop', proofDirectory)),
 }));
 await buildPassageQA(fileURLToPath(dist));
-await cp(new URL('../skills/passage-search/assets/', import.meta.url), new URL('passage-search/', dist), {recursive: true});
+for (const skill of ['passage-search', 'world-catalog']) {
+    await cp(new URL('../skills/' + skill + '/assets/', import.meta.url), new URL(skill + '/', dist), {recursive: true});
+}
 // Clear the training archive left by older builds. Applications supply their own knowledge.
 await rm(new URL('qa-questions.zip', dist), {force: true});
 await buildFactualKnowledge(fileURLToPath(new URL('factual-knowledge.zip', dist)));
