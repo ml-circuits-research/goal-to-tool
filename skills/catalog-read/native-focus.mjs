@@ -53,13 +53,14 @@ export const focusedCatalogTool={
     }
 };
 
-export function focusedCatalogRequest({name,attribute,profile,turn}) {
+export function focusedCatalogRequest({name,attribute,profile,turn,previousField}) {
     const writer=createValueWriter('focused');
     return emitSemantic([
         {id:reference('task'),type:'semantic-goal.task',concept,agent:'assistant',theme:reference('focus'),
             property:writer.lower('property',attribute),quantity:turn},
         {id:reference('focus'),type:'semantic-goal.query',concept:'source-focus',topic:writer.lower('topic',catalogName(name)),quantity:turn-1,
-            ...(profile&&{property:writer.lower('property',profile)})},
+            ...(profile&&{property:writer.lower('property',profile)}),
+            ...(previousField&&{manner:writer.lower('manner',previousField)})},
         ...writer.wires
     ]);
 }

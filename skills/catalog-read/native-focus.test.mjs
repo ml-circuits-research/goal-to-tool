@@ -58,3 +58,39 @@ test('a checked public catalog observation binds an exact record to a fresh nati
         assert.equal(stale.result.calls.length,0);
     } finally {db.close();}
 });
+
+test('an echoed property retains a checked prior field premise and rejects a mismatched receipt', {
+    skip:!process.env.SOP_GEONAMES_SQLITE,
+},async()=>{
+    const {geonamesCities}=await import('./sources.mjs');
+    const db=openNodeCatalogFacts(process.env.SOP_GEONAMES_SQLITE,{source:geonamesCities.name,revision:geonamesCities.revision});
+    try {
+        const source=await readFile(new URL('geonames.sop',import.meta.url),'utf8');
+        const grammar=(await Promise.all(['../source-dialogue-grammar/grammar/pronouns.sop','reference-forms.sop']
+            .map(path=>readFile(new URL(path,import.meta.url),'utf8')))).join('\n');
+        const catalogFacts=createCatalogFactReader({source,open:()=>db,referenceGrammar:grammar});
+        const definitions=[namedCatalogTool,focusedCatalogTool].map(semanticTool);
+        const goals=await readFile(new URL('native-goals.sop',import.meta.url),'utf8');
+        const session=createThinkingSession({definitions,compiled:declareFocusedCatalog(buildToolCatalog(definitions),goals),
+            context:{catalogFacts}});
+        catalogFacts.beginTurn(1);
+        const seed='@g semantic-goal.query concept="population" possessor="Paris" location="France"';
+        assert.equal((await session.submitText(catalogFacts.lower(seed,
+            {text:'What is the population of Paris in France?',native:true}))).status,'solved');
+        catalogFacts.beginTurn(2);
+        const syntax=[], text='What is its time zone?';
+        const goal='@g semantic-goal.query concept="zone" property="time" possessor=$old\n'+
+            '@old semantic-goal.query concept="population" possessor="Paris"';
+        const lowered=catalogFacts.lowerFocused(goal,{text,syntax,turn:2});
+        assert.equal(lowered.evidence.catalogFocus.previousField,'population');
+        const unsupported=catalogFacts.lowerFocused(goal.replace('concept="population"','concept="country"'),{text,syntax,turn:2});
+        const missing=await session.submitText(unsupported.requestText);
+        assert.equal(missing.status,'blocked');
+        assert.equal(missing.result.calls.length,0);
+        assert.equal(catalogFacts.lowerFocused(goal+' location="France"',{text,syntax,turn:2}),null);
+        const verified=await session.submitText(lowered.requestText);
+        assert.equal(verified.status,'solved');
+        assert.equal(readCatalogGoalResult(verified).value.citations[0].id,'2988507');
+        assert.equal(verified.result.facts.find(row=>row.concept==='source-field'&&row.field==='timezone').textValue,'Europe/Paris');
+    } finally {db.close();}
+});

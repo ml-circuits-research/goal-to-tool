@@ -123,7 +123,7 @@ export function createCatalogFactReader({source,open,referenceGrammar}) {
     return {
         project,
         context,
-        lowerFocused:referenceGrammar&&createFocusedCatalogProjection({project,referenceGrammar,request:focusedCatalogRequest}),
+        lowerFocused:referenceGrammar&&createFocusedCatalogProjection({project,referenceGrammar,request:focusedCatalogRequest,attributes}),
         beginTurn(turn) {if(Number.isSafeInteger(turn)&&turn>currentTurn)currentTurn=turn;},
         lower(sop,{text,syntax,native=false}={}) {
             const projected=project(sop,text);
@@ -183,7 +183,11 @@ export function createCatalogFactReader({source,open,referenceGrammar}) {
             const citation=database?.catalogCitation;
             if(citation?.source!==selector.source||citation?.sourceRevision!==selector.revision)return null;
             const read=await database.lookup({entity:selector.name,record:selector.record,attribute},{signal});
-            if(read.status!=='ok'||read.values.length!==1||read.entity.id!==selector.record||read.entity.name!==selector.name)return null;
+            if(read.entity?.id!==selector.record||read.entity.name!==selector.name)return null;
+            if(read.status==='unreported')return result(read,profile.title+' lists '+read.entity.name+
+                ', but its record has no reported '+field.label+'.',
+                {status:'partial',epistemic:'observed',evidence:read.citations});
+            if(read.status!=='ok'||read.values.length!==1)return null;
             return citedCatalogResult(read,{attribute,label:field.label,unit:field.unit,profile,turn});
         }
     };
@@ -196,7 +200,7 @@ function citedCatalogResult(read,{attribute,label,unit,profile,turn},retained) {
     const summary='Recorded '+label+' of '+read.entity.name+': '+String(value)+(unit?' '+unit:'')+
         '. Source: '+profile.title+'.'+(profile.note?' '+profile.note:'');
     const facts=[{concept:'source-record',...identity,name:read.entity.name,url:source.url},
-        {concept:'source-focus',scope:'public-catalog',turn,profile:profile.name,name:catalogName(read.entity.name),selector},
+        {concept:'source-focus',scope:'public-catalog',turn,profile:profile.name,field:attribute,name:catalogName(read.entity.name),selector},
         {concept:'source-field',...identity,field:attribute,selector,turn,summary,citation:source,
             ...(typeof value==='number'?{numericValue:value}:{textValue:String(value)})}];
     return result({...read,catalogProfile:profile.name,...(retained&&{retained})},

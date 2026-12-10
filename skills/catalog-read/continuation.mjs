@@ -4,6 +4,9 @@ import {parseSop,serializeCircuit} from '../../lib/sop.mjs';
 import {cognitiveRequest} from '../../tools/default/catalog.mjs';
 import {field,result} from '../../tools/default/reasoning-common.mjs';
 import {catalogName} from './store.mjs';
+import {readFactualQuery} from '../factual/index.mjs';
+import {normalizeKey} from '../factual/keys.mjs';
+import {emitSemantic} from '../../lib/values.mjs';
 import {catalogFactSources} from './sources.mjs';
 
 export const catalogContextIntent='answer.catalog-evidence';
@@ -182,7 +185,7 @@ export function createCatalogContext({project,referenceGrammar}) {
 
 /** Use the upstream reading only for role ownership. The referenced record, its
  * freshness and the next provider are resolved by the native goal. */
-export function createFocusedCatalogProjection({project,referenceGrammar,request}) {
+export function createFocusedCatalogProjection({project,referenceGrammar,request,attributes}) {
     const forms=compileReferenceForms(referenceGrammar);
     return (sop,{text,syntax,turn}={})=>{
         if(!Number.isSafeInteger(turn)||turn<2||typeof text!=='string'||text.length>600||
@@ -201,19 +204,42 @@ export function createFocusedCatalogProjection({project,referenceGrammar,request
         const syntaxText=Array.isArray(syntax)?syntax.join('\n'):syntax??'';
         for(const role of grammarRoles(marker,grammar,syntaxText)) {
             const attached=indexed.get(root[role]?.$ref);
-            const name=typeof root[role]==='string'&&root[role]!=='asked'?root[role]:
+            let name=typeof root[role]==='string'&&root[role]!=='asked'?root[role]:
                 query(attached)&&slots(attached,['name'])?list(attached.name).join(' '):null;
+            let reference, bound=sop;
+            if(!name&&query(attached)) {
+                const subtree=collect(attached,indexed), remaining=wires.slice(1).filter(row=>!subtree.has(row.id.$ref));
+                const circuit=emitSemantic([attached,...[...subtree].slice(1).map(id=>indexed.get(id))]);
+                reference=readFactualQuery(circuit);
+                if(!reference)continue;
+                name=reference.entity;
+                const members=new Set(remaining.map(row=>row.id.$ref));
+                let owner='focused_owner';
+                while(indexed.has(owner))owner+='_';
+                const ref={$ref:owner};
+                const body=[{...root,[role]:ref},...remaining,
+                    {id:ref,type:'semantic-goal.query',name:name.split(/\s+/u)}];
+                // A shared reference cannot be pruned from another surviving slot.
+                if(body.slice(0,-1).some(row=>Object.entries(row).some(([key,value])=>key!=='id'&&list(value).some(term=>
+                    term?.$ref&&term.$ref!==owner&&!members.has(term.$ref)))))continue;
+                bound=emitSemantic(body);
+            }
             if(!name||name.split(/\s+/u).some(word=>forms.has(catalogName(word))))continue;
-            const projected=project(sop,text,{reference:name});
+            const projected=project(bound,text,{reference:name});
             const kind=projected?.profile?.subject_kind;
             if(!projected||!eq(projected.entity,name)||
                 (kind==='human'?!grammar.refers.some(kind=>['f','m','any'].includes(kind)):
                     kind!=='nonhuman'||!grammar.refers.includes('thing')))continue;
-            candidates.set(JSON.stringify([name,projected.profile.name,projected.attribute]),projected);
+            const oldFields=reference?attributes.filter(field=>field.profile.$ref===projected.profile.id.$ref&&
+                list(field.alias).some(alias=>[reference.attribute,reference.alternativeAttribute].includes(normalizeKey(alias)))):[];
+            if(reference&&oldFields.length!==1)continue;
+            const previousField=oldFields[0]?.field;
+            candidates.set(JSON.stringify([name,projected.profile.name,projected.attribute,previousField]),{projected,previousField});
         }
         if(candidates.size!==1)return null;
-        const [picked]=candidates.values();
-        return {requestText:request({name:picked.entity,attribute:picked.attribute,profile:picked.profile.name,turn}),
-            evidence:{originalSemanticGoal:sop,catalogFocus:{owner:picked.entity,field:picked.attribute,requiredTurn:turn-1}}};
+        const [{projected:picked,previousField}]=candidates.values();
+        return {requestText:request({name:picked.entity,attribute:picked.attribute,profile:picked.profile.name,turn,previousField}),
+            evidence:{originalSemanticGoal:sop,catalogFocus:{owner:picked.entity,field:picked.attribute,requiredTurn:turn-1,
+                ...(previousField&&{previousField})}}};
     };
 }

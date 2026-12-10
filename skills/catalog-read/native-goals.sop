@@ -1,6 +1,7 @@
 @source_focus_binding query.binding concept="source-focus" role="selector"
 @source_focus_name query.role concept="source-focus" semantic="topic" field="name"
 @source_focus_turn query.role concept="source-focus" semantic="quantity" field="turn"
+@source_focus_field query.role concept="source-focus" semantic="manner" field="field"
 @source_focus_profile query.role concept="source-focus" semantic="property" field="profile"
 @source_focus_named_summary query.binding concept="verified-catalog-read" role="summary"
 @source_focus_focused_summary query.binding concept="source-field" role="summary"
