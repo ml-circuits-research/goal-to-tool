@@ -1,3 +1,5 @@
+import {isHistorySelectionRequest} from './history-reference.mjs';
+import {summarizeSelectionTool} from '../history-selection/index.mjs';
 import {isLocalScope, localScopeWitnesses} from './local-scope.mjs';
 import {checkSemanticGoal} from '../../lib/semantic-goal.mjs';
 import {parseSop} from '../../lib/sop.mjs';
@@ -257,9 +259,20 @@ function safeRepeatInput(tool, value) {
 }
 
 /** Extend a validated skill grounder with a per-conversation read-only projection. */
-export function createDialogueGrounder({ground}) {
+export function createDialogueGrounder({ground, historySelection}) {
     let prior;
-    function groundDialogue(source, {syntax} = {}) {
+    function groundDialogue(source, {syntax, turn} = {}) {
+        if (historySelection && isHistorySelectionRequest(source, syntax) && checkSemanticGoal(source).ok) {
+            const selection = historySelection.previous(turn);
+            if (!selection) return {
+                status: 'needs_input', reason: 'missing-history-selection',
+                message: 'Which archived turns should I summarize?',
+            };
+            const validated = ground(cognitiveRequest(summarizeSelectionTool, {receipt: selection.receipt}));
+            return validated.status === 'grounded' && validated.tool === summarizeSelectionTool
+                ? {...validated, skill: 'dialogue-history-selection', evidence: {source: selection.source}}
+                : {status: 'unmatched', reason: 'history-selection-tool-unavailable'};
+        }
         const initial = ground(source);
         if (initial.status === 'grounded' && !tools.has(initial.tool))
             return initial;
@@ -291,7 +304,9 @@ export function createDialogueGrounder({ground}) {
             ? {...validated, skill: 'dialogue-read', projection: referenced ? 'continued-query' : 'local-record-query'}
             : initial;
     }
-    function observe({plan, response} = {}) {
+    function observe(event = {}) {
+        historySelection?.observe(event);
+        const {plan, response} = event;
         const tool = plan?.tool;
         const input = response?.observation?.input;
         prior = response?.status === 'solved' && tools.has(tool) && safeRepeatInput(tool, input)

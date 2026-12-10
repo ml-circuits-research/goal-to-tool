@@ -39,8 +39,5 @@ that persisted in the semantic circuit. A second source, named owner, foreign
 scope, or incompatible qualifier blocks the projection.
 
 An unqualified history summary describes the current archive, including earlier
-abstentions. A referential request to summarize a previously returned set
-requires an exact subset the history tools cannot currently address. A default
-history read at that point would include the turn that performed the earlier
-read, and a bounded read produces a partial observation that the summary tool
-cannot consume.
+abstentions. A summary of the exact rows from the preceding verified read uses
+the [prior history selection skill](../history-selection/README.md).
