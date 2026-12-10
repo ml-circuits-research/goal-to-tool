@@ -9,6 +9,7 @@ import { parseSop } from '../lib/sop.mjs';
 import { decodeInterchangeSop, encodeInterchangeSop, interchangeSchemaText } from '../lib/sop-interchange.mjs';
 import { archiveMetadata } from '../skills/qa-retrieval/build.mjs';
 import { semanticGoalSchema } from '../lib/semantic-goal.mjs';
+import { readPassageRelations } from '../skills/evidence-qa/build-relation-asset.mjs';
 
 const upstream = process.argv[2] ? pathToFileURL(resolve(process.argv[2]) + '/') : new URL('../../soplang-nlu/', import.meta.url);
 const { checkCircuit, checkSchema, loadSchema } = await import(new URL('lib/schema.mjs', upstream));
@@ -43,6 +44,10 @@ for (const directory of ['schemas', 'skills']) {
         upstreamModules++;
     }
 }
+const relationSchema = await readFile(new URL('../skills/evidence-qa/relation-schema.sop', import.meta.url), 'utf8');
+const relationSource = await readPassageRelations();
+assert.deepEqual(checkCircuit(relationSource, loadSchema(relationSchema)), [], 'skills/evidence-qa/relations.sop');
+console.log('Validated standalone passage relation wires and synchronized portable asset.');
 const schemaText = await readFile(new URL('../schemas/semantic-goal.sop', import.meta.url), 'utf8');
 assert.deepEqual(checkSchema(schemaText), []);
 const schema = loadSchema(schemaText);

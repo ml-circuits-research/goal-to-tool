@@ -1,5 +1,5 @@
 import {parseSop} from '../../lib/sop.mjs';
-import {passageRelationText} from './relation-knowledge.mjs';
+import {passageRelationText} from './relation-asset.generated.mjs';
 
 const array = value=>value===undefined?[]:Array.isArray(value)?value:[value];
 const normalized = value=>String(value??'').normalize('NFKC').replace(/[’‘]/gu,"'").toLowerCase().trim()

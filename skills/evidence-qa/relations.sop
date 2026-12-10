@@ -1,5 +1,4 @@
-// Typed relation labels for literal, source-side predicate witnesses.
-export const passageRelationText = `
+# Explicit source-side predicate witnesses, authored for the passage verifier.
 @official evidence.relation family="designation" label="official name" request="official name" request="formal name" request="legal name" request="official designation" concept="official-name" concept="formal-name" concept="legal-name" prefix="officially called" prefix="officially known as" prefix="officially named" prefix="legally named" prefix="official name is" prefix="formal name is" prefix="legal name is" prefix="official designation is" suffix="is its official name" suffix="is the official name of" suffix="is the formal name of" suffix="is the legal name of"
 @nickname evidence.relation family="designation" label="nickname" request="nickname" request="nicknames" concept="nickname" prefix="nicknamed" prefix="nickname is" prefix="nickname was" prefix="known by the nickname" prefix="given the nickname" suffix="is its nickname" suffix="is the nickname of" suffix="was the nickname of"
 @birth evidence.relation family="designation" label="birth name" request="birth name" concept="birth-name" prefix="born as" prefix="birth name is" prefix="birth name was" suffix="is the birth name of" suffix="was the birth name of"
@@ -13,4 +12,3 @@ export const passageRelationText = `
 @capital evidence.relation family="municipal-role" label="capital" request="capital" request="capital city" concept="capital" prefix="capital is" prefix="capital city is" suffix="is the capital of" suffix="is the capital city of"
 @largest evidence.relation family="municipal-role" label="largest city" request="largest city" request="biggest city" concept="largest-city" prefix="largest city is" prefix="biggest city is" suffix="is the largest city in" suffix="is the biggest city in"
 @publisher evidence.relation family="publication" label="publisher" request="publisher" concept="publisher" prefix="published by" prefix="publisher is" suffix="is the publisher of" suffix="was the publisher of"
-`;

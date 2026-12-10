@@ -8,10 +8,12 @@ import { encodeInterchangeSop } from '../lib/sop-interchange.mjs';
 import { buildToolCatalog } from '../tools/default/index.mjs';
 import { conversationToolDefinitions } from '../tools/conversation-tools.mjs';
 import { buildPassageQA } from '../skills/passage-qa/build.mjs';
+import { readPassageRelations } from '../skills/evidence-qa/build-relation-asset.mjs';
 import { buildFactualKnowledge } from '../skills/factual/build.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const dist = new URL('../dist/', import.meta.url);
+const passageRelations = await readPassageRelations();
 await mkdir(dist, { recursive: true });
 const bundle = await build({
     absWorkingDir: root,
@@ -72,6 +74,8 @@ const conversationFiles = {
         readFile(new URL('../catalog/default/intent-providers.sop', import.meta.url), 'utf8'),
     ])).join('\n')),
     'passage-dialogue.sop': await readFile(new URL('../skills/passage-dialogue/knowledge.sop', import.meta.url)),
+    'passage-relations.sop': strToU8(passageRelations),
+    'passage-relation-schema.sop': await readFile(new URL('../skills/evidence-qa/relation-schema.sop', import.meta.url)),
     'arithmetic.sop': files['arithmetic.sop'],
     'tools.sop': strToU8(encodeInterchangeSop(conversation.catalogText, 'catalog')),
     'knowledge.sop': strToU8(encodeInterchangeSop(conversation.knowledgeText, 'knowledge')),

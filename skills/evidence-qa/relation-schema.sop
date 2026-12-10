@@ -1,0 +1,8 @@
+@evidence core.module name=evidence version=1 exports=relation
+@evidence.relation core.type of=evidence.relation closed=true
+@evidence.relation.family core.slot of=evidence.relation key=family kind=string present=true
+@evidence.relation.label core.slot of=evidence.relation key=label kind=string present=true
+@evidence.relation.request core.slot of=evidence.relation key=request kind=string many=true present=true
+@evidence.relation.concept core.slot of=evidence.relation key=concept kind=string many=true present=true
+@evidence.relation.prefix core.slot of=evidence.relation key=prefix kind=string many=true present=true
+@evidence.relation.suffix core.slot of=evidence.relation key=suffix kind=string many=true present=true
