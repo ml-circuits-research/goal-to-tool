@@ -49,3 +49,39 @@ The ordered normalized story group SHA-256 is
 `7bc722ac9aa9caa1a4d41177c0c23f7ef06acf801c76051efa1dcb27a94cfaae`.
 The selected groups span Wikipedia (7), MCTest (6), CNN (5), Gutenberg (1)
 and RACE (5).
+
+Run with a detached checkout of the pinned workbench and a local copy of the
+official development file. The runner verifies the host revision and assets,
+model checksum, dataset checksum and cohort fingerprints before inference.
+Its output contains aggregates only.
+
+```sh
+node skills/conversation-reader/coqa-shadow.mjs \
+  --host /path/to/pinned/nlu-demo --source /path/to/coqa-dev-v1.0.json \
+  --jobs 6 --output /tmp/coqa-shadow.json
+```
+
+## Result
+
+The pinned release ran all 361 turns with Node v22.23.2 and six workers in
+57.1 seconds. The host build manifest SHA-256 was
+`ddd6526e6c2d402065469e84a6a9993fb9f8d5c65d3a2aaacdc095a5b245c873`.
+Scores are percentages over the original displayed reply text.
+
+| Subset | Turns | Shipped EM / F1 | Shadow EM / F1 | Shipped verified spans | Added cited answers |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| All | 361 | 18.63 / 22.66 | 18.63 / 22.66 | 100 | 0 |
+| Later | 337 | 17.58 / 21.37 | 17.58 / 21.37 | 88 | 0 |
+| Polar by surface form | 73 | 0.00 / 0.29 | 0.00 / 0.29 | 0 | 0 |
+| Gold yes/no | 51 | 0.00 / 0.00 | 0.00 / 0.00 | 0 | 0 |
+| Gold unknown | 3 | 0.00 / 0.00 | 0.00 / 0.00 | 0 | 0 |
+
+The host left 261 turns unresolved, including all 73 surface-polar turns.
+No host turn produced a runtime error. Of the 73 polar turns, 65 were outside
+the pilot grammar, five lacked a verified antecedent, and three lacked an
+anchored source clause. The pilot abstained on all 361 turns, including the
+three annotated unknown turns, and the overlay preserved all natural host
+replies. It produced no errors from new answer emissions and no measurable
+coverage or F1 gain. Precision among new emissions is undefined because there
+were none. The synthetic improvement does not transfer to this live dialogue
+sample under the frozen scope. Keep the optional model out of the workbench.
