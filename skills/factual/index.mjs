@@ -1,74 +1,11 @@
-import {parseSop} from '../../lib/sop.mjs';
 import {field, result} from '../../tools/default/reasoning-common.mjs';
 import {cognitiveRequest} from '../../tools/default/catalog.mjs';
-import {normalizeKey} from './keys.mjs';
+import {readUnqualifiedProperty} from '../property-goal/index.mjs';
 
-const ASSOCIATION = new Set(['have', 'use']);
-const list = value => value == null ? [] : Array.isArray(value) ? value : [value];
-const QUERY = 'semantic-goal.query';
-const MAX_WIRES = 24;
 const QUERY_LIMIT = 16;
-const ROOT_FIELDS = new Set(['id', 'type', 'concept', 'possessor', 'whole', 'purpose', 'property', 'tense', 'inferred']);
-const ENTITY_FIELDS = new Set(['id', 'type', 'concept', 'name', 'animacy', 'gender', 'quantity']);
-const LINK_FIELDS = new Set(['id', 'type', 'concept', 'agent', 'tense']);
-const allows = (wire, fields) => Object.keys(wire).every(key => fields.has(key));
 const unresolved = (status, summary, value = {}) => result(value, summary, {status, epistemic: 'summary'});
 
-function namesOf(wire) {
-    if (!wire || ![QUERY, 'semantic-goal.info'].includes(wire.type) || !allows(wire, ENTITY_FIELDS)) return [];
-    const names = list(wire.name);
-    if(wire.quantity!==undefined&&(!names.length||wire.quantity!==1))return [];
-    if (names.length && names.every(name => typeof name === 'string' && name.length > 0)) return [names.join(' ')];
-    return typeof wire.concept === 'string' && !wire.possessor && !wire.theme ? [wire.concept] : [];
-}
-
-/** Project a scalar semantic query onto the corpus' entity and attribute aliases. */
-export function readFactualQuery(sop,{openRole,normalize=normalizeKey}={}) {
-    if (typeof sop !== 'string' || sop.length > 8192) return null;
-    let wires;
-    try { ({wires} = parseSop(sop)); } catch { return null; }
-    const [root] = wires;
-    if (root?.type !== QUERY || wires.length > MAX_WIRES || typeof root.concept !== 'string') return null;
-    if (!allows(root, ROOT_FIELDS) || (root.tense !== undefined && root.tense !== 'present')) return null;
-    const byId = new Map(wires.map(wire => [wire.id.$ref, wire]));
-    const entities = [], modifiers = [], consumed = new Set([root.id.$ref]);
-    function addEntity(value) {
-        if (typeof value === 'string' && !['user', 'assistant', 'asked'].includes(value)) {
-            entities.push(value);
-            return true;
-        }
-        if (!value?.$ref) return false;
-        const names = namesOf(byId.get(value.$ref));
-        if (!names.length) return false;
-        entities.push(...names);
-        consumed.add(value.$ref);
-        return true;
-    }
-    if (openRole && (openRole!=='possessor'||!root.possessor?.$ref))return null;
-    if (['possessor', 'whole', 'purpose'].some(slot => {
-        if (slot!==openRole)return !list(root[slot]).every(addEntity);
-        const owner=byId.get(root.possessor.$ref);
-        if(owner?.type!==QUERY||owner.quantity!==1||
-            !allows(owner,new Set(['id','type','quantity','animacy'])))return true;
-        consumed.add(owner.id.$ref);
-        return false;
-    })) return null;
-    for (const property of list(root.property)) {
-        if (typeof property === 'string') {
-            modifiers.push(property);
-            continue;
-        }
-        const relation = byId.get(property?.$ref);
-        if (relation?.type !== QUERY || !ASSOCIATION.has(relation.concept) || !allows(relation, LINK_FIELDS) ||
-            (relation.tense !== undefined && relation.tense !== 'present') || !list(relation.agent).every(addEntity)) return null;
-        consumed.add(relation.id.$ref);
-    }
-    const entity = [...new Set(entities.map(normalize).filter(Boolean))];
-    const attribute = normalize([...modifiers, root.concept].join(' '));
-    const postpositive = modifiers.length === 1 ? normalize(root.concept + ' ' + modifiers[0]) : attribute;
-    return entity.length === (openRole ? 0 : 1) && attribute && consumed.size === wires.length ?
-      {entity: entity[0], attribute, ...(postpositive !== attribute && {alternativeAttribute: postpositive})} : null;
-}
+export const readFactualQuery=readUnqualifiedProperty;
 
 /** Compatibility projection for hosts explicitly selecting direct factual reads. */
 export function groundLegacyFactualQuery(sop) {

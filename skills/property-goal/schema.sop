@@ -1,0 +1,30 @@
+@property-goal core.module name=property-goal version=1 exports=pattern exports=node exports=role exports=term exports=mapping exports=capture
+@property-goal.pattern core.type of=property-goal.pattern closed=true
+@property-goal.pattern.root core.slot of=property-goal.pattern key=root kind=ref type=property-goal.node present=true
+@property-goal.node core.type of=property-goal.node closed=true
+@property-goal.node.wire_kind core.slot of=property-goal.node key=wire_kind kind=string present=true
+@property-goal.role core.type of=property-goal.role closed=true
+@property-goal.role.node core.slot of=property-goal.role key=node kind=ref type=property-goal.node present=true
+@property-goal.role.key core.slot of=property-goal.role key=key kind=string present=true
+@property-goal.role.order core.slot of=property-goal.role key=order kind=string present=true
+@property-goal.role.item core.slot of=property-goal.role key=item kind=ref type=property-goal.term many=true
+@property-goal.role.minimum core.slot of=property-goal.role key=minimum kind=integer
+@property-goal.role.maximum core.slot of=property-goal.role key=maximum kind=integer
+@property-goal.role.kind core.slot of=property-goal.role key=kind kind=string
+@property-goal.role.capture core.slot of=property-goal.role key=capture kind=string
+@property-goal.term core.type of=property-goal.term closed=true
+@property-goal.term.kind core.slot of=property-goal.term key=kind kind=string present=true
+@property-goal.term.literal core.slot of=property-goal.term key=literal kind=string kind=integer kind=atom
+@property-goal.term.capture core.slot of=property-goal.term key=capture kind=string
+@property-goal.term.target core.slot of=property-goal.term key=target kind=ref type=property-goal.node
+@property-goal.term.choice core.slot of=property-goal.term key=choice kind=ref type=property-goal.term many=true
+@property-goal.mapping core.type of=property-goal.mapping closed=true
+@property-goal.mapping.pattern core.slot of=property-goal.mapping key=pattern kind=ref type=property-goal.pattern present=true
+@property-goal.mapping.operation core.slot of=property-goal.mapping key=operation kind=string present=true
+@property-goal.mapping.requested_role core.slot of=property-goal.mapping key=requested_role kind=string present=true
+@property-goal.mapping.predicate core.slot of=property-goal.mapping key=predicate kind=string
+@property-goal.mapping.tense core.slot of=property-goal.mapping key=tense kind=string
+@property-goal.mapping.field core.slot of=property-goal.mapping key=field kind=string
+@property-goal.capture core.type of=property-goal.capture closed=true
+@property-goal.capture.name core.slot of=property-goal.capture key=name kind=string present=true
+@property-goal.capture.use core.slot of=property-goal.capture key=use kind=string present=true

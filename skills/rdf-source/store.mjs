@@ -216,6 +216,10 @@ export function openRdfSource({directory,manifestSha256,requiredComponents=[]}){
             if(evidence.path===null)return {status:'unverified-type',identity:resolved,typeEvidence:evidence};
             return {status:'ok',identity:resolved,typeCitations:evidence.path.map(row=>row.citation),typeEvidence:evidence};
         },
+        proveType(resolved,requiredClass,{signal}={}){
+            const subject=identity(resolved);
+            return subject&&iri(requiredClass)?typeEvidence(subject,requiredClass,new Set(),signal):{path:null,alternatives:[]};
+        },
         /** Inspect declared property metadata for an offline capability sidecar. */
         *propertySchemaRows({components,languages,path,propertyType}){
             const ontology=parts.filter(part=>components.includes(part.name));

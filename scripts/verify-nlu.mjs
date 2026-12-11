@@ -9,6 +9,7 @@ import { parseSop } from '../lib/sop.mjs';
 import { decodeInterchangeSop, encodeInterchangeSop, interchangeSchemaText } from '../lib/sop-interchange.mjs';
 import { archiveMetadata } from '../skills/qa-retrieval/build.mjs';
 import { semanticGoalSchema } from '../lib/semantic-goal.mjs';
+import { readPropertyPatterns } from '../skills/property-goal/build-asset.mjs';
 import { readPassageRelations } from '../skills/evidence-qa/build-relation-asset.mjs';
 
 const upstream = process.argv[2] ? pathToFileURL(resolve(process.argv[2]) + '/') : new URL('../../soplang-nlu/', import.meta.url);
@@ -47,7 +48,9 @@ for (const directory of ['schemas', 'skills']) {
 const relationSchema = await readFile(new URL('../skills/evidence-qa/relation-schema.sop', import.meta.url), 'utf8');
 const relationSource = await readPassageRelations();
 assert.deepEqual(checkCircuit(relationSource, loadSchema(relationSchema)), [], 'skills/evidence-qa/relations.sop');
-console.log('Validated standalone passage relation wires and synchronized portable asset.');
+const propertySchema = await readFile(new URL('../skills/property-goal/schema.sop', import.meta.url), 'utf8');
+assert.deepEqual(checkCircuit(await readPropertyPatterns(), loadSchema(propertySchema)), [], 'skills/property-goal/patterns.sop');
+console.log('Validated standalone passage relations and property goal patterns with their portable assets.');
 const schemaText = await readFile(new URL('../schemas/semantic-goal.sop', import.meta.url), 'utf8');
 assert.deepEqual(checkSchema(schemaText), []);
 const schema = loadSchema(schemaText);

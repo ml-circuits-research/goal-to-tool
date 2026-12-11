@@ -11,3 +11,7 @@
 @source_focus_intent goal.intent concept="answer.focused-source-field" description="Read a field of the confirmed public source record."
 @source_focus_target kb.pattern concept="source-field" selector=?theme field=?property turn=?time
 @source_focus_want goal.want intent=$source_focus_intent pattern=$source_focus_target order=1
+@semantic_property_query query.binding concept="verified-semantic-property" role="summary"
+@semantic_property_intent goal.intent concept="answer.semantic-source-property" description="Establish the property requested by the complete original semantic circuit."
+@semantic_property_target kb.pattern concept="verified-semantic-property" input=?theme entity=?topic field=?property
+@semantic_property_want goal.want intent=$semantic_property_intent pattern=$semantic_property_target order=1

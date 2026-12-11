@@ -55,12 +55,13 @@ function compile(rows,namespace){
         const accepts=kind=>slot.kinds.includes(kind)||kind==='atom'&&slot.options.length>0;
         const list=nodeRoles.get(node)??[];
         if(list.some(existing=>existing.key===role.key))fail();
+        if(items.length>8||items.some(item=>kinds(require(item,'term')).some(kind=>!accepts(kind))))fail();
         if(role.capture!==undefined){
-            if(!name(role.capture)||items.length||role.order!=='sequence'||!scalarKinds.has(role.kind)||
-                !accepts(role.kind)||!bounded(role.minimum,1,24)||!bounded(role.maximum,role.minimum,24)||
-                !slot.many&&role.maximum>1)fail();
-        }else if(role.kind!==undefined||role.minimum!==undefined||role.maximum!==undefined||!bounded(items.length,1,8)||
-            !slot.many&&items.length>1||items.some(item=>kinds(require(item,'term')).some(kind=>!accepts(kind))))fail();
+            if(!name(role.capture)||role.order!==(items.length?'bag':'sequence')||!scalarKinds.has(role.kind)||
+                !accepts(role.kind)||!bounded(role.minimum,0,24-items.length)||!bounded(role.maximum,role.minimum,24-items.length)||
+                !slot.many&&role.maximum+items.length>1)fail();
+        }else if(role.kind!==undefined||role.minimum!==undefined&&role.minimum!==0||
+            role.maximum!==undefined&&role.maximum!==items.length||!items.length||!slot.many&&items.length>1)fail();
         list.push({...role,items:items.map(item=>require(item,'term'))});
         nodeRoles.set(node,list);
     }
@@ -120,9 +121,20 @@ function match(compiled,checked,active){
         if(rule.kind==='ref')yield* node(compiled.byId.get(id(rule.target)),byId.get(id(slot.value)),next);
         else yield next;
     }
+    function captureList(role,wire,actualSlots,state){
+        if(!bounded(actualSlots.length,role.minimum,role.maximum)||actualSlots.some(row=>row.slot.kind!==role.kind))return null;
+        let next=capture(state,role.capture,'list:'+role.kind,actualSlots.map(row=>row.slot.value));
+        if(!next)return null;
+        for(const {position} of actualSlots)next=take(next,wire,position,role);
+        return next;
+    }
     function* items(role,wire,actualSlots,state,index=0,used=new Set()){
         budget();
-        if(index===role.items.length){yield state;return;}
+        if(index===role.items.length){
+            const next=role.capture===undefined?state:captureList(role,wire,actualSlots.filter((_,at)=>!used.has(at)),state);
+            if(next)yield next;
+            return;
+        }
         for(const [at,current] of actualSlots.entries()){
             if(used.has(at)||role.order==='sequence'&&at!==index)continue;
             for(const next of term(role.items[index],current.slot,state))
@@ -135,11 +147,10 @@ function match(compiled,checked,active){
         const role=roles[at];
         const slots=inventory.get(role.key)??[];
         if(role.capture!==undefined){
-            if(!bounded(slots.length,role.minimum,role.maximum)||slots.some(row=>row.slot.kind!==role.kind))return;
-            let next=capture(state,role.capture,'list:'+role.kind,slots.map(row=>row.slot.value));
-            if(!next)return;
-            for(const {position} of slots)next=take(next,wire,position,role);
-            yield* group(roles,wire,inventory,next,at+1);
+            if(!bounded(slots.length-role.items.length,role.minimum,role.maximum))return;
+            for(const next of items(role,wire,slots,state))yield* group(roles,wire,inventory,next,at+1);
+        }else if(!slots.length&&role.minimum===0){
+            yield* group(roles,wire,inventory,state,at+1);
         }else if(slots.length===role.items.length){
             for(const next of items(role,wire,slots,state))yield* group(roles,wire,inventory,next,at+1);
         }
@@ -182,6 +193,7 @@ function match(compiled,checked,active){
 export function compileSemanticMatcher(source,{namespace='semantic-match'}={}){
     if(!name(namespace)||typeof source!=='string'||source.length>120000)throw Error('Invalid semantic matcher input');
     const compiled=compile(parseSop(source).wires,namespace);
-    return Object.freeze({patterns:[...compiled.roots.keys()],match:(checked,{patterns}={})=>
+    const captureNames=[...new Set([...compiled.byId.values()].filter(row=>row.capture!==undefined).map(row=>row.capture))];
+    return Object.freeze({patterns:[...compiled.roots.keys()],captures:captureNames,match:(checked,{patterns}={})=>
         match(compiled,checked,patterns&&new Set(patterns))});
 }

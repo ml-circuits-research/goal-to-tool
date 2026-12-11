@@ -1,23 +1,25 @@
-import {checkSemanticGoal} from '../../lib/semantic-goal.mjs';
 import {cognitiveRequest} from '../../tools/default/catalog.mjs';
 import {semanticTool} from '../../tools/default/semantic-tool.mjs';
 import {field,result} from '../../tools/default/reasoning-common.mjs';
 import {projectNamedProperty} from '../catalog-read/native-focus.mjs';
-import {propertyEffect,propertyObservation} from '../catalog-read/property-evidence.mjs';
+import {propertyEffect,propertyObservation,requiresSemanticEffect,semanticPropertyEffect,verifiedSemanticProperty,verifiedProperty} from '../catalog-read/property-evidence.mjs';
 import {normalizeAlias} from './format.mjs';
-import {readFactualQuery} from '../factual/index.mjs';
+import {readPropertyGoal} from '../property-goal/index.mjs';
 
 const intent='answer.recorded-graph-property';
 const noResult=(message,status,value={})=>result(value,message,{status,epistemic:'summary'});
 const inputFields=[field('entity','string'),field('attribute','string'),field('direction','string',false),
     field('sop','string',false),field('limit','integer',false)];
 
+function confirmedGraphGoal(sop) {
+    const reading=readPropertyGoal(sop);
+    // The graph asserts resource links. It cannot verify a literal date or qualify its scope.
+    if(!reading||reading.alternativeAttribute||reading.obligations.length||['time','year'].includes(reading.requestedRole))return null;
+    return reading;
+}
 export function readGraphProperty(sop) {
-    if(typeof sop!=='string'||sop.length>8192||!checkSemanticGoal(sop).ok)return null;
-    const reading=readFactualQuery(sop);
-    // A modifier order that exposes two distinct relation readings is unresolved.
-    if(!reading||reading.alternativeAttribute)return null;
-    return {entity:reading.entity,attribute:reading.attribute,direction:'forward',sop};
+    const reading=confirmedGraphGoal(sop);
+    return reading?{entity:reading.entity,attribute:reading.attribute,direction:'forward',sop}:null;
 }
 export function groundGraphProperty(sop) {
     const selector=readGraphProperty(sop);
@@ -87,7 +89,10 @@ export const graphTools=[
     })
 ];
 
-export const groundGraphCatalogProperty=projectNamedProperty;
+export function groundGraphCatalogProperty(sop,evidence) {
+    const checked=confirmedGraphGoal(sop);
+    return checked&&!requiresSemanticEffect(checked)?projectNamedProperty(sop,evidence):null;
+}
 
 const refinements=[['graphEntity','entity','entityChoices'],['graphRelation','relation','relationChoices']];
 const ambiguityEffect=binding=>({concept:'observed-input-ambiguity',inputRole:'input',provide:false,outcomes:['not-found'],
@@ -122,11 +127,12 @@ export const graphCatalogTools=[semanticTool({
     inputFields:[field('sop','string'),field('text','string'),field('syntax','string'),
         ...refinements.map(([binding])=>field(binding,'Record',false))],
     parameters:[field('entity','string'),field('field','string')],
-    observedFacts:[propertyEffect,...refinements.map(([binding])=>ambiguityEffect(binding)),...graphTools[0].observedFacts.filter(fact=>fact.concept==='wikidata5m-source-edge')],
+    observedFacts:[{...propertyEffect,required:false},semanticPropertyEffect,...refinements.map(([binding])=>ambiguityEffect(binding)),...graphTools[0].observedFacts.filter(fact=>fact.concept==='wikidata5m-source-edge').map(fact=>({...fact,outcomes:['ok','partial']}))],
     async run(input,context) {
-        if(input.catalogChoice!==undefined||input.sourceId!==undefined||
-            !groundGraphCatalogProperty(input.sop,input))return noResult('The source query is not an unqualified readable relation.','not-found');
-        const reading=readGraphProperty(input.sop);
+        const checked=confirmedGraphGoal(input.sop);
+        if(input.catalogChoice!==undefined||input.sourceId!==undefined||!checked)
+            return noResult('The graph cannot establish the original semantic property and its scope.','not-found');
+        const reading={entity:checked.entity,attribute:checked.attribute,direction:'forward',sop:input.sop};
         const {entity,field}=context.parameters??{};
         if(reading.entity!==entity||reading.attribute!==field)
             return noResult('The semantic subject or property differs from the requested relation.','invalid');
@@ -136,13 +142,18 @@ export const graphCatalogTools=[semanticTool({
         if(!value||value.status==='not-found')return noResult('The graph snapshot did not establish the relation.','not-found',value);
         if(value.status==='ambiguous')return refinableAmbiguity(value,input,{entity,attribute:field});
         if(value.status==='invalid')return noResult('The graph selector is invalid.','invalid',value);
+        const observedEdges=value.citations.map(citation=>({concept:'wikidata5m-source-edge',subject:citation.subject,predicate:citation.predicate,
+            object:citation.object,sourceRow:citation.row,sourceRevision:citation.sourceRevision}));
+        const scoped=requiresSemanticEffect(checked);
         const summary=describe(value,field,entity);
+        if(scoped&&(!value.complete||new Set(value.values.map(row=>row.id)).size!==1))
+            return result(value,summary+' The snapshot does not establish one requested identity.',
+                {status:'partial',epistemic:'summary',evidence:value.citations,facts:observedEdges});
         const citation=value.citations[0];
         const selector={record:citation.id,name:entity,profile:'wikidata5m',source:citation.source,
             revision:citation.sourceRevision,predicate:value.relation.id,entity:value.entity.id};
-        const facts=value.complete?[propertyObservation(input,entity,{selector,field,summary,citation,citations:value.citations}),
-            ...value.citations.map(row=>({concept:'wikidata5m-source-edge',subject:row.subject,predicate:row.predicate,
-                object:row.object,sourceRow:row.row,sourceRevision:row.sourceRevision}))]:undefined;
+        const facts=value.complete?[propertyObservation(input,entity,{selector,field,summary,citation,citations:value.citations},
+            scoped?verifiedSemanticProperty:verifiedProperty),...observedEdges]:observedEdges;
         return result(value,summary,{status:value.status,epistemic:'observed',evidence:value.citations,facts});
     }
 })];

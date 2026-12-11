@@ -94,3 +94,50 @@ test('an explicit article alias and exact calendar date support a year with orig
         assert.equal(cited.text.slice(cited.start,cited.end),date);
     }
 });
+
+test('a matched passage can retain evidence for a native scoped goal without solving it',async()=>{
+    const {relatedSemanticPropertyTools,readRelatedSemanticProperty}=await import('./related-semantic-property.mjs');
+    const {semanticPropertyEffect}=await import('./property-evidence.mjs');
+    const {projectNamedProperty}=await import('./native-focus.mjs');
+    const {propertyInvestigation}=await import('../property-goal/patterns.generated.mjs');
+    const {field,result}=await import('../../tools/default/reasoning-common.mjs');
+    const goals=await readFile(new URL('native-goals.sop',import.meta.url),'utf8');
+    const closed=semanticTool({
+        name:'fixture.scoped-read',description:'A scoped read with no record.',family:'knowledge',kind:'read',
+        nativeParameters:true,continueOnMiss:true,
+        inputFields:['sop','text','syntax'].map(name=>field(name,'string')),
+        parameters:[field('entity','string'),field('field','string')],observedFacts:[semanticPropertyEffect],
+        run(){return result({},'No scoped record.',{status:'not-found',epistemic:'summary'});}
+    });
+    const definitions=[namedCatalogTool,closed,...relatedSemanticPropertyTools.map((tool,index)=>({...tool,name:'fixture.related-'+index}))]
+        .map(semanticTool);
+    const compiled=declareFocusedCatalog(buildToolCatalog(definitions),goals+propertyInvestigation);
+    const goal='@question semantic-goal.query concept="die" tense=past agent=$who time=asked\n'+
+        '@who semantic-goal.query name="Sera" name="Marden"\n';
+    for(const [title,excerpt,wrongOffset,visible] of [
+        ['Sera Marden','12 April 1906',false,true],
+        ['Ziva Corran','12 April 1906',false,false],
+        ['Sera Marden','12 April 1906',true,false],
+        ['Sera Marden','theater',false,false]
+    ]){
+        const passage={id:'record',title,source:'Reference',url:'https://example.org/reference',
+            sourceRevision:'rev-1',text:title+' died on '+excerpt+' in a coastal town.'};
+        const session=createThinkingSession({definitions,compiled,context:{
+            passageSearch:async()=>({async search(){return {passages:[passage],complete:true};}}),
+            passageQA:async()=>({async answer(){
+                const start=passage.text.indexOf(excerpt)+Number(wrongOffset);
+                return {status:'answered',answer:excerpt,confidence:1,evidence:{passageId:passage.id,start,end:start+excerpt.length}};
+            }})}});
+        const plan=projectNamedProperty(goal,{text:'When did Sera Marden die?'});
+        const response=await session.submitText(plan.requestText);
+        assert.equal(response.status,'blocked',response.cnlText);
+        assert.ok(!response.result.facts.some(fact=>fact.concept==='verified-semantic-property'));
+        const context=readRelatedSemanticProperty(response,{catalog:session.registered.catalog});
+        assert.equal(Boolean(context),visible,JSON.stringify({calls:response.result.calls,assessments:response.result.assessments.map(row=>({search:row.search,investigation:row.investigation}))}));
+        if(visible){
+            assert.match(context.presentation,/12 April 1906.*remain open/u);
+            assert.equal(context.citations[0].text.slice(context.citations[0].start,context.citations[0].end),excerpt);
+            assert.ok(response.result.assessments.some(row=>row.investigation?.demand?.concept==='semantic-property-context'));
+        }
+    }
+});

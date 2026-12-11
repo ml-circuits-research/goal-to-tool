@@ -10,7 +10,7 @@ const predicates={
     [xsd+'dateTime']:/^(\d{4,6})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d+)?$/u
 };
 
-function civilYear(term){
+export function projectRecordedCivilYear(term){
     if(term[0]!=='literal'||term[3]||typeof term[1]!=='string'||term[1].length>100)return null;
     const [,lexical,datatype]=term;
     const timezone=/Z$|([+-])(\d{2}):(\d{2})$/u.exec(lexical);
@@ -67,7 +67,7 @@ export function createRdfMeasurementTools(profileText){
                 const distinct=new Map(found.rows.map(row=>[JSON.stringify(row.object.slice(0,4)),row.object]));
                 if(distinct.size!==1)return miss('ambiguous-source-values',{values:found.rows});
                 const [term]=distinct.values();
-                const interval=allowedDatatypes.includes(term[2])&&civilYear(term);
+                const interval=allowedDatatypes.includes(term[2])&&projectRecordedCivilYear(term);
                 if(!interval)return miss('unsupported-date-literal',{values:found.rows});
                 if(found.rows.some(row=>!row.qualifiersComplete||row.qualifiers.some(edge=>!acceptedQualifiers.includes(edge.predicate))))
                     return miss('unresolved-claim-qualifiers',{values:found.rows});

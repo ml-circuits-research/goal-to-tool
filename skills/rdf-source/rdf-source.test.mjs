@@ -74,7 +74,8 @@ e:unknown schema:birthDate "1880"^^xsd:gYear .
 e:qualified rdf:type schema:Person; schema:birthDate "1880"^^xsd:gYear .
 e:two rdf:type schema:Person; schema:birthDate "1830"^^xsd:gYear, "1831"^^xsd:gYear .
 e:negative rdf:type schema:Person; schema:birthDate "-0042-03-10"^^xsd:date .
-e:a e:completedOn "1892-06"^^xsd:gYearMonth; e:surface "0.070"^^xsd:decimal .
+e:a e:completedOn "1892-06"^^xsd:gYearMonth; e:surface "0.070"^^xsd:decimal;
+    schema:deathDate "1945-07-19"^^xsd:date .
 e:b e:surface "0.090"^^xsd:decimal, "0.096"^^xsd:decimal .
 e:expired rdf:type schema:Person; schema:birthDate "1872"^^xsd:gYear .
 e:sub rdf:type e:Temporary; schema:birthDate "1873"^^xsd:gYear .`,
@@ -94,7 +95,9 @@ e:Temporary rdfs:subClassOf schema:Person .
 e:surface rdfs:label "Gloss"@en .
 e:surfaceShape rdfs:label "Gloss"@en; <http://www.w3.org/ns/shacl#path> e:surface .
 e:otherShape rdfs:label "Pigment"@en; <http://www.w3.org/ns/shacl#path> e:other .
-e:againShape rdfs:label "Pigment"@en; <http://www.w3.org/ns/shacl#path> e:surface .`,
+e:againShape rdfs:label "Pigment"@en; <http://www.w3.org/ns/shacl#path> e:surface .
+schema:Person rdfs:label "Person"@en .
+e:deathShape rdfs:label "Death Date"@en; <http://www.w3.org/ns/shacl#path> schema:deathDate .`,
     meta:head+`<< e:qualified schema:birthDate "1880"^^xsd:gYear >> e:scope "hypothetical" .
 << e:quoted schema:birthDate "1900"^^xsd:gYear >> e:reference "quoted only" .
 << e:a schema:birthDate "1864-02-29+01:00"^^xsd:date >> e:reference "Registry"@En-US .
@@ -343,5 +346,42 @@ test('a distinct pure tool binds the exact RDF lexical value as a native prerequ
         assert.equal(answer.status,lexical?'solved':'blocked',JSON.stringify({detail:answer.result.detail,calls:answer.result.calls,trace:answer.result.traceText}));
         assert.equal(answer.result.facts.find(row=>row.concept==='exact-lexical')?.lexical,lexical);
         assert.equal(answer.result.calls.some(call=>call.tool===consumer.name),Boolean(lexical));
+    }
+});
+
+
+test('RDF semantic property goals are source-substitutable and cannot discharge missing scope or a mismatched field',integration,async t=>{
+    const directory=await mkdtemp(join(tmpdir(),'semantic-property-'));
+    t.after(()=>rm(directory,{recursive:true,force:true}));
+    for(const [label,date] of [['east','1945-07-19'],['west','1948-09-02'],['absent',undefined]]){
+        const facts=date?parts.facts.replace('1945-07-19',date):parts.facts.replace(';\n    schema:deathDate "1945-07-19"^^xsd:date','');
+        const installed=await release(directory,join(directory,label),{...parts,facts});
+        const provider=createRdfPropertySource(propertyProfile('semantic.'+label),installed);
+        t.after(()=>provider.close());
+        const compiled=buildToolCatalog(provider.tools);
+        const catalogText=compiled.catalogText+nativeGoal.split('\n').filter(line=>
+            line.startsWith('@semantic_property_')&&!line.startsWith('@semantic_property_query')).join('\n')+'\n';
+        const session=createThinkingSession({definitions:provider.tools,compiled:{...compiled,catalogText}});
+        const query='@q semantic-goal.query concept="die" tense=past agent=$name time=asked\n'+
+            '@name semantic-goal.query concept="person" name="Tavia" name="North"\n';
+        const plan=projectNamedProperty(query,{text:'Read the asked event time.'});
+        const result=await session.submitText(plan.requestText);
+        assert.equal(result.status,date?'solved':'blocked',result.cnlText);
+        const receipt=readCatalogGoalResult(result);
+        assert.equal(receipt?.value.values[0].term[1],date);
+        if(!date)continue;
+        assert.equal(receipt.value.scope.proofs[0].type,schema+'Person');
+        assert.equal(receipt.value.scope.proofs[0].citations.length,3);
+        assert.ok(result.result.facts.some(row=>row.concept==='verified-semantic-property'));
+        assert.ok(!result.result.facts.some(row=>row.concept==='verified-source-property'));
+        const pending=query.replace('name="North"','name="North" gender=female');
+        const extra=await session.submitText(projectNamedProperty(pending,{text:'Check the requested event scope.'}).requestText);
+        assert.equal(extra.status,'blocked');
+        assert.match(provider.present(extra,{catalog:session.registered.catalog}).presentation,/gender scope was unverified/u);
+        assert.deepEqual(unboxData(extra.result.facts.find(row=>row.concept==='sourced-rdf-values'&&
+            unboxData(row.input).sop===pending).scope).pending,[{role:'gender',value:'female'}]);
+        const unproven=await session.submitText(namedCatalogRequest({sop:query,text:'Changed field.',syntax:''},
+            {entity:'tavia north',attribute:'height'},plan.intent));
+        assert.equal(unproven.status,'blocked');
     }
 });

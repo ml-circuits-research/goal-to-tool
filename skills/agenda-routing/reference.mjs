@@ -1,6 +1,8 @@
 import {declareFocusedCatalog,focusedCatalogTool,namedCatalogTool,readCatalogGoalResult} from '../catalog-read/native-focus.mjs';
 import {attestedPassageTools} from '../catalog-read/attested-passage.mjs';
 import {attestedCatalogTool} from '../catalog-read/attested-tools.mjs';
+import {relatedSemanticPropertyTools} from '../catalog-read/related-semantic-property.mjs';
+import {propertyInvestigation} from '../property-goal/patterns.generated.mjs';
 import {passagePropertyTools} from '../catalog-read/passage-property.mjs';
 import {sourceRecordFacts} from '../catalog-read/facts.mjs';
 import {semanticTool} from '../../tools/default/semantic-tool.mjs';
@@ -227,7 +229,7 @@ export function prepareReferenceIntents(definitions,source,base,{catalogExtensio
         effects.some(effect=>effect.intent.$ref===row.id.$ref)).map(row=>row.name));
     const hasSelectedSpan = declarations.some(row => row.type === 'routing.need' && row.tool === selectedVerifier);
     const all = [...definitions,factualAdapter,worldIntentTool,passageAdapter,...relationalIntentTools,...providers,
-        ...(base?.catalogGoalText ? [focusedCatalogTool,namedCatalogTool,...passagePropertyTools] : []),
+        ...(base?.catalogGoalText ? [focusedCatalogTool,namedCatalogTool,...passagePropertyTools,...relatedSemanticPropertyTools] : []),
         ...(base?.catalogAttestationText ? [attestedCatalogTool,...attestedPassageTools] : []),
         ...(hasSelectedSpan ? selectedPassageTools : [])].map(semanticTool);
     const generated = buildToolCatalog(all);
@@ -239,7 +241,8 @@ export function prepareReferenceIntents(definitions,source,base,{catalogExtensio
         combined[key] = serializeCircuit([...original,...added]);
     }
     const compiled=declareFocusedCatalog(declareRelationalObservation(installIntentRoles(combined,source)));
-    if(catalogExtensions.length)compiled.catalogText=serializeCircuit([compiled.catalogText,...catalogExtensions]
+    const extensions=[...catalogExtensions,...(base?.catalogGoalText?[propertyInvestigation]:[])];
+    if(extensions.length)compiled.catalogText=serializeCircuit([compiled.catalogText,...extensions]
         .flatMap(text=>parseSop(text).wires));
     return {definitions:all, compiled,
         lowerReferenceRequest:(sop,evidence)=>lowerReferenceRequest(sop,{...evidence,availableIntents})};

@@ -36,3 +36,5 @@ export {createCatalogFactReader} from '../skills/catalog-read/index.mjs';
 export {retainedCatalogTools} from '../skills/catalog-read/continuation.mjs';
 
 export {projectNamedProperty} from '../skills/catalog-read/native-focus.mjs';
+export {readPropertyGoal} from '../skills/property-goal/index.mjs';
+export {readRelatedSemanticProperty} from '../skills/catalog-read/related-semantic-property.mjs';

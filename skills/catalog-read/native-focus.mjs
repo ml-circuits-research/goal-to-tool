@@ -1,5 +1,4 @@
-import {checkSemanticGoal} from '../../lib/semantic-goal.mjs';
-import {readFactualQuery} from '../factual/index.mjs';
+import {readPropertyGoal} from '../property-goal/index.mjs';
 import {createValueWriter,emitSemantic} from '../../lib/values.mjs';
 import {parseSop,serializeCircuit} from '../../lib/sop.mjs';
 import {cognitiveResult} from '../../tools/default/catalog.mjs';
@@ -8,10 +7,11 @@ import {matchRecord,stableKey,unboxData} from '../../lib/terms.mjs';
 import {catalogName} from './store.mjs';
 import {attestedProperty} from './attested-tools.mjs';
 import {sourceRecordFacts} from './facts.mjs';
-import {propertyEffect,propertyObservation,verifiedProperty as accepted} from './property-evidence.mjs';
+import {propertyEffect,propertyObservation,requiresSemanticEffect,semanticPropertyEffect,verifiedProperty as accepted,verifiedSemanticProperty} from './property-evidence.mjs';
 
 const concept='answer.focused-source-field';
 export const namedCatalogIntent='answer.named-source-field';
+export const semanticPropertyIntent='answer.semantic-source-property';
 export const focusedCatalogIntent=concept;
 const tool='knowledge.read-focused-source-field';
 const reference=id=>({$ref:id});
@@ -21,7 +21,7 @@ export const namedCatalogTool={
     parameters:[field('entity','string'),field('field','string')],
     description:'Read the named record and field from an explicitly grounded typed public catalog request.',
     inputFields:[...['sop','text','syntax'].map(name=>field(name,'string')),field('catalogChoice','string',false)],
-    observedFacts:[...sourceRecordFacts,propertyEffect],
+    observedFacts:[...sourceRecordFacts,propertyEffect,{...semanticPropertyEffect,provide:false,outcomes:[]}],
     continueOnMiss:true,
     async run(input,{catalogFacts,signal,parameters}={}) {
         const output=await catalogFacts?.read(input,{signal,native:true,expected:parameters});
@@ -33,22 +33,23 @@ export const namedCatalogTool={
             {status:'not-found',epistemic:'summary'});
     }
 };
-export function namedCatalogRequest(input,{entity,attribute}) {
+export function namedCatalogRequest(input,{entity,attribute},target=namedCatalogIntent) {
     const writer=createValueWriter('named');
-    return emitSemantic([{id:reference('task'),type:'semantic-goal.task',concept:namedCatalogIntent,agent:'assistant',
+    return emitSemantic([{id:reference('task'),type:'semantic-goal.task',concept:target,agent:'assistant',
         theme:writer.lower('theme',input),topic:writer.lower('topic',entity),property:writer.lower('property',attribute)},
     ...writer.wires]);
 }
 
 /** Lower the same named-property goal for every installed source provider. */
 export function projectNamedProperty(sop,{text,syntax}={}) {
-    if(typeof sop!=='string'||sop.length>8192||!checkSemanticGoal(sop).ok||
-        typeof text!=='string'||text.length>600)return null;
-    const reading=readFactualQuery(sop);
+    if(typeof text!=='string'||text.length>600)return null;
+    const reading=readPropertyGoal(sop);
     if(!reading||reading.alternativeAttribute)return null;
     const input={sop,text,syntax:Array.isArray(syntax)?syntax.join('\n'):syntax??''};
-    return {status:'grounded',reference:true,intent:namedCatalogIntent,
-        requestText:namedCatalogRequest(input,reading),evidence:{originalSemanticGoal:sop}};
+    const intent=requiresSemanticEffect(reading)?semanticPropertyIntent:namedCatalogIntent;
+    const {evidence,requestedRole,obligations}=reading;
+    return {status:'grounded',reference:true,intent,requestText:namedCatalogRequest(input,reading,intent),
+        evidence:{originalSemanticGoal:sop,semanticPattern:{...evidence,requestedRole,obligations}}};
 }
 
 export const focusedCatalogTool={
@@ -91,7 +92,7 @@ export function readCatalogGoalResult(response) {
     if(response?.status!=='solved'||!run?.history) return null;
     const root=run.assessments?.at(-1)?.objective?.trace?.find(row=>
         row.kind==='want'&&row.parent==='task'&&row.state==='supported'&&
-        [accepted,'source-field',attestedProperty].includes(row.concept)&&row.support?.length===1);
+        [accepted,verifiedSemanticProperty,'source-field',attestedProperty].includes(row.concept)&&row.support?.length===1);
     if(!root)return null;
     const item=run.history.find(row=>row.active&&row.id===root.support[0]);
     if(!item||!root.pattern||!matchRecord(root.pattern,item.fact,new Map()))return null;
