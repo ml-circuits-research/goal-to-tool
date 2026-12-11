@@ -3,6 +3,7 @@ import argparse
 from collections import Counter
 import hashlib
 import json
+import re
 from pathlib import Path
 import time
 
@@ -34,7 +35,9 @@ def embed(texts, tokenizer, model, device, batch):
 
 def checked_inputs(source_path, encoder):
     source_bytes = source_path.read_bytes()
-    fingerprint = hashlib.sha256(source_bytes)
+    source = json.loads(source_bytes)
+    fingerprint = hashlib.sha256(json.dumps([source["release"], source["records"]],
+                                              ensure_ascii=False).encode())
     checksums = Path(__file__).with_name("encoder.sha256").read_text()
     for line in checksums.splitlines():
         expected, name = line.split()
@@ -43,7 +46,7 @@ def checked_inputs(source_path, encoder):
         if actual != expected:
             raise ValueError(f"Encoder asset differs: {name}")
         fingerprint.update(line.encode())
-    return json.loads(source_bytes), fingerprint.hexdigest()
+    return source, fingerprint.hexdigest()
 
 
 def retrieve(source_path, questions, encoder, output, device, batch, cache, index_only):
@@ -84,7 +87,7 @@ def retrieve(source_path, questions, encoder, output, device, batch, cache, inde
             query.append((row_id, "literal", literal))
         generated = by_id[row_id]["question"]
         if generated:
-            query.append((row_id, "generated", generated.replace("[SUBJECT]", "").strip()))
+            query.append((row_id, "generated", re.sub(r"^For \[SUBJECT\], ", "", generated).replace("[SUBJECT]", "").strip()))
     started = time.monotonic()
     query_vectors, query_ids = embed([text for _, _, text in query], tokenizer, model, device, batch)
     if len(query_ids) != len(query):

@@ -4,12 +4,14 @@ import {fullPool,hash,loadStudy,statusFor} from '../schema-intuition-study/datas
 import {auditOne} from '../schema-intuition-study/audit.mjs';
 import {digest} from '../schema-intuition-study/confirmation.mjs';
 
-const sourceDigest='38aabfe92facc934219a82095271245be1df76e14ddbe23be9350dc0e79b459c';
+const sourceDigests=new Set(['38aabfe92facc934219a82095271245be1df76e14ddbe23be9350dc0e79b459c',
+    'ebdeae0f4c4df4f7caf0acf689de31ae45495375e857c236b8692328dcf9287a']);
 const [mode,database,manifestPath,questionPath,rankPath,output]=process.argv.slice(2);
 if(!['audit','evaluate'].includes(mode)||!rankPath)throw Error(
     'Usage: node evaluate.mjs audit|evaluate PROPERTY_SQLITE SOURCE_JSON QUESTIONS_JSONL AUDIT_OUTPUT_OR_RANKINGS_JSON [OUTPUT_JSON]');
 const sourceText=await readFile(manifestPath,'utf8');
-if(digest(sourceText)!==sourceDigest)throw Error('Frozen source manifest differs');
+const sourceDigest=digest(sourceText);
+if(!sourceDigests.has(sourceDigest))throw Error('Frozen source manifest differs');
 const manifest=JSON.parse(sourceText);
 const generated=(await readFile(questionPath,'utf8')).trim().split('\n').map(line=>JSON.parse(line));
 const questions=new Map(generated.map(row=>[row.id,row]));
@@ -40,7 +42,7 @@ if(mode==='audit'){
             const anchor=literal??target.lexical.find(row=>row.role==='description');
             const requestedType=target.types.size===1&&parseInt(hash('semantic-type/'+target.iri).slice(0,4),16)%2===0?
                 [...target.types][0]:null;
-            for(const [variant,phrase] of [['generated',questions.get(id).question?.replace('[SUBJECT]','').trim()],['literal',literal?.term]]){
+            for(const [variant,phrase] of [['generated',questions.get(id).question?.replace(/^For \[SUBJECT\], /u,'').replace('[SUBJECT]','').trim()],['literal',literal?.term]]){
                 const queryKey=normalize(phrase??'');
                 const groups=[variant];
                 if(variant==='generated'&&queryKey&&!indexed.has(queryKey)){

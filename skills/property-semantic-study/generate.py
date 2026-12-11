@@ -24,11 +24,14 @@ def main():
     parser.add_argument("output", type=Path)
     parser.add_argument("--port", type=int, default=18973)
     parser.add_argument("--jobs", type=int, default=16)
+    parser.add_argument("--constrained", action="store_true")
     args = parser.parse_args()
     if not 1 <= args.jobs <= 32:
         parser.error("jobs must be in 1–32")
     records = json.loads(args.manifest.read_text())["records"]
-    prompt = Path(__file__).with_name("prompt.txt").read_text().strip()
+    prompt_file = "constrained-prompt.txt" if args.constrained else "prompt.txt"
+    prompt = Path(__file__).with_name(prompt_file).read_text().strip()
+    grammar = Path(__file__).with_name("question.gbnf").read_text() if args.constrained else None
     endpoint = f"http://127.0.0.1:{args.port}/v1/chat/completions"
     done = set()
     if args.output.exists():
@@ -47,13 +50,16 @@ def main():
         payload = {"messages": [{"role": "system", "content": prompt},
                                 {"role": "user", "content": json.dumps(fields, ensure_ascii=False)}],
                    "temperature": 0, "seed": 8711, "max_tokens": 72}
+        if grammar:
+            payload["grammar"] = grammar
         req = Request(endpoint, json.dumps(payload).encode(),
                       {"Content-Type": "application/json"})
         with urlopen(req, timeout=120) as response:
             choice = json.load(response)["choices"][0]
         if choice["finish_reason"] == "length":
             return {"id": row["id"], "question": None, "status": "completion-cap"}
-        question, status = extract(choice["message"]["content"])
+        answer = choice["message"]["content"]
+        question, status = extract(json.loads(answer) if grammar else answer)
         return {"id": row["id"], "question": question, "status": status}
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=args.jobs) as worker:
