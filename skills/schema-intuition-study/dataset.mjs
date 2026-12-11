@@ -98,6 +98,38 @@ export function loadStudy(path){
     }catch(error){store.close();throw error;}
     finally{db.close();}
 }
+export function confirmationStudy(study){
+    const excluded=new Set(study.selected.filter(row=>row.split==='heldout').map(row=>row.group));
+    const used=new Set(excluded),selected=[];
+    for(const form of formulations){
+        const ordered=[...study.records.values()]
+            .filter(target=>study.groups.groups.get(target.id).split==='heldout')
+            .map(target=>({target,key:hash('untouched-confirmation/'+form+'/'+target.iri)}))
+            .sort((a,b)=>a.key.localeCompare(b.key));
+        let seen=0;
+        for(const {target,key} of ordered){
+            const group=study.groups.groups.get(target.id).opaque;
+            if(used.has(group))continue;
+            const fragment=form==='description-fragment';
+            const terms=target.lexical.filter(row=>row.role===(fragment?'description':form)&&row.term.length<=240&&
+                (!fragment||row.tokens.length>=6)&&(form!=='alias'||
+                    !target.lexical.some(other=>other.role==='label'&&other.key===row.key)));
+            if(!terms.length)continue;
+            const source=terms[Number.parseInt(key.slice(-6),16)%terms.length];
+            const typed=Number.parseInt(hash('untouched-type/'+key).slice(0,4),16)%2===0;
+            const requestedType=typed&&target.types.size===1?[...target.types][0]:null;
+            const phrase=fragment?source.tokens.filter((_,index)=>index%3!==1).join(' '):source.term;
+            const queryKey=fragment?phrase:source.key;
+            selected.push({split:'confirmation',form,group,key,source,target,requestedType,
+                phrase,queryKey,expectedRole:'property-identity',queryTokens:tokens(queryKey)});
+            used.add(group);
+            if(++seen===100)break;
+        }
+        if(seen!==100)throw Error('Undersized untouched family partition for '+form);
+    }
+    return {selected,excluded:[...excluded].sort()};
+}
+
 export function statusFor(study,query,id) {
     const row=study.records.get(id);
     if(query.requestedType&&row.types.size===1&&!row.types.has(query.requestedType))return 'datatype-conflict';
