@@ -21,6 +21,30 @@ The host submits the answer to the question via `reply`, with the displayed iden
 
 `runOptions` conveys the executor's options, including `knowledgeStore`, `journal`, `limits`, `signal`, `onEvent`. `onState` is used internally; the host callback receives control after capturing an independent copy. `execution.report="summary"` reduces the public report, without reducing the evidence used for conversation memory.
 
+For live inspection, `runOptions.onDebug(event, details)` is an optional,
+separate observer. It receives existing native events plus `agent.debug`
+assessment and terminal snapshots. Details include the current objective,
+compiled `planSop`, accepted `observationSop`, search metrics and unresolved
+diagnostic issues when available. Rejected observations are never labelled
+accepted evidence. This stream describes observable execution; it does not
+generate a private monologue or change the proof requirements. The existing
+`onEvent` signature and persisted event trace remain unchanged.
+
+Assessment durations measure objective evaluation. Plan durations include
+preparation and source hydration before planning, rather than isolated planner
+CPU time. Tool execution can be measured separately by the host. Observer
+arguments are detached copies and diagnostic observer exceptions are ignored.
+Callbacks are awaited, so their time counts toward cooperative execution
+limits; keep them short and redact source details before crossing a worker or
+other display boundary. Debug snapshots are not journal entries or trusted
+facts.
+
+`parseToolObservation(source, {operation, tool, catalog})` shares the executive's
+native/semantic receipt decoder with presentation consumers. Decoding alone
+does not prove acceptance, freshness or goal satisfaction. A partial presenter
+must also check the actual accepted event and active evidence before quoting
+a receipt, and keep unresolved goals distinct from supported observations.
+
 ## Context messages and tasks
 
 The next message can be given directly to `submit`:

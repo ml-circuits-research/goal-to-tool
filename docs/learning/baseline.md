@@ -21,6 +21,8 @@ seeds 3001–3040; every original is submitted unchanged across five authorized
 revisions within one session. Every request has at least three distinct correct
 counts. The independent evaluator reads actual checked selectors and private
 rows; the projector receives only the original, namespace and source scope.
+This reuses the V5 composition family with fresh inputs to test integration;
+it is not a further structurally new generalization result.
 
 All arms use the same installed contracts, source revisions and limits: 20
 calls, cost 20 and per planning invocation 2,048 expansions, 64 solutions and
