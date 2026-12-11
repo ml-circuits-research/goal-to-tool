@@ -1,5 +1,24 @@
-@fragment-session core.module name=fragment-session version=1 exports=freeze
+@fragment-session core.module name=fragment-session version=1 exports=freeze exports=outcome
 @fragment-session.freeze core.type of=fragment-session.freeze closed=true
 @fragment-session.freeze.version core.slot of=fragment-session.freeze key=version kind=integer present=true
 @fragment-session.freeze.atomic_digest core.slot of=fragment-session.freeze key=atomic_digest kind=string present=true
 @fragment-session.freeze.learned_digest core.slot of=fragment-session.freeze key=learned_digest kind=string present=true
+@fragment-session.outcome core.type of=fragment-session.outcome closed=true
+@fragment-session.outcome.case_id core.slot of=fragment-session.outcome key=case_id kind=string present=true
+@fragment-session.outcome.arm core.slot of=fragment-session.outcome key=arm kind=string present=true
+@fragment-session.outcome.turn core.slot of=fragment-session.outcome key=turn kind=integer present=true
+@fragment-session.outcome.status core.slot of=fragment-session.outcome key=status kind=string present=true
+@fragment-session.outcome.verdict core.slot of=fragment-session.outcome key=verdict kind=string present=true
+@fragment-session.outcome.expected core.slot of=fragment-session.outcome key=expected kind=integer present=true
+@fragment-session.outcome.visible core.slot of=fragment-session.outcome key=visible kind=string present=true
+@fragment-session.outcome.effective core.slot of=fragment-session.outcome key=effective kind=string present=true
+@fragment-session.outcome.elapsed_us core.slot of=fragment-session.outcome key=elapsed_us kind=integer present=true
+@fragment-session.outcome.calls core.slot of=fragment-session.outcome key=calls kind=integer present=true
+@fragment-session.outcome.cost core.slot of=fragment-session.outcome key=cost kind=integer present=true
+@fragment-session.outcome.expansions core.slot of=fragment-session.outcome key=expansions kind=integer present=true
+@fragment-session.outcome.max_invocation core.slot of=fragment-session.outcome key=max_invocation kind=integer present=true
+@fragment-session.outcome.projection core.slot of=fragment-session.outcome key=projection kind=string present=true
+@fragment-session.outcome.terminal core.slot of=fragment-session.outcome key=terminal kind=string present=true
+@fragment-session.outcome.goal_proof core.slot of=fragment-session.outcome key=goal_proof kind=string present=true
+@fragment-session.outcome.chosen_proofs core.slot of=fragment-session.outcome key=chosen_proofs kind=string present=true
+@fragment-session.outcome.observations core.slot of=fragment-session.outcome key=observations kind=string present=true
