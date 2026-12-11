@@ -1,4 +1,4 @@
-@comparison core.module name=comparison version=1 exports=dimension exports=frame exports=source exports=unit exports=selection
+@comparison core.module name=comparison version=1 exports=dimension exports=frame exports=source exports=unit exports=selection exports=pattern exports=node exports=role exports=term
 @comparison.dimension core.type of=comparison.dimension closed=true
 @comparison.dimension.name core.slot of=comparison.dimension key=name kind=string present=true
 @comparison.dimension.label core.slot of=comparison.dimension key=label kind=string present=true
@@ -25,14 +25,31 @@
 @comparison.unit.name core.slot of=comparison.unit key=name kind=string present=true
 @comparison.unit.dimension core.slot of=comparison.unit key=dimension kind=ref type=comparison.dimension present=true
 @comparison.unit.factor core.slot of=comparison.unit key=factor kind=string present=true
+@comparison.source.entity_class core.slot of=comparison.source key=entity_class kind=string
 @comparison.selection core.type of=comparison.selection closed=true
-@comparison.selection.predicate core.slot of=comparison.selection key=predicate kind=string present=true
+@comparison.selection.pattern core.slot of=comparison.selection key=pattern kind=ref type=comparison.pattern present=true
+@comparison.selection.pattern_head core.slot of=comparison.selection key=pattern_head kind=string
+@comparison.selection.measure core.slot of=comparison.selection key=measure kind=string
+@comparison.selection.degree core.slot of=comparison.selection key=degree kind=string
+@comparison.selection.entity_class core.slot of=comparison.selection key=entity_class kind=string
 @comparison.selection.dimension core.slot of=comparison.selection key=dimension kind=ref type=comparison.dimension present=true
 @comparison.selection.direction core.slot of=comparison.selection key=direction kind=string present=true
-@comparison.selection.alternatives core.slot of=comparison.selection key=alternatives kind=string present=true
-@comparison.selection.container core.slot of=comparison.selection key=container kind=string
-@comparison.selection.nominal core.slot of=comparison.selection key=nominal kind=string
-@comparison.selection.marker core.slot of=comparison.selection key=marker kind=string
-@comparison.selection.degree core.slot of=comparison.selection key=degree kind=string
-@comparison.selection.tense core.slot of=comparison.selection key=tense kind=string
-@comparison.selection.asked core.slot of=comparison.selection key=asked kind=string
+@comparison.pattern core.type of=comparison.pattern closed=true
+@comparison.pattern.root core.slot of=comparison.pattern key=root kind=ref type=comparison.node present=true
+@comparison.node core.type of=comparison.node closed=true
+@comparison.node.wire_kind core.slot of=comparison.node key=wire_kind kind=string present=true
+@comparison.role core.type of=comparison.role closed=true
+@comparison.role.node core.slot of=comparison.role key=node kind=ref type=comparison.node present=true
+@comparison.role.key core.slot of=comparison.role key=key kind=string present=true
+@comparison.role.order core.slot of=comparison.role key=order kind=string present=true
+@comparison.role.item core.slot of=comparison.role key=item kind=ref type=comparison.term many=true
+@comparison.role.minimum core.slot of=comparison.role key=minimum kind=integer
+@comparison.role.maximum core.slot of=comparison.role key=maximum kind=integer
+@comparison.role.kind core.slot of=comparison.role key=kind kind=string
+@comparison.role.capture core.slot of=comparison.role key=capture kind=string
+@comparison.term core.type of=comparison.term closed=true
+@comparison.term.kind core.slot of=comparison.term key=kind kind=string present=true
+@comparison.term.literal core.slot of=comparison.term key=literal kind=string kind=integer kind=atom
+@comparison.term.capture core.slot of=comparison.term key=capture kind=string
+@comparison.term.target core.slot of=comparison.term key=target kind=ref type=comparison.node
+@comparison.term.choice core.slot of=comparison.term key=choice kind=ref type=comparison.term many=true

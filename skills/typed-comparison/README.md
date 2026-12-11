@@ -48,3 +48,12 @@ open. A supplied operand is marked as supplied and may skip its read.
 This feature does not order an entire class or a dynamically sized
 collection. Reader paraphrases that omit the alternative wires remain
 unresolved.
+
+Selection patterns are declared as checked semantic graphs in
+`dimensions.sop`. The matcher can consume two sibling properties in
+either order while retaining the sequence of explicitly offered choices.
+A class-constrained selection keeps the class in the executable goal.
+Both measurement operands must carry verified class evidence, such as
+membership in the declared city source profile or an independently
+checked RDF type path. Without it, the measurements can be reported,
+but the winner remains unresolved.

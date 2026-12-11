@@ -4,3 +4,6 @@
 @choose_measurement goal.intent concept="answer.typed-selection" description="Select the strictly extreme of two explicitly identified compatible source measurements."
 @selection_wanted kb.pattern concept="source-extremum" left=?topic right=?standard dimension=?property direction=?manner
 @selection_goal goal.want intent=$choose_measurement pattern=$selection_wanted order=1
+@scoped_selection goal.intent concept="answer.typed-scoped-selection" description="Select a strict extreme while proving the class of both alternatives."
+@scoped_selection_wanted kb.pattern concept="source-scoped-extremum" left=?topic right=?standard dimension=?property direction=?manner entityClass=?condition
+@scoped_selection_goal goal.want intent=$scoped_selection pattern=$scoped_selection_wanted order=1

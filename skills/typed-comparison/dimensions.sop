@@ -12,7 +12,7 @@
 @younger comparison.frame form="direct" predicate="young" degree="young" dimension=$birth direction="greater"
 @country_area comparison.source dimension=$area store="factual" field="area" identity_prefix="geonames:" unit="km²" format="decimal"
 @country_population comparison.source dimension=$people store="factual" field="population" identity_prefix="geonames:" unit="people" format="count"
-@city_elevation comparison.source dimension=$elevation store="catalog" profile="geonames-cities" field="elevation" unit="m" format="decimal"
+@city_elevation comparison.source dimension=$elevation store="catalog" profile="geonames-cities" field="elevation" unit="m" format="decimal" entity_class="city"
 @birth_year comparison.source dimension=$birth store="catalog" profile="pantheon-1" field="birth_year" unit="year" format="year"
 @km2 comparison.unit name="km²" dimension=$area factor="1"
 @m2 comparison.unit name="m²" dimension=$area factor="0.000001"
@@ -20,7 +20,104 @@
 @metre comparison.unit name="m" dimension=$elevation factor="1"
 @kilometre comparison.unit name="km" dimension=$elevation factor="1000"
 @year comparison.unit name="year" dimension=$birth factor="1"
-@oldest comparison.selection predicate="oldest" alternatives="property" dimension=$birth direction="less"
-@youngest comparison.selection predicate="youngest" alternatives="property" dimension=$birth direction="greater"
-@highest_elevation comparison.selection predicate="have" tense="present" asked="agent" container="theme" nominal="elevation" marker="most" degree="great" alternatives="property" dimension=$elevation direction="greater"
-@lowest_elevation comparison.selection predicate="have" tense="present" asked="agent" container="theme" nominal="elevation" marker="least" degree="low" alternatives="property" dimension=$elevation direction="less"
+@oldest comparison.selection pattern=$superlative pattern_head="oldest" dimension=$birth direction="less"
+@youngest comparison.selection pattern=$superlative pattern_head="youngest" dimension=$birth direction="greater"
+@highest_elevation comparison.selection pattern=$nominal_max measure="elevation" degree="great" dimension=$elevation direction="greater"
+@lowest_elevation comparison.selection pattern=$nominal_min measure="elevation" degree="low" dimension=$elevation direction="less"
+@scoped_highest_elevation comparison.selection pattern=$scoped_max measure="elevation" degree="great" entity_class="city" dimension=$elevation direction="greater"
+@scoped_lowest_elevation comparison.selection pattern=$scoped_min measure="elevation" degree="low" entity_class="city" dimension=$elevation direction="less"
+
+@left_name comparison.node wire_kind="semantic-goal.query"
+@left_parts comparison.role node=$left_name key="name" order="sequence" capture="left" kind="string" minimum=1 maximum=24
+@left_named comparison.term kind="ref" target=$left_name
+@left_simple comparison.term kind="string" capture="left"
+@left comparison.term kind="choice" choice=$left_named choice=$left_simple
+@right_name comparison.node wire_kind="semantic-goal.query"
+@right_parts comparison.role node=$right_name key="name" order="sequence" capture="right" kind="string" minimum=1 maximum=24
+@right_named comparison.term kind="ref" target=$right_name
+@right_simple comparison.term kind="string" capture="right"
+@right comparison.term kind="choice" choice=$right_named choice=$right_simple
+@alternatives comparison.node wire_kind="semantic-goal.query"
+@alternatives_either comparison.role node=$alternatives key="either" order="sequence" item=$left item=$right
+@both comparison.term kind="ref" target=$alternatives
+@head comparison.term kind="string" capture="head"
+@measure comparison.term kind="string" capture="measure"
+@degree comparison.term kind="string" capture="degree"
+@class_name comparison.term kind="string" capture="entityClass"
+@have comparison.term kind="string" literal="have"
+@present comparison.term kind="atom" literal=present
+@past comparison.term kind="atom" literal=past
+@asked comparison.term kind="atom" literal=asked
+@superlative comparison.pattern root=$superlative_root
+@superlative_root comparison.node wire_kind="semantic-goal.query"
+@superlative_root_concept comparison.role node=$superlative_root key="concept" order="sequence" item=$head
+@superlative_root_property comparison.role node=$superlative_root key="property" order="sequence" item=$both
+@nominal_max comparison.pattern root=$nominal_max_root
+@nominal_max_root comparison.node wire_kind="semantic-goal.query"
+@nominal_max_measure comparison.node wire_kind="semantic-goal.query"
+@nominal_max_measure_ref comparison.term kind="ref" target=$nominal_max_measure
+@nominal_max_root_concept comparison.role node=$nominal_max_root key="concept" order="sequence" item=$have
+@nominal_max_root_tense comparison.role node=$nominal_max_root key="tense" order="sequence" item=$present
+@nominal_max_root_agent comparison.role node=$nominal_max_root key="agent" order="sequence" item=$asked
+@nominal_max_root_theme comparison.role node=$nominal_max_root key="theme" order="sequence" item=$nominal_max_measure_ref
+@nominal_max_measure_concept comparison.role node=$nominal_max_measure key="concept" order="sequence" item=$measure
+@nominal_max_measure_property comparison.role node=$nominal_max_measure key="property" order="sequence" item=$both
+@nominal_max_measure_most comparison.role node=$nominal_max_measure key="most" order="sequence" item=$degree
+@scoped_max comparison.pattern root=$scoped_max_root
+@scoped_max_root comparison.node wire_kind="semantic-goal.query"
+@scoped_max_measure comparison.node wire_kind="semantic-goal.query"
+@scoped_max_measure_ref comparison.term kind="ref" target=$scoped_max_measure
+@scoped_max_root_concept comparison.role node=$scoped_max_root key="concept" order="sequence" item=$class_name
+@scoped_max_root_property comparison.role node=$scoped_max_root key="property" order="bag" item=$both item=$scoped_max_measure_ref
+@scoped_max_measure_concept comparison.role node=$scoped_max_measure key="concept" order="sequence" item=$measure
+@scoped_max_measure_most comparison.role node=$scoped_max_measure key="most" order="sequence" item=$degree
+@nominal_min comparison.pattern root=$nominal_min_root
+@nominal_min_root comparison.node wire_kind="semantic-goal.query"
+@nominal_min_measure comparison.node wire_kind="semantic-goal.query"
+@nominal_min_measure_ref comparison.term kind="ref" target=$nominal_min_measure
+@nominal_min_root_concept comparison.role node=$nominal_min_root key="concept" order="sequence" item=$have
+@nominal_min_root_tense comparison.role node=$nominal_min_root key="tense" order="sequence" item=$present
+@nominal_min_root_agent comparison.role node=$nominal_min_root key="agent" order="sequence" item=$asked
+@nominal_min_root_theme comparison.role node=$nominal_min_root key="theme" order="sequence" item=$nominal_min_measure_ref
+@nominal_min_measure_concept comparison.role node=$nominal_min_measure key="concept" order="sequence" item=$measure
+@nominal_min_measure_property comparison.role node=$nominal_min_measure key="property" order="sequence" item=$both
+@nominal_min_measure_least comparison.role node=$nominal_min_measure key="least" order="sequence" item=$degree
+@scoped_min comparison.pattern root=$scoped_min_root
+@scoped_min_root comparison.node wire_kind="semantic-goal.query"
+@scoped_min_measure comparison.node wire_kind="semantic-goal.query"
+@scoped_min_measure_ref comparison.term kind="ref" target=$scoped_min_measure
+@scoped_min_root_concept comparison.role node=$scoped_min_root key="concept" order="sequence" item=$class_name
+@scoped_min_root_property comparison.role node=$scoped_min_root key="property" order="bag" item=$both item=$scoped_min_measure_ref
+@scoped_min_measure_concept comparison.role node=$scoped_min_measure key="concept" order="sequence" item=$measure
+@scoped_min_measure_least comparison.role node=$scoped_min_measure key="least" order="sequence" item=$degree
+@event_selection comparison.pattern root=$event_selection_root
+@event_selection_root comparison.node wire_kind="semantic-goal.query"
+@event_selection_root_concept comparison.role node=$event_selection_root key="concept" order="sequence" item=$head
+@event_selection_root_tense comparison.role node=$event_selection_root key="tense" order="sequence" item=$past
+@event_selection_root_agent comparison.role node=$event_selection_root key="agent" order="sequence" item=$asked
+@event_selection_root_theme comparison.role node=$event_selection_root key="theme" order="sequence" item=$both
+@event_selection_root_time comparison.role node=$event_selection_root key="time" order="sequence" item=$degree
+
+@scoped_have_max comparison.pattern root=$scoped_have_root
+@scoped_have_root comparison.node wire_kind="semantic-goal.query"
+@scoped_have_class comparison.role node=$scoped_have_root key="concept" order="sequence" item=$class_name
+@scoped_have_properties comparison.role node=$scoped_have_root key="property" order="bag" item=$both item=$scoped_have_sibling
+@scoped_have_sibling comparison.term kind="ref" target=$scoped_have_clause
+@scoped_have_clause comparison.node wire_kind="semantic-goal.query"
+@scoped_have_predicate comparison.role node=$scoped_have_clause key="concept" order="sequence" item=$have
+@scoped_have_tense comparison.role node=$scoped_have_clause key="tense" order="sequence" item=$present
+@scoped_have_theme comparison.role node=$scoped_have_clause key="theme" order="sequence" item=$scoped_have_measure
+@scoped_have_measure comparison.term kind="ref" target=$scoped_max_measure
+@highest_city_elevation comparison.selection pattern=$scoped_have_max measure="elevation" degree="high" entity_class="city" dimension=$elevation direction="greater"
+@greatest_city_elevation comparison.selection pattern=$scoped_have_max measure="elevation" degree="great" entity_class="city" dimension=$elevation direction="greater"
+@lowest_city_elevation comparison.selection pattern=$scoped_have_max measure="elevation" degree="low" entity_class="city" dimension=$elevation direction="less"
+
+@scoped_event comparison.pattern root=$scoped_event_root
+@scoped_event_root comparison.node wire_kind="semantic-goal.query"
+@scoped_event_class comparison.role node=$scoped_event_root key="concept" order="sequence" item=$class_name
+@scoped_event_properties comparison.role node=$scoped_event_root key="property" order="bag" item=$both item=$event_sibling
+@event_sibling comparison.term kind="ref" target=$scoped_event_clause
+@scoped_event_clause comparison.node wire_kind="semantic-goal.query"
+@scoped_event_predicate comparison.role node=$scoped_event_clause key="concept" order="sequence" item=$head
+@scoped_event_tense comparison.role node=$scoped_event_clause key="tense" order="sequence" item=$past
+@scoped_event_time comparison.role node=$scoped_event_clause key="time" order="sequence" item=$degree

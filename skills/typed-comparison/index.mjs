@@ -5,7 +5,7 @@ import {isRef,matchRecord,stableKey,unboxData} from '../../lib/terms.mjs';
 import {createValueWriter,decodeValueReference,emitSemantic} from '../../lib/values.mjs';
 import {field,result} from '../../tools/default/reasoning-common.mjs';
 import {semanticTool} from '../../tools/default/semantic-tool.mjs';
-import {lowerBinarySelection,validateSelectionFrame} from './selection.mjs';
+import {compileSelections,isPatternDeclaration} from './selection.mjs';
 import {answerFactualQuery} from '../factual/index.mjs';
 
 const intent='answer.typed-comparison';
@@ -13,6 +13,8 @@ const measurement='source-measurement';
 const comparison='source-comparison';
 const selectionIntent='answer.typed-selection';
 const extremum='source-extremum';
+const scopedIntent='answer.typed-scoped-selection';
+const scopedExtremum='source-scoped-extremum';
 const ref=id=>({$ref:id});
 const isText=value=>typeof value==='string'&&value.trim()&&value.length<=220;
 const routeFields={selector:'string',dimension:'string',operand:'Record'};
@@ -33,19 +35,20 @@ function vocabulary(text){
     };
     const frames=wires.filter(row=>row.type==='comparison.frame').map(lookup);
     const selections=wires.filter(row=>row.type==='comparison.selection').map(lookup);
+    const patterns=wires.filter(isPatternDeclaration);
     const sources=wires.filter(row=>row.type==='comparison.source').map(lookup);
     const units=wires.filter(row=>row.type==='comparison.unit').map(lookup);
-    if(!frames.length||!sources.length||!units.length||dimensions.size+frames.length+sources.length+units.length+selections.length!==wires.length)
+    if(!frames.length||!sources.length||!units.length||dimensions.size+frames.length+sources.length+units.length+selections.length+patterns.length!==wires.length)
         throw Error('Incomplete comparison vocabulary');
     const byName=new Map([...dimensions.values()].map(row=>[row.name,row]));
     if(byName.size!==dimensions.size||[...dimensions.values()].some(row=>
         row.same_snapshot!==undefined&&row.same_snapshot!=='required')||frames.some(row=>!['direct','nominal'].includes(row.form)||
         !['greater','less'].includes(row.direction))||sources.some(row=>
         !['factual','catalog'].includes(row.store)||!['count','decimal','year'].includes(row.format)||
-        row.store==='catalog'&&!isText(row.profile)||row.store==='factual'&&!isText(row.identity_prefix))||
-        selections.some(row=>!validateSelectionFrame(row))||units.some(row=>!decimal(row.factor)||decimal(row.factor)[0]<=0n))
+        row.store==='catalog'&&!isText(row.profile)||row.store==='factual'&&!isText(row.identity_prefix)||
+        row.entity_class!==undefined&&!isText(row.entity_class))||units.some(row=>!decimal(row.factor)||decimal(row.factor)[0]<=0n))
         throw Error('Invalid comparison vocabulary');
-    return {frames,selections,sources,units,dimensions:byName};
+    return {frames,select:compileSelections(selections,patterns),sources,units,dimensions:byName};
 }
 
 const slot=(wire,key)=>wire.slots.filter(row=>row.key===key);
@@ -124,7 +127,8 @@ function sourceReceipt(selector,config,record,row,citation){
         return miss('invalid-measurement');
     const provenance={...citation,recordId:record.id,sourceField:config.field};
     const operand={dimension:config.dimension.name,basis:config.dimension.basis,unit:config.unit,
-        selector,record,reported:row,revision,citation:provenance,interval};
+        selector,record,reported:row,revision,citation:provenance,interval,
+        ...(config.entity_class&&{classification:{name:config.entity_class,recordId:record.id,revision,source:provenance.source,evidence:[provenance]}})};
     return result({operand},record.name+' has a recorded '+config.dimension.label+' of '+row+(config.format==='year'?'':' '+config.unit)+'.',
         {epistemic:'observed',evidence:[provenance],facts:[{concept:measurement,selector,dimension:config.dimension.name,operand}]});
 }
@@ -180,23 +184,32 @@ function interval(operand,{selector,dimension,policy}){
 const describe=(row,dimension)=>row.record.name+' — '+row.reported+
     (dimension.unit==='year'?'':' '+row.unit)+' ('+(row.citation.title??row.citation.source)+')';
 
-function comparator(policy,select=false){
-    const output=select?extremum:comparison;
+const provesClass=(operand,scope)=>operand?.classification?.name===scope&&
+    operand.classification.recordId===operand.record?.id&&operand.classification.revision===operand.revision&&
+    operand.classification.source===operand.citation?.source&&Array.isArray(operand.classification.evidence)&&
+    operand.classification.evidence.length>0&&operand.classification.evidence.every(citVerified);
+
+function comparator(policy,select=false,scoped=false){
+    const output=scoped?scopedExtremum:select?extremum:comparison;
+    const fields=scoped?{...comparisonFields,entityClass:'string'}:comparisonFields;
     return portTool({
-        name:select?'reason.select-source-extremum':'reason.compare-source-measurements',kind:'pure',
+        name:scoped?'reason.select-scoped-extremum':select?'reason.select-source-extremum':'reason.compare-source-measurements',kind:'pure',
         description:select?'Select the strictly extreme of two compatible source measurements.':
             'Compare two source measurements with compatible units, reference basis and precision.',
-        parameters:defs({...comparisonFields,first:'Record',second:'Record'}),outputs:defs({answer:'Record'}),
+        parameters:defs({...fields,first:'Record',second:'Record'}),outputs:defs({answer:'Record'}),
         parameterNeeds:[{concept:measurement,parameters:{selector:'left',dimension:'dimension',operand:'first'}},
             {concept:measurement,parameters:{selector:'right',dimension:'dimension',operand:'second'}}],
-        observedFacts:[{concept:output,fields:{...comparisonFields,answer:'Record'},required:true,
-            parameters:Object.fromEntries(Object.keys(comparisonFields).map(key=>[key,key])),outputs:{answer:'answer'}}],
+        observedFacts:[{concept:output,fields:{...fields,answer:'Record'},required:true,
+            parameters:Object.fromEntries(Object.keys(fields).map(key=>[key,key])),outputs:{answer:'answer'}}],
         run({first,second,...query}){
             const dimension=policy.dimensions.get(query.dimension);
             const a=dimension&&interval(first,{selector:query.left,dimension,policy});
             const b=dimension&&interval(second,{selector:query.right,dimension,policy});
             const unsolved=(reason,summary)=>result({reason},
                 summary,{status:'partial',epistemic:'summary'});
+            if(scoped&&![first,second].every(operand=>provesClass(operand,query.entityClass))){
+                return unsolved('unestablished-entity-class','The source measurements do not establish the requested class for both alternatives.');
+            }
             if(!a||!b||!['greater','less'].includes(query.direction)||
                 dimension.same_snapshot==='required'&&(first.revision!==second.revision||first.citation.source!==second.citation.source))
                 return unsolved('incomparable-measurements','The source measurements do not have a common comparison basis.');
@@ -225,6 +238,7 @@ function request(query,target){
     return emitSemantic([{id:ref('task'),type:'semantic-goal.task',concept:target,agent:'assistant',
         topic:writer.lower('topic',query.left),standard:writer.lower('standard',query.right),
         property:writer.lower('property',query.dimension),manner:writer.lower('manner',query.direction),
+        ...(query.entityClass&&{condition:writer.lower('condition',query.entityClass)}),
         given:ref('partial_frontier')},...writer.wires,
         {id:ref('partial_frontier'),type:'semantic-goal.preference',concept:'planning',property:'partial-frontier',theme:'required'}]);
 }
@@ -236,15 +250,16 @@ export function createTypedComparisonStrategy({catalogText,dimensionText}){
         let wires;
         try{wires=parseSop(response.effectiveRequestText??'').wires;}catch{return null;}
         const [root]=wires;
-        if(![intent,selectionIntent].includes(root?.concept)||root.type!=='semantic-goal.task')return null;
-        const select=root.concept===selectionIntent;
-        const output=select?extremum:comparison;
+        if(![intent,selectionIntent,scopedIntent].includes(root?.concept)||root.type!=='semantic-goal.task')return null;
+        const scoped=root.concept===scopedIntent;
+        const select=root.concept!==intent;
+        const output=scoped?scopedExtremum:select?extremum:comparison;
         const run=response.result;
         if(!catalog||!run?.history||!run?.calls||!run?.observations)return null;
         const wanted=run.assessments.at(-1)?.objective.trace.find(row=>
             row.kind==='want'&&row.concept===output&&row.parent===root.id.$ref);
         if(!wanted?.pattern)return null;
-        const {left,right,dimension,direction}=wanted.pattern;
+        const {left,right,dimension,direction,entityClass}=wanted.pattern;
         const spec=policy.dimensions.get(dimension);
         const byId=new Map(wires.map(row=>[row.id.$ref,row]));
         const sameField=(role,value)=>{
@@ -255,7 +270,7 @@ export function createTypedComparisonStrategy({catalogText,dimensionText}){
                 return supplied.handled&&value===supplied.value;
             }catch{return false;}
         };
-        if(!spec||!Object.entries({topic:left,standard:right,property:dimension,manner:direction})
+        if(!spec||!Object.entries({topic:left,standard:right,property:dimension,manner:direction,...(scoped&&{condition:entityClass})})
             .every(([role,value])=>sameField(role,value)))return null;
         const terminal=wanted.state==='supported'&&wanted.support?.length===1&&
             run.history.find(row=>row.active&&row.id===wanted.support[0]&&matchRecord(wanted.pattern,row.fact,new Map()));
@@ -305,12 +320,14 @@ export function createTypedComparisonStrategy({catalogText,dimensionText}){
             const answer=unboxData(terminal.fact.answer);
             if(!answer||![left,right].every((selector,index)=>usable.has(selector)&&
                 stableKey(usable.get(selector).operand)===stableKey(index?answer.second:answer.first)))return null;
+            if(scoped&&![answer.first,answer.second].every(operand=>provesClass(operand,entityClass)))return null;
             if(select&&(!['less','greater'].includes(answer.order)||
                 answer.winner!==(answer.order===direction?left:right)))return null;
             const result=observed.find(({receipt,record,facts,kind})=>{
                 const args=unboxData(record.input);
                 return kind==='pure'&&receipt.tool===terminal.source&&record.epistemic==='entailed'&&
                     args.left===left&&args.right===right&&args.dimension===dimension&&args.direction===direction&&
+                    (!scoped||args.entityClass===entityClass)&&
                     stableKey(args.first)===stableKey(answer.first)&&stableKey(args.second)===stableKey(answer.second)&&
                     stableKey(unboxData(record.value)?.answer)===stableKey(answer)&&
                     stableKey(unboxData(record.evidence))===stableKey([answer.first.citation,answer.second.citation])&&
@@ -324,24 +341,29 @@ export function createTypedComparisonStrategy({catalogText,dimensionText}){
         }
         if(response.status==='solved'||!usable.size)return null;
         const missing=[...new Set([left,right])].filter(selector=>!usable.has(selector));
+        const missingClass=scoped&&found.filter(row=>!provesClass(row.operand,entityClass));
         const unresolved=missing.length?' I could not establish the same measurement for '+missing.join(' and ')+'.':
+            missingClass?.length?' The sources did not establish the requested class '+entityClass+' for '+
+                missingClass.map(row=>row.operand.record.name).join(' and ')+'.':
             (select?' The sources did not establish a unique extreme at the recorded precision.':
                 ' The source precision or comparison basis did not establish the order.');
         return {presentation:(supplied.length?'Available ':'Recorded ')+spec.label+'. '+found.map(display).join('. ')+'.'+unresolved,
             citations,openGoal:true,...(supplied.length&&{supplied})};
     }
-    return {catalogText,tools:[...readers(policy),comparator(policy),comparator(policy,true)],present,project(sop){
+    return {catalogText,tools:[...readers(policy),comparator(policy),comparator(policy,true),comparator(policy,true,true)],present,project(sop){
         if(typeof sop!=='string'||sop.length>8192)return null;
         const checked=checkSemanticGoal(sop);
         if(!checked.ok)return null;
-        const select=lowerBinarySelection(checked,policy.selections);
+        const select=policy.select(checked);
         const compare=project(checked,policy);
         if(select&&compare)return null;
         const query=select??compare;
         if(!query)return null;
-        const target=select?selectionIntent:intent;
+        const target=select?.entityClass?scopedIntent:select?selectionIntent:intent;
         const requestText=request(query,target);
         if(!checkSemanticGoal(requestText).ok)return null;
-        return {status:'grounded',reference:true,intent:target,requestText,evidence:{originalSemanticGoal:sop,measurementGoal:query}};
+        const {selectionProof,...measurementGoal}=query;
+        return {status:'grounded',reference:true,intent:target,requestText,
+            evidence:{originalSemanticGoal:sop,measurementGoal,...(selectionProof&&{semanticPattern:selectionProof})}};
     }};
 }

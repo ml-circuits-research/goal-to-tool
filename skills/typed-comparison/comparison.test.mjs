@@ -4,6 +4,8 @@ import test from 'node:test';
 import {serializeNativeFacts} from '../../lib/native-facts.mjs';
 import {createThinkingSession} from '../../lib/thinking-session.mjs';
 import {runAgent} from '../../lib/engine.mjs';
+import {emitSemantic} from '../../lib/values.mjs';
+import {checkSemanticGoal} from '../../lib/semantic-goal.mjs';
 import {unboxData} from '../../lib/terms.mjs';
 import {buildToolCatalog,registerToolDefinitions} from '../../tools/default/catalog.mjs';
 import {createTypedComparisonStrategy} from './index.mjs';
@@ -20,17 +22,17 @@ const lookup=rows=>({lookup({entity,attribute}){
     const citation={id:'test-'+entity,title:'Fixture',source:'fixture',url:'https://example.test/'+entity,sourceRevision:'snapshot-1'};
     return {status:'ok',entity:{id:citation.id,name:entity},attribute,values:[{value,...citation}]};
 }});
-async function run(sop,rows,{rename=false,preference=true,extend="",adjust=tools=>tools,limits,domainContextText,signal,openMeasurementCatalog=()=>lookup(rows)}={}){
-    const plan=strategy.project(sop);
+async function run(sop,rows,{rename=false,preference=true,extend="",adjust=tools=>tools,limits,domainContextText,signal,openMeasurementCatalog=()=>lookup(rows),selectedStrategy=strategy}={}){
+    const plan=selectedStrategy.project(sop);
     assert.equal(plan?.evidence.originalSemanticGoal,sop);
-    const definitions=adjust(strategy.tools.map((tool,index)=>rename?{...tool,name:'test.operation'+index}:tool));
+    const definitions=adjust(selectedStrategy.tools.map((tool,index)=>rename?{...tool,name:'test.operation'+index}:tool));
     const generated=buildToolCatalog(definitions);
-    const session=createThinkingSession({definitions,compiled:{...generated,catalogText:generated.catalogText+strategy.catalogText+extend},
+    const session=createThinkingSession({definitions,compiled:{...generated,catalogText:generated.catalogText+selectedStrategy.catalogText+extend},
         context:{openMeasurementCatalog},runOptions:{limits,signal}});
     const request=preference?plan.requestText:plan.requestText.replace(' given=$partial_frontier','')
         .replace(/^@partial_frontier.*\n/mu,'');
     const response=await session.submit({requestText:request,domainContextText});
-    return {response,catalog:session.registered.catalog,view:strategy.present(response,{catalog:session.registered.catalog})};
+    return {response,catalog:session.registered.catalog,view:selectedStrategy.present(response,{catalog:session.registered.catalog})};
 }
 
 test('one unchanged semantic goal picks substituted contracts and responds to changed source values',async()=>{
@@ -253,4 +255,93 @@ test('binary selection retains all constraints and can reuse one trusted premise
     assert.deepEqual(view.observation.value.citations.map(row=>row.recordId),['test-Rowan']);
     assert.deepEqual(result.calls.filter(row=>row.args.selector).map(row=>row.args.selector),['Rowan']);
     assert.match(view.observation.summary,/Using the supplied measurement, Aster/u);
+});
+
+
+test('nominal sibling patterns keep the class in the native request and require source class evidence',async()=>{
+    const graph=(reverse=false)=>'@q semantic-goal.query concept="city" '+
+        (reverse?'property=$measure property=$choices':'property=$choices property=$measure')+'\n'+
+        '@choices semantic-goal.query either="Aster" either="Rowan"\n'+
+        '@measure semantic-goal.query concept="have" tense=present theme=$elevation\n'+
+        '@elevation semantic-goal.query concept="elevation" most="high"\n';
+    const openMeasurementCatalog=()=>({lookup({entity,attribute}){
+        assert.equal(attribute,'elevation');
+        const citation={id:entity,url:'https://example.test/'+entity,source:'fixture',sourceRevision:'snapshot-1'};
+        return {status:'ok',attribute,entity:{id:entity,name:entity},values:[{...citation,value:entity==='Aster'?240:90}]};
+    }});
+    for(const reverse of [false,true]){
+        const sop=graph(reverse);
+        const plan=strategy.project(sop);
+        assert.equal(plan.evidence.semanticPattern.pattern,'scoped_have_max');
+        assert.equal(plan.evidence.semanticPattern.witness.length,4);
+        assert.match(plan.requestText,/condition="city"/u);
+        const {response,view}=await run(sop,{},{openMeasurementCatalog});
+        assert.equal(response.status,'solved');
+        assert.equal(view.observation.value.answer.winner,'Aster');
+        assert.equal(view.observation.value.answer.second.classification.name,'city');
+    }
+    const untyped=createTypedComparisonStrategy({catalogText:await local('goal.sop'),
+        dimensionText:(await local('dimensions.sop')).replace('format="decimal" entity_class="city"','format="decimal"')});
+    const partial=await run(graph(),{},{openMeasurementCatalog,selectedStrategy:untyped});
+    assert.equal(partial.response.status,'blocked');
+    assert.equal(partial.view.openGoal,true);
+    assert.equal(partial.view.observation,undefined);
+    assert.match(partial.view.presentation,/did not establish the requested class city/u);
+    for(const sop of [graph().replace('tense=present','tense=past'),
+        graph().replace('most="high"','most="high" time=1900'),
+        graph().replace('concept="city"','concept="village"'),
+        graph().replace('tense=present','tense=present polarity=negative')])assert.equal(strategy.project(sop),null);
+});
+
+
+test('generated selection graphs cover four independent topologies and refuse unconsumed qualifiers',async t=>{
+    const extra='@completion comparison.dimension name="completion" label="civil completion year" unit="year" basis="completed-year"\n'+
+        '@completion_unit comparison.unit name="year" dimension=$completion factor="1"\n'+
+        '@opened comparison.selection pattern=$scoped_event pattern_head="open" degree="earlier" entity_class="port" dimension=$completion direction="less"\n';
+    const policy=createTypedComparisonStrategy({catalogText:await local('goal.sop'),
+        dimensionText:(await local('dimensions.sop'))+extra});
+    const count={positive:0,negative:0};
+    for(let index=0;index<15;index++)for(let family=0;family<4;family++){
+        const key=label=>label+index+'_'+family;
+        const ref=label=>({$ref:key(label)});
+        const q=(label,roles)=>({id:ref(label),type:'semantic-goal.query',...roles});
+        for(const reverse of [false,true]){
+            const named=index%2===0;
+            const ownerWords=[['Mira','Pine'+index],['Jon','Marsh'+index]];
+            const subjects=named?[ref('l'),ref('r')]:['Birch'+index,'Oak'+index];
+            const names=named?[q('l',{name:ownerWords[0]}),q('r',{name:ownerWords[1]})]:[];
+            const group=q('choices',{either:subjects});
+            const properties=reverse?[ref('clause'),ref('choices')]:[ref('choices'),ref('clause')];
+            const root=family===0?q('root',{concept:'oldest',property:ref('choices')}):
+                family===1?q('root',{concept:'have',tense:'present',agent:'asked',theme:ref('measure')}):
+                q('root',{concept:family===2?'city':'port',property:properties});
+            const tails=[group,...names];
+            if(family===1)tails.push(q('measure',{concept:'elevation',property:ref('choices'),most:'great'}));
+            if(family===2)tails.push(q('clause',{concept:'have',tense:'present',theme:ref('measure')}),
+                q('measure',{concept:'elevation',most:'high'}));
+            if(family===3)tails.push(q('clause',{concept:'open',tense:'past',time:'earlier'}));
+            const graph=[root,...(reverse?tails.reverse():tails)];
+            const sop=emitSemantic(graph);
+            const plan=policy.project(sop);
+            assert.ok(plan,sop);
+            const goal=plan.evidence.measurementGoal;
+            assert.deepEqual([goal.left,goal.right],named?ownerWords.map(words=>words.join(' ')):subjects);
+            assert.equal(goal.entityClass,family===2?'city':family===3?'port':undefined);
+            assert.equal(plan.evidence.semanticPattern.witness.length,graph.length);
+            count.positive++;
+            const variants=[
+                [q('root',{...root,condition:1920}),...graph.slice(1)],
+                [q('root',{...root,polarity:'negative'}),...graph.slice(1)],
+                graph.map(row=>row===group?{...row,either:[subjects[0],subjects[1],'Third']}:row),
+                graph.filter(row=>row.id.$ref!==key('r')).map(row=>row===group?{...row,either:subjects.slice(0,1)}:row)
+            ];
+            for(const invalid of variants){
+                const modified=emitSemantic(invalid);
+                assert.equal(checkSemanticGoal(modified).ok,true,modified);
+                assert.equal(policy.project(modified),null);
+                count.negative++;
+            }
+        }
+    }
+    t.diagnostic(JSON.stringify(count));
 });

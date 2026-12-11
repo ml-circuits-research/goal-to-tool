@@ -29,7 +29,7 @@ function civilYear(term){
 const array=value=>value===undefined?[]:Array.isArray(value)?value:[value];
 const iri=value=>typeof value==='string'&&/^[a-z][a-z0-9+.-]*:/iu.test(value);
 const text=value=>typeof value==='string'&&value.length<=220&&Boolean(value.trim());
-const profileKeys=new Set(['id','type','name','dimension','basis','unit','predicate','subject_type','projection','language','datatype','neutral','neutral_type']);
+const profileKeys=new Set(['id','type','name','dimension','basis','unit','predicate','subject_type','entity_class','projection','language','datatype','neutral','neutral_type']);
 const miss=(reason,details={})=>result({reason,...details},'The RDF source did not establish a comparable recorded civil year.',
     {status:'not-found',epistemic:'summary'});
 
@@ -38,11 +38,11 @@ export function createRdfMeasurementTools(profileText){
     const {wires}=parseSop(profileText);
     if(!wires.length)throw Error('Missing RDF measurement profile');
     return wires.map(rule=>{
-        const {name,dimension,basis,unit,predicate,subject_type,projection}=rule;
+        const {name,dimension,basis,unit,predicate,subject_type,projection,entity_class}=rule;
         const languages=array(rule.language), allowedDatatypes=array(rule.datatype), acceptedQualifiers=array(rule.neutral);
         const acceptedTypeQualifiers=array(rule.neutral_type);
         if(rule.type!=='rdf-source.measurement'||Object.keys(rule).some(key=>!profileKeys.has(key))||
-            projection!=='civil-year'||unit!=='year'||![name,dimension,basis,unit].every(text)||!iri(predicate)||!iri(subject_type)||
+            projection!=='civil-year'||unit!=='year'||![name,dimension,basis,unit].every(text)||!iri(predicate)||!iri(subject_type)||entity_class!==undefined&&!text(entity_class)||
             !languages.length||languages.length>8||languages.some(value=>typeof value!=='string'||value.length>40||value!==value.toLowerCase())||
             !allowedDatatypes.length||!allowedDatatypes.every(value=>Object.hasOwn(predicates,value))||
             ![acceptedQualifiers,acceptedTypeQualifiers].every(list=>list.length<=32&&list.every(iri)))
@@ -76,6 +76,8 @@ export function createRdfMeasurementTools(profileText){
                     literal:{lexical:term[1],datatype:term[2],language:term[3]}};
                 const operand={dimension,basis,unit,selector,record:{id:entity.identity.iri,name:selector},
                     reported:interval.low+' CE',revision:entity.identity.manifestSha256,citation,interval,
+                    ...(entity_class&&{classification:{name:entity_class,recordId:entity.identity.iri,
+                        revision:entity.identity.manifestSha256,source:citation.source,evidence:entity.typeCitations}}),
                     sourceRecord:{identity:entity.identity,typeCitations:entity.typeCitations,typeEvidence:entity.typeEvidence,assertions:found.rows}};
                 return result({operand},selector+' has recorded civil year '+operand.reported+' for '+basis+'.',
                     {epistemic:'observed',evidence:[citation],facts:[{concept,selector,dimension,operand}]});

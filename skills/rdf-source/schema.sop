@@ -15,6 +15,7 @@
 @rdf-source.measurement.unit core.slot of=rdf-source.measurement key=unit kind=string present=true
 @rdf-source.measurement.predicate core.slot of=rdf-source.measurement key=predicate kind=string present=true
 @rdf-source.measurement.subject_type core.slot of=rdf-source.measurement key=subject_type kind=string present=true
+@rdf-source.measurement.entity_class core.slot of=rdf-source.measurement key=entity_class kind=string
 @rdf-source.measurement.projection core.slot of=rdf-source.measurement key=projection kind=string present=true
 @rdf-source.measurement.language core.slot of=rdf-source.measurement key=language kind=string many=true present=true
 @rdf-source.measurement.datatype core.slot of=rdf-source.measurement key=datatype kind=string many=true present=true
