@@ -30,7 +30,7 @@ if(mode==='audit'){
     const indexed=new Set([...study.records.values()].flatMap(record=>record.lexical.map(term=>term.key)));
     const cutoffs=[1,5,12], arms=['lexical','semantic'];
     const counts=()=>({cases:0,requests:0,empty:0,missingOrigin:0,sourceTop:[0,0,0],nativeTop:[0,0,0]});
-    const totals=Object.fromEntries(['generated','nonliteral','literal'].map(variant=>
+    const totals=Object.fromEntries(['generated','nonliteral','unquotedHeading','literal'].map(variant=>
         [variant,Object.fromEntries(arms.map(arm=>[arm,counts()]))]));
     const cases=[];
     try{
@@ -43,7 +43,12 @@ if(mode==='audit'){
             for(const [variant,phrase] of [['generated',questions.get(id).question?.replace('[SUBJECT]','').trim()],['literal',literal?.term]]){
                 const queryKey=normalize(phrase??'');
                 const groups=[variant];
-                if(variant==='generated'&&queryKey&&!indexed.has(queryKey))groups.push('nonliteral');
+                if(variant==='generated'&&queryKey&&!indexed.has(queryKey)){
+                    groups.push('nonliteral');
+                    const wrapped=' '+queryKey+' ';
+                    if(!target.lexical.some(term=>term.role!=='description'&&wrapped.includes(' '+term.key+' ')))
+                        groups.push('unquotedHeading');
+                }
                 for(const label of groups)for(const arm of arms)totals[label][arm].requests++;
                 if(!queryKey||!anchor)continue;
                 const query={target,requestedType,source:anchor,key:hash(variant+'/'+target.iri),form:anchor.role,
