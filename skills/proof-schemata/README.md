@@ -74,30 +74,82 @@ evidence of generalization to a different proof family.
 
 Run the experiment with `node --test skills/proof-schemata/proof-schemata.test.mjs`.
 
-## Ordinary search integration proposal
+## Optional ordinary reactive search hint
 
-An optional hint can order the ordinary planner's partial proof candidates
-when their existing admissible lower costs tie. A candidate would expose
-typed pending and established obligations, anonymous role equivalences,
-grounded-input status and declared costs. A bounded deterministic matcher
-would score whether an abstract scheme extends that partial proof without
-losing a required role. Unsupported shapes get no score.
+Construct a deterministic prefix scorer with
+`compileProofSchemeHint([templateSop])` and pass it as `branchHint` to
+`planNext` or `runAgent`. This option is separate from the existing
+six-feature `planIntuition` scorer and the relevance-store ranker.
+`runAgent` forwards it only to primary reactive planning. Global planning,
+source coverage, investigation and partial-frontier paths keep their
+ordinary search.
 
-All branches retain the current applicability, authorization, proof and
-budget rules. Alternative branches stay in the queue. An observed miss still
-excludes only the exact failed action by the existing replanning protocol.
-The experiment does not add that hook. A paired test would first need to
-show improved search work or completion at the same cap with many eligible
-alternatives and unchanged source verification. Model fitting would follow a
-separate corpus-wide diversity and attainable-headroom audit. The existing
-six plan-ranking features and the relevance-store scorer serve different
-purposes. For a broader curriculum, reuse the deterministic Horn and path
+The planner's existing admissible lower cost sorts first. The hint breaks
+ties before the existing pending-count and insertion-sequence keys. Every
+branch still goes through ordinary applicability, authorization, budget and
+proof checks. A miss excludes an attempted action through ordinary
+replanning and can leave other providers available.
+
+The branch projection contains immutable anonymous nodes, typed roles and
+ports, grounded flags, lower and declared costs, and equality links derived
+from fresh contract variables. Ground values, source and revision IDs,
+operation IDs and provider IDs do not enter the projection. Rules, guards,
+writes, opaque terms, incompatible types, and unsupported contract
+constants or port declarations receive no hint. The planner attempts at
+most 512 projections per search and each covers at most 32 obligations
+and 256 role or port entries. The bundled matcher accepts at most eight
+schemes under a combined size limit. It scores a branch once when queued.
+Unsupported, unmatched, invalid and throwing scorers yield zero for that
+branch. Integrators supplying their own synchronous scorer are responsible
+for bounding its computation. Search assessments report attempted,
+positive, unsupported, invalid and capped hint counts.
+
+### Paired zero-cost decoy search test
+
+The 30-decoy fixture uses the same independently checked finite source,
+goal, zero-cost main chain and search cap in both arms of each comparison. A prefix match
+supplies search order only. Verified completion requires fresh live
+observations. The test checks ordinary equality with neutral and throwing
+hints, cycle and guard behavior, different provider costs, renamed ports,
+changed and missing evidence, policy-forbidden alternatives and unchanged
+fallback for an unseen proof family. It also checks that the planner still
+solves after reaching the scoring cap.
+
+| Per-invocation cap | Hint | Outcome | Cumulative expansions | Maximum per invocation | Median wall time |
+|---:|---|---|---:|---:|---:|
+| 38 | Off | Budget | 38 | 38 | 6.6 ms |
+| 38 | On | Independently verified | 65 | 33 | 8.5 ms |
+| 1,024 | Off | Independently verified | 129 | 65 | 8.9 ms |
+| 1,024 | On | Independently verified | 69 | 35 | 8.6 ms |
+
+Each median is from seven warm standalone Node runs, alternating order.
+These timings include catalog, planner, and observation handling. The
+low-cap off arm is censored and its wall time describes a different
+outcome. A deliberately unhelpful score still reached the same optimal
+high-cap result with 129 cumulative expansions. The high-cap guided run
+reduced expansion work, but standalone repeats varied in which arm
+had the lower wall time.
+
+### Nonzero-cost controls
+
+Two distinct compatible readers cost one each. The final operation costs
+one, and the mixed case also includes a compatible closing operation
+costing nine. A separate enumeration of the eligible finite provider
+combinations established optimal cost two in both cases. Both arms solved
+with the same independently verified value and optimal cost in every run.
+
+| Available alternatives | Off → on cumulative expansions | Off → on median wall time |
+|---|---:|---:|
+| Equal nonzero costs | 9 → 9 | 2.5 → 2.6 ms |
+| Mixed nonzero costs | 11 → 11 | 2.6 → 2.8 ms |
+
+These seven warm alternated repeats show no search-work gain. The added hint was slightly slower here. A deliberately high score for the nine-cost
+operation still selected cost two. The hint does not cover typed collection
+obligations with lists or records, including the YAGO collection examples.
+These finite controls establish no general speedup or natural-language gain.
+
+For a broader curriculum, reuse the deterministic Horn and path
 generators, their independent verifiers, and verified episode collection.
-An unchosen branch remains unlabeled unless independently refuted. A source
-miss alone supplies no negative planning label.
-
-The cross-repository [review handoff](https://github.com/ml-circuits-research/nlu-demo/blob/main/fail-proposal/schema-learning-handoff.md)
-records the current limits, the proposed search hook, deterministic learning
-environments, experiment status and the upstream checker dependency. The
-[diagnosis guide](https://github.com/ml-circuits-research/nlu-demo/blob/main/fail-proposal/planning-diagnosis.md)
-separates language reading, obligation compilation, source evidence and search.
+A source miss alone supplies no negative planning label. An unchosen
+branch remains unlabeled unless independently refuted. Model fitting
+would follow a separate diversity and attainable-headroom audit.

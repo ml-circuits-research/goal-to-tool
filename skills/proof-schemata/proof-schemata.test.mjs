@@ -5,7 +5,7 @@ import {runAgent} from '../../lib/engine.mjs';
 import {loadCatalog} from '../../lib/contracts.mjs';
 import {makeSemanticToolObservation} from '../../lib/observations.mjs';
 import {parseSop} from '../../lib/sop.mjs';
-import {antiUnifyWitnesses,recognizesWitness,witnessedShape} from './index.mjs';
+import {antiUnifyWitnesses,compileProofSchemeHint,recognizesWitness,witnessedShape} from './index.mjs';
 
 const families={
     chain:['resolved','answer'],
@@ -44,7 +44,8 @@ ${prior.map((i,offset)=>'@need'+index+'_'+i+' tool.need tool=$t'+index+' order='
 @want goal.want intent=$intent order=1 pattern=$root`;
 }
 
-async function execute(family,sample,{missing=false,wrong=false,policy=false,guarded=false}={}){
+async function execute(family,sample,{missing=false,wrong=false,policy=false,guarded=false,branchHint,decoys=0,budget=4096,
+    forbidden=false,costly=false,cycles=false,replacement=false,secondaryRead=false}={}){
     const concepts=families[family];
     let catalogText=familyCatalog(family,sample.provider);
     if(guarded){
@@ -61,14 +62,52 @@ async function execute(family,sample,{missing=false,wrong=false,policy=false,gua
 @gguard rule.guard rule=$grule order=1 operator="ne" left=?revision right="blocked"
 @gthen rule.then rule=$grule pattern=$gpattern`;
     }
+    if(decoys||replacement)catalogText=catalogText.replaceAll(' cost=1 ', ' cost=0 ');
+    const through=(wire,pattern,need,cost)=>`
+@${wire} tool.spec name="${wire}" handler="fixture" kind="pure" cost=${cost} retries=0 idempotent=true
+@${wire}_source tool.param tool=$${wire} name="source" datatype="string" variable=?source required=true
+@${wire}_revision tool.param tool=$${wire} name="revision" datatype="string" variable=?revision required=true
+@${wire}_entity tool.param tool=$${wire} name="entity" datatype="string" variable=?entity required=true
+@${wire}_code tool.param tool=$${wire} name="code" datatype="string" variable=?code required=true
+@${wire}_need tool.need tool=$${wire} order=1 pattern=$${need}
+@${wire}_effect tool.provide tool=$${wire} pattern=$${pattern}
+@${wire}_ok tool.outcome tool=$${wire} name="ok" action="continue" applied="none"
+@${wire}_obs tool.observe outcome=$${wire}_ok pattern=$${pattern} required=true
+`;
+    if(decoys){
+        const observation=(id,concept)=>`
+@${id}_fact fact.spec concept="${concept}" mode="receipt"
+@${id}_source fact.slot fact=$${id}_fact role="source" datatype="string" required=true
+@${id}_revision fact.slot fact=$${id}_fact role="revision" datatype="string" required=true
+@${id}_entity fact.slot fact=$${id}_fact role="entity" datatype="string" required=true
+@${id}_code fact.slot fact=$${id}_fact role="code" datatype="string" required=true
+@${id} kb.pattern concept="${concept}" source=?source revision=?revision entity=?entity code=?code
+`;
+        catalogText+=observation('noise','unrelated-premise')+(cycles?'':observation('absent','unavailable-evidence'));
+        for(let i=0;i<decoys;i++)catalogText+=through('a_decoy_'+i,'p1','noise',0);
+        catalogText+=through('noise_tool','noise',cycles?'noise':'absent',0);
+    }
+    if(costly)catalogText+=through('expensive_alternative','p1','p0',9);
+    if(forbidden)catalogText+=through('forbidden_alternative','p1','p0',0)+
+        '@deny policy.forbid tool=$forbidden_alternative\n';
+    if(replacement||secondaryRead){
+        const reader=catalogText.slice(catalogText.indexOf('@t0 tool.spec'),catalogText.indexOf('@t1 tool.spec'));
+        if(replacement)catalogText=catalogText.replace(reader,reader.replace('name="not-found" action="stop"','name="not-found" action="continue"'));
+        catalogText+='\n'+reader.replaceAll(/(@|\$)([a-zA-Z_]+0(?:_[a-z]+)?)(?= |\n)/gu,
+                (match,prefix,id)=>id==='p0'?match:prefix+'z_replacement_'+id)
+                .replace(sample.provider+'.step0',sample.provider+'.replacement0');
+    }
     const catalog=loadCatalog(catalogText);
     const {source,revision,entity}=sample;
     const requestText=`@task semantic-goal.task concept="obtain" agent=assistant location="${revision}" source="${source}" topic="${entity}"`;
     const rows=new Map(missing?[]:[[entity,sample.code]]);
-    const run=await runAgent({catalogText,requestText,readOnly:true,limits:{maxSteps:policy?1:16},
+    const run=await runAgent({catalogText,requestText,readOnly:true,branchHint,limits:{maxSteps:policy?1:16},
+        contextText:'@cap semantic-goal.preference concept="planning" property="max-expansions" theme='+budget,
         async invoke(call){
-            const i=Number(call.tool.name.at(-1));
-            const code=i===0?(wrong?'wrong-value':rows.get(call.args.entity)):call.args.code;
+            if(/a_decoy|noise_tool|forbidden_alternative/u.test(call.tool.name))assert.fail('Inapplicable provider invoked');
+            const i=call.tool.name==='expensive_alternative'?1:Number(call.tool.name.at(-1));
+            const code=i===0?(replacement&&call.tool.name.endsWith('.step0')?undefined:
+                wrong?'wrong-value':rows.get(call.args.entity)):call.args.code;
             const fact=code===undefined?null:{concept:concepts[i],source:call.args.source,revision:call.args.revision,
                 entity:call.args.entity,code};
             return makeSemanticToolObservation({operation:call.operation,tool:call.tool.name,
@@ -202,7 +241,7 @@ test('recognition rejects unknown conditions and malformed or orphan template wi
     }
 });
 
-async function executeAliases(sample,{miss=false,foreign=false,renamePorts=false}={}){
+async function executeAliases(sample,{miss=false,foreign=false,renamePorts=false,branchHint}={}){
     const {provider,source,revision,entity,code,shadow}=sample;
     const requestedRevision=foreign?'foreign-revision':revision;
     const readFields={ledger:'source',stamp:'revision',anchor:'entity',attestedOwner:'entity',code:'code',note:'shadow'};
@@ -234,7 +273,7 @@ ${need?'@needs tool.need tool=$t'+index+' order=1 pattern=$praw':''}
     const requestText=`@task semantic-goal.task concept="obtain" agent=assistant location="${requestedRevision}" source="${source}" condition="${shadow}" topic="${entity}"`;
     const rows=new Map(miss?[]:[[JSON.stringify([source,revision,entity]),code]]);
     const catalog=loadCatalog(catalogText);
-    const run=await runAgent({catalogText,requestText,readOnly:true,
+    const run=await runAgent({catalogText,requestText,readOnly:true,branchHint,
         async invoke(call){
             const args=Object.fromEntries([...aliases].map(([variable,port])=>[variable,call.args[port]]));
             const isRead=call.tool.kind==='read';
@@ -269,10 +308,21 @@ test('checked contracts link renamed roles and preserve coincident independent i
         assert.equal(hole('n0',parent),hole('n1',child));
     }
     assert.notEqual(hole('n0','code'),hole('n0','shadow'));
+    const audited=await executeAliases({...first,shadow:first.code},{branchHint:{
+        name:'coincident-input-observer',score(shape){
+            const [node]=shape.nodes;
+            const code=node.slots.find(part=>part.role==='code'),shadow=node.slots.find(part=>part.role==='shadow');
+            if(code?.grounded&&shadow?.grounded)assert.notEqual(code.binding,shadow.binding);
+            return 0;
+        }
+    }});
+    assert.ok(audited.verify(audited.run));
+    assert.ok(audited.run.assessments.every(row=>!(row.search?.branchHint?.invalid>0)));
     assert.ok(wires.some(row=>row.type==='proof-schema.port'&&row.hole.$ref===hole('n0','entity')));
     const base=sample('aliased-holdout',3);
     const held={...base,shadow:'independent-shadow'};
-    const fresh=await executeAliases(held,{renamePorts:true});
+    const fresh=await executeAliases(held,{renamePorts:true,branchHint:compileProofSchemeHint([template])});
+    assert.ok(fresh.run.assessments.some(row=>row.search?.branchHint?.positive>0));
     assert.ok(fresh.verify(fresh.run));
     assert.ok(recognizesWitness(template,fresh.witness));
     assert.doesNotMatch(template,/cross-role|aliased-holdout|new_entity/u);
@@ -307,4 +357,124 @@ test('checked contracts link renamed roles and preserve coincident independent i
         heldout_matches:[fresh,changed].filter(row=>recognizesWitness(template,row.witness)).length,
         heldout_source_provider_pairs:1,cross_role_links:links.filter(([parent,child])=>parent!==child).length,
         censored:unavailableOptions.length});
+});
+
+function expansionWork(run){
+    return run.assessments.reduce((total,row)=>total+(row.search?.expansions??0),0);
+}
+function outcomeShape(run){
+    return {status:run.status,spentCost:run.spentCost,facts:run.facts,plans:run.plans.map(plan=>plan.proof),
+        calls:run.calls.map(({tool,args})=>({tool,args})),search:run.assessments
+            .filter(row=>row.search).map(({search:{branchHint,...ordinary}})=>ordinary)};
+}
+
+test('optional scheme ordering preserves admissibility and improves a frozen bounded decoy search',async t=>{
+    const examples=await Promise.all([1,2].map(index=>execute('chain',sample('branch-fit',index))));
+    const scheme=antiUnifyWitnesses(examples.map(row=>row.witness));
+    const hint=compileProofSchemeHint([scheme]);
+    assert.throws(()=>compileProofSchemeHint([scheme+'@bad proof-schema.hole datatype="unknown"\n']),/Invalid proof scheme/);
+    const input=sample('branch-held',3), budget=38;
+    const measure=async options=>{
+        const start=performance.now();
+        const result=await execute('chain',input,options);
+        return {...result,ms:performance.now()-start};
+    };
+    const off=await measure({decoys:30,budget});
+    const on=await measure({decoys:30,budget,branchHint:hint});
+    assert.equal(off.run.status,'budget',off.run.detail);
+    assert.equal(on.run.status,'solved',on.run.detail);
+    assert.ok(on.verify(on.run));
+    assert.ok(on.run.assessments.some(row=>row.search?.branchHint?.positive>0));
+
+    const highOff=await measure({decoys:30,budget:1024,costly:true,forbidden:true});
+    const seen=[];
+    const audited={name:'isolated-shape-audit',score(shape){
+        seen.push(shape);
+        assert.ok(Object.isFrozen(shape)&&Object.isFrozen(shape.nodes)&&shape.nodes.every(node=>
+            Object.isFrozen(node)&&Object.isFrozen(node.children)&&Object.isFrozen(node.slots)&&
+            node.slots.every(Object.isFrozen)&&Object.isFrozen(node.ports)&&node.ports.every(Object.isFrozen)));
+        const plain=JSON.stringify(shape);
+        assert.doesNotMatch(plain,/branch-held|irrelevant-example|operation_|provider/i);
+        return hint.score(shape);
+    }};
+    const highOn=await measure({decoys:30,budget:1024,costly:true,forbidden:true,branchHint:audited});
+    assert.ok(highOff.verify(highOff.run)&&highOn.verify(highOn.run));
+    assert.equal(highOff.run.spentCost,highOn.run.spentCost);
+    assert.equal(highOn.run.spentCost,0);
+    const nonzero={};
+    for(const costly of [false,true]){
+        const feasibleCosts=costly?[[1,1],[1,1],[1,9],[1,9]]:[[1,1],[1,1]];
+        const expectedCost=Math.min(...feasibleCosts.map(chain=>chain.reduce((sum,cost)=>sum+cost,0)));
+        const times={off:[],on:[]},expansions={};
+        for(let repeat=0;repeat<7;repeat++){
+            for(const guided of repeat%2===0?[false,true]:[true,false]){
+                const result=await measure({costly,secondaryRead:true,forbidden:true,branchHint:guided?hint:undefined});
+                assert.ok(result.verify(result.run),result.run.detail);
+                assert.equal(result.run.spentCost,expectedCost);
+                const key=guided?'on':'off';
+                times[key].push(result.ms);
+                expansions[key]=expansionWork(result.run);
+            }
+        }
+        nonzero[costly?'mixed':'equal']={optimalCost:expectedCost,expansions,times};
+    }
+    const costVeto=await measure({costly:true,secondaryRead:true,branchHint:{name:'favor-costly',
+        score:shape=>shape.nodes.some(node=>node.cost===9)?900:0}});
+    assert.ok(costVeto.verify(costVeto.run));
+    assert.equal(costVeto.run.spentCost,nonzero.mixed.optimalCost);
+    assert.ok(expansionWork(highOn.run)<expansionWork(highOff.run));
+    assert.ok(seen.length);
+    assert.ok(highOn.run.assessments.every(row=>!(row.search?.branchHint?.invalid>0)));
+    assert.ok(highOn.run.assessments.some(row=>row.search?.failure?.counts?.forbidden_tool)||
+        highOn.run.calls.every(call=>call.tool!=='forbidden_alternative'));
+
+    const highWrong=await measure({decoys:30,budget:1024,costly:true,forbidden:true,
+        branchHint:{name:'deliberately-unhelpful',score(shape){
+            return shape.nodes.some(node=>node.concept==='unrelated-premise'||node.cost===9)?100:0;
+        }}});
+    assert.ok(highWrong.verify(highWrong.run));
+    assert.equal(highWrong.run.spentCost,highOff.run.spentCost);
+    const repeats={off:[],on:[],highOff:[],highOn:[]};
+    for(let i=0;i<7;i++){
+        for(const key of i%2===0?['off','on','highOff','highOn']:['highOn','highOff','on','off']){
+            const high=key.startsWith('high'),guided=key.endsWith('On')||key==='on';
+            const result=await measure({decoys:30,budget:high?1024:budget,...(high&&{costly:true,forbidden:true}),
+                ...(guided&&{branchHint:hint})});
+            if(key!=='off')assert.ok(result.verify(result.run));
+            repeats[key].push(result.ms);
+        }
+    }
+    const median=values=>Math.round(values.slice().sort((a,b)=>a-b)[Math.floor(values.length/2)]*1000)/1000;
+    t.diagnostic(JSON.stringify(Object.fromEntries(Object.entries({off,on,highOff,highOn,highWrong}).map(([key,result])=>
+        [key,{status:result.run.status,medianMs:median(repeats[key]??[result.ms]),expansions:expansionWork(result.run),
+            maxPerInvocation:Math.max(...result.run.assessments.map(row=>row.search?.expansions??0))}]))));
+
+    t.diagnostic(JSON.stringify(Object.fromEntries(Object.entries(nonzero).map(([key,{times,...result}])=>
+        [key,{...result,medianMs:{off:median(times.off),on:median(times.on)}}]))));
+    const missing=await execute('chain',input,{missing:true,branchHint:hint});
+    assert.equal(missing.verify(missing.run),false);
+    const changed=await execute('chain',{...input,code:'new-branch-measurement'},{branchHint:hint});
+    assert.ok(changed.verify(changed.run));
+    assert.equal(changed.run.facts.find(fact=>fact.concept==='answer').code,'new-branch-measurement');
+    const alternate=await execute('chain',input,{replacement:true,branchHint:hint});
+    assert.ok(alternate.verify(alternate.run),alternate.run.detail);
+    assert.ok(alternate.run.calls.some(call=>call.tool.endsWith('.step0')));
+    assert.ok(alternate.run.calls.some(call=>call.tool.endsWith('.replacement0')));
+
+    const unknown=await execute('branch',input,{branchHint:hint});
+    assert.ok(unknown.verify(unknown.run));
+    assert.equal(unknown.run.assessments.reduce((n,row)=>n+(row.search?.branchHint?.positive??0),0),0);
+
+    const capped=await measure({decoys:515,budget:4096,branchHint:hint});
+    assert.ok(capped.verify(capped.run));
+    assert.ok(capped.run.assessments.some(row=>row.search?.branchHint?.attempted===512&&row.search.branchHint.capped>0));
+
+    for(const scenario of [{decoys:7,cycles:true},{guarded:true},{decoys:30,budget}]){
+        const ordinary=await measure(scenario);
+        const unchanged=await measure({...scenario,branchHint:{name:'neutral',score:()=>0}});
+        const throwing=await measure({...scenario,branchHint:{name:'throws',score(){throw Error('neutral fallback');}}});
+        assert.deepEqual(outcomeShape(unchanged.run),outcomeShape(ordinary.run));
+        assert.deepEqual(outcomeShape(throwing.run),outcomeShape(ordinary.run));
+        assert.ok(throwing.run.assessments.some(row=>row.search?.branchHint?.invalid>0));
+    }
 });

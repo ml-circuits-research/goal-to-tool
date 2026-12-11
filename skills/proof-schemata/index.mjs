@@ -287,3 +287,49 @@ export function recognizesWitness(template,nodes){
         });
     }catch{return false;}
 }
+
+
+/** Bounded deterministic search-order hint. A compatible prefix is only a
+ * suggestion about which equal-cost branch to explore first. */
+export function compileProofSchemeHint(templates){
+    if(!Array.isArray(templates)||templates.length>8||templates.some(text=>typeof text!=='string'||text.length>65536)||
+        templates.reduce((total,text)=>total+text.length,0)>131072)
+        throw TypeError('Expected a bounded collection of proof schemes');
+    const compiled=templates.map(text=>{
+        const {shapes,slots,ports,holes}=readTemplate(text)??{};
+        if(!shapes)throw TypeError('Invalid proof scheme');
+        const byId=new Map(shapes.map(node=>[node.id.$ref,{...node,slots:new Map(),ports:new Map()}]));
+        for(const slot of slots)byId.get(slot.owner.$ref).slots.set(slot.role,slot.hole.$ref);
+        for(const port of ports)byId.get(port.owner.$ref).ports.set(port.direction+':'+port.ordinal,port.hole.$ref);
+        return {root:shapes[0].id.$ref,byId,holes};
+    });
+    return Object.freeze({name:'checked-proof-scheme-prefix',score(shape){
+        if(!shape?.nodes?.length||shape.nodes.length>32)return 0;
+        let best=0;
+        for(const template of compiled){
+            const bindings=new Map();
+            let planned=0,observed=0;
+            function bind(hole,part){
+                if(template.holes.get(hole)!==part.datatype||
+                    bindings.has(hole)&&bindings.get(hole)!==part.binding)return false;
+                bindings.set(hole,part.binding);
+                return true;
+            }
+            function match(index,id){
+                const candidate=shape.nodes[index],expected=template.byId.get(id);
+                if(!candidate||!expected||candidate.concept!==expected.concept||candidate.polarity!==expected.polarity)return false;
+                const active=candidate.kind==='pure'||candidate.kind==='read';
+                if(!active&&candidate.kind!=='pending'&&candidate.kind!=='observed')return false;
+                if(active&&(candidate.kind!==expected.kind||candidate.slots.length!==expected.slots.size||
+                    candidate.ports.length!==expected.ports.size||candidate.children.length!==expected.needs.length))return false;
+                if(!candidate.slots.every(part=>bind(expected.slots.get(part.role),part))||
+                    !candidate.ports.every(part=>bind(expected.ports.get(part.direction+':'+part.ordinal),part)))return false;
+                if(active)planned++;
+                else if(candidate.kind==='observed')observed++;
+                return !active||candidate.children.every((child,i)=>match(child,expected.needs[i]));
+            }
+            if(match(0,template.root)&&planned>0)best=Math.max(best,planned*64+observed);
+        }
+        return best;
+    }});
+}
