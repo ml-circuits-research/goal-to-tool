@@ -1,4 +1,5 @@
 // Offline feasibility experiment. This module is deliberately outside the runtime registry.
+import {describeContractProof} from '../../lib/contract-proof.mjs';
 import {decodeSelectedCall} from '../../lib/calls.mjs';
 import {inputBindings} from '../../lib/execution-protocol.mjs';
 import {validateOutcomeFacts} from '../../lib/outcomes.mjs';
@@ -10,11 +11,11 @@ const scalar=value=>typeof value==='string'||typeof value==='boolean'||Number.is
 const ref=$ref=>({$ref});
 const same=(a,b)=>stableKey(a)===stableKey(b);
 
-function contractBindings(tool,args,fact,receipt,claimed,history,revision,catalog){
+function contractBindings(tool,args,fact,receipt,claimed,history,revision,catalog,accepted){
     const outcome=tool.outcomes.get(receipt.outcome);
     if(!Number.isSafeInteger(revision)||tool.needs.length!==claimed.children.length||tool.locals?.length||
         tool.outputs.some(port=>port.scope!=='call')||!outcome||outcome.action!=='continue'||outcome.applied!=='none'||
-        outcome.invalidate.length||receipt.facts.length!==1)
+        outcome.invalidate.length||(!claimed.contractProof&&receipt.facts.length!==1))
         throw Error('Unsupported contract binding');
     let env=inputBindings(tool,args);
     for(const [index,need] of tool.needs.entries()){
@@ -29,6 +30,22 @@ function contractBindings(tool,args,fact,receipt,claimed,history,revision,catalo
         if(matches.length!==1||matches[0].id!==claimed.children[index].fact)
             throw Error('Historical prerequisite binding is ambiguous');
         env=matches[0].env;
+    }
+    if(claimed.contractProof||accepted){
+        const ordinal=claimed.contractProof?.provide?.ordinal;
+        if(!Number.isSafeInteger(ordinal)||!tool.provides[ordinal]||accepted?.outcome!==receipt.outcome||
+            !same(accepted.needs,claimed.children.map(child=>child.fact))||
+            !same(claimed.contractProof,describeContractProof(tool,ordinal,catalog.facts)))
+            throw Error('Inconsistent captured contract provenance');
+        const effect=tool.provides[ordinal];
+        const observeOrdinals=Array.from(outcome.observe.keys()).filter(i=>same(outcome.observe[i].pattern,effect));
+        const factOrdinals=Array.from(receipt.facts.keys()).filter(i=>same(receipt.facts[i],fact));
+        const checked=validateOutcomeFacts(receipt.facts,tool,outcome,catalog,env,{captureWitness:true});
+        if(observeOrdinals.length!==1||factOrdinals.length!==1||!same(checked.witness,accepted.witness)||
+            ![...checked.witness.required,...checked.witness.coverage].some(entry=>
+                entry.observeOrdinal===observeOrdinals[0]&&entry.factOrdinal===factOrdinals[0]))
+            throw Error('Ambiguous effect receipt');
+        return {needs:tool.needs,effect,env:checked.bindings};
     }
     const effects=outcome.observe.filter(spec=>spec.required&&matchRecord(spec.pattern,fact,new Map(env)));
     if(effects.length!==1||tool.provides.filter(pattern=>same(pattern,effects[0].pattern)).length!==1)
@@ -126,7 +143,9 @@ export function witnessedShape(run,catalog,verify){
             const [claimed]=applicable.values();
             if(applicable.size!==1||claimed.policies?.length)
                 throw Error('Unsupported policies or non-fact premises');
-            const binding=contractBindings(selected.tool,selected.args,fact,checked,claimed,run.history,compiledPlan.beliefRevision,catalog);
+            if(run.contractProofCapture&&(!claimed.contractProof||!receipt[0].contractObservation))
+                throw Error('Selected operation has no captured contract provenance');
+            const binding=contractBindings(selected.tool,selected.args,fact,checked,claimed,run.history,compiledPlan.beliefRevision,catalog,receipt[0].contractObservation);
             node.kind=selected.tool.kind;
             node.children=claimed.children.map(child=>{
                 const support=active.get(child.fact);

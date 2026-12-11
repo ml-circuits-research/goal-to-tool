@@ -155,3 +155,37 @@ generators, their independent verifiers, and verified episode collection.
 A source miss alone supplies no negative planning label. An unchosen
 branch remains unlabeled unless independently refuted. Model fitting
 would follow a separate diversity and attainable-headroom audit.
+
+## Selected effect provenance
+
+Set `captureContractProof: true` on `runAgent` to include declaration
+provenance in the primary reactive plan and accepted observation records.
+The report marks the opt-in with `contractProofCapture: true`.
+Direct callers may also request the plan portion from `planNext`. The option
+is off by default. It adds report metadata without affecting which tools are
+eligible, how branches are ranked, or how receipts are validated.
+
+A tool proof node records the selected zero-based provide ordinal, ordered need
+patterns, and typed input, output and local ports. Integer variable labels
+describe occurrences in the original declaration before grounding. They are
+local to that declaration. The accepted observation records the actual ordered
+need supports and the successful validation DFS assignments. Required
+assignments and receipt coverage are separate: a single receipt fact can
+satisfy more than one declared required observation.
+
+The scalar miner checks this metadata against the catalog and revalidates the
+accepted receipt. It binds the selected provide only when its original pattern
+matches a unique declared observation and the corresponding accepted witness
+supports the mined fact. Independent variables remain distinct when their
+grounded values coincide. Ordinals identify declarations within a catalog and
+do not become cross-provider scheme features. Reports without capture still
+use the conservative historical single-fact check. Incomplete or ambiguous
+captured provenance causes abstention. Capture does not cover global,
+auxiliary, recovery or replayed execution, and the miner still excludes guards, mutations,
+row-scoped outputs and non-scalar bindings.
+
+A later experiment can admit explicitly registered, bounded nominal
+collections without flattening order, deduplication or source scope. It also
+needs to represent exact literal prerequisites such as
+`enumerationComplete=true` and `scopeVerified=true` before it can claim coverage
+of complete typed-obligation proof families.
