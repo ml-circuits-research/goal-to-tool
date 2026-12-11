@@ -72,3 +72,9 @@ The experiment does not add that hook. A paired test would first need to
 show improved search work or completion at the same cap with many eligible
 alternatives and unchanged source verification. Model fitting would follow a
 separate corpus-wide diversity and attainable-headroom audit.
+
+The cross-repository [review handoff](https://github.com/ml-circuits-research/nlu-demo/blob/main/fail-proposal/schema-learning-handoff.md)
+records the current limits, the proposed search hook, deterministic learning
+environments, experiment status and the upstream checker dependency. The
+[diagnosis guide](https://github.com/ml-circuits-research/nlu-demo/blob/main/fail-proposal/planning-diagnosis.md)
+separates language reading, obligation compilation, source evidence and search.
