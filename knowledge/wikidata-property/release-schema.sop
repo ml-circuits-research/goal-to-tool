@@ -1,0 +1,41 @@
+@wd-property-pack core.module name=wd-property-pack version=1 exports=release exports=export exports=shard
+@wd-property-pack.release core.type of=wd-property-pack.release closed=true
+@wd-property-pack.release.release core.slot of=wd-property-pack.release key=release kind=string present=true
+@wd-property-pack.release.format core.slot of=wd-property-pack.release key=format kind=string present=true
+@wd-property-pack.release.coverage core.slot of=wd-property-pack.release key=coverage kind=string present=true
+@wd-property-pack.release.constraints core.slot of=wd-property-pack.release key=constraints kind=string present=true
+@wd-property-pack.release.constraint_detail core.slot of=wd-property-pack.release key=constraint_detail kind=string present=true
+@wd-property-pack.release.database core.slot of=wd-property-pack.release key=database kind=string present=true
+@wd-property-pack.release.database_digest core.slot of=wd-property-pack.release key=database_digest kind=string present=true
+@wd-property-pack.release.database_bytes core.slot of=wd-property-pack.release key=database_bytes kind=integer present=true
+@wd-property-pack.release.schema_digest core.slot of=wd-property-pack.release key=schema_digest kind=string present=true
+@wd-property-pack.release.source_rows core.slot of=wd-property-pack.release key=source_rows kind=integer present=true
+@wd-property-pack.release.sop_wires core.slot of=wd-property-pack.release key=sop_wires kind=integer present=true
+@wd-property-pack.release.properties core.slot of=wd-property-pack.release key=properties kind=integer present=true
+@wd-property-pack.release.statements core.slot of=wd-property-pack.release key=statements kind=integer present=true
+@wd-property-pack.release.distinct_statements core.slot of=wd-property-pack.release key=distinct_statements kind=integer present=true
+@wd-property-pack.release.missing_direct_claim core.slot of=wd-property-pack.release key=missing_direct_claim kind=integer present=true
+@wd-property-pack.release.unresolved_property_references core.slot of=wd-property-pack.release key=unresolved_property_references kind=integer present=true
+@wd-property-pack.release.compressed_sop_bytes core.slot of=wd-property-pack.release key=compressed_sop_bytes kind=integer present=true
+@wd-property-pack.release.shards core.slot of=wd-property-pack.release key=shards kind=integer present=true
+@wd-property-pack.export core.type of=wd-property-pack.export closed=true
+@wd-property-pack.export.name core.slot of=wd-property-pack.export key=name kind=string present=true
+@wd-property-pack.export.digest core.slot of=wd-property-pack.export key=digest kind=string present=true
+@wd-property-pack.export.bytes core.slot of=wd-property-pack.export key=bytes kind=integer present=true
+@wd-property-pack.export.rows core.slot of=wd-property-pack.export key=rows kind=integer present=true
+@wd-property-pack.export.properties core.slot of=wd-property-pack.export key=properties kind=integer present=true
+@wd-property-pack.export.publisher core.slot of=wd-property-pack.export key=publisher kind=string present=true
+@wd-property-pack.export.license core.slot of=wd-property-pack.export key=license kind=string present=true
+@wd-property-pack.export.query core.slot of=wd-property-pack.export key=query kind=string present=true
+@wd-property-pack.export.query_digest core.slot of=wd-property-pack.export key=query_digest kind=string present=true
+@wd-property-pack.export.headers core.slot of=wd-property-pack.export key=headers kind=string present=true
+@wd-property-pack.export.url core.slot of=wd-property-pack.export key=url kind=string present=true
+@wd-property-pack.export.acquired_at core.slot of=wd-property-pack.export key=acquired_at kind=string
+@wd-property-pack.shard core.type of=wd-property-pack.shard closed=true
+@wd-property-pack.shard.source core.slot of=wd-property-pack.shard key=source kind=ref type=wd-property-pack.export present=true
+@wd-property-pack.shard.file core.slot of=wd-property-pack.shard key=file kind=string present=true
+@wd-property-pack.shard.digest core.slot of=wd-property-pack.shard key=digest kind=string present=true
+@wd-property-pack.shard.bytes core.slot of=wd-property-pack.shard key=bytes kind=integer present=true
+@wd-property-pack.shard.first core.slot of=wd-property-pack.shard key=first kind=integer present=true
+@wd-property-pack.shard.rows core.slot of=wd-property-pack.shard key=rows kind=integer present=true
+@wd-property-pack.shard.wires core.slot of=wd-property-pack.shard key=wires kind=integer present=true

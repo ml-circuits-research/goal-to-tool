@@ -1,0 +1,23 @@
+@wd-property core.module name=wd-property version=1 exports=source exports=row exports=cell exports=input
+@wd-property.source core.type of=wd-property.source closed=true
+@wd-property.source.name core.slot of=wd-property.source key=name kind=string present=true
+@wd-property.source.digest core.slot of=wd-property.source key=digest kind=string present=true
+@wd-property.source.publisher core.slot of=wd-property.source key=publisher kind=string present=true
+@wd-property.source.license core.slot of=wd-property.source key=license kind=string present=true
+@wd-property.row core.type of=wd-property.row closed=true
+@wd-property.row.source core.slot of=wd-property.row key=source kind=ref type=wd-property.source present=true
+@wd-property.row.ordinal core.slot of=wd-property.row key=ordinal kind=integer present=true
+@wd-property.row.subject core.slot of=wd-property.row key=subject kind=string present=true
+@wd-property.cell core.type of=wd-property.cell closed=true
+@wd-property.cell.row core.slot of=wd-property.cell key=row kind=ref type=wd-property.row present=true
+@wd-property.cell.binding core.slot of=wd-property.cell key=binding kind=string present=true
+@wd-property.cell.kind core.slot of=wd-property.cell key=kind kind=string present=true
+@wd-property.cell.lexical core.slot of=wd-property.cell key=lexical kind=string present=true
+@wd-property.cell.language core.slot of=wd-property.cell key=language kind=string
+@wd-property.cell.datatype core.slot of=wd-property.cell key=datatype kind=string
+@wd-property.input core.type of=wd-property.input closed=true
+@wd-property.input.name core.slot of=wd-property.input key=name kind=string present=true
+@wd-property.input.digest core.slot of=wd-property.input key=digest kind=string present=true
+@wd-property.input.bytes core.slot of=wd-property.input key=bytes kind=integer present=true
+@wd-property.input.rows core.slot of=wd-property.input key=rows kind=integer present=true
+@wd-property.input.query_digest core.slot of=wd-property.input key=query_digest kind=string present=true

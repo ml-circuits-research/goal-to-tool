@@ -1,0 +1,4 @@
+# Three independently acquired live Wikidata Query Service exports.
+@properties wd-property.input name="properties" digest="0aedca10947754a03c69931178a887612fbd8713e21c90bafbc4b97404c511a2" bytes=7988918 rows=14629 query_digest="0735111fbdd4811161cebfe0f367e4f7a1f3ce7862508c73c220d942f87df008"
+@vocabulary wd-property.input name="vocabulary" digest="64f3fb5369722a2865c83ab0225716f4eac17e45dc6a5dc06f95573137cd644a" bytes=43456154 rows=121567 query_digest="ce2a83126f13f246a2e4c375d0284e6a01a269b23997346d4d453c9548f46274"
+@direct-claims wd-property.input name="direct-claims" digest="44a8162d01b476010adf2dcb9e30c9fae8e71fc8b373aaa7dcdc8de68a42472b" bytes=3370628 rows=14127 query_digest="fc34ceec37c4260228c0d030f318d740451ba3c92a3bdfb2a032b599b15d3902"
