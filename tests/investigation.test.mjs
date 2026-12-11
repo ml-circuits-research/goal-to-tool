@@ -77,7 +77,7 @@ test('blocked goal investigates declared candidate evidence and replans through 
     const baseline=await execute({hints:['A','B'],truth:['B']},{allow:false});
     assert.equal(baseline.status,'blocked');
     assert.deepEqual(tools(baseline),['source.direct']);
-    assert.ok(baseline.result.diagnosis.issues.some(issue=>issue.category==='missing-connecting-prerequisite'));
+    assert.ok(baseline.result.diagnosis.issues.some(issue=>issue.category==='missing-compatible-capability'&&issue.pattern?.concept===leads.concept));
     assert.ok(baseline.result.diagnosis.issues.some(issue=>issue.category==='scoped-source-miss'&&issue.operation));
     for(const [suffix,hints,truth,expected] of [['',['A','B'],['B'],'B'],['2',['E','F'],['E'],'E']]){
         const response=await execute({hints,truth},{suffix,probeKind:suffix?'pure':'read'});

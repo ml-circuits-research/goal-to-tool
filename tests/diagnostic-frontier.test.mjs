@@ -56,18 +56,19 @@ function setup(mode, provider = 'inventory.resolve') {
 test('diagnostics distinguish catalogue scope, unbound ports, scoped misses, and projection', async () => {
     for (const [mode, category] of [
         ['absent', 'missing-compatible-capability'], ['unbound', 'missing-grounded-input'],
-        ['bridge', 'missing-connecting-prerequisite'], ['forbidden', undefined], ['miss', 'scoped-source-miss'],
+        ['bridge', 'missing-compatible-capability'], ['forbidden', undefined], ['miss', 'scoped-source-miss'],
     ]) {
         const fixture = setup(mode);
         const reply = await createThinkingSession(fixture).submit({ requestText: input });
         const diagnostic = reply.result.diagnosis;
         assert.equal(diagnostic.coverage.goal.concept, target.concept);
         assert.equal(diagnostic.coverage.declarations, mode === 'absent' ? 0 : 1);
-        assert.equal(diagnostic.issues.some(issue => issue.category === 'missing-compatible-capability'), mode === 'absent');
+        assert.equal(diagnostic.issues.some(issue => issue.category === 'missing-compatible-capability'&&
+            issue.pattern?.concept===target.concept),mode==='absent');
         assert.ok(diagnostic.issues.some(issue => issue.category === category), JSON.stringify(diagnostic.issues));
         assert.deepEqual(validateDiagnostics(diagnostic.diagnosticText), []);
         if (mode === 'bridge') {
-            const bridge = diagnostic.issues.find(issue => issue.category === category);
+            const bridge = diagnostic.issues.find(issue => issue.category===category&&issue.pattern?.concept===index.concept);
             assert.equal(bridge.pattern.concept, index.concept);
             assert.equal(bridge.pattern.scope, 'depot');
         }
