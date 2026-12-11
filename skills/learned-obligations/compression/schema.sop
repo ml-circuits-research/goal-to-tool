@@ -1,0 +1,27 @@
+@compression core.module name=compression version=1 exports=outcome exports=budget
+@compression.outcome core.type of=compression.outcome closed=true
+@compression.outcome.case_id core.slot of=compression.outcome key=case_id kind=string present=true
+@compression.outcome.arm core.slot of=compression.outcome key=arm kind=string present=true
+@compression.outcome.arm_position core.slot of=compression.outcome key=arm_position kind=integer present=true
+@compression.outcome.verdict core.slot of=compression.outcome key=verdict kind=string present=true
+@compression.outcome.native_status core.slot of=compression.outcome key=native_status kind=string present=true
+@compression.outcome.expected core.slot of=compression.outcome key=expected kind=string present=true
+@compression.outcome.value core.slot of=compression.outcome key=value kind=string present=true
+@compression.outcome.compile_us core.slot of=compression.outcome key=compile_us kind=integer present=true
+@compression.outcome.runtime_us core.slot of=compression.outcome key=runtime_us kind=integer present=true
+@compression.outcome.expansions core.slot of=compression.outcome key=expansions kind=integer present=true
+@compression.outcome.calls core.slot of=compression.outcome key=calls kind=integer present=true
+@compression.outcome.pending core.slot of=compression.outcome key=pending kind=string present=true
+@compression.outcome.applications core.slot of=compression.outcome key=applications kind=string present=true
+@compression.outcome.goal_proof core.slot of=compression.outcome key=goal_proof kind=string present=true
+@compression.outcome.terminal_fact core.slot of=compression.outcome key=terminal_fact kind=string present=true
+@compression.outcome.chosen_proofs core.slot of=compression.outcome key=chosen_proofs kind=string present=true
+@compression.outcome.observations core.slot of=compression.outcome key=observations kind=string present=true
+@compression.outcome.projection_sha_digest core.slot of=compression.outcome key=projection_sha_digest kind=string present=true
+@compression.budget core.type of=compression.budget closed=true
+@compression.budget.case_id core.slot of=compression.budget key=case_id kind=string present=true
+@compression.budget.calls core.slot of=compression.budget key=calls kind=integer present=true
+@compression.budget.cost core.slot of=compression.budget key=cost kind=integer present=true
+@compression.budget.planner_invocations core.slot of=compression.budget key=planner_invocations kind=integer present=true
+@compression.budget.max_invocation_expansions core.slot of=compression.budget key=max_invocation_expansions kind=integer present=true
+@compression.budget.total_expansions core.slot of=compression.budget key=total_expansions kind=integer present=true

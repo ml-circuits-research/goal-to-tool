@@ -9,7 +9,7 @@ export const selectionRule='one-per-exact-typed-interface:min-declared-cost,min-
 export function selectLibrary(archive,entries){
     const templates=readLibrary(archive,entries);
     if(new Set(templates.map(template=>template.checks)).size>1)
-        throw Error('Selection requires one verified fit cohort');
+        throw Error('Inconsistent verification counts');
     const grammar=new Map(entries.map(entry=>[entry.effect,entry]));
     function describe(template){
         let cost=0,operations=0;
