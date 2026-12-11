@@ -1,0 +1,10 @@
+@atomic core.module name=atomic version=1 exports=pattern exports=slot
+@atomic.pattern core.type of=atomic.pattern closed=true
+@atomic.pattern.wire_type core.slot of=atomic.pattern key=wire_type kind=string present=true
+@atomic.pattern.effect core.slot of=atomic.pattern key=effect kind=string present=true
+@atomic.slot core.type of=atomic.slot closed=true
+@atomic.slot.owner core.slot of=atomic.slot key=owner kind=ref type=atomic.pattern present=true
+@atomic.slot.role core.slot of=atomic.slot key=role kind=string present=true
+@atomic.slot.kind core.slot of=atomic.slot key=kind kind=string present=true
+@atomic.slot.literal core.slot of=atomic.slot key=literal kind=string
+@atomic.slot.port core.slot of=atomic.slot key=port kind=string

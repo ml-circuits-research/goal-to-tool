@@ -27,7 +27,7 @@ export const coreSchemaText=[
     ])
 ].join('\n')+'\n';
 
-function selectedProof(plan){
+export function selectedProof(plan){
     const compiled=parseSop(plan.text).wires;
     const header=compiled.find(row=>row.type==='agent.plan');
     const call=compiled.find(row=>row.type==='agent.call'&&row.selected);
@@ -45,7 +45,7 @@ function selectedProof(plan){
     return {iteration:plan.iteration,operation:call.operation,selected};
 }
 
-function scopedObservations(response,catalog){
+export function scopedObservations(response,catalog){
     return (response?.observations??[]).map(observation=>{
         const {outcome,facts}=parseObservation(observation.text,{...observation,catalog});
         return {operation:observation.operation,tool:observation.tool,outcome,

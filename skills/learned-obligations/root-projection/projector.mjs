@@ -3,18 +3,13 @@ import {checkSemanticGoal,semanticGoalSchema} from '../../../lib/semantic-goal.m
 import {parseSop,serializeCircuit,validateWires} from '../../../lib/sop.mjs';
 import {isVar,stableKey} from '../../../lib/terms.mjs';
 import {emitSemantic} from '../../../lib/values.mjs';
+import {atomicSchemas} from './schema.mjs';
 import {readFragmentArchive} from '../fragment-reader.mjs';
 
 const scopeKeys=['source','revision','job'];
 const ref=$ref=>({$ref});
 const variable=$var=>({$var});
 const same=(left,right)=>stableKey(left)===stableKey(right);
-const schema=(fields)=>({open:false,fields:Object.fromEntries(Object.entries(fields).map(([key,type])=>
-    [key,{type:type.replace(/\?$/u,''),required:!type.endsWith('?')}]))});
-const atomicSchemas={
-    'atomic.pattern':schema({wire_type:'string',effect:'string'}),
-    'atomic.slot':schema({owner:'ref',role:'string',kind:'string',literal:'string?',port:'string?'})
-};
 function checkedWires(text,schemas,prefix){
     if(typeof text!=='string'||text.length>512000)throw Error('Oversized fragment declarations');
     const {wires}=parseSop(text);

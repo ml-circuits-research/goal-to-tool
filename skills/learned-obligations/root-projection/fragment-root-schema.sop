@@ -1,0 +1,28 @@
+@fragment-root core.module name=fragment-root version=1 exports=case exports=outcome
+@fragment-root.case core.type of=fragment-root.case closed=true
+@fragment-root.case.seed core.slot of=fragment-root.case key=seed kind=integer present=true
+@fragment-root.case.variant core.slot of=fragment-root.case key=variant kind=integer present=true
+@fragment-root.case.original core.slot of=fragment-root.case key=original kind=string present=true
+@fragment-root.case.catalog_digest core.slot of=fragment-root.case key=catalog_digest kind=string present=true
+@fragment-root.case.world_digest core.slot of=fragment-root.case key=world_digest kind=string present=true
+@fragment-root.outcome core.type of=fragment-root.outcome closed=true
+@fragment-root.outcome.case_id core.slot of=fragment-root.outcome key=case_id kind=string present=true
+@fragment-root.outcome.arm core.slot of=fragment-root.outcome key=arm kind=string present=true
+@fragment-root.outcome.arm_position core.slot of=fragment-root.outcome key=arm_position kind=integer present=true
+@fragment-root.outcome.verdict core.slot of=fragment-root.outcome key=verdict kind=string present=true
+@fragment-root.outcome.native_status core.slot of=fragment-root.outcome key=native_status kind=string present=true
+@fragment-root.outcome.expected core.slot of=fragment-root.outcome key=expected kind=integer present=true
+@fragment-root.outcome.value core.slot of=fragment-root.outcome key=value kind=string present=true
+@fragment-root.outcome.compile_us core.slot of=fragment-root.outcome key=compile_us kind=integer present=true
+@fragment-root.outcome.runtime_us core.slot of=fragment-root.outcome key=runtime_us kind=integer present=true
+@fragment-root.outcome.calls core.slot of=fragment-root.outcome key=calls kind=integer present=true
+@fragment-root.outcome.cost core.slot of=fragment-root.outcome key=cost kind=integer present=true
+@fragment-root.outcome.expansions core.slot of=fragment-root.outcome key=expansions kind=integer present=true
+@fragment-root.outcome.max_invocation core.slot of=fragment-root.outcome key=max_invocation kind=integer present=true
+@fragment-root.outcome.pending core.slot of=fragment-root.outcome key=pending kind=string present=true
+@fragment-root.outcome.applications core.slot of=fragment-root.outcome key=applications kind=string present=true
+@fragment-root.outcome.consumed_roles core.slot of=fragment-root.outcome key=consumed_roles kind=integer present=true
+@fragment-root.outcome.terminal core.slot of=fragment-root.outcome key=terminal kind=string present=true
+@fragment-root.outcome.goal_proof core.slot of=fragment-root.outcome key=goal_proof kind=string present=true
+@fragment-root.outcome.chosen_proofs core.slot of=fragment-root.outcome key=chosen_proofs kind=string present=true
+@fragment-root.outcome.observations core.slot of=fragment-root.outcome key=observations kind=string present=true
