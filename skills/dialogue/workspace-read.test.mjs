@@ -155,3 +155,15 @@ test('explicit summary preserves the local recipient and reports an execution di
         'Execution status summary: 3 turns · 2 solved · 1 needs input.');
     assert.equal(project({goals:[{sop:sop.replace('recipient=user','recipient="neighbour"')}],unread:[]},{text,mode:'strict'}),null);
 });
+
+test('a retained predicate participant must bind the scoped workspace record',()=>{
+    const text='Which workspace tasks are suspended?';
+    const reader=sop=>({goals:[{sop}],unread:[]});
+    const scoped='@root semantic-goal.query concept="task" property="workspace" property=$state quantity=several\n'+
+        '@state semantic-goal.query concept="suspend" tense=present theme=$root';
+    const plan=project(reader(scoped),{text,mode:'strict'});
+    assert.equal(plan.evidence.view.status,'suspended');
+    assert.equal(plan.evidence.originalSemanticGoal,scoped);
+    assert.equal(project(reader(scoped.replace('theme=$root','theme=$other')+
+        '\n@other semantic-goal.query concept="task"'),{text,mode:'strict'}),null);
+});

@@ -107,6 +107,8 @@
 @scoped_have_clause comparison.node wire_kind="semantic-goal.query"
 @scoped_have_predicate comparison.role node=$scoped_have_clause key="concept" order="sequence" item=$have
 @scoped_have_tense comparison.role node=$scoped_have_clause key="tense" order="sequence" item=$present
+@scoped_have_agent comparison.role node=$scoped_have_clause key="agent" order="sequence" item=$scoped_have_subject minimum=0
+@scoped_have_subject comparison.term kind="ref" target=$scoped_have_root
 @scoped_have_theme comparison.role node=$scoped_have_clause key="theme" order="sequence" item=$scoped_have_measure
 @scoped_have_measure comparison.term kind="ref" target=$scoped_max_measure
 @highest_city_elevation comparison.selection pattern=$scoped_have_max measure="elevation" degree="high" entity_class="city" dimension=$elevation direction="greater"
@@ -121,4 +123,6 @@
 @scoped_event_clause comparison.node wire_kind="semantic-goal.query"
 @scoped_event_predicate comparison.role node=$scoped_event_clause key="concept" order="sequence" item=$head
 @scoped_event_tense comparison.role node=$scoped_event_clause key="tense" order="sequence" item=$past
+@scoped_event_agent comparison.role node=$scoped_event_clause key="agent" order="sequence" item=$scoped_event_subject minimum=0
+@scoped_event_subject comparison.term kind="ref" target=$scoped_event_root
 @scoped_event_time comparison.role node=$scoped_event_clause key="time" order="sequence" item=$degree

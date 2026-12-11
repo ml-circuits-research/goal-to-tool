@@ -86,11 +86,16 @@ test('syntax coverage cannot authorize an unhandled semantic capture or literal 
 
 test('mixed association and lexical modifiers retain both the requested field and its witness',()=>{
     const {goal}=read([q('root',{concept:'language',property:['official',ref('association')],inferred:['concept','property']}),
-        q('association',{concept:'use',tense:'present',agent:'Latoria'})]);
+        q('association',{concept:'use',tense:'present',agent:'Latoria',theme:ref('root')})]);
     assert.equal(goal.attribute,'official language');
     assert.equal(goal.alternativeAttribute,'language official');
     assert.deepEqual(goal.evidence.inferred,['concept','property']);
-    assert.equal(goal.evidence.witness.flatMap(row=>row.slots).length,8);
+    assert.equal(goal.evidence.witness.flatMap(row=>row.slots).length,9);
+    assert.deepEqual(goal.obligations,[{role:'association',value:'use'}]);
+    const differentTarget=read([q('root',{concept:'language',property:ref('association')}),
+        q('association',{concept:'use',tense:'present',agent:'Latoria',theme:ref('other')}),
+        q('other',{concept:'script'})]);
+    assert.equal(differentTarget.goal,null);
 });
 
 test('an explicitly requested year preserves its noun wire under the declared event projection',()=>{

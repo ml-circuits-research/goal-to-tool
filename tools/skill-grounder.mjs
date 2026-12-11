@@ -14,7 +14,7 @@ export const skillSchemas = {
     'skill.spec': schema({ name: 'string', action: 'term', tool: 'string', intent: 'string?', required: 'term?', kind: 'term?', description: 'string?' }),
     'skill.match': schema({ skill: 'ref', path: 'string', value: 'term' }),
     'skill.allow': schema({ skill: 'ref', path: 'string', value: 'term' }),
-    'skill.argument': schema({ skill: 'ref', parameter: 'string', path: 'string?', value: 'term?', collect: 'boolean?' }),
+    'skill.argument': schema({ skill: 'ref', parameter: 'string', path: 'string?', alternative: 'term?', value: 'term?', collect: 'boolean?' }),
 };
 
 function pathOf(source) {
@@ -68,7 +68,12 @@ function compileSkillCatalog(catalogText, definitions, nativeIntents) {
                 skill.arguments.has(row.parameter) || Boolean(row.path) === Object.hasOwn(row, 'value') ||
                 (!row.path && !scalar(row.value)) || (row.collect && !row.path))
                 throw new TypeError('Invalid projection for ' + skill.name + '.' + row.parameter);
-            skill.arguments.set(row.parameter, { parameter: row.parameter, path: row.path ? pathOf(row.path) : null, value: row.value, collect: row.collect });
+            const alternatives = row.alternative === undefined ? [] : [row.alternative].flat();
+            const paths = row.path ? [row.path, ...alternatives] : [];
+            if (alternatives.length && (!row.path || paths.length > 4 ||
+                paths.some(path => typeof path !== 'string') || new Set(paths).size !== paths.length))
+                throw new TypeError('Invalid alternative role paths for ' + skill.name + '.' + row.parameter);
+            skill.arguments.set(row.parameter, { parameter: row.parameter, paths: paths.map(pathOf), value: row.value, collect: row.collect });
         }
     }
     for (const skill of skills.values())
@@ -80,11 +85,11 @@ function compileSkillCatalog(catalogText, definitions, nativeIntents) {
 function applySkill(skill, root, wires, byId, lexical) {
     const used = new Map([[root.id.$ref, new Set(['concept', 'agent'])]]);
     const carriers = new Set();
-    function read(path, decode = false) {
+    function read(path, decode = false, marks = used, valueCarriers = carriers) {
         let wire = root;
         for (const [index, key] of path.entries()) {
-            if (!used.has(wire.id.$ref)) used.set(wire.id.$ref, new Set());
-            used.get(wire.id.$ref).add(key);
+            if (!marks.has(wire.id.$ref)) marks.set(wire.id.$ref, new Set());
+            marks.get(wire.id.$ref).add(key);
             const value = wire[key];
             const last = index === path.length - 1;
             if (last) {
@@ -93,7 +98,7 @@ function applySkill(skill, root, wires, byId, lexical) {
                 function literal(item, occurrence) {
                     if (terms[occurrence]?.kind === 'atom' && item === 'asked') return undefined;
                     if (!isRef(item)) return item;
-                    const decoded = decodeValueReference(item, byId, { used: carriers });
+                    const decoded = decodeValueReference(item, byId, { used: valueCarriers });
                     return decoded.handled ? unboxData(decoded.value) : undefined;
                 }
                 if (!Array.isArray(value)) return literal(value, 0);
@@ -112,8 +117,20 @@ function applySkill(skill, root, wires, byId, lexical) {
         return observed === undefined || observed === value;
     })) return null;
     const input = {};
-    for (const { parameter, path, value, collect } of skill.arguments.values()) {
-        const actual = path ? read(path, true) : value;
+    for (const { parameter, paths, value, collect } of skill.arguments.values()) {
+        let actual = paths.length ? undefined : value;
+        if (paths.length === 1) actual = read(paths[0], true);
+        if (paths.length > 1) {
+            for (const path of paths) {
+                const marks = new Map(), values = new Set();
+                const candidate = read(path, true, marks, values);
+                if (candidate === undefined) continue;
+                if (actual !== undefined) return null;
+                actual = candidate;
+                for (const [wire, keys] of marks) used.set(wire, new Set([...(used.get(wire) ?? []), ...keys]));
+                for (const wire of values) carriers.add(wire);
+            }
+        }
         if (actual === undefined) continue;
         input[parameter] = collect && !Array.isArray(actual) ? [actual] : actual;
     }

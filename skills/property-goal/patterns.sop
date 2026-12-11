@@ -62,6 +62,8 @@
 @association_query_concept property-goal.role node=$association_query key="concept" order="sequence" item=$linked
 @association_query_tense property-goal.role node=$association_query key="tense" order="sequence" item=$eventTense minimum=0
 @association_query_agent property-goal.role node=$association_query key="agent" order="sequence" item=$owner
+@association_theme property-goal.role node=$association_query key="theme" order="sequence" item=$association_self minimum=0
+@association_self property-goal.term kind="ref" target=$association_property_root
 @have property-goal.mapping pattern=$association_property operation="property" requested_role="value" predicate="have"
 @use property-goal.mapping pattern=$association_property operation="property" requested_role="value" predicate="use"
 @asked property-goal.term kind="atom" literal=asked

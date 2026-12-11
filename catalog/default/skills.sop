@@ -55,7 +55,7 @@
 
 @mean skill.spec kind="task" kind="query" name="calculate-average" action="calculate" action="compute" action="find" tool="math.statistics.describe" intent="answer.descriptive-statistics" required="values"
 @mean_theme skill.match skill=$mean path="theme.concept" value="average" value="mean"
-@mean_values skill.argument skill=$mean parameter="values" path="topic" collect=true
+@mean_values skill.argument skill=$mean parameter="values" path="topic" alternative="theme.theme" collect=true
 @mean_requester skill.allow skill=$mean path="beneficiary" value=user
 
 @mean_members skill.spec kind="task" kind="query" name="calculate-average-of-values" action="calculate" action="compute" action="find" tool="math.statistics.describe" intent="answer.descriptive-statistics" required="values"

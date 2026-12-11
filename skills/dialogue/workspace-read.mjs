@@ -136,6 +136,7 @@ function semanticMeaning(checked,categories){
         const concept=node.attrs.concept,predicate=category.predicates.get(concept);
         if(!predicate&&!category.descriptors.has(concept)) return false;
         if(!node.slots.every(slot=>slot.key==='concept'||slot.key==='tense'&&slot.value==='present'||
+            predicate&&slot.key==='theme'&&byRef(slot)===item||
             ['location','source','whole'].includes(slot.key)&&isScope(slot))) return false;
         used.add(node.id);
         return !predicate||stateValue(predicate);

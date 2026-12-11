@@ -262,7 +262,7 @@ test('nominal sibling patterns keep the class in the native request and require 
     const graph=(reverse=false)=>'@q semantic-goal.query concept="city" '+
         (reverse?'property=$measure property=$choices':'property=$choices property=$measure')+'\n'+
         '@choices semantic-goal.query either="Aster" either="Rowan"\n'+
-        '@measure semantic-goal.query concept="have" tense=present theme=$elevation\n'+
+        '@measure semantic-goal.query concept="have" tense=present '+(reverse?'agent=$q ':'')+'theme=$elevation\n'+
         '@elevation semantic-goal.query concept="elevation" most="high"\n';
     const openMeasurementCatalog=()=>({lookup({entity,attribute}){
         assert.equal(attribute,'elevation');
@@ -299,7 +299,8 @@ test('nominal sibling patterns keep the class in the native request and require 
     for(const sop of [graph().replace('tense=present','tense=past'),
         graph().replace('most="high"','most="high" time=1900'),
         graph().replace('concept="city"','concept="village"'),
-        graph().replace('tense=present','tense=present polarity=negative')])assert.equal(strategy.project(sop),null);
+        graph().replace('tense=present','tense=present polarity=negative'),
+        graph(true).replace('agent=$q','agent=$choices')])assert.equal(strategy.project(sop),null);
 });
 
 
@@ -328,7 +329,7 @@ test('generated selection graphs cover four independent topologies and refuse un
             if(family===1)tails.push(q('measure',{concept:'elevation',property:ref('choices'),most:'great'}));
             if(family===2)tails.push(q('clause',{concept:'have',tense:'present',theme:ref('measure')}),
                 q('measure',{concept:'elevation',most:'high'}));
-            if(family===3)tails.push(q('clause',{concept:'open',tense:'past',time:'earlier'}));
+            if(family===3)tails.push(q('clause',{concept:'open',tense:'past',...(reverse&&{agent:ref('root')}),time:'earlier'}));
             const graph=[root,...(reverse?tails.reverse():tails)];
             const sop=emitSemantic(graph);
             const plan=policy.project(sop);

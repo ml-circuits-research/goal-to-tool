@@ -53,6 +53,15 @@ test('declarative read observes existing host state, and operand continuation re
     const continuation=createContinuationGrounder({catalog:session.registered.catalog,ground});
     const first=ground(average);
     assert.equal(schema(first.requestText),'answer.descriptive-statistics');
+    const operandShape='@root semantic-goal.task concept="compute" agent=assistant theme=$mean\n'+
+        '@mean semantic-goal.query concept="average" theme=1 theme=2 theme=3';
+    assert.equal(ground(operandShape).requestText,first.requestText);
+    const scoped=operandShape.replace('theme=3','theme=3 time="today"');
+    assert.notEqual(ground(scoped).status,'grounded');
+    const duplicate=operandShape.replace('theme=$mean','theme=$mean topic=1 topic=2 topic=3');
+    assert.equal(ground(duplicate).status,'unmatched');
+    assert.throws(()=>createSkillGrounder({catalogText:catalogText.replace('alternative="theme.theme"','alternative="topic"'),
+        definitions,nativeIntents:true}),/Invalid alternative role paths/u);
     continuation.observe({plan:first,response:await session.submitText(first.requestText)});
     continuation.beginTurn();
     const follow=continuation.ground('@g semantic-goal.task concept="use" agent=assistant theme=4 theme=8 frequency="instead"',{
