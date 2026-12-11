@@ -41,7 +41,7 @@ function renderer(source,locale){
     return {parser,originalLanguages,assembler:createShard(source)};
 }
 
-async function importComponent(component,path,{out,reserve,verifyShard,limit}){
+async function importComponent(component,path,{out,reserve,verifyShard,limit,indexMode}){
     if(!filename(component.name)||!filename(component.archive)||!sha(component.sha256)||
         !Number.isSafeInteger(component.bytes)||component.bytes<1)
         throw Error('Invalid RDF source component');
@@ -56,13 +56,16 @@ async function importComponent(component,path,{out,reserve,verifyShard,limit}){
         for await(const entry of zipEntries(zip)){
             if(!filename(entry.fileName)||!entry.fileName.endsWith('.ttl')||
                 component.entry!==undefined&&entry.fileName!==component.entry)throw Error('Unexpected Turtle entry');
+            const baseIRI=component.baseIRI;
+            if(baseIRI!==undefined&&(typeof baseIRI!=='string'||byteLength(baseIRI)>4096||
+                !/^[a-z][a-z0-9+.-]*:/iu.test(baseIRI)))throw Error('Invalid explicit RDF base IRI');
             const source={identity:contentHash(JSON.stringify([component.name,component.origin,component.release,
-                component.sha256,entry.fileName])),component:component.name,archive:component.archive,
+                component.sha256,entry.fileName,baseIRI??null])),component:component.name,archive:component.archive,
                 entry:entry.fileName,digest:component.sha256,origin:component.origin,release:component.release,
-                publisher:component.publisher,license:component.license};
+                publisher:component.publisher,license:component.license,...(baseIRI!==undefined&&{base_iri:baseIRI})};
             if([source.origin,source.release,source.publisher,source.license].some(value=>
                 typeof value!=='string'||!value||byteLength(value)>4096))throw Error('Missing RDF source attribution');
-            const {parser,assembler,originalLanguages}=renderer(source,component.baseIRI);
+            const {parser,assembler,originalLanguages}=renderer(source,baseIRI);
             const stream=await entryStream(zip,entry);
             const forward=error=>parser.destroy(error);
             stream.on('error',forward);
@@ -110,7 +113,7 @@ async function importComponent(component,path,{out,reserve,verifyShard,limit}){
             await writeFile(join(componentOutput,'manifest.sop'),componentText);
             await ensureCapacity(out,reserve);
             const database=await buildRdfDatabase(join(componentOutput,'knowledge.sqlite'),
-                {directory:componentOutput,parts,source,shardDigest:digest,occurrenceDigest,verifyShard,coverage:covered,reserve});
+                {directory:componentOutput,parts,source,shardDigest:digest,occurrenceDigest,verifyShard,coverage:covered,reserve,indexMode});
             if(database.quads!==quads)throw Error('SOP and SQLite occurrence count diverged');
             await ensureCapacity(out,reserve);
             const compressedSopBytes=(await Promise.all(parts.map(file=>stat(join(componentOutput,file)))))
@@ -123,9 +126,9 @@ async function importComponent(component,path,{out,reserve,verifyShard,limit}){
     return result;
 }
 
-export async function importRdf({components,input,output,schemaChecker,reserve=25*gib,limit=1_000_000}){
+export async function importRdf({components,input,output,schemaChecker,reserve=25*gib,limit=1_000_000,indexMode='bulk'}){
     if(!Array.isArray(components)||!components.length||new Set(components.map(row=>row.name)).size!==components.length||
-        !Number.isSafeInteger(limit)||limit<1||!Number.isSafeInteger(reserve)||reserve<0)
+        !Number.isSafeInteger(limit)||limit<1||!Number.isSafeInteger(reserve)||reserve<0||!['bulk','online'].includes(indexMode))
         throw Error('Invalid RDF import configuration');
     const {checkCircuit,checkSchema,loadSchema}=await import(pathToFileURL(resolve(schemaChecker)).href);
     const schema=await readFile(rdfSchemaUrl,'utf8');
@@ -149,7 +152,7 @@ export async function importRdf({components,input,output,schemaChecker,reserve=2
         await writeFile(join(staging,'schema.sop'),schema);
         const reports=[];
         for(const component of components)reports.push(await importComponent(component,join(input,component.archive),
-            {out:staging,reserve,verifyShard,limit:component.complete?Number.MAX_SAFE_INTEGER:limit}));
+            {out:staging,reserve,verifyShard,indexMode,limit:component.complete?Number.MAX_SAFE_INTEGER:limit}));
         await assertAbsent();
         await rename(staging,destination);
         return reports;
@@ -171,10 +174,10 @@ export function yagoComponents(intake){
 }
 
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
-    const [source,output,schemaChecker,count]=process.argv.slice(2);
-    if(!source||!output||!schemaChecker)throw Error('Usage: node import-rdf.mjs YAGO_SOURCE_DIR OUTPUT_DIR SOPLANG_SCHEMA_MODULE [PILOT_QUADS]');
+    const [source,output,schemaChecker,count,indexMode='bulk']=process.argv.slice(2);
+    if(!source||!output||!schemaChecker)throw Error('Usage: node import-rdf.mjs YAGO_SOURCE_DIR OUTPUT_DIR SOPLANG_SCHEMA_MODULE [PILOT_QUADS] [bulk|online]');
     const limit=count===undefined?1_000_000:Number(count);
     if(limit>1_000_000)throw Error('The YAGO CLI is a pilot, capped at one million quads per large component');
     const intake=JSON.parse(await readFile(join(source,'intake.json'),'utf8'));
-    console.log(JSON.stringify(await importRdf({components:yagoComponents(intake),input:source,output,schemaChecker,limit}),null,2));
+    console.log(JSON.stringify(await importRdf({components:yagoComponents(intake),input:source,output,schemaChecker,limit,indexMode}),null,2));
 }

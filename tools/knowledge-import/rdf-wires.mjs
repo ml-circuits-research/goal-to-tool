@@ -7,11 +7,15 @@ export const ref=id=>({$ref:id});
 const row=(id,kind,fields)=>({id:ref(id),type:'rdf-import.'+kind,...fields});
 export const documentWire=source=>row('document','document',source);
 
+function absoluteIri(value){
+    if(!/^[a-z][a-z0-9+.-]*:/iu.test(value))throw Error('RDF term has an unresolved relative IRI');
+    return value;
+}
 export function rdfTerm(term,originalLanguages){
     switch(term.termType){
-        case 'NamedNode': return ['iri',term.value];
+        case 'NamedNode': return ['iri',absoluteIri(term.value)];
         case 'BlankNode': return ['blank',term.value];
-        case 'Literal': return ['literal',term.value,term.datatype.value,term.language,originalLanguages.get(term)??term.language];
+        case 'Literal': return ['literal',term.value,absoluteIri(term.datatype.value),term.language,originalLanguages.get(term)??term.language];
         case 'Quad':
             if(term.graph.termType!=='DefaultGraph')throw Error('Quoted graph is outside Turtle-star');
             return ['quoted',rdfTerm(term.subject,originalLanguages),rdfTerm(term.predicate,originalLanguages),
@@ -80,7 +84,7 @@ export function decodeShard(text){
     for(const item of rest){
         const {id}=item;
         switch(item.type){
-            case 'rdf-import.iri': terms.set(id.$ref,['iri',item.value]);break;
+            case 'rdf-import.iri': terms.set(id.$ref,['iri',absoluteIri(item.value)]);break;
             case 'rdf-import.blank':
                 if(item.document?.$ref!==document.$ref)throw Error('Foreign blank node document');
                 terms.set(id.$ref,['blank',item.local]);break;

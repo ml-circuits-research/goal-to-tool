@@ -9,6 +9,7 @@
 @rdf-import.document.release core.slot of=rdf-import.document key=release kind=string present=true
 @rdf-import.document.publisher core.slot of=rdf-import.document key=publisher kind=string present=true
 @rdf-import.document.license core.slot of=rdf-import.document key=license kind=string present=true
+@rdf-import.document.base_iri core.slot of=rdf-import.document key=base_iri kind=string
 @rdf-import.iri core.type of=rdf-import.iri closed=true
 @rdf-import.iri.value core.slot of=rdf-import.iri key=value kind=string present=true
 @rdf-import.blank core.type of=rdf-import.blank closed=true

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {mkdtemp,readFile,writeFile,rm,readdir} from 'node:fs/promises';
+import {access,mkdtemp,readFile,writeFile,rm,readdir} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
@@ -12,6 +12,8 @@ import {decodeShard,contentHash,createShard} from '../tools/knowledge-import/rdf
 import {openZip,zipEntries,entryStream,readBounded} from '../tools/knowledge-import/zip.mjs';
 
 const checker=process.env.SOP_GRAPH_UPSTREAM_SCHEMA??fileURLToPath(new URL('../../soplang-nlu/lib/schema.mjs',import.meta.url));
+const available=process.env.SOP_GRAPH_UPSTREAM_SCHEMA||await access(checker).then(()=>true,()=>false);
+const integration={skip:!available&&'The upstream SOP checker checkout is unavailable'};
 const ep='urn:source:';
 const date='http://www.w3.org/2001/XMLSchema#date';
 const gy='http://www.w3.org/2001/XMLSchema#gYear';
@@ -40,7 +42,7 @@ async function inspect(directory,componentName){
 }
 const iri=name=>['iri',ep+name];
 
-test('streamed RDF-star SOP and SQLite conserve duplicate, scoped, typed and quoted terms',async t=>{
+test('streamed RDF-star SOP and SQLite conserve duplicate, scoped, typed and quoted terms',integration,async t=>{
     const directory=await mkdtemp(join(tmpdir(),'rdf-import-test-'));
     t.after(()=>rm(directory,{recursive:true,force:true}));
     const a=await component(directory,'one',String.raw`
@@ -101,7 +103,7 @@ e:item <http://www.w3.org/2000/01/rdf-schema#label> "  Chêne  rouge " @FR .
     }finally{db.close();other.close();}
 });
 
-test('prefix pilot scope and failed source validation cannot publish a complete pack',async t=>{
+test('prefix pilot scope and failed source validation cannot publish a complete pack',integration,async t=>{
     const directory=await mkdtemp(join(tmpdir(),'rdf-import-limit-'));
     t.after(()=>rm(directory,{recursive:true,force:true}));
     const source=await component(directory,'count','e:a e:b e:c . e:d e:e e:f .');
@@ -146,4 +148,55 @@ test('dictionary lookup treats a digest bucket as a hint and checks full structu
         assert.equal(reopened.find(embedded),exact);
         assert.deepEqual(reopened.unpack(exact),embedded);
     }finally{db.close();}
+});
+
+test('explicit base IRIs bind document provenance and differently resolved relative terms',integration,async t=>{
+    const directory=await mkdtemp(join(tmpdir(),'rdf-import-base-'));
+    t.after(()=>rm(directory,{recursive:true,force:true}));
+    const componentSource=await component(directory,'relative','<subject> e:predicate <object> .');
+    const artifacts=[];
+    for(const suffix of ['one','two']){
+        const output=join(directory,suffix);
+        const baseIRI='https://example.test/'+suffix+'/';
+        await importRdf({components:[{...componentSource,baseIRI}],input:directory,output,schemaChecker:checker,reserve:0});
+        const [shard]=await inspect(output,'relative');
+        assert.equal(shard.source.base_iri,baseIRI);
+        assert.deepEqual(shard.quads[0].triple,[['iri',baseIRI+'subject'],iri('predicate'),['iri',baseIRI+'object']]);
+        artifacts.push(shard);
+    }
+    assert.equal(artifacts[0].source.digest,artifacts[1].source.digest);
+    assert.notEqual(artifacts[0].source.identity,artifacts[1].source.identity);
+    await assert.rejects(importRdf({components:[componentSource],input:directory,output:join(directory,'unresolved'),
+        schemaChecker:checker,reserve:0}),/relative IRI/u);
+});
+
+test('online and bulk indexing preserve identical validated rows and bounded transaction settings',integration,async t=>{
+    const directory=await mkdtemp(join(tmpdir(),'rdf-import-online-'));
+    t.after(()=>rm(directory,{recursive:true,force:true}));
+    const componentSource=await component(directory,'seed',Array.from({length:10000},(_,index)=>
+        'e:owner'+index+' e:predicate "value'+index+'" .').join('\n'));
+    const states=[];
+    for(const indexMode of ['bulk','online']){
+        const output=join(directory,indexMode);
+        const [report]=await importRdf({components:[componentSource],input:directory,output,schemaChecker:checker,
+            reserve:0,indexMode,limit:5000});
+        const dir=join(output,'seed');
+        const db=new DatabaseSync(join(dir,'knowledge.sqlite'),{readOnly:true});
+        try{
+            const snapshot=db.prepare("SELECT key,value FROM metadata ORDER BY key").all();
+            states.push({snapshot,rows:db.prepare('SELECT * FROM occurrence ORDER BY ordinal').all(),
+                sop:await readFile(join(dir,'part-00001.zip'))});
+            assert.match(db.prepare('EXPLAIN QUERY PLAN SELECT ordinal FROM occurrence WHERE subject=? AND predicate=?')
+                .get(1,2).detail,/occurrence_forward/u);
+            assert.match(db.prepare('EXPLAIN QUERY PLAN SELECT ordinal FROM occurrence WHERE object=? AND predicate=?')
+                .get(4,2).detail,/occurrence_reverse/u);
+        }finally{db.close();}
+        if(indexMode==='online'){
+            assert.ok(report.database.storage.maxTransactionQuads<=4096);
+            assert.ok(report.database.storage.maxTransactionInputBytes<=8*1024**2);
+            assert.ok(report.database.storage.transactions>=2);
+            assert.equal(report.database.tempStore,'memory');
+        }
+    }
+    assert.deepEqual(states[0],states[1]);
 });

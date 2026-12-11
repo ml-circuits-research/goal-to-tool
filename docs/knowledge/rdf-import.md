@@ -35,7 +35,10 @@ The manifest records complete or prefix coverage and the aggregate digest
 of the emitted SOP. The database checks that digest when indexing and
 records the same coverage and source identity.
 
-IRIs retain their exact namespaces. Blank node identities stay scoped
+IRIs retain their exact namespaces. A configured base IRI is part of
+the document fingerprint and source record. Relative IRIs must resolve
+through the configured base or a declaration in the source document.
+Blank node identities stay scoped
 to their archive document. Each RDF occurrence remains separate, including
 duplicates. Quoted triples are typed terms. Only asserted occurrences
 enter the asserted index. Lexical literals retain datatype and language,
@@ -113,3 +116,50 @@ The required 25 GiB reserve left about 7.9 GiB of final headroom, while
 the temporary disk bound for the largest source member remained higher.
 A full build still needs a verified bounded index-build strategy or more
 storage. No full archive was converted beyond the pilot scope.
+
+## Index construction modes
+
+Append `online` after the pilot occurrence cap to create both occurrence
+indexes before reading the SOP. The `bulk` mode remains available and
+sorts whole-component indexes after ingestion. Normalized labels use
+their clustered primary index in both modes.
+
+Online mode keeps SQLite temporary storage in memory and writes the
+rollback journal alongside its database on the accounted filesystem.
+Each transaction is limited to 4,096 decoded occurrences and 8 MiB of
+emitted SOP input. A journal checkpoint can commit earlier. Before
+starting a transaction the importer checks for 128 MiB of working
+space above the configured filesystem reserve. The 128 MiB allowance
+is a capacity check, not a measured maximum journal size for a full
+source. The report includes observed database plus journal size and the
+largest observed rollback journal. The CLI still limits the import to
+the pilot until a separate review approves larger scope.
+
+### Paired online pilot
+
+Both modes indexed the same 4,005,536 occurrences from the same SOP ZIP
+parts. A separate SQLite scan verified equality of every stored occurrence,
+term, index key, spelling, label, and metadata row. Both modes retained
+indexed forward and reverse query plans. The two modes ran sequentially with the component-level order
+alternated. The final databases have different page layouts.
+
+| Mode | Final database bytes | Sum of ingestion, index and checks | Largest observed rollback journal |
+| --- | ---: | ---: | ---: |
+| Bulk | 536,244,224 | 168.8 s | 39,144,464 bytes |
+| Online | 555,220,992 | 201.3 s | 27,353,672 bytes |
+
+The largest online database-plus-journal observation was 171,681,288 bytes
+in taxonomy. Online metadata reached 170,314,232 bytes including its
+journal, compared with a final 144,457,728 bytes. Largest observed online
+transactions had 4,096 occurrences and about 1.49 MiB of SOP input.
+These peaks combine importer checkpoints with available 25 ms filesystem
+samples. Bulk sorter scratch is not included in the database-plus-journal
+figures. The largest pilot bulk raw payload reserve was 111,325,184 bytes
+for labels, before SQLite built either occurrence index.
+
+The same prefix-based extrapolation projects 41.29 GiB of final SOP and
+online SQLite. Adding the 25 GiB reserve and 128 MiB transaction allowance
+would consume about 66.41 GiB of the roughly 71.6 GiB then available.
+Approximately 5.2 GiB remains for prediction error and other filesystem
+use. This is a candidate capacity estimate. The full source has not
+been imported or sized at that read density.
