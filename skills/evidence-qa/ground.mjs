@@ -120,7 +120,7 @@ export function publicQuestion({sop, text, syntax, sourceId, originalGoals} = {}
       targets[0].target.node!==identityQueries[0].id||targets[0].wire.id!==checked.root ||
       typedProperty?.requestedRole !== 'year' || typedProperty.obligations.length || !typedProperty.evidence.requestedTarget ||
       !hasNativePassageFieldSupport(typedProperty.attribute))) return null;
-  const preposed=sourceId&&typedProperty&&question.endsWith('?')?
+  const preposed=typedProperty&&question.endsWith('?')?
     (question.match(/[\p{L}]+/gu)??[]).filter(word=>wh.test(word)):[];
   const first=wh.exec(question)?.[1].toLowerCase()??(sourceId&&scopedInterrogative(question,syntax))??
     (preposed.length===1?preposed[0].toLowerCase():null);

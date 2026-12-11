@@ -124,7 +124,7 @@ test('passage verification preserves an explicit year target and requires the re
   const sop='@q semantic-goal.query concept="die" tense=past agent=$owner time=$year\n'+
     '@owner semantic-goal.query name="Nola" name="Mercer"\n'+
     '@year semantic-goal.query concept="year" identity=asked';
-  const query={sop,text:'Which year did Nola Mercer die?',syntax:''};
+  const query={sop,text:'In which year did Nola Mercer die?',syntax:''};
   const frame=publicQuestion(query);
   assert.equal(frame.typedProperty.requestedRole,'year');
   assert.deepEqual(frame.typedProperty.evidence.requestedTarget.reference,{$ref:'year'});
