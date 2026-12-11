@@ -16,6 +16,17 @@ const manifest=JSON.parse(sourceText);
 const generated=(await readFile(questionPath,'utf8')).trim().split('\n').map(line=>JSON.parse(line));
 const questions=new Map(generated.map(row=>[row.id,row]));
 const records=new Map(manifest.records.map(row=>[row.id,row]));
+function typeFamily(record){
+    const types=record.promptFields.datatype;
+    if(types.length!==1)return 'ambiguousOrUnknown';
+    if(types[0]==='ExternalId')return 'externalId';
+    return types[0].startsWith('Wikibase')?'entity':'literal';
+}
+const familyCounts=ids=>{
+    const counts={externalId:0,entity:0,literal:0,ambiguousOrUnknown:0};
+    for(const id of ids)counts[typeFamily(records.get(id))]++;
+    return counts;
+};
 if(questions.size!==generated.length||questions.size!==records.size||[...questions.keys()].some(id=>!records.has(id)))
     throw Error('Generation corpus incomplete or contains additional rows');
 const auditIds=manifest.confirm.filter(id=>questions.get(id).question).sort((a,b)=>
@@ -25,6 +36,12 @@ if(mode==='audit'){
     await writeFile(rankPath,JSON.stringify(audit,null,2)+'\n',{flag:'wx'});
 }else{
     if(!output)throw Error('An evaluation output path is required');
+    const auditPath=process.argv[8];
+    if(!auditPath)throw Error('Blind fidelity notes are required before reading rankings');
+    const blind=JSON.parse(await readFile(auditPath,'utf8'));
+    if(blind.rows.length!==auditIds.length||blind.rows.some((row,index)=>row.id!==auditIds[index]||
+        !['faithful','drift','unclear'].includes(row.verdict)))throw Error('Blind audit does not account for the frozen cases');
+    const cleanIds=new Set(blind.rows.filter(row=>row.verdict==='faithful').map(row=>row.id));
     const rankings=JSON.parse(await readFile(rankPath,'utf8'));
     const semantic=new Map(rankings.queries.map(row=>[row.id+'/'+row.variant,row.candidates]));
     const study=loadStudy(database);
@@ -32,8 +49,8 @@ if(mode==='audit'){
     const indexed=new Set([...study.records.values()].flatMap(record=>record.lexical.map(term=>term.key)));
     const cutoffs=[1,5,12], arms=['lexical','semantic'];
     const counts=()=>({cases:0,requests:0,empty:0,missingOrigin:0,sourceTop:[0,0,0],nativeTop:[0,0,0]});
-    const totals=Object.fromEntries(['generated','nonliteral','unquotedHeading','literal'].map(variant=>
-        [variant,Object.fromEntries(arms.map(arm=>[arm,counts()]))]));
+    const totals={};
+    const groupCells=label=>totals[label]??=Object.fromEntries(arms.map(arm=>[arm,counts()]));
     const cases=[];
     try{
         for(const id of manifest.confirm){
@@ -51,7 +68,9 @@ if(mode==='audit'){
                     if(!target.lexical.some(term=>term.role!=='description'&&wrapped.includes(' '+term.key+' ')))
                         groups.push('unquotedHeading');
                 }
-                for(const label of groups)for(const arm of arms)totals[label][arm].requests++;
+                if(variant==='generated'&&cleanIds.has(id))groups.push('blindFaithful');
+                groups.push(variant+(requestedType?'.typed':'.untyped'));
+                for(const label of groups)for(const arm of arms)groupCells(label)[arm].requests++;
                 if(!queryKey||!anchor)continue;
                 const query={target,requestedType,source:anchor,key:hash(variant+'/'+target.iri),form:anchor.role,
                     phrase,queryKey,queryTokens:[...new Set(queryKey.split(' '))]};
@@ -82,7 +101,9 @@ if(mode==='audit'){
             }
         }
         const result={sourceDigest,generationDigest:digest(await readFile(questionPath)),rankingsDigest:digest(await readFile(rankPath)),
-            totals,cases};
+            totals,sourceDatatypeFamilies:{complete:familyCounts(records.keys()),
+                confirmation:familyCounts(manifest.confirm),blindFaithful:familyCounts(cleanIds)},
+            auditDigest:digest(await readFile(auditPath)),cases};
         await writeFile(output,JSON.stringify(result,null,2)+'\n',{flag:'wx'});
         console.log(JSON.stringify(totals,null,2));
     }finally{study.store.close();}

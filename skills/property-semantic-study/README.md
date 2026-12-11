@@ -18,13 +18,13 @@ node "$skill_path/evaluate.mjs" audit "$property_db" "$study_path/source.json" \
 
 The fixed encoder can build the full index ahead of time using the same retrieval command with `--cache PATH --index-only`. Repeat with the same `--cache PATH` and omit `--index-only` to rank the generated questions. The local cache verifies encoder asset digests and its input manifest before reuse.
 
-Read the blind audit before running either ranked evaluation. Check whether each generated question preserves the source relation, the subject/value direction, the indicated answer datatype and any qualification. Mark uncertainty separately from confirmed drift. The generator resumes at IDs already written to the local JSONL. It never rewrites generated records or uses the user proxy. A server startup failure, malformed receipt or incomplete corpus should stop the evaluation.
+Read the blind audit before running either ranked evaluation. Check whether each generated question preserves the source relation, the subject/value direction, the indicated answer datatype and any qualification. Record verdicts in audit order as `{"rows":[{"id":1,"verdict":"faithful"}]}`, with `faithful`, `drift` or `unclear` for each case. Preserve this separate blinded verdict file before opening ranked outcomes. The generator resumes at IDs already written to the local JSONL. It never rewrites generated records or uses the user proxy. A server startup failure, malformed receipt or incomplete corpus should stop the evaluation.
 
 ```bash
 python3 "$skill_path/retrieve.py" "$study_path/source.json" "$study_path/questions.jsonl" \
     "$study_path/encoder" "$study_path/rankings.json"
 node "$skill_path/evaluate.mjs" evaluate "$property_db" "$study_path/source.json" \
-    "$study_path/questions.jsonl" "$study_path/rankings.json" "$study_path/results.json"
+    "$study_path/questions.jsonl" "$study_path/rankings.json" "$study_path/results.json" "$study_path/audit-verdicts.json"
 ```
 
 ## How a checked hypothesis could enter planning
