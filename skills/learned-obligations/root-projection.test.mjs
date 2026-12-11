@@ -5,9 +5,11 @@ import test from 'node:test';
 import {loadCatalog} from '../../lib/contracts.mjs';
 import {checkSemanticGoal} from '../../lib/semantic-goal.mjs';
 import {lesson} from './cases.mjs';
+import {parseSop,validateWires} from '../../lib/sop.mjs';
 import {sha256} from './freeze.mjs';
 import {fixture,frozenCases,freezeText,oracle,protocol} from './root-projection/cases.mjs';
 import {createFragmentProjector} from './root-projection/projector.mjs';
+import {schemas} from './root-projection/schema.mjs';
 import {runProjected} from './root-projection/run-native.mjs';
 import {install,worldFor} from './world.mjs';
 
@@ -111,4 +113,42 @@ test('portable projector imports without Node builtins or Buffer',()=>{
         if (typeof (await import(${JSON.stringify(module)})).createFragmentProjector!=='function')
             throw Error('No portable projector export');
     `]);
+});
+
+test('frozen outcomes preserve the actual selected proofs and receipt chain for each episode',async()=>{
+    const {wires}=parseSop(await read('./root-projection/outcomes.sop'));
+    assert.deepEqual(validateWires(wires,schemas),[]);
+    assert.equal(wires.length,600);
+    const cases=frozenCases();
+    for(const [index,row] of cases.entries()){
+        const episode=wires.slice(index*3,index*3+3);
+        assert.ok(episode.every(record=>record.case_id==='case'+index));
+        assert.deepEqual(episode.map(record=>record.arm_position),[0,1,2].map(i=>(i-index%3+3)%3));
+        for(const control of episode.slice(0,2)){
+            assert.equal(control.verdict,'projection-open');
+            assert.equal(control.native_status,'not-submitted');
+            assert.equal(control.calls,0);
+            assert.deepEqual(JSON.parse(control.chosen_proofs),[]);
+        }
+        const learned=episode[2],world=fixture(row.seed,row.variant).world;
+        assert.equal(learned.native_status,'solved');
+        assert.equal(learned.verdict,'verified');
+        assert.equal(JSON.parse(learned.value),oracle(row.original,world));
+        assert.equal(learned.consumed_roles,18);
+        assert.equal(learned.calls,13);
+        assert.equal(learned.cost,13);
+        assert.equal(learned.max_invocation,2048);
+        assert.deepEqual(JSON.parse(learned.pending),[]);
+        assert.ok(JSON.parse(learned.goal_proof).some(step=>step.kind==='want'&&step.state==='supported'));
+        const applications=JSON.parse(learned.applications);
+        assert.equal(applications.filter(item=>item.origin==='fragment').length,3);
+        assert.equal(applications.filter(item=>item.origin==='atomic').length,1);
+        const receipts=JSON.parse(learned.observations),chosen=JSON.parse(learned.chosen_proofs);
+        assert.deepEqual(receipts.map(item=>item.operation),chosen.map(item=>item.operation));
+        assert.ok(receipts.every(item=>item.outcome==='ok'&&item.facts.every(fact=>
+            fact.source===world.source&&fact.revision===world.revision)));
+        const facts=receipts.flatMap(item=>item.facts);
+        assert.equal(facts.filter(fact=>fact.concept==='lf-intersect').length,5);
+        assert.equal(facts.filter(fact=>fact.concept==='lf-count').length,1);
+    }
 });
