@@ -86,8 +86,7 @@ export function publicQuestion({sop, text, syntax, sourceId, originalGoals} = {}
       ? readingRepairFrame({sop, text, syntax, sourceId, originalGoals}) : null;
   if (sop === passageRepairGoal) return null;
   const question = text.trim();
-  if (/[?!]\s*\S/u.test(question)||personal.test(question)||live.test(question)||
-      (sourceId===undefined&&unfinished.test(question)))return null;
+  if (/[?!]\s*\S/u.test(question)||personal.test(question)||live.test(question))return null;
   const checked = checkSemanticGoal(sop);
   if (
     !checked.ok ||
@@ -104,7 +103,8 @@ export function publicQuestion({sop, text, syntax, sourceId, originalGoals} = {}
               'exception',
               'modality'
             ].includes(slot.key) ||
-            (slot.kind === 'atom' && ['assistant', 'user'].includes(slot.value))
+            (slot.kind === 'atom' && ['assistant', 'user'].includes(slot.value) &&
+              !(slot.key==='speaker'&&w.slots.some(name=>name.key==='name'&&name.kind==='string')))
         )
     )
   )
@@ -134,6 +134,7 @@ export function publicQuestion({sop, text, syntax, sourceId, originalGoals} = {}
         .join(' ')
     )
     .filter(Boolean);
+  if(sourceId===undefined&&unfinished.test(question)&&!namedEntities.length)return null;
   return {question, namedEntities, sourceId, recovered: checked.wires[0].type !== query,
     ...(typedProperty && {typedProperty})};
 }

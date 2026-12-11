@@ -1,15 +1,13 @@
 import { checkSemanticGoal } from '../../lib/semantic-goal.mjs';
 import { parseSop } from '../../lib/sop.mjs';
-import { emitSemantic } from '../../lib/values.mjs';
 import { cognitiveRequest } from '../../tools/default/catalog.mjs';
 import { field, result } from '../../tools/default/reasoning-common.mjs';
 import { selectedReadingSource } from '../evidence-qa/reading-source.mjs';
-import { groundPassageQuestion, verifyTool } from '../evidence-qa/ground.mjs';
+import { verifyTool } from '../evidence-qa/ground.mjs';
 
 export const recallTool = 'knowledge.recall-passage-source';
 const query = 'semantic-goal.query';
 const task = 'semantic-goal.task';
-const ref = id => ({ $ref: id });
 const asList = value => value === undefined ? [] : Array.isArray(value) ? value : [value];
 const words = value => String(value ?? '').normalize('NFKC').toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
 const normalize = value => words(value).join(' ');
@@ -20,23 +18,6 @@ const sourceForms = [
     /^(?:show|cite|quote)(?: me)? (?:your|the) source(?: for (?:that|this|the) answer)?$/iu,
     /^where did you find that$/iu,
 ];
-function dialogueKnowledge(source) {
-    const roles = new Map(), nonhuman = new Set();
-    const oneWord = word => typeof word === 'string' && /^[a-z]+$/u.test(word);
-    for (const wire of parseSop(source).wires) {
-        if (wire.type === 'passage-dialogue.role' && allowed(wire, ['name', 'verb']) && oneWord(wire.name) &&
-            !roles.has(wire.name) && wire.verb !== undefined && asList(wire.verb).every(oneWord)) {
-            roles.set(wire.name, asList(wire.verb));
-        } else if (wire.type === 'passage-dialogue.nonhuman' && allowed(wire, ['noun']) &&
-            wire.noun !== undefined && asList(wire.noun).every(oneWord)) {
-            for (const noun of asList(wire.noun)) nonhuman.add(noun);
-        } else {
-            throw new TypeError('Invalid passage dialogue knowledge');
-        }
-    }
-    return { roles, nonhuman, references: new Set(['he', 'she', 'it', ...roles.keys()]) };
-}
-const participant = ['theme', 'agent', 'possessor', 'topic', 'whole'];
 const sourceFields = ['concept', 'possessor', 'purpose', 'inferred'];
 const forbidden = ['given', 'depends', 'condition', 'concession', 'exception', 'modality'];
 
@@ -120,90 +101,8 @@ function performed(response, tool) {
         response.result?.observations?.some(row => row.tool === tool && row.operation === call.operation));
 }
 
-function exactSpan(haystack, needle) {
-    const text = ' ' + normalize(haystack) + ' ';
-    const fragment = normalize(needle);
-    return fragment.length > 1 && text.includes(' ' + fragment + ' ');
-}
-
-function anchor(prior, form, { roles, nonhuman }) {
-    if (!prior || form === 'he' || form === 'she') return null;
-    const { question, citation } = prior;
-    if (roles.has(form)) {
-        const verbs = roles.get(form);
-        const reading = analyze(question.sop, [question.syntax]);
-        const priorText = words(question.text);
-        const title = citation.title.replace(/\s+\([^()]+\)$/u, '');
-        if (priorText[0] !== 'who' || !verbs.includes(reading?.root.concept) ||
-            !exactSpan(question.text, title) || !/^\p{Lu}[\p{L}'’-]*(?:\s+(?:\p{Lu}[\p{L}'’-]*|de|del|van|von)){1,5}$/u.test(citation.answer))
-            return null;
-        return { name: citation.answer, relation: 'verified-person-answer' };
-    }
-    // Use the titled subject only when the earlier answer was a scalar and
-    // the prior question explicitly named that article's entity.
-    const title = citation.title.replace(/\s+\([^()]+\)$/u, '');
-    const cleanedTitle = normalize(title);
-    if (!/^(?:when\b|(?:in )?what year\b|how many\b)/iu.test(question.text) ||
-        !/^\d+(?:[.,]\d+)?$/u.test(citation.answer) ||
-        ![...nonhuman].some(noun => exactSpan(question.text, noun + ' ' + title))) return null;
-    const otherNames = question.text.match(/(?<![\p{L}])\p{Lu}[\p{L}'’-]*(?:\s+\p{Lu}[\p{L}'’-]*)*/gu) ?? [];
-    const wh = new Set(['when', 'in', 'what', 'how']);
-    if (otherNames.some(name => !wh.has(normalize(name)) && !exactSpan(cleanedTitle, name))) return null;
-    return { name: title, relation: 'single-named-subject' };
-}
-
-function followupReference(text, reading, { roles, references }) {
-    if (!/^(?:who|what|which|when|where|how|why)\b/iu.test(text) ||
-        /\b(?:current(?:ly)?|latest|now|today|tomorrow|yesterday|this (?:week|month|year))\b/iu.test(text)) return null;
-    const subjects = reading.selected.filter(wire => wire.type === 'syntax.clause' && wire.form === 'interrogative')
-        .flatMap(wire => asList(wire.subject));
-    if (subjects.length !== 1) return null;
-    const noun = reading.selected.find(wire => wire.id.$ref === subjects[0]?.$ref);
-    const form = normalize(noun?.head);
-    if (noun?.type !== 'syntax.nominal' || !references.has(form) || !allowed(noun, ['head', 'dependent'])) return null;
-    if (roles.has(form) && normalize(noun.dependent) !== 'the') return null;
-    const phrase = roles.has(form) ? 'the ' + form : form;
-    const pattern = new RegExp('\\b' + phrase + '\\b', 'giu');
-    if ([...text.matchAll(pattern)].length !== 1) return null;
-    return { form, pattern };
-}
-
-function revisedGoal(reading, form, name, source, { roles }) {
-    if (reading.root.type !== query) return null;
-    const additions = [];
-    const slots = [];
-    for (const field of participant) for (const term of asList(reading.root[field])) {
-        const target = reading.wires.find(wire => wire.id.$ref === term?.$ref);
-        if (target?.type === query && (
-            roles.has(form) && target.concept === form && allowed(target, ['concept', 'inferred']) ||
-            !roles.has(form) && target.quantity === 1 && target.animacy === (form === 'it' ? 'nonhuman' : 'human') &&
-                allowed(target, ['quantity', 'animacy', 'gender', 'inferred'])
-        )) slots.push({ field, term, target });
-        else if (typeof term === 'string' && normalize(term) === form) slots.push({ field, term });
-    }
-    if (slots.length !== 1) return null;
-    const { field, term, target } = slots[0];
-    const labels = name.match(/[\p{L}\p{N}][\p{L}\p{N}'’.-]*/gu);
-    if (!labels?.length || labels.length > 12) return null;
-    const ids = new Set(reading.wires.map(wire => wire.id.$ref));
-    let newId = 'verified_referent';
-    while (ids.has(newId)) newId += '_';
-    const identity = target?.id ?? ref(newId);
-    const resolved = { id: identity, type: 'semantic-goal.info', name: labels };
-    const wires = reading.wires.map(wire => wire === target ? resolved : wire);
-    if (!target) {
-        const values = asList(wires[0][field]).map(value => value === term ? identity : value);
-        wires[0] = { ...wires[0], [field]: values.length === 1 ? values[0] : values };
-        additions.push(resolved);
-    }
-    const rewritten = emitSemantic([...wires, ...additions], { sourceText: source });
-    return checkSemanticGoal(rewritten).ok ? rewritten : null;
-}
-
 /** Provides per-session context for one verified encyclopedia result. */
-export function createPassageDialogue({ knowledgeText = '', readingSource, groundQuestion = groundPassageQuestion, additionalVerifiers = [] } = {}) {
-    if (typeof groundQuestion !== 'function') throw new TypeError('A passage grounder is required');
-    const knowledge = dialogueKnowledge(knowledgeText);
+export function createPassageDialogue({ readingSource, additionalVerifiers = [] } = {}) {
     const allowedVerifiers = new Set([verifyTool,...additionalVerifiers]);
     let prior, sequence = 0;
     function observe({ plan, response } = {}) {
@@ -234,23 +133,7 @@ export function createPassageDialogue({ knowledgeText = '', readingSource, groun
                     requestText: cognitiveRequest(tool, { receipt: prior.receipt }),
                     evidence: { previousExecution: prior.execution, citationId: prior.citation.id } };
             }
-            // The encyclopedia reference resolver searches public articles. A pasted passage stays scoped.
-            if (readingSource?.current() || !reading) return { status: 'unmatched' };
-            const mention = followupReference(normalizedText, reading, knowledge);
-            if (!mention) return { status: 'unmatched' };
-            const referent = anchor(prior, mention.form, knowledge);
-            const revised = referent && revisedGoal(reading, mention.form, referent.name, sop, knowledge);
-            if (!revised) return { status: 'needs_input', reason: 'unresolved-encyclopedia-reference',
-                message: 'Which person or subject do you mean? Please restate the question using their name.' };
-            const rewrittenText = text.replace(mention.pattern, () => referent.name);
-            const plan = groundQuestion(revised, { text: rewrittenText, syntax });
-            if (plan.status !== 'grounded' || plan.tool !== verifyTool) return { status: 'unmatched' };
-            return { ...plan, skill: 'encyclopedia-followup', evidence: {
-                ...plan.evidence, originalText: text, originalSemanticGoal: sop, syntax: syntax[0],
-                resolvedText: rewrittenText, referent: referent.name, relation: referent.relation,
-                previousQuestion: prior.question.text, previousAnswer: prior.citation.answer,
-                citationId: prior.citation.id, previousExecution: prior.execution,
-            } };
+            return { status: 'unmatched' };
         } catch {
             return { status: 'unmatched' };
         }

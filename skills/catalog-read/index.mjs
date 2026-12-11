@@ -53,7 +53,7 @@ function catalogPolicy(source) {
             !frame.demand_concept||!['quantity','property'].includes(frame.demand_role)||!frame.value))
         throw TypeError('Invalid declared catalog semantic frame');
 
-    const project=(sop,text,{reference,openRole}={})=>{
+    const project=(sop,text,{reference,openRole,native=false}={})=>{
         if(typeof sop!=='string'||sop.length>8192||typeof text!=='string'||text.length>600||
             !text.trim().endsWith('?')||rejectedSurface.test(text)||/[;!?]\s*\S/u.test(text.trim())||
             !/\b(?:what|which|where|when|whose|how many)\b/iu.test(text))return null;
@@ -98,22 +98,24 @@ function catalogPolicy(source) {
             if(openRole&&frame.entity!==openRole)continue;
             const bound=event.attrs[frame.entity];
             const node=byId.get(bound?.$ref);
-            let entity;
-            if(node?.type==='semantic-goal.query'&&only(node,['concept','name','animacy','quantity'])) {
+            let entity, explicitName=false;
+            if(node?.type==='semantic-goal.query'&&only(node,['concept','name','animacy','quantity',...(native?['speaker']:[])])) {
                 const names=list(node.attrs.name);
                 const profile=profiles.get(attributes.get(frame.attribute.$ref).profile.$ref);
-                if((node.attrs.quantity!==undefined&&(!names.length||node.attrs.quantity!==1))||
+                if((node.attrs.speaker!==undefined&&(!names.length||!['assistant','user'].includes(node.attrs.speaker)))||
+                    (node.attrs.quantity!==undefined&&(!names.length||node.attrs.quantity!==1))||
                     (node.attrs.animacy!==undefined&&(!names.length||node.attrs.animacy!==profile.subject_kind))) {
                     if(!openRole)continue;
                 } else {
-                    entity=names.length?names.join(' '):node.attrs.concept;
+                    explicitName=names.length>0;
+                    entity=explicitName?names.join(' '):node.attrs.concept;
                     used.add(node.id);
                 }
             } else if(typeof bound==='string'&&bound!=='user'&&bound!=='assistant')entity=bound;
             const openOwner=openRole&&node?.type==='semantic-goal.query'&&
                 only(node,['quantity','animacy'])&&node.attrs.quantity===1;
             if(openOwner)used.add(node.id);
-            if((openRole?!openOwner:!entity||!marker(entity)||!mentionedEntity(entity))||used.size!==checked.wires.length)continue;
+            if((openRole?!openOwner:!entity||!marker(entity)||!(native&&explicitName||mentionedEntity(entity)))||used.size!==checked.wires.length)continue;
             candidate.push({entity,scope,field:attributes.get(frame.attribute.$ref)});
         }
         const options=new Map(candidate.map(row=>[JSON.stringify([normalizeKey(row.entity),row.scope,row.field.id.$ref]),row]));
@@ -174,7 +176,7 @@ export function createCatalogFactReader({source,open,referenceGrammar}) {
         },
         beginTurn(turn) {if(Number.isSafeInteger(turn)&&turn>currentTurn)currentTurn=turn;},
         lower(sop,{text,syntax,native=false}={}) {
-            const projected=project(sop,text);
+            const projected=project(sop,text,{native});
             if(!projected)return null;
             const original=Array.isArray(syntax)?syntax.join('\n'):syntax;
             const input={sop,text,syntax:original??''};
@@ -188,7 +190,7 @@ export function createCatalogFactReader({source,open,referenceGrammar}) {
                 const question='Does this refer to '+bound.prior.name+'? Please include the name in your question.';
                 return result({question,citations:[bound.prior.citation]},question,{status:'invalid',epistemic:'summary'});
             }
-            const requested=bound?.projection??project(input?.sop,input?.text);
+            const requested=bound?.projection??project(input?.sop,input?.text,{native});
             if(!requested||native&&(expected?.field!==requested.attribute||expected?.entity!==requested.entity))return null;
             const {attribute,entity,scope,label,unit,profile}=requested;
             const database=await open(profile.name);

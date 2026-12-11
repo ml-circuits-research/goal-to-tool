@@ -1,11 +1,14 @@
-# Dialogue over verified encyclopedia passages
+# Verified citation recall
 
-Create one stage per conversation using `createPassageDialogue({ knowledgeText })`, where `knowledgeText` is the text of [knowledge.sop](knowledge.sop). Append `passageDialogueTools` to the session definitions and place the stage in `context.passageDialogue`.
+Create one stage per conversation using `createPassageDialogue({ readingSource })`. Append
+`passageDialogueTools` to the session definitions and place the stage in
+`context.passageDialogue`.
 
-Call `stage.ground(sop, { text, syntax })` before standalone passage grounding. The stage handles an explicit source request or a referential question. A `grounded` plan can use the ordinary thinking-session path. A `needs_input` result supplies a question to display with zero calls. After the final visible result, call `stage.observe({ plan, response })`. Call `stage.observe()` for an unrelated or abstained turn. The stage retains one verified citation, and a successful source recall preserves it.
+The stage projects an explicit source request to a read of the preceding verified citation. After
+the final visible result, call `stage.observe({ plan, response })`. Only an accepted complete
+passage receipt with exact valid offsets can establish a recalled citation. A pasted source must
+still be selected. Calling `stage.observe()` clears the citation, while a successful recall
+preserves it.
 
-A source request calls `knowledge.recall-passage-source` to retrieve the stored article URL, title, and unchanged excerpt. `start` and `end` are UTF-16 offsets relative to the returned `citation.text`. `excerptStart`, `sourceStart`, and `sourceEnd` preserve original passage offsets. The citation forwards the source and any license metadata received in the earlier verified receipt.
-
-A matching definite role such as “the author” can resolve to the named answer of the preceding role question when its cited article aligns with that question. “It” requires one named, explicitly nonhuman subject and a preceding scalar answer. Gendered pronouns and other ambiguous references prompt the user to restate the question with a name. The selected syntax and semantic goal must agree about the editable referent. Every accepted follow-up runs the existing search, extraction, and verification chain with the newly resolved question. Its previous citation traces the referent rather than supplying a new answer.
-
-Controlled tests verify source recall, relative offsets, identity constraints, and a fresh planning chain that can abstain. A separate check using actual browser brainVSS readings in Node, with controlled passage and reader outputs, grounded six source-request forms and a definite author follow-up. Three underdetermined references requested clarification and a current-age question remained outside the skill’s scope.
+A new question follows its own checked semantic-goal and source verification path. A retained
+citation supplies provenance without replacing an unresolved owner or modifying the new question.
