@@ -67,6 +67,11 @@ test('snapshot import preserves all edges, aliases, exact identities, and usable
     assert.equal(graphStore.lookup({entity:'Blue Book',attribute:'author',limit:1}).complete,false);
     assert.equal(graphStore.lookup({entity:'Jules',attribute:'P999'}).values[0].id,'Q100');
     assert.equal(graphStore.lookup({entity:'Jules',attribute:'author'}).reason,'no-edge-in-snapshot');
+    // A source-declared relation can be read even though it has no edge
+    // anywhere in the snapshot. An unlabelled stored predicate also remains usable.
+    assert.deepEqual(graphStore.propertyCapabilities(),['P10','P20','P999']);
+    assert.equal(graphStore.lookup({entity:'Blue Book',attribute:'P20'}).reason,'no-edge-in-snapshot');
+    assert.equal(graphStore.lookup({entity:'Blue Book',attribute:'P777'}).reason,'unresolved-relation');
 
     const projected=await exportGraphSop(destination,join(folder,'wires'),{shardSize:2});
     const inventoryText=await readFile(join(projected.path,'inventory.sop'),'utf8');

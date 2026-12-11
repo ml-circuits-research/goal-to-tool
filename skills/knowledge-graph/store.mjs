@@ -21,13 +21,16 @@ export function openGraphStore(path,{expectedGraph,expectedAliases}={}) {
         const byTarget=db.prepare('SELECT row,subject,predicate,object FROM edge WHERE object=? AND predicate=? ORDER BY subject,row LIMIT ?');
         const idExists={
             Q:db.prepare('SELECT 1 AS found WHERE EXISTS(SELECT 1 FROM alias INDEXED BY alias_display WHERE kind=\'Q\' AND owner=?) OR EXISTS(SELECT 1 FROM edge WHERE subject=?) OR EXISTS(SELECT 1 FROM edge WHERE object=?)'),
-            P:db.prepare('SELECT 1 AS found WHERE EXISTS(SELECT 1 FROM alias INDEXED BY alias_display WHERE kind=\'P\' AND owner=?) OR EXISTS(SELECT 1 FROM edge WHERE predicate=?)')
+            P:db.prepare("SELECT 1 AS found WHERE EXISTS(SELECT 1 FROM alias_owner WHERE kind='P' AND owner=?) OR EXISTS(SELECT 1 FROM edge WHERE predicate=?)")
         };
         const declaredPredicates=db.prepare(`WITH RECURSIVE indexed(predicate) AS (
             SELECT min(predicate) FROM edge
             UNION ALL SELECT (SELECT min(edge.predicate) FROM edge WHERE edge.predicate>indexed.predicate)
-            FROM indexed WHERE indexed.predicate IS NOT NULL
-        ) SELECT predicate FROM indexed WHERE predicate IS NOT NULL LIMIT 5001`);
+            FROM indexed WHERE indexed.predicate IS NOT NULL LIMIT 5002
+        ), described(owner) AS (
+            SELECT DISTINCT owner FROM alias_owner WHERE kind='P' LIMIT 5001
+        ) SELECT predicate FROM indexed WHERE predicate IS NOT NULL
+        UNION SELECT owner FROM described ORDER BY predicate LIMIT 5001`);
         let capabilities;
         function propertyCapabilities({signal}={}){
             signal?.throwIfAborted();
