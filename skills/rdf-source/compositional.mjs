@@ -9,7 +9,7 @@ import {displayRdfTerm,resolveRdfField} from './property.mjs';
 
 const named='rdf-composition-named-anchor';
 const ownerConcept='rdf-composition-owner';
-const sourceValues='observed-composed-rdf-values';
+export const composedRdfValues='observed-composed-rdf-values';
 const keyPorts={subject:'Record',field:'string',criteria:'Record'};
 const iri=value=>typeof value==='string'&&/^[a-z][a-z0-9+.-]*:/iu.test(value)&&value.length<=2048;
 const miss=(reason='rdf-composition-unresolved')=>result({reason},'The RDF source did not establish this query binding.',
@@ -53,7 +53,7 @@ function compileFrames(text,roles){
     return frames;
 }
 
-function checkedNode(criteria,roles){
+export function checkRdfCompositionNode(criteria,roles){
     if(typeof criteria?.originalSemanticGoal!=='string')return null;
     const ir=readCompositionalQuery(criteria.originalSemanticGoal,{roles});
     const node=ir?.nodes.find(row=>row.id===criteria.node);
@@ -88,7 +88,7 @@ export function createRdfCompositionalTools({rolesText,framesText='',profile,bri
     const scoped=subject=>subject?.manifestSha256===manifest&&subject.release===profile.version&&subject.id===subject.iri&&
         iri(subject.iri)&&Array.isArray(subject.citations)&&subject.citations.length>0;
     function literalName(criteria){
-        const node=checkedNode(criteria,roles);
+        const node=checkRdfCompositionNode(criteria,roles);
         if(!node)return undefined;
         return criteria.label??(node.operation==='identity'&&!node.pending.length?node.selector:undefined);
     }
@@ -131,10 +131,10 @@ export function createRdfCompositionalTools({rolesText,framesText='',profile,bri
     ]){
         tools.push(tool(prefix+'.'+suffix,'Read a checked compositional property from a source-bound RDF identity.',
             {...keyPorts,owner:'Record'},{[output]:'Record',values:'Record'},[requirement],
-            [effect(concept,keyPorts,output),effect(sourceValues,keyPorts,'values','Record',{outcomes:['ok','not-found']})],
+            [effect(concept,keyPorts,output),effect(composedRdfValues,keyPorts,'values','Record',{outcomes:['ok','not-found']})],
             ({owner,...keys},{signal})=>{
                 const {criteria,field}=keys;
-                const node=checkedNode(criteria,roles);
+                const node=checkRdfCompositionNode(criteria,roles);
                 const isSet=concept===relationSet;
                 if(!node||node.selector!==field||!scoped(owner)||node.operation!==(isSet?'cardinality':'property'))return miss();
                 const store=getSource();
@@ -163,7 +163,7 @@ export function createRdfCompositionalTools({rolesText,framesText='',profile,bri
                 if(!rows.length)return miss('rdf-scoped-source-miss');
                 const citations=rowCitations(rows,[...owner.citations,...fieldEvidence]);
                 const values={owner,predicate,direction,rows,citations,complete:read.complete,scope:store.scopeEvidence,criteria};
-                const observed={concept:sourceValues,...keys,values};
+                const observed={concept:composedRdfValues,...keys,values};
                 const unresolved=()=>result({values},'The RDF source records related values. The requested binding remains open.',
                     {status:'not-found',epistemic:'summary',evidence:citations,facts:[observed]});
                 const pending=node.pending.length||node.criterion?.frameSlots.some(slot=>slot.state==='pending')||

@@ -15,7 +15,7 @@ const describedVerified='verified-described-entity';
 const describedCandidates='composed-described-candidates';
 const describedChecked='composed-described-checked';
 
-function readCardinalityResult(response,{catalog,task,run}){
+function readCardinalityResult(response,{catalog,task,run,presentPartial}){
     const filtered=task.concept===countedClassIntent;
     const terminal=filtered?closedClassCount:closedCount;
     const recorded=filtered?recordedClassCount:recordedCount;
@@ -61,7 +61,7 @@ function readCardinalityResult(response,{catalog,task,run}){
         return {openGoal:true,presentation:counted.summary+' '+unresolved,
             citations:counted.evidence};
     }
-    if(!sourceConfirmed||!Array.isArray(collection.values))return null;
+    if(!sourceConfirmed||!Array.isArray(collection.values))return presentPartial(response,{catalog,wanted});
     const labels=collection.values.slice(0,5).filter(value=>typeof value?.key==='string')
         .map(value=>value.label??value.key);
     if(!labels.length)return null;
@@ -70,11 +70,11 @@ function readCardinalityResult(response,{catalog,task,run}){
         citations:rows.evidence.slice(0,8).map(row=>({...row,candidateEvidence:true}))};
 }
 
-export function readCompositionalResult(response,{catalog}){
+export function readCompositionalResult(response,{catalog,presentPartial=()=>null}){
     const run=response?.result;
     const [task]=parseSop(response.effectiveRequestText??'').wires;
     if(run?.history&&[countedRelationIntent,countedClassIntent].includes(task?.concept))
-        return readCardinalityResult(response,{catalog,task,run});
+        return readCardinalityResult(response,{catalog,task,run,presentPartial});
     const terminal=task?.concept===composedEntityIntent?describedVerified:task?.concept===composedPropertyIntent?verified:null;
     if(!terminal||!run?.history)return null;
     const objective=run.assessments?.at(-1)?.objective;
@@ -103,6 +103,8 @@ export function readCompositionalResult(response,{catalog}){
             {presentation:'The source proof did not establish a verified property result.'};
     }
     if(!['blocked','budget','tool_stopped','needs_input'].includes(response.status))return null;
+    const terminalValues=presentPartial(response,{catalog,wanted,progress});
+    if(terminalValues)return terminalValues;
     const pending=objective?.goal??wanted;
     const pendingCandidate=pending?.concept===identity?candidate:pending?.concept===describedIdentity||pending?.concept===describedVerified
         ?describedCandidates:relationCandidates;
@@ -141,10 +143,11 @@ export function readCompositionalResult(response,{catalog}){
     return {openGoal:evidence.length>0,presentation:proven.join(' '),citations:evidence};
 }
 
-export function createCompositionalStrategy({rolesText,identityText,nativeText,describedText,cardinalityText}){
+export function createCompositionalStrategy({rolesText,identityText,nativeText,describedText,cardinalityText,presentPartial}){
     const roles=compileQueryRoles(rolesText);
     return {
-        identityText,nativeText,describedText,cardinalityText,tools:cardinalityText?cardinalityTools:[],present:readCompositionalResult,
+        identityText,nativeText,describedText,cardinalityText,tools:cardinalityText?cardinalityTools:[],
+        present:(response,context)=>readCompositionalResult(response,{...context,presentPartial}),
         project(sop,{catalog}={}){
             const ir=readCompositionalQuery(sop,{roles});
             if(!ir)return null;

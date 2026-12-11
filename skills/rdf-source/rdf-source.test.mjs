@@ -7,8 +7,10 @@ import {fileURLToPath,pathToFileURL} from 'node:url';
 import {zipSync} from 'fflate';
 import {serializeCircuit} from '../../lib/sop.mjs';
 import {runAgent} from '../../lib/engine.mjs';
+import {makeSemanticToolObservation,parseObservation} from '../../lib/observations.mjs';
 import {serializeNativeFacts} from '../../lib/native-facts.mjs';
 import {createRdfCompositionalTools} from './compositional.mjs';
+import {createRdfCompositionalPresenter} from './compositional-presentation.mjs';
 import {createRdfHypothesisBackend} from './hypotheses.mjs';
 import {createRelationHypothesisStrategy} from '../property-hypotheses/strategy.mjs';
 import {bindObservedChoice} from '../../lib/observed-clarification.mjs';
@@ -420,6 +422,7 @@ e:c <urn:fixture:corresponds> <urn:fixture:id:X46> .`,
 << e:c <urn:fixture:corresponds> <urn:fixture:id:X46> >> e:restriction "tentative" .
 << e:a e:estimate "0.070"^^xsd:decimal >> e:restriction "estimated" .
 << e:a e:quotedOnly "not asserted" >> e:restriction "reported" .
+<< e:lead e:quotedOnly "unasserted terminal" >> e:restriction "reported" .
 << e:qualifiedOwner e:weight "0.960"^^xsd:decimal >> e:restriction "estimated" .`,
         taxonomy:head+`e:f rdfs:label "Weight"@en; <http://www.w3.org/ns/shacl#path> e:weight .
 e:g rdfs:label "Length"@en; <http://www.w3.org/ns/shacl#path> e:length .
@@ -429,7 +432,8 @@ e:j rdfs:label "Description"@en; <http://www.w3.org/ns/shacl#path> rdfs:comment 
 e:k rdfs:label "Curator"@en; <http://www.w3.org/ns/shacl#path> e:curator .
 e:l rdfs:label "Assistant"@en; <http://www.w3.org/ns/shacl#path> e:assistant .
 e:m rdfs:label "Width"@en; <http://www.w3.org/ns/shacl#path> e:width .
-e:n rdfs:label "Overflow"@en; <http://www.w3.org/ns/shacl#path> e:overflow .`
+e:n rdfs:label "Overflow"@en; <http://www.w3.org/ns/shacl#path> e:overflow .
+e:o rdfs:label "Attributed"@en; <http://www.w3.org/ns/shacl#path> e:quotedOnly .`
     });
     const census=JSON.stringify({component:'labels',archiveSha256:'a'.repeat(64),entrySha256:'b'.repeat(64),
         quads:1,quotedTermOccurrences:0,predicates:{'http://www.w3.org/2000/01/rdf-schema#comment':1}});
@@ -503,10 +507,13 @@ e:n rdfs:label "Overflow"@en; <http://www.w3.org/ns/shacl#path> e:overflow .`
     const framesText='@recorded rdf-source.composition-frame relation="write" predicate="urn:example:rdf:authored" '+
         'anchor_role="agent" answer_role="theme" direction="forward" provenance="https://example.test/recording-policy"';
     assert.deepEqual(checkCircuit(framesText,loadSchema(semantics)),[]);
-    const strategy=createCompositionalStrategy({rolesText,identityText,nativeText:composedText,cardinalityText});
-    const composed=createRdfCompositionalTools({...provider,rolesText,framesText,manifest:contentHash(scoped)});
-    const buildComposed=({seed=external('test.proven-catalog','X41'),reverse=false}={})=>{
-        const tools=[seed,...provider.tools,...composed,...strategy.tools];
+    const configuration={...provider,rolesText,framesText,manifest:contentHash(scoped)};
+    const presentPartial=createRdfCompositionalPresenter(configuration);
+    const strategy=createCompositionalStrategy({rolesText,identityText,nativeText:composedText,cardinalityText,presentPartial});
+    const composed=createRdfCompositionalTools(configuration);
+    const buildComposed=({seed=external('test.proven-catalog','X41'),reverse=false,rename=false}={})=>{
+        const adapters=rename?composed.map((tool,index)=>({...tool,name:'alternate.rdf-'+index})):composed;
+        const tools=[seed,...provider.tools,...adapters,...strategy.tools];
         const definitions=reverse?tools.reverse():tools;
         const built=buildToolCatalog(definitions);
         const catalogText=[built.catalogText,identityText,composedText,cardinalityText].join('\n');
@@ -534,11 +541,64 @@ e:n rdfs:label "Overflow"@en; <http://www.w3.org/ns/shacl#path> e:overflow .`
     assert.equal(caption.status,'solved');
     assert.deepEqual(unboxData(caption.result.facts.find(row=>row.concept==='verified-composed-property').answer).values
         .map(row=>row.term.slice(1,4)),[['recorded','http://www.w3.org/1999/02/22-rdf-syntax-ns#langString','en']]);
-    const substituted=buildComposed({reverse:true,seed:external('test.other-catalog','X42')});
+    const substituted=buildComposed({reverse:true,rename:true,seed:external('test.other-catalog','X42')});
     const qualified=await substituted.submit({requestText:fixed});
     assert.notEqual(qualified.status,'solved');
     assert.ok(qualified.result.facts.some(row=>row.concept==='observed-composed-rdf-values'&&
         unboxData(row.values).rows.some(record=>record.term[1]==='0.960'&&record.qualifiers.length)));
+    const alternatePresenter=createRdfCompositionalPresenter(configuration);
+    const registered=createCompositionalStrategy({rolesText,identityText,nativeText:composedText,cardinalityText,
+        presentPartial:alternatePresenter});
+    const ctx={catalog:substituted.registered.catalog};
+    const visible=registered.present(qualified,ctx);
+    assert.match(visible?.presentation??'',/0\.960.*qualified|0\.960.*qualifications/u);
+    assert.ok(visible.citations.some(row=>row.sourceField===fixture+'weight'));
+    assert.ok(visible.citations.some(row=>row.sourceField===fixture+'restriction'));
+    const terminalCall=qualified.result.calls.find(call=>call.tool==='alternate.rdf-4');
+    assert.ok(terminalCall);
+    const mutations=[
+        draft=>{draft.effectiveRequestText=composeRequest(substituted,chained('weight','curator',' time="1822"'));},
+        draft=>{draft.result.observations=draft.result.observations.filter(row=>row.operation!==terminalCall.operation);},
+        draft=>{draft.result.history=draft.result.history.filter(row=>row.fact.concept!=='observed-composed-rdf-values');},
+        draft=>{draft.result.observations.find(row=>row.operation===terminalCall.operation).text=
+            draft.result.observations.find(row=>row.operation===terminalCall.operation).text.replaceAll('0.960','0.111');},
+        draft=>{draft.result.calls.find(row=>row.operation===terminalCall.operation).args.owner.manifestSha256='0'.repeat(64);},
+        draft=>{draft.result.calls.find(row=>row.operation===terminalCall.operation).args.field='caption';},
+    ];
+    for(const mutate of mutations){
+        const tampered=structuredClone(qualified);
+        mutate(tampered);
+        assert.doesNotMatch(registered.present(tampered,ctx)?.presentation??'',/0\.(960|111)/u);
+    }
+    function mutateAcceptedSource(change){
+        const draft=structuredClone(qualified);
+        const observation=draft.result.observations.find(row=>row.operation===terminalCall.operation);
+        const {facts}=parseObservation(observation.text,{operation:terminalCall.operation,tool:terminalCall.tool,catalog:ctx.catalog});
+        const plain=facts.map(fact=>Object.fromEntries(Object.entries(fact).map(([key,value])=>[key,unboxData(value)])));
+        const evidence=plain.find(fact=>fact.concept==='observed-composed-rdf-values');
+        const receipt=plain.find(fact=>fact.concept==='cognition-result');
+        change(evidence.values);
+        receipt.value.values=evidence.values;
+        receipt.evidence=evidence.values.citations;
+        observation.text=makeSemanticToolObservation({operation:terminalCall.operation,tool:terminalCall.tool,
+            outcome:'not-found',facts:plain,catalog:ctx.catalog});
+        const accepted=parseObservation(observation.text,{operation:terminalCall.operation,tool:terminalCall.tool,catalog:ctx.catalog});
+        const active=draft.result.history.find(row=>row.active&&row.source===terminalCall.tool&&
+            row.fact.concept==='observed-composed-rdf-values');
+        active.fact=accepted.facts.find(row=>row.concept==='observed-composed-rdf-values');
+        return draft;
+    }
+    const forgedScope=mutateAcceptedSource(values=>{values.scope.omitted=[];});
+    const forgedRowRevision=mutateAcceptedSource(values=>{
+        const row=values.rows[0].citation;
+        row.sourceRevision='0'.repeat(64);
+        values.citations.find(citation=>citation.id===row.id).sourceRevision=row.sourceRevision;
+    });
+    for(const forged of [forgedScope,forgedRowRevision])
+        assert.doesNotMatch(registered.present(forged,ctx)?.presentation??'',/0\.960/u);
+    const quotedCatalog=session.registered.catalog;
+    const quotedOnly=await session.submit({requestText:composeRequest(session,chained('attributed'))});
+    assert.doesNotMatch(strategy.present(quotedOnly,{catalog:quotedCatalog})?.presentation??'',/unasserted terminal/u);
     const missing=await buildComposed({seed:external('test.other-no-link','X44')}).submit({requestText:fixed});
     assert.notEqual(missing.status,'solved');
     const binding=solved.result.facts.find(row=>row.concept==='composed-relation-identity');
@@ -596,6 +656,9 @@ e:n rdfs:label "Overflow"@en; <http://www.w3.org/ns/shacl#path> e:overflow .`
         assert.ok(!run.result.calls.some(row=>row.tool.startsWith('reason.count-recorded-')));
     }
     assertOnlyRecordedRows(temporal,'tense');
+    const temporalView=strategy.present(temporal,{catalog:session.registered.catalog});
+    assert.match(temporalView?.presentation??'',/leaf.*square.*tense.*remains open/u);
+    assert.doesNotMatch(temporalView.presentation,/count is|at least [0-9]/iu);
     const countScope=counted.replace('quantity=asked','quantity=asked time=1890');
     assertOnlyRecordedRows(await session.submit({requestText:composeRequest(session,countScope)}),'time');
     const filtered=counted.replace('quantity=asked','concept="sculpture" quantity=asked');
