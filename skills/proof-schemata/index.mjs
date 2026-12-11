@@ -1,12 +1,59 @@
 // Offline feasibility experiment. This module is deliberately outside the runtime registry.
 import {decodeSelectedCall} from '../../lib/calls.mjs';
+import {inputBindings} from '../../lib/execution-protocol.mjs';
+import {validateOutcomeFacts} from '../../lib/outcomes.mjs';
 import {parseObservation} from '../../lib/observations.mjs';
 import {parseSop,serializeCircuit} from '../../lib/sop.mjs';
-import {matchRecord,stableKey} from '../../lib/terms.mjs';
+import {isVar,matchRecord,stableKey} from '../../lib/terms.mjs';
 
 const scalar=value=>typeof value==='string'||typeof value==='boolean'||Number.isFinite(value);
 const ref=$ref=>({$ref});
 const same=(a,b)=>stableKey(a)===stableKey(b);
+
+function contractBindings(tool,args,fact,receipt,claimed,history,revision,catalog){
+    const outcome=tool.outcomes.get(receipt.outcome);
+    if(!Number.isSafeInteger(revision)||tool.needs.length!==claimed.children.length||tool.locals?.length||
+        tool.outputs.some(port=>port.scope!=='call')||!outcome||outcome.action!=='continue'||outcome.applied!=='none'||
+        outcome.invalidate.length||receipt.facts.length!==1)
+        throw Error('Unsupported contract binding');
+    let env=inputBindings(tool,args);
+    for(const [index,need] of tool.needs.entries()){
+        // Even a currently inactive record may have matched before the call.
+        // Only learn a link when the checked proof premise was the unique
+        // match at that revision. Freshness or redaction may cause abstention.
+        const matches=history.flatMap(row=>{
+            if(row.revision>revision||row.removedRevision!==undefined&&row.removedRevision<=revision)return [];
+            const next=new Map(env);
+            return matchRecord(need,row.fact,next)?[{id:row.id,env:next}]:[];
+        });
+        if(matches.length!==1||matches[0].id!==claimed.children[index].fact)
+            throw Error('Historical prerequisite binding is ambiguous');
+        env=matches[0].env;
+    }
+    const effects=outcome.observe.filter(spec=>spec.required&&matchRecord(spec.pattern,fact,new Map(env)));
+    if(effects.length!==1||tool.provides.filter(pattern=>same(pattern,effects[0].pattern)).length!==1)
+        throw Error('Ambiguous effect binding');
+    const checked=validateOutcomeFacts(receipt.facts,tool,outcome,catalog,env);
+    return {needs:tool.needs,effect:effects[0].pattern,env:checked.bindings};
+}
+
+function contractGroups(){
+    const parent=new Map();
+    function root(slot){
+        const p=parent.get(slot);
+        if(!p)return slot;
+        const origin=root(p);
+        if(origin!==p)parent.set(slot,origin);
+        return origin;
+    }
+    function join(left,right){
+        const a=root(left),b=root(right);
+        if(a===b)return;
+        if(a.datatype!==b.datatype||!same(a.value,b.value))throw Error('Incompatible checked variable group');
+        parent.set(b,a);
+    }
+    return {root,join};
+}
 
 // Follow one actually used active fact through accepted operation receipts.
 // Unsupported proof kinds are an abstention, rather than discarded conditions.
@@ -27,7 +74,7 @@ export function witnessedShape(run,catalog,verify){
                 producers.set(id,change.iteration);
             }
         }
-        const nodes=[],indices=new Map();
+        const nodes=[],indices=new Map(),groups=contractGroups();
         function visit(id,ancestors){
             if(ancestors.has(id))throw Error('Cyclic active proof');
             if(indices.has(id))return indices.get(id);
@@ -41,7 +88,7 @@ export function witnessedShape(run,catalog,verify){
                     if(!datatype||!scalar(value))throw Error('Unsupported non-scalar role');
                     return {role,datatype,value};
                 });
-            const node={concept:fact.concept,polarity:fact.polarity,slots,kind:'premise',children:[]};
+            const node={concept:fact.concept,polarity:fact.polarity,slots,kind:'premise',children:[],ports:[]};
             const index=nodes.push(node)-1;
             indices.set(id,index);
             if(row.source==='context')return index;
@@ -79,45 +126,83 @@ export function witnessedShape(run,catalog,verify){
             const [claimed]=applicable.values();
             if(applicable.size!==1||claimed.policies?.length)
                 throw Error('Unsupported policies or non-fact premises');
+            const binding=contractBindings(selected.tool,selected.args,fact,checked,claimed,run.history,compiledPlan.beliefRevision,catalog);
             node.kind=selected.tool.kind;
             node.children=claimed.children.map(child=>{
                 const support=active.get(child.fact);
                 if(!support||!matchRecord(child.wanted,support.fact,new Map()))throw Error('Stale premise');
                 return visit(child.fact,new Set([...ancestors,id]));
             });
+            const terms=new Map();
+            function connect(variable,part){
+                if(terms.has(variable))groups.join(terms.get(variable),part);
+                else terms.set(variable,part);
+            }
+            function connectPattern(pattern,owner){
+                const fields=Object.entries(pattern).filter(([name])=>name!=='concept'&&name!=='polarity');
+                if(fields.length!==owner.slots.length)throw Error('Unsupported unbound effect or prerequisite field');
+                for(const [name,term] of fields){
+                    const slot=owner.slots.find(slot=>slot.role===name);
+                    if(!slot||!isVar(term))throw Error('Unsupported constraint or opaque role');
+                    connect(term.$var,slot);
+                }
+            }
+            connectPattern(binding.effect,node);
+            binding.needs.forEach((need,offset)=>connectPattern(need,nodes[node.children[offset]]));
+            for(const [direction,ports] of [['input',selected.tool.params],['output',selected.tool.outputs]]){
+                for(const [ordinal,port] of ports.entries()){
+                    const value=binding.env.get(port.variable);
+                    if(!terms.has(port.variable)||!scalar(value))throw Error('Unresolved tool port binding');
+                    const part={direction,ordinal,datatype:port.datatype,value};
+                    connect(port.variable,part);
+                    node.ports.push(part);
+                }
+            }
             return index;
         }
         visit(root.support[0],new Set());
         if(!matchRecord(root.pattern,active.get(root.support[0]).fact,new Map()))return null;
+        const identity=new Map();
+        for(const node of nodes)for(const part of [...node.slots,...node.ports]){
+            const binding=groups.root(part);
+            if(!identity.has(binding))identity.set(binding,identity.size);
+            part.binding=identity.get(binding);
+        }
         return nodes;
     }catch{return null;}
 }
 
-const structure=nodes=>nodes.map(({concept,polarity,kind,children,slots})=>({
-    concept,polarity,kind,children,slots:slots.map(({role,datatype})=>({role,datatype}))
+const structure=nodes=>nodes.map(({concept,polarity,kind,children,slots,ports})=>({
+    concept,polarity,kind,children,slots:slots.map(({role,datatype})=>({role,datatype})),
+    ports:ports.map(({direction,ordinal,datatype})=>({direction,ordinal,datatype}))
 }));
 
-/** Generalize examples with the same ordered proof shape. Values never leave
- * the mining step. Role equality is a repeated-hole hypothesis, not a rule. */
+/** Keep only equality links independently established by every example's
+ * checked operation bindings. Ground values never participate in learning. */
 export function antiUnifyWitnesses(examples){
     if(examples.length<2||examples.length>16||examples.some(nodes=>!nodes?.length||nodes.length>32))return null;
     const shape=structure(examples[0]);
     if(examples.some(nodes=>!same(structure(nodes),shape)))return null;
-    const holes=new Map();
-    const wires=[];
+    const holes=new Map(),wires=[];
     const nodeId=index=>ref('n'+index);
     for(const [index,node] of shape.entries()){
         wires.push({id:nodeId(index),type:'proof-schema.obligation',concept:node.concept,
             polarity:node.polarity,kind:node.kind,...(node.children.length&&{need:node.children.map(nodeId)})});
-        for(const [slotIndex,slot] of node.slots.entries()){
-            const signature=stableKey([slot.role,slot.datatype,...examples.map(nodes=>nodes[index].slots[slotIndex].value)]);
-            if(!holes.has(signature)){
-                const id=ref('h'+holes.size);
-                holes.set(signature,id);
-                wires.push({id,type:'proof-schema.hole',datatype:slot.datatype});
+        for(const field of ['slots','ports']){
+            for(const [partIndex,part] of node[field].entries()){
+                const bindings=examples.map(nodes=>nodes[index][field][partIndex].binding);
+                if(bindings.some(binding=>!Number.isSafeInteger(binding)))return null;
+                const signature=stableKey([part.datatype,...bindings]);
+                if(!holes.has(signature)){
+                    const id=ref('h'+holes.size);
+                    holes.set(signature,id);
+                    wires.push({id,type:'proof-schema.hole',datatype:part.datatype});
+                }
+                const owner=nodeId(index),hole=holes.get(signature);
+                wires.push(field==='slots'?
+                    {id:ref('s'+index+'_'+partIndex),type:'proof-schema.slot',owner,role:part.role,hole}:
+                    {id:ref('p'+index+'_'+partIndex),type:'proof-schema.port',owner,direction:part.direction,ordinal:part.ordinal,hole});
             }
-            wires.push({id:ref('s'+index+'_'+slotIndex),type:'proof-schema.slot',owner:nodeId(index),role:slot.role,
-                hole:holes.get(signature)});
         }
     }
     return serializeCircuit(wires);
@@ -128,7 +213,7 @@ function readTemplate(template){
     if(!wires.length||wires.length>1024)return null;
     const only=(wire,keys)=>Object.keys(wire).every(key=>key==='id'||key==='type'||keys.includes(key));
     const text=value=>typeof value==='string'&&value.length>0;
-    const shapes=[],slots=[],holes=new Map();
+    const shapes=[],slots=[],ports=[],holes=new Map();
     for(const wire of wires){
         if(wire.type==='proof-schema.obligation'&&only(wire,['concept','polarity','kind','need'])&&text(wire.concept)&&
             wire.polarity==='positive'&&['premise','read','pure'].includes(wire.kind)){
@@ -140,6 +225,10 @@ function readTemplate(template){
         }else if(wire.type==='proof-schema.slot'&&only(wire,['owner','role','hole'])&&
             typeof wire.owner?.$ref==='string'&&text(wire.role)&&typeof wire.hole?.$ref==='string'){
             slots.push(wire);
+        }else if(wire.type==='proof-schema.port'&&only(wire,['owner','direction','ordinal','hole'])&&
+            typeof wire.owner?.$ref==='string'&&['input','output'].includes(wire.direction)&&
+            Number.isSafeInteger(wire.ordinal)&&wire.ordinal>=0&&typeof wire.hole?.$ref==='string'){
+            ports.push(wire);
         }else if(wire.type==='proof-schema.hole'&&only(wire,['datatype'])&&text(wire.datatype)){
             holes.set(wire.id.$ref,wire.datatype);
         }else return null;
@@ -158,14 +247,15 @@ function readTemplate(template){
     }
     if(!visit(shapes[0].id.$ref)||visited.size!==shapes.length)return null;
     const references=new Set(),owned=new Set();
-    for(const slot of slots){
-        const owner=slot.owner.$ref,hole=slot.hole.$ref,key=stableKey([owner,slot.role]);
-        if(!owners.has(owner)||!holes.has(hole)||owned.has(key))return null;
+    for(const wire of [...slots,...ports]){
+        const owner=wire.owner.$ref,hole=wire.hole.$ref,key=stableKey([owner,wire.role??null,wire.direction??null,wire.ordinal??null]);
+        if(!owners.has(owner)||!holes.has(hole)||owned.has(key)||
+            wire.type==='proof-schema.port'&&owners.get(owner).kind==='premise')return null;
         references.add(hole);
         owned.add(key);
     }
     if(references.size!==holes.size)return null;
-    return {shapes,slots,holes};
+    return {shapes,slots,ports,holes};
 }
 
 // Match a learned SOP description against a separately checked witness.
@@ -175,21 +265,25 @@ export function recognizesWitness(template,nodes){
     try{
         const checked=readTemplate(template);
         if(!checked)return false;
-        const {shapes,slots,holes}=checked;
-        if(shapes.length!==nodes.length||slots.length!==nodes.reduce((n,node)=>n+node.slots.length,0))return false;
+        const {shapes,slots,ports,holes}=checked;
+        if(shapes.length!==nodes.length||slots.length!==nodes.reduce((n,node)=>n+node.slots.length,0)||
+            ports.length!==nodes.reduce((n,node)=>n+node.ports.length,0))return false;
         const bindings=new Map();
+        function checkPart(found,part){
+            if(!found||!Number.isSafeInteger(part.binding))return false;
+            const key=found.hole.$ref;
+            if(holes.get(key)!==part.datatype||
+                bindings.has(key)&&!same(bindings.get(key),[part.binding,part.value]))return false;
+            bindings.set(key,[part.binding,part.value]);
+            return true;
+        }
         return shapes.every((shape,index)=>{
             const node=nodes[index];
             return shape.id.$ref==='n'+index&&shape.concept===node.concept&&shape.kind===node.kind&&
                 shape.polarity===node.polarity&&same(shape.needs,node.children.map(child=>'n'+child))&&
-                node.slots.every(({role,datatype,value})=>{
-                    const found=slots.find(row=>row.owner.$ref===shape.id.$ref&&row.role===role);
-                    if(!found)return false;
-                    const key=found.hole.$ref;
-                    if(holes.get(key)!==datatype||bindings.has(key)&&!same(bindings.get(key),value))return false;
-                    bindings.set(key,value);
-                    return true;
-                });
+                node.slots.every(part=>checkPart(slots.find(row=>row.owner.$ref===shape.id.$ref&&row.role===part.role),part))&&
+                node.ports.every(part=>checkPart(ports.find(row=>row.owner.$ref===shape.id.$ref&&row.direction===part.direction&&
+                    row.ordinal===part.ordinal),part));
         });
     }catch{return false;}
 }

@@ -1,4 +1,4 @@
-@proof-schema core.module name=proof-schema version=1 exports=obligation exports=hole exports=slot exports=assessment
+@proof-schema core.module name=proof-schema version=1 exports=obligation exports=hole exports=slot exports=port exports=assessment exports=binding-assessment
 @proof-schema.obligation core.type of=proof-schema.obligation closed=true
 @proof-schema.obligation.concept core.slot of=proof-schema.obligation key=concept kind=string present=true
 @proof-schema.obligation.polarity core.slot of=proof-schema.obligation key=polarity kind=string present=true
@@ -10,6 +10,11 @@
 @proof-schema.slot.owner core.slot of=proof-schema.slot key=owner kind=ref type=proof-schema.obligation present=true
 @proof-schema.slot.role core.slot of=proof-schema.slot key=role kind=string present=true
 @proof-schema.slot.hole core.slot of=proof-schema.slot key=hole kind=ref type=proof-schema.hole present=true
+@proof-schema.port core.type of=proof-schema.port closed=true
+@proof-schema.port.owner core.slot of=proof-schema.port key=owner kind=ref type=proof-schema.obligation present=true
+@proof-schema.port.direction core.slot of=proof-schema.port key=direction kind=string present=true
+@proof-schema.port.ordinal core.slot of=proof-schema.port key=ordinal kind=integer present=true
+@proof-schema.port.hole core.slot of=proof-schema.port key=hole kind=ref type=proof-schema.hole present=true
 @proof-schema.assessment core.type of=proof-schema.assessment closed=true
 @proof-schema.assessment.training_runs core.slot of=proof-schema.assessment key=training_runs kind=integer present=true
 @proof-schema.assessment.training_families core.slot of=proof-schema.assessment key=training_families kind=integer present=true
@@ -24,3 +29,11 @@
 @proof-schema.assessment.observed_signatures core.slot of=proof-schema.assessment key=observed_signatures kind=integer present=true
 @proof-schema.assessment.censored core.slot of=proof-schema.assessment key=censored kind=integer present=true
 @proof-schema.assessment.independently_wrong core.slot of=proof-schema.assessment key=independently_wrong kind=integer present=true
+@proof-schema.binding-assessment core.type of=proof-schema.binding-assessment closed=true
+@proof-schema.binding-assessment.training_runs core.slot of=proof-schema.binding-assessment key=training_runs kind=integer present=true
+@proof-schema.binding-assessment.training_families core.slot of=proof-schema.binding-assessment key=training_families kind=integer present=true
+@proof-schema.binding-assessment.heldout_runs core.slot of=proof-schema.binding-assessment key=heldout_runs kind=integer present=true
+@proof-schema.binding-assessment.heldout_matches core.slot of=proof-schema.binding-assessment key=heldout_matches kind=integer present=true
+@proof-schema.binding-assessment.heldout_source_provider_pairs core.slot of=proof-schema.binding-assessment key=heldout_source_provider_pairs kind=integer present=true
+@proof-schema.binding-assessment.cross_role_links core.slot of=proof-schema.binding-assessment key=cross_role_links kind=integer present=true
+@proof-schema.binding-assessment.censored core.slot of=proof-schema.binding-assessment key=censored kind=integer present=true

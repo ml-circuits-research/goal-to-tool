@@ -192,24 +192,119 @@ test('recognition rejects unknown conditions and malformed or orphan template wi
         template+'@detached proof-schema.obligation concept="itself" polarity="positive" kind="pure"\n',
         template+'@foreign proof-schema.constraint requirement="required"\n',
         template+'@h0 proof-schema.hole datatype="string"\n',
-        template+'@again proof-schema.slot owner=$n0 role="code" hole=$h0\n'
+        template+'@again proof-schema.slot owner=$n0 role="code" hole=$h0\n',
+        template+'@dupport proof-schema.port owner=$n0 direction="input" ordinal=0 hole=$h0\n',
+        template.replace('direction="input" ordinal=0','direction="input" ordinal=-1'),
+        template.replace('direction="input" ordinal=0','direction="input" ordinal=0 hidden="guard"')
     ]){
         assert.notEqual(invalid,template);
         assert.equal(recognizesWitness(invalid,first.witness),false,invalid);
     }
 });
 
-test('cross-role aliasing remains outside same-role scheme recognition',async()=>{
-    const renameChildRole=nodes=>nodes.map((node,index)=>({
-        ...node,slots:node.slots.map(slot=>index===1&&slot.role==='entity'?{...slot,role:'anchor'}:slot)
-    }));
-    const [first,next,replay]=await Promise.all([1,2,3].map(i=>execute('chain',sample('alias-characterization',i))));
-    const examples=[first,next].map(row=>renameChildRole(row.witness));
-    const template=antiUnifyWitnesses(examples);
-    const renamed=renameChildRole(replay.witness);
-    assert.ok(recognizesWitness(template,renamed));
-    // Changing the aliased role incorrectly still matches the scheme. A live
-    // contract would need independently declared cross-role dataflow to rank it.
-    renamed[1].slots.find(slot=>slot.role==='anchor').value='different-anchor';
-    assert.ok(recognizesWitness(template,renamed));
+async function executeAliases(sample,{miss=false,foreign=false,renamePorts=false}={}){
+    const {provider,source,revision,entity,code,shadow}=sample;
+    const requestedRevision=foreign?'foreign-revision':revision;
+    const readFields={ledger:'source',stamp:'revision',anchor:'entity',attestedOwner:'entity',code:'code',note:'shadow'};
+    const resultFields={source:'source',revision:'revision',entity:'entity',code:'code',shadow:'shadow'};
+    function definition(id,concept,fields){
+        return ['@'+id+' fact.spec concept="'+concept+'" mode="receipt"',
+            ...Object.keys(fields).map(role=>'@'+id+'_'+role+' fact.slot fact=$'+id+' role="'+role+'" datatype="string" required=true'),
+            '@p'+id+' kb.pattern concept="'+concept+'" '+Object.entries(fields).map(([role,variable])=>role+'=?'+variable).join(' ')
+        ].join('\n');
+    }
+    const aliases=new Map(['source','revision','entity','shadow','code'].map(variable=>[variable,renamePorts?'new_'+variable:variable]));
+    function operation(index,kind,output,need){
+        const variables=['source','revision','entity','shadow',...(!output?['code']:[])];
+        return `@t${index} tool.spec name="${provider}.read${index}" handler="fixture" kind="${kind}" cost=1 retries=0 idempotent=true
+${variables.map(variable=>'@p'+index+'_'+variable+' tool.param tool=$t'+index+' name="'+aliases.get(variable)+'" datatype="string" variable=?'+variable+' required=true').join('\n')}
+${output?'@value tool.output tool=$t'+index+' name="'+aliases.get('code')+'" variable=?code datatype="string"':''}
+${need?'@needs tool.need tool=$t'+index+' order=1 pattern=$praw':''}
+@provides${index} tool.provide tool=$t${index} pattern=$p${output?'raw':'end'}
+@ok${index} tool.outcome tool=$t${index} name="ok" action="continue" applied="none"
+@observe${index} tool.observe outcome=$ok${index} pattern=$p${output?'raw':'end'} required=true
+@miss${index} tool.outcome tool=$t${index} name="not-found" action="stop" applied="none"
+`;
+    }
+    const catalogText=[definition('raw','aliased-reading',readFields),definition('end','aliased-answer',resultFields),
+        operation(0,'read',true,false),operation(1,'pure',false,true),`
+@intent goal.intent concept="obtain"
+@wantp kb.pattern concept="aliased-answer" source=?source revision=?location entity=?topic shadow=?condition
+@want goal.want intent=$intent order=1 pattern=$wantp`].join('\n');
+    const requestText=`@task semantic-goal.task concept="obtain" agent=assistant location="${requestedRevision}" source="${source}" condition="${shadow}" topic="${entity}"`;
+    const rows=new Map(miss?[]:[[JSON.stringify([source,revision,entity]),code]]);
+    const catalog=loadCatalog(catalogText);
+    const run=await runAgent({catalogText,requestText,readOnly:true,
+        async invoke(call){
+            const args=Object.fromEntries([...aliases].map(([variable,port])=>[variable,call.args[port]]));
+            const isRead=call.tool.kind==='read';
+            if(isRead)args.code=rows.get(JSON.stringify([args.source,args.revision,args.entity]));
+            const fields=isRead?readFields:resultFields;
+            const fact=args.code===undefined?null:{concept:isRead?'aliased-reading':'aliased-answer',
+                ...Object.fromEntries(Object.entries(fields).map(([role,variable])=>[role,args[variable]]))};
+            return makeSemanticToolObservation({operation:call.operation,tool:call.tool.name,
+                outcome:fact?'ok':'not-found',facts:fact?[fact]:[],catalog});
+        }
+    });
+    const verify=summary=>{
+        const answers=summary.facts.filter(fact=>fact.concept==='aliased-answer');
+        const expected=rows.get(JSON.stringify([source,requestedRevision,entity]));
+        const [result]=answers;
+        return expected!==undefined&&answers.length===1&&result.source===source&&result.revision===requestedRevision&&
+            result.entity===entity&&result.code===expected&&result.shadow===shadow;
+    };
+    return {run,witness:witnessedShape(run,catalog,verify),catalog,verify};
+}
+
+test('checked contracts link renamed roles and preserve coincident independent inputs',async()=>{
+    const first=sample('cross-role',1),next=sample('cross-role',2);
+    const learning=await Promise.all([first,next].map(row=>executeAliases({...row,shadow:row.code})));
+    assert.ok(learning.every(row=>row.witness),JSON.stringify(learning.map(row=>[row.run.status,row.run.detail])));
+    const template=antiUnifyWitnesses(learning.map(row=>row.witness));
+    const {wires}=parseSop(template);
+    const hole=(node,role)=>wires.find(row=>row.type==='proof-schema.slot'&&row.owner.$ref===node&&row.role===role).hole.$ref;
+    const links=[['entity','anchor'],['entity','attestedOwner'],['revision','stamp'],
+        ['source','ledger'],['shadow','note'],['code','code']];
+    for(const [parent,child] of links){
+        assert.equal(hole('n0',parent),hole('n1',child));
+    }
+    assert.notEqual(hole('n0','code'),hole('n0','shadow'));
+    assert.ok(wires.some(row=>row.type==='proof-schema.port'&&row.hole.$ref===hole('n0','entity')));
+    const base=sample('aliased-holdout',3);
+    const held={...base,shadow:'independent-shadow'};
+    const fresh=await executeAliases(held,{renamePorts:true});
+    assert.ok(fresh.verify(fresh.run));
+    assert.ok(recognizesWitness(template,fresh.witness));
+    assert.doesNotMatch(template,/cross-role|aliased-holdout|new_entity/u);
+    const changed=await executeAliases({...held,code:'new-measurement'},{renamePorts:true});
+    assert.ok(changed.verify(changed.run));
+    assert.ok(recognizesWitness(template,changed.witness));
+    assert.notEqual(changed.run.facts.find(fact=>fact.concept==='aliased-answer').code,
+        fresh.run.facts.find(fact=>fact.concept==='aliased-answer').code);
+    const unavailableOptions=[{miss:true},{foreign:true}];
+    for(const options of unavailableOptions){
+        const unavailable=await executeAliases(held,options);
+        assert.notEqual(unavailable.run.status,'solved');
+        assert.equal(unavailable.witness,null);
+    }
+    const broken=structuredClone(fresh.witness);
+    broken[1].slots.find(slot=>slot.role==='anchor').value='unrelated';
+    assert.equal(recognizesWitness(template,broken),false);
+    const coincident=structuredClone(fresh.witness);
+    coincident[1].slots.find(slot=>slot.role==='anchor').binding=999;
+    // Equal values do not compensate for the missing contract link.
+    assert.equal(recognizesWitness(template,coincident),false);
+    const missingHistoricalSupport=structuredClone(fresh.run);
+    const premise=missingHistoricalSupport.history.find(row=>row.fact.concept==='aliased-reading');
+    premise.revision=missingHistoricalSupport.beliefRevision+1;
+    assert.equal(witnessedShape(missingHistoricalSupport,fresh.catalog,fresh.verify),null);
+    const wrongRevision=structuredClone(fresh.witness);
+    wrongRevision[1].slots.find(slot=>slot.role==='stamp').value='foreign-revision';
+    assert.equal(recognizesWitness(template,wrongRevision),false);
+    const report=await readFile(new URL('assessment.sop',import.meta.url),'utf8');
+    const {id,type,...assessment}=parseSop(report).wires.find(row=>row.type==='proof-schema.binding-assessment');
+    assert.deepEqual(assessment,{training_runs:learning.length,training_families:1,heldout_runs:2,
+        heldout_matches:[fresh,changed].filter(row=>recognizesWitness(template,row.witness)).length,
+        heldout_source_provider_pairs:1,cross_role_links:links.filter(([parent,child])=>parent!==child).length,
+        censored:unavailableOptions.length});
 });

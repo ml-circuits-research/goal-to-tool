@@ -17,22 +17,30 @@ by omitting their constraints. A verifier rejection also excludes an
 engine-labelled solution. Unsupported or missing data emits no training
 example.
 
-The generalizer groups compatible ordered obligation graphs. It preserves
-fact concepts, datatypes, roles and links. It replaces actual values with
-typed holes. Two occurrences of the same role share a hole only when their
-values agree across every example. Agreement is a structural hypothesis.
-A new example can separate coincidental equalities. It emits no source IDs,
-revisions, entities, values, operation IDs, or provider names. Its output
-conforms to the closed [proof schema](schema.sop) and cannot invoke a tool
-or establish a fact. Recognition rejects unknown fields, malformed or orphan
-references, and duplicate ownership before matching.
+The extractor checks each selected call against its installed contract. It
+replays the declared prerequisite bindings over records present at the
+invocation revision and requires the checked historical proof to name the
+unique matching records. It also validates the observed effect and output
+ports. Ambiguous historical support, unresolved ports, contract constants
+inside fact roles, row-scoped ports, and opaque input values cause
+abstention. This fragment requires the same nominal datatype throughout a
+binding group and abstains on missing or extra contract fields.
 
-Equal values in differently named roles do not share a hole. The
-characterization test shows that the matcher still recognizes a scheme if a
-parent entity and child anchor that previously agreed later diverge. A scheme
-used in live search would need contract-backed cross-role dataflow links and
-fresh unification checks. Merging all equal observed values would also join
-coincidental equalities and is insufficient.
+The generalizer groups compatible ordered obligation graphs and replaces
+concrete values with typed holes. A contract variable can link differently
+named fact roles, several occurrences of an input, and anonymous typed
+input or output ports. Equivalent substitute providers can rename ports.
+This experiment preserves declared port order. Holes share a binding only when that link appears in
+every checked example. The miner never uses value equality to discover links.
+Recognition checks both contract-backed binding groups and their actual
+values. Independent roles stay separate even if all their values coincide in
+the training data.
+
+The template contains no concrete source IDs, revisions, entities, values,
+operation IDs, or provider names. It conforms to the closed
+[proof schema](schema.sop) and cannot invoke a tool or establish a fact.
+Recognition rejects unknown fields, malformed or orphan references, and
+duplicate ownership before matching.
 
 ## Feasibility results
 
@@ -54,6 +62,16 @@ the experiment cannot preserve that guard yet. No public cases enter mining
 or evaluation. Repeated examples within the same shapes provide little
 evidence about the diversity needed to train a ranker.
 
+A separate cross-role fixture trains on two source/provider pairs of one
+schema. The two replay runs use a third pair with renamed providers and
+ports, and one replay changes the source observation. Both independently
+verified and matched. The scheme preserves five cross-role links spanning
+entity, repeated owner, revision, source, and a separate shadow input. The
+measurement and shadow coincide in both training examples but remain
+independent in the held-out run. A missing source record and a foreign
+revision are separate censored controls. The cross-role results do not add
+evidence of generalization to a different proof family.
+
 Run the experiment with `node --test skills/proof-schemata/proof-schemata.test.mjs`.
 
 ## Ordinary search integration proposal
@@ -71,7 +89,12 @@ excludes only the exact failed action by the existing replanning protocol.
 The experiment does not add that hook. A paired test would first need to
 show improved search work or completion at the same cap with many eligible
 alternatives and unchanged source verification. Model fitting would follow a
-separate corpus-wide diversity and attainable-headroom audit.
+separate corpus-wide diversity and attainable-headroom audit. The existing
+six plan-ranking features and the relevance-store scorer serve different
+purposes. For a broader curriculum, reuse the deterministic Horn and path
+generators, their independent verifiers, and verified episode collection.
+An unchosen branch remains unlabeled unless independently refuted. A source
+miss alone supplies no negative planning label.
 
 The cross-repository [review handoff](https://github.com/ml-circuits-research/nlu-demo/blob/main/fail-proposal/schema-learning-handoff.md)
 records the current limits, the proposed search hook, deterministic learning
