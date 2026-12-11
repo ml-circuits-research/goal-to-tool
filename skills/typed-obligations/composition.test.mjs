@@ -26,6 +26,7 @@ async function run(archive,query={},options={}){
     assert.equal(projected.originalSemanticGoal,original);
     assert.equal(projected.pending.length,0);
     const response=await session.submit({requestText:projected.requestText,executionConstraints:{readOnly:true,...options.limits},
+        ...(options.share&&{contextText:'@share semantic-goal.preference concept="planning" property="grounded-fact-sharing" theme="true"\n'}),
         ...(options.context&&{domainContextText:serializeNativeFacts(options.context)}),signal:options.signal});
     return {response,rendered:strategy.present(response,{catalog:session.registered.catalog}),output:response.result?.facts.find(fact=>fact.concept==='qo-verified-extremum')};
 }
@@ -46,11 +47,11 @@ test('ordinary native search establishes the same scoped fact as the independent
 
 test('a read miss or partial scope can lead to a different complete provider in the same run',async()=>{
     const archive=makeArchive(8);
-    for(const failure of ['missing','partial']){
+    for(const [failure,share] of [['missing',false],['partial',false],['missing',true],['partial',true]]){
         const weak=fixtureFamily({...archive,enumerationComplete:failure!=='partial'},'weak',{cost:0,emptyRead:failure==='missing'});
         const strong=fixtureFamily(archive,'replacement',{cost:1});
         const alternativeWriter={...strong[0],name:'wrong.writer',kind:'write',cost:0,run:()=>assert.fail('Query invoked a writer')};
-        const {response,output,rendered}=await run(archive,{}, {providers:[alternativeWriter,weak[1],...strong]});
+        const {response,output,rendered}=await run(archive,{}, {providers:[alternativeWriter,weak[1],...strong],share});
         assert.equal(response.status,'solved',response.cnlText);
         assert.deepEqual(unboxData(output.winners),evaluateArchive(archive).winners);
         assert.ok(response.result.calls.some(call=>call.tool==='weak.enumerate'));

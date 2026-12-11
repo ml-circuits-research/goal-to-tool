@@ -57,6 +57,7 @@
 @control_execution_task_binding control.option concept="execution" property="task-binding" kind="enum" scope="global" default="stable"
 @control_execution_task_binding_choice_1 control.choice option=$control_execution_task_binding value="stable"
 @control_execution_task_binding_choice_2 control.choice option=$control_execution_task_binding value="live"
+@control_planning_grounded_fact_sharing control.option concept="planning" property="grounded-fact-sharing" kind="boolean" scope="global" default=false
 @control_planning_partial_frontier control.option concept="planning" property="partial-frontier" kind="enum" scope="global" default="off"
 @control_planning_partial_frontier_choice_1 control.choice option=$control_planning_partial_frontier value="off"
 @control_planning_partial_frontier_choice_2 control.choice option=$control_planning_partial_frontier value="required"

@@ -8,6 +8,8 @@ import {compileTypedObligationCatalog,createTypedObligationStrategy} from '../sk
 import {evaluateArchive,fixtureFamily,fixtureQuestion,makeArchive} from '../skills/typed-obligations/fixtures.mjs';
 
 const output=process.argv[2]&&resolve(process.argv[2]);
+const sharing=process.argv[3]??'off';
+if(!['off','on'].includes(sharing))throw Error('Set grounded fact sharing to off or on');
 const load=name=>readFile(new URL('../skills/typed-obligations/'+name+'.sop',import.meta.url),'utf8');
 const [vocabularyText,typesText,goalsText]=await Promise.all(['vocabulary','types','goals'].map(load));
 const median=values=>values.slice().sort((a,b)=>a-b)[Math.floor(values.length/2)];
@@ -29,8 +31,10 @@ async function evaluate(size,families,cap,{incomplete=false}={}){
     const definitions=[...Array.from({length:families},(_,index)=>fixtureFamily(archive,'source'+(index+1))).flat(),...strategy.tools];
     const compiled=compileTypedObligationCatalog(definitions,strategy);
     const session=createThinkingSession({definitions,compiled});
-    const contextText='@budget semantic-goal.preference concept="planning" property="max-expansions" theme='+cap+'\n';
+    const contextText='@budget semantic-goal.preference concept="planning" property="max-expansions" theme='+cap+'\n'+
+        '@sharing semantic-goal.preference concept="planning" property="grounded-fact-sharing" theme='+JSON.stringify(sharing==='on'?'true':'false')+'\n';
     const response=await session.submit({requestText:projected.requestText,contextText,executionConstraints:{readOnly:true}});
+    assert.ok(response.result,response.cnlText);
     const run=response.result;
     const expected=evaluateArchive(archive);
     const verified=run?.facts.find(fact=>fact.concept==='qo-verified-extremum');
@@ -42,7 +46,8 @@ async function evaluate(size,families,cap,{incomplete=false}={}){
     assert.ok(expansions.every(count=>count<=cap),JSON.stringify({cap,expansions}));
     const metrics={status:response.status,calls:run?.calls.length??0,
         mainExpansions:expansions.reduce((total,count)=>total+count,0),
-        maxInvocationExpansions:Math.max(0,...expansions),ms:performance.now()-started};
+        maxInvocationExpansions:Math.max(0,...expansions),
+        sharedGroundedFacts:run?.assessments.reduce((sum,row)=>sum+(row.search?.sharedGroundedFacts??0),0)??0,ms:performance.now()-started};
     return {metrics,archive,original,projected,compiled,run,expected,contextText};
 }
 
@@ -79,7 +84,8 @@ for(const [size,families,cap] of combinations){
     }
     summaries.push({size,families,cap,statuses:runs.map(row=>row.status),
         calls:median(runs.map(row=>row.calls)),mainExpansions:median(runs.map(row=>row.mainExpansions)),
-        maxInvocationExpansions:Math.max(...runs.map(row=>row.maxInvocationExpansions)),ms:median(runs.map(row=>row.ms))});
+        maxInvocationExpansions:Math.max(...runs.map(row=>row.maxInvocationExpansions)),
+        sharedGroundedFacts:median(runs.map(row=>row.sharedGroundedFacts)),ms:median(runs.map(row=>row.ms))});
     if(output&&(size===4||families===4))await exportTrace(join(output,families===4?'four-families-'+cap:'complete'),first);
 }
 if(output){

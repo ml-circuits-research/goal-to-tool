@@ -118,3 +118,6 @@ dispositions. The runner exports the full traces of both outcomes as well.
 The implementation materializes up to 256 members. It does not cover arbitrary
 joins, nested aggregation, larger paged collections or world-level absence.
 Browser bundles were not built or tested in this server-first stage.
+
+See [Grounded fact sharing experiment](grounded-fact-sharing.md) for the
+optional planner experiment and the paired results under unchanged search caps.
