@@ -1,3 +1,3 @@
 @semantic_property_open_obligation kb.pattern concept="verified-semantic-property" input=?input entity=?entity field=?field
 @semantic_property_related_context kb.pattern concept="semantic-property-context" input=?input entity=?entity field=?field
-@read_related_property_evidence investigation.spec obligation=$semantic_property_open_obligation discovery=$semantic_property_related_context role="citation"
+@read_related_property_evidence investigation.spec obligation=$semantic_property_open_obligation discovery=$semantic_property_related_context role="citation" mode="evidence-if-unimplemented"

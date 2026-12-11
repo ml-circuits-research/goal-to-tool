@@ -1,4 +1,4 @@
-import {readPropertyGoal} from '../property-goal/index.mjs';
+import {readPropertyGoal,readRelatedPropertyScope} from '../property-goal/index.mjs';
 import {createValueWriter,emitSemantic} from '../../lib/values.mjs';
 import {parseSop,serializeCircuit} from '../../lib/sop.mjs';
 import {cognitiveResult} from '../../tools/default/catalog.mjs';
@@ -41,10 +41,12 @@ export function namedCatalogRequest(input,{entity,attribute},target=namedCatalog
 }
 
 /** Lower the same named-property goal for every installed source provider. */
-export function projectNamedProperty(sop,{text,syntax}={}) {
+export function projectNamedProperty(sop,{text,syntax,relatedOnly=false}={}) {
     if(typeof text!=='string'||text.length>600)return null;
     const reading=readPropertyGoal(sop);
-    if(!reading||reading.alternativeAttribute)return null;
+    if(!reading)return null;
+    const related=readRelatedPropertyScope(reading);
+    if(relatedOnly&&!related||reading.alternativeAttribute&&!related)return null;
     const input={sop,text,syntax:Array.isArray(syntax)?syntax.join('\n'):syntax??''};
     const intent=requiresSemanticEffect(reading)?semanticPropertyIntent:namedCatalogIntent;
     const {evidence,requestedRole,obligations}=reading;

@@ -87,6 +87,9 @@ export function compilePropertyVocabulary(text){
 
 export const readPropertyGoal=compilePropertyVocabulary(propertyPatterns);
 
+export const readRelatedPropertyScope=reading=>reading?.operation==='property'&&reading.obligations.length>0&&
+    reading.obligations.every(row=>['whole','purpose','association'].includes(row.role));
+
 // Legacy callers receive the same entity/attribute projection where the requested property is unqualified.
 export function readUnqualifiedProperty(sop,{openRole,normalize=normalizeKey}={}){
     const reading=readPropertyGoal(sop,{openRole,normalize});

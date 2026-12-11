@@ -2,7 +2,8 @@ import {parseSop} from '../../lib/sop.mjs';
 import {observationChecked} from '../../lib/execution-protocol.mjs';
 import {data,matchRecord,stableKey,unboxData} from '../../lib/terms.mjs';
 import {field,result} from '../../tools/default/reasoning-common.mjs';
-import {readPropertyGoal} from '../property-goal/index.mjs';
+import {answerFactualQuery} from '../factual/index.mjs';
+import {readPropertyGoal,readRelatedPropertyScope} from '../property-goal/index.mjs';
 import {evidenceTools,extractTool,searchTool} from '../evidence-qa/index.mjs';
 import {publicQuestion,verifyTool} from '../evidence-qa/ground.mjs';
 import {readYearSpan} from './date-span.mjs';
@@ -32,15 +33,36 @@ function intermediate(name,implementation,concept,prerequisites=[]){
             return response.status==='ok'?{...response,facts:[{concept,input,value:response.value}]}:miss();
         }};
 }
+const contextEffect={concept:observed,required:true,inputRole:'input',parameters:{entity:'entity',field:'field'},
+    fields:{input:'Record',entity:'string',field:'string',candidate:'Record'},outputs:{candidate:'candidate'}};
+const candidatePorts=[field('entity','string'),field('field','string')];
 export const relatedSemanticPropertyTools=[
+    {name:'public-scope.read-related-factual-values',description:'Cite a packaged observation while leaving an unproved semantic relation open.',
+        cost:1,inputFields,family:'knowledge',kind:'read',nativeParameters:true,continueOnMiss:true,
+        parameters:candidatePorts,outputs:[field('candidate','Record')],observedFacts:[contextEffect],
+        async run(input,{factualStore,signal,parameters}){
+            const requested=readPropertyGoal(input?.sop);
+            const {entity,field}=parameters;
+            if(!requested||requested.entity!==entity||requested.attribute!==field||
+                !readRelatedPropertyScope(requested))return miss();
+            const found=await answerFactualQuery(input.sop,{store:factualStore,signal});
+            if(found.status!=='partial'||found.epistemic!=='candidate'||!found.value?.values?.length)return miss();
+            const citations=await Promise.all(found.value.values.map(async row=>({
+                ...await factualStore.describeSource?.(row.source),id:row.id,source:row.source,title:row.source,observedAt:row.observedAt
+            })));
+            if(citations.some(row=>typeof row.id!=='string'||typeof row.url!=='string'||!row.url.startsWith('https://')))return miss();
+            const candidate={values:found.value.values,citations,pending:found.value.pending};
+            return result(candidate,found.summary,{epistemic:'candidate',evidence:citations,
+                facts:[{concept:observed,input,entity,field,candidate}]});
+        },
+    },
     intermediate('public-scope.find-sources',base(searchTool),retrieved),
     intermediate('public-scope.propose-span',base(extractTool),proposed,[need(retrieved,'retrieval')]),
     {name:'public-scope.check-related-evidence',description:'Attribute a relevant public source span without asserting a scoped property.',
         inputFields,family:'knowledge',kind:'read',nativeParameters:true,continueOnMiss:true,
-        parameters:[field('entity','string'),field('field','string')],outputs:[field('candidate','Record')],
+        parameters:candidatePorts,outputs:[field('candidate','Record')],
         prerequisites:[need(retrieved,'retrieval'),need(proposed,'proposal')],
-        observedFacts:[{concept:observed,required:true,inputRole:'input',parameters:{entity:'entity',field:'field'},
-            fields:{input:'Record',entity:'string',field:'string',candidate:'Record'},outputs:{candidate:'candidate'}}],
+        observedFacts:[contextEffect],
         async run(input,context){
             const request=eligible(input);
             const {entity,field}=context.parameters;
@@ -63,7 +85,7 @@ export const relatedSemanticPropertyTools=[
 
 export function readRelatedSemanticProperty(response,{catalog}={}){
     const run=response?.result;
-    if(!catalog||!run||response.status!==run.status||!['blocked','budget'].includes(run.status))return null;
+    if(!catalog||!run||response.status!==run.status||!['blocked','budget','tool_stopped'].includes(run.status))return null;
     const wanted=run.assessments?.at(-1)?.objective?.trace?.find(row=>row.kind==='want'&&row.parent==='task'&&
         row.concept===verifiedSemanticProperty&&row.pattern)?.pattern;
     if(!wanted)return null;
@@ -86,6 +108,12 @@ export function readRelatedSemanticProperty(response,{catalog}={}){
         if(!fact||receipt?.epistemic!=='candidate'||!matchRecord({...wanted,concept:observed},fact)||
             !run.history?.some(row=>row.active&&row.source===tool&&stableKey(row.fact)===stableKey(fact)))continue;
         const candidate=unboxData(fact.candidate);
+        if(Array.isArray(candidate?.values)&&candidate.values.length&&candidate.values.length===candidate.citations?.length&&
+            stableKey(candidate)===stableKey(unboxData(receipt.value))&&
+            stableKey(candidate.citations)===stableKey(unboxData(receipt.evidence))&&
+            candidate.values.every((row,index)=>row.id===candidate.citations[index]?.id&&row.source===candidate.citations[index]?.source&&
+                typeof candidate.citations[index]?.url==='string'&&candidate.citations[index].url.startsWith('https://')))
+            return {openGoal:true,presentation:receipt.summary,citations:candidate.citations};
         const {citation,quote}=candidate;
         if(stableKey(candidate)!==stableKey(unboxData(receipt.value))||
             stableKey([citation])!==stableKey(unboxData(receipt.evidence))||
