@@ -98,7 +98,9 @@ writes, opaque terms, incompatible types, and unsupported contract
 constants or port declarations receive no hint. The planner attempts at
 most 512 projections per search and each covers at most 32 obligations
 and 256 role or port entries. The bundled matcher accepts at most eight
-schemes under a combined size limit. It scores a branch once when queued.
+schemes under a combined size limit. It scores a branch once when queued
+and returns zero if matching needs more than 512 visits across all schemes,
+including repeated visits through shared dependencies.
 Unsupported, unmatched, invalid and throwing scorers yield zero for that
 branch. Integrators supplying their own synchronous scorer are responsible
 for bounding its computation. Search assessments report attempted,

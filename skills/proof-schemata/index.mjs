@@ -304,8 +304,20 @@ export function compileProofSchemeHint(templates){
         return {root:shapes[0].id.$ref,byId,holes};
     });
     return Object.freeze({name:'checked-proof-scheme-prefix',score(shape){
-        if(!shape?.nodes?.length||shape.nodes.length>32)return 0;
-        let best=0;
+        const nodes=shape?.nodes;
+        if(!Array.isArray(nodes)||!nodes.length||nodes.length>32)return 0;
+        let fields=0;
+        for(const node of nodes){
+            if(!Array.isArray(node?.children)||node.children.length>32||
+                !Array.isArray(node.slots)||!Array.isArray(node.ports))return 0;
+            fields+=node.slots.length+node.ports.length;
+            if(fields>256)return 0;
+            for(const child of node.children)
+                if(!Number.isSafeInteger(child)||child<0||child>=nodes.length)return 0;
+            for(const parts of [node.slots,node.ports])for(const part of parts)
+                if(!part||typeof part.datatype!=='string'||!Number.isSafeInteger(part.binding)||part.binding<0)return 0;
+        }
+        let best=0,remainingVisits=512,exhausted=false;
         for(const template of compiled){
             const bindings=new Map();
             let planned=0,observed=0;
@@ -316,7 +328,12 @@ export function compileProofSchemeHint(templates){
                 return true;
             }
             function match(index,id){
-                const candidate=shape.nodes[index],expected=template.byId.get(id);
+                if(remainingVisits===0){
+                    exhausted=true;
+                    return false;
+                }
+                remainingVisits--;
+                const candidate=nodes[index],expected=template.byId.get(id);
                 if(!candidate||!expected||candidate.concept!==expected.concept||candidate.polarity!==expected.polarity)return false;
                 const active=candidate.kind==='pure'||candidate.kind==='read';
                 if(!active&&candidate.kind!=='pending'&&candidate.kind!=='observed')return false;
@@ -329,6 +346,7 @@ export function compileProofSchemeHint(templates){
                 return !active||candidate.children.every((child,i)=>match(child,expected.needs[i]));
             }
             if(match(0,template.root)&&planned>0)best=Math.max(best,planned*64+observed);
+            if(exhausted)return 0;
         }
         return best;
     }});

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {access,readFile} from 'node:fs/promises';
 import test from 'node:test';
+import {projectBranchShape} from '../../lib/branch-shape.mjs';
 import {runAgent} from '../../lib/engine.mjs';
 import {loadCatalog} from '../../lib/contracts.mjs';
 import {makeSemanticToolObservation} from '../../lib/observations.mjs';
@@ -477,4 +478,49 @@ test('optional scheme ordering preserves admissibility and improves a frozen bou
         assert.deepEqual(outcomeShape(throwing.run),outcomeShape(ordinary.run));
         assert.ok(throwing.run.assessments.some(row=>row.search?.branchHint?.invalid>0));
     }
+});
+
+test('shared dependency graphs cannot amplify the scorer beyond its total visit budget',()=>{
+    function repeatedGraph(size){
+        let visits=0;
+        const nodes=Array.from({length:size},(_,i)=>({
+            get concept(){visits++;return 'dependency';},
+            kind:'pure',polarity:'positive',children:i+1<size?[i+1,i+1]:[],slots:[],ports:[]
+        }));
+        const scheme=nodes.map((_,i)=>'@n'+i+' proof-schema.obligation concept="dependency" polarity="positive" kind="pure"'+
+            (i+1<size?' need=$n'+(i+1)+' need=$n'+(i+1):'')).join('\n');
+        return {scheme,nodes,visits:()=>visits};
+    }
+    const small=repeatedGraph(4);
+    assert.ok(compileProofSchemeHint([small.scheme]).score(small)>0);
+    assert.equal(small.visits(),15);
+    const deep=repeatedGraph(24);
+    const hint=compileProofSchemeHint([deep.scheme]);
+    assert.equal(hint.score(deep),0);
+    assert.equal(deep.visits(),512);
+    const combined=repeatedGraph(8);
+    assert.equal(compileProofSchemeHint(Array(3).fill(combined.scheme)).score(combined),0);
+    assert.equal(combined.visits(),512);
+    for(const invalid of [
+        {nodes:{}},
+        {nodes:[{...small.nodes[0],children:[-1]}]},
+        {nodes:[{...small.nodes[0],children:Array(33).fill(0)}]},
+        {nodes:[{...small.nodes[0],ports:Array(257).fill(null)}]},
+        {nodes:[{...small.nodes[0],slots:Array(1)}]}
+    ])assert.equal(hint.score(invalid),0);
+});
+
+
+test('projection bounds repeated recursive nodes despite a small branch map',()=>{
+    const wanted={concept:'dependency'};
+    const leaf={kind:'fact',wanted};
+    const tree=new Map([['root',{kind:'tool',tool:{kind:'pure',cost:0},
+        instance:{promise:wanted,needs:Array(33).fill(wanted),params:[],outputs:[],locals:[]},
+        paths:Array(33).fill('root.0')}],['root.0',leaf]]);
+    const branch={tree,pending:[],env:new Map(),lower:0};
+    const catalog={facts:new Map(),types:new Map()};
+    assert.equal(projectBranchShape(branch,catalog),null);
+    tree.get('root').paths.length=1;
+    tree.get('root').instance.needs.length=1;
+    assert.equal(projectBranchShape(branch,catalog).nodes.length,2);
 });
