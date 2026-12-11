@@ -144,3 +144,18 @@ The source does not establish global absence, complete descriptions, unique name
 A positive scope installs no measurement profile by default. Explicit `measurementProfilePaths` can
 install a civil-year provider. It uses the same linked identity, an independently established source class,
 and a complete, compatible date observation.
+
+To derive the YAGO positive scope from a verified intake, the four completed importer components and
+the complete census, run this command with an unused output directory on the same filesystem as the
+component databases.
+
+```sh
+node tools/knowledge-import/prepare-yago-positive-scope.mjs \
+  YAGO_SOURCE_DIR COMPLETED_BUILD_DIR CENSUS_DIR NEW_OUTPUT_DIR SOPLANG_SCHEMA_MODULE
+```
+
+The command validates each pinned archive identity against its census, compares included occurrence
+counts with complete import manifests, and opens the resulting scope to check the actual SQLite
+metadata. It writes the scope SOP, omission census, and `inventory.json` with all digests and counts.
+It hard-links the existing databases and makes no duplicate database copies. Treat both directories'
+database files as immutable. The command leaves the full-release builder and its outputs alone.
