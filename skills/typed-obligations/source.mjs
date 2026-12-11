@@ -90,7 +90,9 @@ export function createObligationSource({name,source,revision,resolve,enumerate,c
                 if(!read)return miss();
                 if(!memberRows(args.items,read.rows)||!read.rows.every(validate))
                     return partial(args,operation,'malformed-source-observation','The source returned duplicate, foreign or malformed rows.');
-                return observation(concept,args,{[port]:read.rows},'observed',evidenceOf(read));
+                const accepted=observation(concept,args,{[port]:read.rows},'observed',evidenceOf(read));
+                if(read.sourceObservation===undefined)return accepted;
+                return {...accepted,value:{...accepted.value,sourceObservation:read.sourceObservation}};
             });
     }
     return [identityTool,enumeration,

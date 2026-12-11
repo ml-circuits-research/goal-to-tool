@@ -919,7 +919,7 @@ e:ambiguous rdfs:label "North Archive"@fr .
 e:Special rdfs:subClassOf e:Report .
 <${longId}> a e:Special; e:loggedAt e:archivist; e:observedOn "2023-07-03"^^xsd:date .
 e:b a e:Report; e:loggedAt e:archivist; e:observedOn "2022-02-28"^^xsd:date .`;
-    const config=(provider='ether',limit=8)=>`@scope rdf-obligation.profile name="${provider}" component="facts" component="meta" language="en" limit=${limit}
+    const config=(provider='ether',limit=16)=>`@scope rdf-obligation.profile name="${provider}" component="facts" component="meta" language="en" limit=${limit}
 @relation rdf-obligation.relation predicate="${fixture}loggedAt" orientation="inverse"
 @class rdf-obligation.class iri="${fixture}Report"
 @day rdf-obligation.date predicate="${fixture}observedOn" datatype="${xsd}date" basis="gregorian-civil-day"
@@ -945,8 +945,15 @@ e:b a e:Report; e:loggedAt e:archivist; e:observedOn "2022-02-28"^^xsd:date .`;
         facts:data.replace('e:b a e:Report;', 'e:b')+`
 e:timezone a e:Report; e:loggedAt e:archivist; e:observedOn "2028-01-12Z"^^xsd:date .
 e:several a e:Report; e:loggedAt e:archivist; e:observedOn "2028-01-12"^^xsd:date, "2029-01-12"^^xsd:date .
-e:imprecise a e:Report; e:loggedAt e:archivist; e:observedOn "2030"^^xsd:gYear .`,
-        meta:head+'<< e:b e:observedOn "2022-02-28"^^xsd:date >> e:qualifier "contested" .'
+e:imprecise a e:Report; e:loggedAt e:archivist; e:observedOn "2030"^^xsd:gYear .
+e:contextual a e:Report; e:loggedAt e:archivist .
+e:many a e:Report; e:loggedAt e:archivist; e:observedOn ${Array.from({length:9},(_,i)=>'"2021-01-0'+(i+1)+'"^^xsd:date').join(', ')} .
+e:deep a e:Step0; e:loggedAt e:archivist .
+e:oversized a e:Report; e:loggedAt e:archivist; e:observedOn "${'q'.repeat(33_000)}" .
+${Array.from({length:9},(_,i)=>'e:Step'+i+' rdfs:subClassOf e:Step'+(i+1)+' .').join('\n')}
+e:Step9 rdfs:subClassOf e:Report .`,
+        meta:head+`<< e:b e:observedOn "2022-02-28"^^xsd:date >> e:qualifier "contested" .
+<< e:contextual rdf:type e:Report >> e:qualifier "conditional" .`
     });
     const qualified=await release(directory,join(directory,'qualified'),{
         facts:data,meta:head+'<< e:b e:loggedAt e:archivist >> e:qualifier "past" .'
@@ -960,8 +967,8 @@ e:imprecise a e:Report; e:loggedAt e:archivist; e:observedOn "2030"^^xsd:gYear .
             const projected=strategy.project(query(label));
             assert.ok(projected.requestText,JSON.stringify(projected));
             const response=await session.submit({requestText:projected.requestText,executionConstraints:{readOnly:true}});
-            return {response,run:response.result,shown:strategy.present(response,{catalog:session.registered.catalog}),
-                terminal:response.result.facts.find(row=>row.concept==='qo-verified-extremum')};
+            return {response,run:response.result,catalog:session.registered.catalog,
+                shown:strategy.present(response,{catalog:session.registered.catalog}),terminal:response.result.facts.find(row=>row.concept==='qo-verified-extremum')};
         }finally{source.close();}
     }
     const first=await run(base,config());
@@ -998,6 +1005,36 @@ e:imprecise a e:Report; e:loggedAt e:archivist; e:observedOn "2030"^^xsd:gYear .
     assert.ok(!decisions.some(row=>row.entity===fixture+'b'));
     const dates=unboxData(unresolved.run.facts.find(row=>row.concept==='qo-date-evidence').dates);
     assert.ok(!dates.some(row=>[fixture+'b',fixture+'timezone',fixture+'several',fixture+'imprecise'].includes(row.entity)));
+    function unknownRows(operation){
+        const receipt=unresolved.run.observations.find(row=>row.tool.endsWith('.'+operation));
+        const {facts}=parseObservation(receipt.text,{operation:receipt.operation,tool:receipt.tool,catalog:unresolved.catalog});
+        const raw=unboxData(facts.find(row=>row.concept==='cognition-result').value).sourceObservation;
+        assert.equal(raw.release.manifestSha256,uncertain.manifestSha256);
+        return new Map(raw.unknown.map(row=>[row.entity,row]));
+    }
+    const unknownClasses=unknownRows('classes');
+    assert.deepEqual(unknownClasses.get(fixture+'b').reasons,['type-proof-not-established','no-recorded-type-rows']);
+    assert.ok(unknownClasses.get(fixture+'deep').reasons.includes('type-traversal-limit'));
+    assert.ok(unknownClasses.get(fixture+'contextual').reasons.includes('qualified-type-path'));
+    assert.ok(!decisions.some(row=>row.entity===fixture+'contextual'||row.entity===fixture+'deep'));
+    const typeRow=unknownClasses.get(fixture+'contextual').observations[0];
+    assert.equal(typeRow.qualifiers[0].object[1],'conditional');
+    assert.equal(typeRow.subject[1],fixture+'contextual');
+    const unknownDates=unknownRows('dates');
+    for(const [entity,reason] of [['b','qualified-date'],['timezone','invalid-or-unsupported-day'],
+        ['several','conflicting-dates'],['imprecise','imprecise-date'],['contextual','no-recorded-date-rows'],
+        ['many','date-row-limit']]){
+        assert.ok(unknownDates.get(fixture+entity).reasons.includes(reason),reason);
+        assert.ok(!dates.some(row=>row.entity===fixture+entity));
+    }
+    const over=unknownDates.get(fixture+'oversized');
+    assert.deepEqual(over.reasons,['invalid-or-unsupported-day']);
+    assert.equal(over.rowsOmitted,true);
+    assert.deepEqual(over.observations,[]);
+    const observedDate=unknownDates.get(fixture+'b').observations[0];
+    assert.equal(observedDate.object[1],'2022-02-28');
+    assert.equal(observedDate.qualifiers[0].object[1],'contested');
+    assert.ok(Number.isInteger(observedDate.qualifiers[0].citation.ordinal));
     for(const [descriptor,profile] of [[qualified,config()],[base,config('limited',1)]]){
         const pending=await run(descriptor,profile);
         assert.equal(pending.terminal,undefined);

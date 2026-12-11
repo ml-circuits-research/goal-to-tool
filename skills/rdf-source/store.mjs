@@ -217,12 +217,22 @@ function openSource({directory,manifestSha256,requiredComponents,positive=false}
     function describedEdges(subject,predicate,limit,signal,components){
         return describe(subject,predicate,edges(subject,predicate,limit,signal,components),limit,signal);
     }
-    function typeEvidence(subject,requiredClass,neutral,signal){
+    function typeEvidence(subject,requiredClass,neutral,signal,diagnostics=false){
         const pending=[];
         const alternatives=[];
         const visited=new Set();
-        function consider(rows,path){
-            for(const row of rows){
+        const examined=[];
+        let rowsOmitted=false, rowLimit=false, annotationLimit=false, depthLimit=false;
+        function consider(read,path,owner){
+            if(diagnostics){
+                rowLimit||=!read.rowsComplete;
+                annotationLimit||=read.rows.some(row=>!row.qualifiersComplete);
+            }
+            for(const row of read.rows){
+                if(diagnostics){
+                    if(examined.length<16)examined.push({...row,subject:['iri',owner]});
+                    else rowsOmitted=true;
+                }
                 if(row.object[0]!=='iri')continue;
                 const next=[...path,row];
                 if(row.qualifiersComplete&&row.qualifiers.every(annotation=>neutral.has(annotation.predicate))){
@@ -232,17 +242,22 @@ function openSource({directory,manifestSha256,requiredComponents,positive=false}
                 }
             }
         }
-        consider(describedEdges(['iri',subject],rdfType,indexLimit,signal).rows,[]);
+        const direct=describedEdges(['iri',subject],rdfType,indexLimit,signal);
+        consider(direct,[],subject);
         while(pending.length&&visited.size<96){
             signal?.throwIfAborted();
             const node=pending.shift();
             if(node.type===requiredClass)return {path:node.path,alternatives};
-            if(node.path.length>=8||visited.has(node.type))continue;
+            if(visited.has(node.type))continue;
+            if(node.path.length>=8){depthLimit=true;continue;}
             visited.add(node.type);
             const parents=describedEdges(['iri',node.type],subclass,16,signal);
-            consider(parents.rows,node.path);
+            consider(parents,node.path,node.type);
         }
-        return {path:null,alternatives};
+        return {path:null,alternatives,...(diagnostics&&{search:{
+            directRows:direct.rows.length,examined,rowsOmitted,rowLimit,annotationLimit,
+            depthLimit,nodeLimit:pending.length>0
+        }})};
     }
 
     return Object.freeze({
@@ -305,12 +320,12 @@ function openSource({directory,manifestSha256,requiredComponents,positive=false}
             if(evidence.path===null)return {status:'unverified-type',identity:resolved,typeEvidence:evidence};
             return {status:'ok',identity:resolved,typeCitations:evidence.path.map(row=>row.citation),typeEvidence:evidence};
         },
-        proveType(resolved,requiredClass,{signal,neutralTypeQualifiers=[]}={}){
+        proveType(resolved,requiredClass,{signal,neutralTypeQualifiers=[],diagnostics=false}={}){
             const subject=identity(resolved);
             if(!subject||!iri(requiredClass)||omittedPredicates.has(rdfType)||omittedPredicates.has(subclass)||
                 !Array.isArray(neutralTypeQualifiers)||neutralTypeQualifiers.length>32||!neutralTypeQualifiers.every(iri))
                 return {path:null,alternatives:[]};
-            return typeEvidence(subject,requiredClass,new Set(neutralTypeQualifiers),signal);
+            return typeEvidence(subject,requiredClass,new Set(neutralTypeQualifiers),signal,diagnostics);
         },
         componentDocuments(){return parts.map(part=>({...part.details}));},
         /** Return indexed source ontology statements without requiring labels to exist. */

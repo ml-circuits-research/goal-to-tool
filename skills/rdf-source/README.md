@@ -267,3 +267,12 @@ under the search budget and returned three cited identity ambiguities before
 relation reads. A separate indexed read replayed all six exact citations for the full
 answer. This tests real archive access and the visible evidence lifecycle
 under correct authored semantic circuits.
+
+The class and date receipts retain an unresolved entry for each affected
+member. The entry records whether the source returned no rows, returned
+qualified or unusable evidence, or hit a row, annotation, or type traversal
+limit. A missing membership path leaves membership unknown. The receipt
+includes original RDF terms, qualifiers and occurrence citations up to 64
+rows and 32 KiB of row data per detail read, and marks omitted row samples.
+These observations stay in the receipt. The planner receives the same
+class and date facts as before.

@@ -4,7 +4,10 @@ import {isIsoDay} from '../calendar-day/index.mjs';
 import {createObligationSource} from '../typed-obligations/source.mjs';
 import {openRdfSource} from './store.mjs';
 
-const xsdDate='http://www.w3.org/2001/XMLSchema#date';
+const xsd='http://www.w3.org/2001/XMLSchema#';
+const xsdDate=xsd+'date';
+const coarseDate=(datatype,lexical)=>datatype===xsd+'gYear'&&/^-?\d{4,}$/u.test(lexical)||
+    datatype===xsd+'gYearMonth'&&/^-?\d{4,}-(?:0[1-9]|1[0-2])$/u.test(lexical);
 const iri=value=>typeof value==='string'&&value.length<=2048&&/^[a-z][a-z0-9+.-]*:[^\s<>"{}]+$/iu.test(value);
 const list=value=>value===undefined?[]:Array.isArray(value)?value:[value];
 const distinct=rows=>new Set(rows).size===rows.length;
@@ -13,6 +16,51 @@ const scope=(predicate,orientation)=>JSON.stringify([predicate,orientation]);
 const safeRow=row=>row.qualifiersComplete&&row.qualifiers.length===0;
 const citations=rows=>[...new Map(rows.flatMap(row=>[row.citation,...(row.qualifiers??[]).map(annotation=>annotation.citation)])
     .map(citation=>[citation.id,citation])).values()];
+
+function unresolvedReads(release){
+    const unknown=[];
+    let remainingBytes=32_768,remainingRows=64;
+    return {
+        add(entity,reasons,rows,upstreamRowsOmitted=false){
+            const observations=[];
+            let rowsOmitted=upstreamRowsOmitted;
+            for(const row of rows){
+                const observed={subject:row.subject??['iri',entity],predicate:row.predicate,object:row.object,
+                    citation:row.citation,qualifiersComplete:row.qualifiersComplete,qualifiers:row.qualifiers};
+                const bytes=Buffer.byteLength(JSON.stringify(observed));
+                if(!remainingRows||bytes>remainingBytes){
+                    rowsOmitted=true;
+                    continue;
+                }
+                remainingRows--;
+                remainingBytes-=bytes;
+                observations.push(observed);
+            }
+            unknown.push({entity,reasons,observations,rowsOmitted});
+        },
+        observation:()=>unknown.length?{release,unknown}:undefined
+    };
+}
+
+function dateReasons(read){
+    const reasons=new Set(),dates=new Set();
+    if(!read.rowsComplete)reasons.add('date-row-limit');
+    if(read.rows.some(row=>!row.qualifiersComplete))reasons.add('date-annotation-limit');
+    if(read.rowsComplete&&!read.rows.length)reasons.add('no-recorded-date-rows');
+    for(const row of read.rows){
+        if(row.qualifiers.length)reasons.add('qualified-date');
+        const [kind,lexical,datatype,language]=row.object;
+        if(kind==='literal'&&coarseDate(datatype,lexical)){
+            reasons.add('imprecise-date');
+        }else if(kind!=='literal'||datatype!==xsdDate||language||!isIsoDay(lexical)){
+            reasons.add('invalid-or-unsupported-day');
+        }else {
+            dates.add(lexical);
+        }
+    }
+    if(dates.size>1)reasons.add('conflicting-dates');
+    return {reasons:[...reasons],dates};
+}
 
 export function readRdfObligationProfile(text){
     const [profile,...declarations]=parseSop(text).wires;
@@ -117,40 +165,43 @@ export function openRdfObligationSource({directory,manifestSha256,profileText}){
             },
             classes({items,classKey},{signal}){
                 if(!profile.classes.has(classKey))return null;
-                const evidence=[],rows=[];
+                const evidence=[],rows=[],unresolved=unresolvedReads(store.scopeEvidence);
                 for(const entity of items){
                     signal?.throwIfAborted();
                     if(!iri(entity))return null;
-                    const proof=store.proveType(identity(entity),classKey,{signal});
+                    const proof=store.proveType(identity(entity),classKey,{signal,diagnostics:true});
                     if(proof.path){
                         evidence.push(...proof.path);
                         rows.push({entity,membership:'member',evidence:proof.path.at(-1).citation.id});
+                    }else{
+                        const search=proof.search;
+                        const reasons=['type-proof-not-established'];
+                        if(search?.directRows===0&&!search.rowLimit)reasons.push('no-recorded-type-rows');
+                        if(proof.alternatives.some(path=>path.at(-1).qualifiers.length))reasons.push('qualified-type-path');
+                        if(search?.rowLimit)reasons.push('type-row-limit');
+                        if(search?.annotationLimit)reasons.push('type-annotation-limit');
+                        if(search?.depthLimit||search?.nodeLimit)reasons.push('type-traversal-limit');
+                        unresolved.add(entity,reasons,search?.examined??[],search?.rowsOmitted);
                     }
                 }
-                return {rows,evidence:citations(evidence)};
+                return {rows,evidence:citations(evidence),sourceObservation:unresolved.observation()};
             },
             dates({items,dateField},{signal}){
                 if(!profile.dates.has(dateField))return null;
-                const evidence=[],rows=[];
+                const evidence=[],rows=[],unresolved=unresolvedReads(store.scopeEvidence);
                 for(const entity of items){
                     signal?.throwIfAborted();
                     if(!iri(entity))return null;
                     const read=store.readPredicate(identity(entity),dateField,{limit:8,signal});
-                    if(!read.complete||!read.rows?.length)continue;
-                    const dates=new Set();
-                    for(const row of read.rows){
-                        const [kind,lexical,datatype,language]=row.object;
-                        if(!safeRow(row)||kind!=='literal'||datatype!==xsdDate||language||!isIsoDay(lexical)){
-                            dates.clear();
-                            break;
-                        }
-                        dates.add(lexical);
+                    const {reasons,dates}=dateReasons(read);
+                    if(!read.complete||reasons.length||dates.size!==1){
+                        unresolved.add(entity,reasons,read.rows);
+                        continue;
                     }
-                    if(dates.size!==1)continue;
                     rows.push({entity,value:dates.values().next().value,precision:'day',evidence:read.rows[0].citation.id});
                     evidence.push(...read.rows);
                 }
-                return {rows,evidence:citations(evidence)};
+                return {rows,evidence:citations(evidence),sourceObservation:unresolved.observation()};
             }
         });
         return {source,revision,tools,close:()=>store.close()};
