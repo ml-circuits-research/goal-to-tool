@@ -85,7 +85,7 @@
 @semantic-goal.wire.identity core.slot of=semantic-goal.wire key=identity enum=asked
 # What the speaker adds to it (owner, 2026-12-04: keep the nuance as a semantic value, not as the word).
 # addition: also, too, as well, in addition. only: only, just (= only), merely. even: even.
-@semantic-goal.wire.focus core.slot of=semantic-goal.wire key=focus enum=addition enum=only enum=even
+@semantic-goal.wire.focus core.slot of=semantic-goal.wire key=focus enum=addition enum=only enum=even enum=particular
 # How sure the speaker is: uncertain (I think, maybe, probably, I guess), sure (definitely, certainly, of course).
 @semantic-goal.wire.certainty core.slot of=semantic-goal.wire key=certainty enum=uncertain enum=sure
 # Insistence: strong (make sure, really, absolutely, be sure to, do not forget to).

@@ -54,7 +54,7 @@ This document describes the format actually accepted by the implementation. [The
 | [knowledge-package.sop](../../schemas/knowledge-package.sop) | v6 profile | `packageSchemas`, CSV/SOP mappings, and declarative checks |
 | [knowledge-reports.sop](../../schemas/knowledge-reports.sop) | v6 profile | `knowledgeReportSchemas`, validation/import/query reports |
 | [knowledge-demo.sop](../../schemas/knowledge-demo.sop) | v6 profile | `knowledgeDemoSchemas`, demonstration cases and invariants |
-| [semantic-goal.sop](../../schemas/semantic-goal.sop) | Upstream module 1, 20 types | Commit `ac5d9a231e86da225275a809ad7701a501ff2dec`, pinned in `SEMANTIC_GOAL_UPSTREAM` |
+| [semantic-goal.sop](../../schemas/semantic-goal.sop) | Upstream module 1, 20 types | Commit `a83e942e7feff5f544d10c670bcb96ee504c7465`, pinned in `SEMANTIC_GOAL_UPSTREAM` |
 
 The upstream schema is not modified. Version 2 introduced structured literals, local variables, and port checking. Version 3 adds effect models, exhaustive search capabilities, operational preferences, checkpoints, and external store transport. There is no automatic negotiation between versions.
 

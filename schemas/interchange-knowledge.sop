@@ -85,6 +85,7 @@
 @gtt-knowledge.semantic-goal-info.aspect core.slot of=gtt-knowledge.semantic-goal-info key=aspect kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire many=true
 @gtt-knowledge.semantic-goal-info.modality core.slot of=gtt-knowledge.semantic-goal-info key=modality kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire
 @gtt-knowledge.semantic-goal-info.polarity core.slot of=gtt-knowledge.semantic-goal-info key=polarity kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire
+@gtt-knowledge.semantic-goal-info.identity core.slot of=gtt-knowledge.semantic-goal-info key=identity kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire
 @gtt-knowledge.semantic-goal-info.focus core.slot of=gtt-knowledge.semantic-goal-info key=focus kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire
 @gtt-knowledge.semantic-goal-info.certainty core.slot of=gtt-knowledge.semantic-goal-info key=certainty kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire
 @gtt-knowledge.semantic-goal-info.emphasis core.slot of=gtt-knowledge.semantic-goal-info key=emphasis kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire
@@ -139,6 +140,7 @@
 @gtt-knowledge.semantic-goal-attachment.aspect core.slot of=gtt-knowledge.semantic-goal-attachment key=aspect kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire many=true
 @gtt-knowledge.semantic-goal-attachment.modality core.slot of=gtt-knowledge.semantic-goal-attachment key=modality kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire
 @gtt-knowledge.semantic-goal-attachment.polarity core.slot of=gtt-knowledge.semantic-goal-attachment key=polarity kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire
+@gtt-knowledge.semantic-goal-attachment.identity core.slot of=gtt-knowledge.semantic-goal-attachment key=identity kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire
 @gtt-knowledge.semantic-goal-attachment.focus core.slot of=gtt-knowledge.semantic-goal-attachment key=focus kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire
 @gtt-knowledge.semantic-goal-attachment.certainty core.slot of=gtt-knowledge.semantic-goal-attachment key=certainty kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire
 @gtt-knowledge.semantic-goal-attachment.emphasis core.slot of=gtt-knowledge.semantic-goal-attachment key=emphasis kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire

@@ -154,6 +154,7 @@
 @gtt-catalog.sg-pattern.aspect core.slot of=gtt-catalog.sg-pattern key=aspect kind=string kind=integer kind=atom kind=ref type=gtt-catalog.wire many=true
 @gtt-catalog.sg-pattern.modality core.slot of=gtt-catalog.sg-pattern key=modality kind=string kind=integer kind=atom kind=ref type=gtt-catalog.wire many=true
 @gtt-catalog.sg-pattern.polarity core.slot of=gtt-catalog.sg-pattern key=polarity kind=string kind=integer kind=atom kind=ref type=gtt-catalog.wire many=true
+@gtt-catalog.sg-pattern.identity core.slot of=gtt-catalog.sg-pattern key=identity kind=string kind=integer kind=atom kind=ref type=gtt-catalog.wire many=true
 @gtt-catalog.sg-pattern.focus core.slot of=gtt-catalog.sg-pattern key=focus kind=string kind=integer kind=atom kind=ref type=gtt-catalog.wire many=true
 @gtt-catalog.sg-pattern.certainty core.slot of=gtt-catalog.sg-pattern key=certainty kind=string kind=integer kind=atom kind=ref type=gtt-catalog.wire many=true
 @gtt-catalog.sg-pattern.emphasis core.slot of=gtt-catalog.sg-pattern key=emphasis kind=string kind=integer kind=atom kind=ref type=gtt-catalog.wire many=true
