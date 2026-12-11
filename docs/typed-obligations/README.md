@@ -15,8 +15,11 @@ day-precision window. The vocabulary keeps publication dates distinct from
 creation and other dates. A source-authorized revision travels through the
 internal location port and is separate from geographic semantics in the
 original circuit. A native query binding establishes the exact anchor before
-the wanted property evaluation. A unique query can reuse a checked record in
-the same snapshot. Competing active anchor IDs remain ambiguous.
+the wanted property evaluation. The declared anchor role accepts a checked
+single-word scalar label or a reference with name slots. Both use the same
+source identity query. Unconsumed modifiers and conflicting role references
+leave the request open. A unique query can reuse a checked record in the same
+snapshot. Competing active anchor IDs remain ambiguous.
 
 [Closed vocabulary schema](../../skills/typed-obligations/schema.sop),
 [example vocabulary](../../skills/typed-obligations/vocabulary.sop),

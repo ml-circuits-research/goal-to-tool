@@ -106,10 +106,15 @@ export function projectTypedObligation(sop,{vocabulary,source,revision,calendarM
     const event=link(get(root,'property'),['semantic-goal.info','semantic-goal.query']);
     recognized=Boolean(event&&classKey&&ordering.length);
     const verb=get(event,'concept'),frame=mark(verb,vocabulary?.frames.get(lexical(verb)));
-    const named=frame&&link(get(event,frame.anchor_role),['semantic-goal.info','semantic-goal.query']);
+    const anchor=frame&&get(event,frame.anchor_role);
+    const named=link(anchor,['semantic-goal.info','semantic-goal.query']);
     const names=named?.slots.filter(slot=>slot.key==='name')??[];
-    const label=names.length&&names.every(lexical)?names.map(slot=>slot.value).join(' '):null;
-    if(text(label))names.forEach(slot=>used.add(slot));
+    const label=named&&names.length&&names.every(lexical)?names.map(slot=>slot.value).join(' '):lexical(anchor);
+    const validLabel=text(label)&&!/[\u0000-\u001f\u007f]/u.test(label);
+    if(validLabel){
+        if(named)names.forEach(slot=>used.add(slot));
+        else used.add(anchor);
+    }
     const target=frame&&get(event,frame.answer_role);
     // The declared frame allows the described root to supply the unfilled role.
     // An explicit role may instead be asked or point to this same query node.
@@ -132,12 +137,13 @@ export function projectTypedObligation(sop,{vocabulary,source,revision,calendarM
         }
     }
     if(!classKey||!order||!frame||!comparison)diagnostics.push('missing-declared-meaning');
-    if(!event||!named||!text(label)||!window||new Set([root.id,event?.id,named?.id,window?.id]).size!==4)
+    const roleNodes=[root,event,window,...(named?[named]:[])];
+    if(!event||!window||!validLabel||new Set(roleNodes).size!==roleNodes.length)
         diagnostics.push('missing-or-conflicting-link');
     if(!bound)diagnostics.push('unsupported-day-precision');
     if(!text(source)||!text(revision))diagnostics.push('missing-source-snapshot');
-    if(graph.size!==4||account().some(row=>!row.used))diagnostics.push('uninterpreted-original-scope');
-    const obligation=classKey&&order&&frame&&comparison&&text(label)&&bound&&text(source)&&text(revision)?
+    if(account().some(row=>!row.used))diagnostics.push('uninterpreted-original-scope');
+    const obligation=classKey&&order&&frame&&comparison&&validLabel&&bound&&text(source)&&text(revision)?
         {source,revision,label,relation:frame.relation,orientation:frame.orientation,classKey,
             dateField:frame.date_field,comparison,bound,order}:null;
     return report(obligation,!diagnostics.length&&obligation?lowerObligation(obligation):null);

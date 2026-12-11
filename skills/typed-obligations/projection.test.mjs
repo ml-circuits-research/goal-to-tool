@@ -94,3 +94,31 @@ test('calendar slot projection preserves every unsupported constraint and never 
         assert.ok(result.pending.length||result.findings.length,replacement);
     }
 });
+
+test('scalar and referenced anchors produce the same native identity request and preserve original slots',()=>{
+    const named=original.replace('name="Linden" name="Research"','name="Dunlow"');
+    const scalar=named.replace('agent=$owner time=$window','agent="Dunlow" time=$window')
+        .replace('@owner semantic-goal.query name="Dunlow"\n','');
+    const result=projectTypedObligation(scalar,context);
+    assert.equal(result.requestText,projectTypedObligation(named,context).requestText);
+    assert.equal(result.originalSemanticGoal,scalar);
+    assert.deepEqual(result.pending,[]);
+    assert.deepEqual(result.consumed.find(row=>row.role==='agent'&&row.wire==='event'),
+        {wire:'event',index:1,role:'agent',kind:'string',value:'Dunlow',used:true});
+    for(const invalid of [
+        scalar.replace('"Dunlow"','" Linden Research"'),
+        scalar.replace('"Dunlow"','"Linden\\tResearch"'),
+        scalar.replace('agent="Dunlow"','agent="Dunlow" agent="Other Archive"'),
+        scalar.replace('agent="Dunlow"','agent="Dunlow" location="Rome"'),
+        scalar.replace('agent="Dunlow"','agent="Dunlow" theme=$window'),
+        scalar.replace('agent="Dunlow"','agent=$window'),
+        scalar.replace('agent="Dunlow"','agent=$answer'),
+        scalar+'\n@unused semantic-goal.query',
+        scalar+'\n@unused semantic-goal.query name="Archive"',
+        named.replace('name="Dunlow"','name="Dunlow" identity=asked')
+    ]){
+        const rejected=projectTypedObligation(invalid,context);
+        assert.equal(rejected.requestText,undefined,invalid);
+        assert.ok(rejected.pending.length||rejected.findings?.length||rejected.diagnostics.length,invalid);
+    }
+});

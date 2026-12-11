@@ -186,3 +186,33 @@ test('calendar components bind through a pure provider to the unchanged scoped g
     assert.ok(!response.result.facts.some(fact=>fact.concept==='calendar-day'));
     assert.match(rendered?.presentation,/did not establish a valid day/u);
 });
+
+test('both checked anchor shapes bind to the same proof under independent providers and frames',async()=>{
+    for(const inverse of [false,true]){
+        const archive={...makeArchive(9,{seed:inverse?13:12}),label:inverse?'Fairmere':'Suswick'};
+        const query={bound:'2020-01-01',order:'max'};
+        const original=fixtureQuestion(archive,query);
+        const vocabularyText=inverse?load('vocabulary').replace('predicate="publish" anchor_role="agent" answer_role="theme" relation="published" orientation="forward" date_field="publication-date"',
+            'predicate="survey" anchor_role="location" answer_role="theme" relation="charted" orientation="inverse" date_field="survey-date"'):load('vocabulary');
+        const referenced=inverse?original.replace('concept="publish" agent=$owner','concept="survey" location=$owner'):original;
+        const role=inverse?'location':'agent';
+        const scalar=referenced.replace(role+'=$owner',role+'='+JSON.stringify(archive.label))
+            .split('\n').filter(line=>!line.startsWith('@owner ')).join('\n');
+        const expected=evaluateArchive(archive,query);
+        const firstFamily=fixtureFamily(archive,'separate-'+inverse,
+            inverse?{relation:'charted',orientation:'inverse',dateField:'survey-date'}:{});
+        const substitute=fixtureFamily(archive,'substitute-'+inverse,
+            inverse?{relation:'charted',orientation:'inverse',dateField:'survey-date'}:{});
+        for(const [text,providers] of [[referenced,firstFamily],[scalar,substitute]]){
+            const {response,output,rendered}=await run(archive,query,{original:text,providers,vocabularyText,reverse:text===scalar});
+            assert.equal(response.status,'solved',response.cnlText);
+            assert.equal(output.anchor,archive.anchor);
+            assert.equal(output.label,archive.label);
+            assert.equal(output.revision,archive.revision);
+            assert.deepEqual(unboxData(output.winners),expected.winners);
+            assert.equal(output.bestDate,expected.bestDate);
+            assert.ok(rendered?.citations?.length);
+            assert.ok(response.result.calls.some(call=>call.tool===providers[0].name));
+        }
+    }
+});
