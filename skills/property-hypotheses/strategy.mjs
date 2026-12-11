@@ -14,6 +14,12 @@ function present(response,{catalog}){
     if(![verifiedProperty,verifiedSemanticProperty].includes(wanted?.concept))return null;
     const demand=demandForProperty({...wanted,input:unboxData(wanted.input)});
     if(!demand)return null;
+    const pending=[...new Set([...demand.pending.map(row=>row.role.replaceAll('-', '')),
+        ...(demand.answerClass?['requested class']:[]),...(demand.asked==='count'?['requested count']:[])])];
+    const limitation=pending.length?' The source did not establish '+new Intl.ListFormat('en').format(pending)+'.':'';
+    const request='I checked the request about “'+demand.relation+'” for '+demand.subject+'.';
+    const attempted=({hypothesis})=>hypothesis?.label&&['forward','reverse'].includes(hypothesis.direction)?
+        '“'+hypothesis.label+'” '+(hypothesis.direction==='forward'?'from '+demand.subject:'pointing to '+demand.subject):null;
     const reads=acceptedReads(run,catalog);
     const active=concept=>reads.flatMap(({receipt,facts})=>facts.filter(fact=>
         fact.concept===concept&&stableKey(fact.input)===stableKey(wanted.input)&&
@@ -30,19 +36,19 @@ function present(response,{catalog}){
         const rendering=hypothesis.direction==='forward'?
             subject.label+' has “'+hypothesis.label+'” values '+records:
             records+' have “'+hypothesis.label+'” value '+subject.label;
-        const pending=[...new Set([...(demand?.pending??[]).map(row=>row.role),
-            ...(demand?.answerClass?['requested class']:[]),...(demand?.asked==='count'?['requested count']:[])])];
-        const limitation=' The mapping to the original requested relation remains unconfirmed.'+
-            (pending.length?' The read did not establish '+new Intl.ListFormat('en').format(pending)+'.':'');
         const presentation='Under one interpretation, the source records that '+rendering+'.'+
-            (proven.reason==='cutoff'?' Additional records may exist.':'')+limitation;
+            (proven.reason==='cutoff'?' Additional records may exist.':'')+
+            ' The mapping to the original requested relation remains unconfirmed.'+limitation;
         return {openGoal:true,presentation,citations:sources(proven.evidence)};
     }
     const ambiguous=outcomes.find(row=>row.reason==='ambiguous-identity'&&row.options?.length);
     if(ambiguous){
         const labels=new Intl.ListFormat('en').format(ambiguous.options.map(row=>row.label+' ('+row.id+')'));
-        return {openGoal:true,presentation:'I found several source identities for the named participant, including '+labels+
-            '. Include a distinguishing name in your question.',citations:sources(ambiguous.evidence)};
+        const relation=attempted(ambiguous);
+        return {openGoal:true,presentation:request+' The source matched that name to '+labels+
+            (ambiguous.truncated?', among other records.':'.')+
+            (relation?' I could not check '+relation+' without resolving the record.':'')+limitation,
+            citations:sources(ambiguous.evidence)};
     }
     const unresolved=outcomes.at(-1);
     if(unresolved){
@@ -50,11 +56,17 @@ function present(response,{catalog}){
             'unconfirmed-mapping':'The source metadata did not establish how the requested roles map to a predicate.',
             'unsupported-mapping':'The bounded metadata search did not find a candidate that the installed source could read.',
             'identity-not-found':'The installed source did not identify the named participant.',
-            'scoped-source-miss':'The installed source returned no rows for the candidate relation in that scope.',
+            'scoped-source-miss':'The source had no matching records for the candidate relations checked.',
             'source-unavailable':'The installed source did not make a compatible lookup available.',
             cutoff:'The bounded source investigation ended before establishing any matching values.',
         };
-        return {openGoal:true,presentation:details[unresolved.reason]??'The candidate relation remains unconfirmed.',
+        const checked=[...new Set(outcomes.filter(row=>row.reason==='scoped-source-miss').map(attempted).filter(Boolean))];
+        const last=attempted(unresolved);
+        const explanation=checked.length?' I found no records for '+new Intl.ListFormat('en').format(checked)+'.':
+            last?' I considered '+last+' as a possible interpretation.':'';
+        const outcome=unresolved.reason==='scoped-source-miss'&&checked.length?'':' '+
+            (details[unresolved.reason]??'The candidate relation remains unconfirmed.');
+        return {openGoal:true,presentation:request+explanation+outcome+limitation,
             citations:sources(unresolved.evidence??[])};
     }
     return null;

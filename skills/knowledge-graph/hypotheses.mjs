@@ -44,7 +44,7 @@ export function createGraphHypothesisBackend({store,sourceText}){
                 outcome.values.some(value=>!outcome.citations.some(row=>row[target]===value.id)))
                 return absent('source-unavailable');
             return {reason:outcome.complete?'related-values':'cutoff',
-                subject:{id:owner.id,label:owner.aliases[0]??demand.subject},truncated:!outcome.complete,
+                subject:{id:owner.id,label:identity.alias??demand.subject},truncated:!outcome.complete,
                 values:outcome.values.map(row=>({id:row.id,label:row.aliases[0]??row.id})),
                 evidence:[identity,...outcome.citations]};
         }});

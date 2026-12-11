@@ -17,7 +17,7 @@ const sop='@q semantic-goal.query concept="collect" tense=past agent=$n theme=$t
     '@n semantic-goal.query name="Anya" name="Fox"\n@t semantic-goal.query concept="coin"';
 const evidence=id=>[{id,url:'https://example.test/source/'+id}];
 
-function fixture(scope,{missFirst=false,ambiguous=false,disabled=false,strict=false,noSource=false,verified,declared=false,value='Archive token'}={}){
+function fixture(scope,{missFirst=false,missAll=false,ambiguous=false,disabled=false,strict=false,noSource=false,verified,declared=false,value='Archive token'}={}){
     const selected=[];
     let opened=0;
     const properties=[{predicate:'first',directions:['forward']},{predicate:'second',directions:['reverse']}];
@@ -27,7 +27,7 @@ function fixture(scope,{missFirst=false,ambiguous=false,disabled=false,strict=fa
             assert.equal(demand.originalSemanticGoal,sop);
             if(ambiguous)return {reason:'ambiguous-identity',options:[{id:'one',label:'A. Fox'},{id:'two',label:'A. G. Fox'}],
                 evidence:evidence('aliases')};
-            if(missFirst&&hypothesis.predicate==='first')return {reason:'scoped-source-miss',evidence:[]};
+            if(missAll||missFirst&&hypothesis.predicate==='first')return {reason:'scoped-source-miss',evidence:[]};
             return {reason:'related-values',subject:{id:'one',label:'Anya Fox'},values:[{id:'v',label:value}],
                 evidence:evidence('row-'+scope)};
         }});
@@ -96,7 +96,7 @@ test('ambiguity publishes actual source options without promoting a value',async
     assert.equal(response.status,'blocked');
     assert.ok(response.result.facts.some(row=>row.concept===outcomeFact));
     assert.ok(!response.result.facts.some(row=>row.concept===valueFact));
-    assert.match(visible.presentation,/A\. Fox.*A\. G\. Fox/u);
+    assert.match(visible.presentation,/Anya Fox.*A\. Fox.*A\. G\. Fox.*did not establish.*tense/u);
     assert.deepEqual(setup.selected,['first']);
 });
 
@@ -131,4 +131,13 @@ test('an accepted verified source effect solves the original property and preemp
     assert.deepEqual(response.result.calls.map(row=>row.tool),['source.verified_exact']);
     assert.equal(setup.opened(),0);
     assert.equal(visible,null);
+});
+
+test('a scoped miss names the checked subject, relation directions and retained criteria',async()=>{
+    const {response,visible}=await fixture('empty',{missAll:true}).run();
+    assert.equal(response.status,'blocked');
+    assert.equal(visible.openGoal,true);
+    assert.match(visible.presentation,/“collect” for Anya Fox/u);
+    assert.match(visible.presentation,/no records for “recorded collection” from Anya Fox and “recorded collection” pointing to Anya Fox/u);
+    assert.match(visible.presentation,/did not establish.*tense/u);
 });
