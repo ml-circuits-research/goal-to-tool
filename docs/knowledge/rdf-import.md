@@ -46,11 +46,13 @@ prefixes, comments and surface escape choices remain in the pinned source
 archives.
 
 SQLite is generated only by decoding the actual emitted SOP shards. Its
-integer term dictionary uses full SHA-256 keys with exact structural
-collision checking. A sparse spelling table retains source language case
-even where RDF language-tag equality merges those variants. Forward and
-reverse indexes support exact scoped statement lookups, and a separate
-label index supports normalized, language-qualified lookup. The RDF-star
+compact integer term dictionary interns URI prefixes, language tags, and
+datatype references. A SHA-256 digest prefix selects a bucket and SQLite
+checks the complete structural term key. A sparse spelling table retains
+source language case even where RDF language-tag equality merges those
+variants. A literal with an embedded NUL uses an untruncated UTF-8 blob.
+Forward and reverse indexes support exact scoped statement lookups. A
+clustered label index supports normalized, language-qualified lookup. The RDF-star
 quoted subject connects via its structured tuple, without adding the
 quoted statement as a fact. SHACL and RDFS are faithfully imported as
 source statements. This pass does not evaluate constraints, infer new
@@ -62,7 +64,7 @@ published. Keep the source archives, generated SOP ZIP parts and derived
 databases outside Git. This release is licensed CC BY 4.0 by the YAGO team
 at Télécom Paris. [Pinned release and attribution](https://zenodo.org/records/10949648).
 
-## Measured YAGO prefix pilot
+## Measured YAGO prefix pilot with the original SQLite layout
 
 The pilot processed 4,005,536 occurrences and emitted 9,290,792 wires
 in 4,651 SOP shards. It took 3m 52s with a peak RSS of 343 MiB. Only
@@ -87,3 +89,27 @@ full-corpus count. The machine then had about 74 GiB free with a 25 GiB
 reserve. The full import was therefore deferred. A smaller repeat with
 the final code exercised the occurrence digest and stored coverage on
 all five actual inputs.
+
+## Compact SQLite layout
+
+The version 2 database reindexed the **same** SOP ZIP parts in 2m 43s
+with a peak RSS of 277 MiB. The canonical SOP output is unchanged.
+
+| Component | Original SQLite bytes | Compact SQLite bytes |
+| --- | ---: | ---: |
+| Schema | 1,019,904 | 536,576 |
+| Taxonomy | 265,093,120 | 144,916,480 |
+| Facts | 173,846,528 | 101,908,480 |
+| Labels | 270,491,648 | 149,061,632 |
+| Metadata | 265,093,120 | 139,821,056 |
+| **Total** | **975,544,320** | **536,244,224** |
+
+The indexed SQLite reduction was 45.0%. A separate deterministic sample
+checked 348 actual pilot rows, including 123 RDF-star metadata rows.
+It reconstructed each term from SQLite and queried each original SOP term
+back to the same indexed ID. The prefix-based estimate fell to 40.13 GiB
+for both final formats, before scratch. At the time, about 73 GiB was free.
+The required 25 GiB reserve left about 7.9 GiB of final headroom, while
+the temporary disk bound for the largest source member remained higher.
+A full build still needs a verified bounded index-build strategy or more
+storage. No full archive was converted beyond the pilot scope.

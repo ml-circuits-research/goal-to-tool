@@ -6,6 +6,7 @@ import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {DatabaseSync} from 'node:sqlite';
 import {zipSync} from 'fflate';
+import {createRdfDictionary,dictionarySchema} from '../tools/knowledge-import/rdf-dictionary.mjs';
 import {importRdf} from '../tools/knowledge-import/import-rdf.mjs';
 import {decodeShard,contentHash,createShard} from '../tools/knowledge-import/rdf-wires.mjs';
 import {openZip,zipEntries,entryStream,readBounded} from '../tools/knowledge-import/zip.mjs';
@@ -79,15 +80,23 @@ e:item <http://www.w3.org/2000/01/rdf-schema#label> "  Chêne  rouge " @FR .
         const second=db.prepare('SELECT subject,predicate,object FROM occurrence WHERE ordinal=2').get();
         assert.deepEqual(first,second);
         assert.deepEqual(db.prepare('SELECT ordinal FROM spelling').all().map(row=>row.ordinal),[1,14]);
-        const blank=con=>JSON.parse(con.prepare("SELECT identity FROM term WHERE identity LIKE '[\"blank\",%explicit_scope%'").get().identity);
-        assert.notDeepEqual(blank(db),blank(other));
+        const blank=(con,identity)=>createRdfDictionary(con,{identity}).unpack(
+            con.prepare("SELECT id FROM term WHERE kind=2 AND lexical='explicit_scope'").get().id);
+        assert.deepEqual(blank(db,one.source.identity),['blank',one.source.identity,'explicit_scope']);
+        assert.deepEqual(blank(other,two.source.identity),['blank',two.source.identity,'explicit_scope']);
+        const dictionary=createRdfDictionary(db,one.source);
+        const quotedId=db.prepare('SELECT subject FROM occurrence WHERE ordinal=7').get().subject;
+        assert.equal(dictionary.find(['quoted',iri('item'),iri('unasserted'),['blank',one.source.identity,'explicit_scope']]),quotedId);
+        assert.equal(dictionary.find(['quoted',iri('item'),iri('unasserted'),['blank',two.source.identity,'explicit_scope']]),undefined);
+        assert.deepEqual(dictionary.unpack(quotedId),['quoted',iri('item'),iri('unasserted'),
+            ['blank',one.source.identity,'explicit_scope']]);
         assert.match(db.prepare('EXPLAIN QUERY PLAN SELECT ordinal FROM occurrence WHERE subject=? AND predicate=?')
             .get(first.subject,first.predicate).detail,/occurrence_forward/u);
         assert.match(db.prepare('EXPLAIN QUERY PLAN SELECT ordinal FROM occurrence WHERE object=? AND predicate=?')
             .get(first.object,first.predicate).detail,/occurrence_reverse/u);
         const label='SELECT ordinal FROM label WHERE normalized=? AND language=?';
         assert.equal(db.prepare(label).get('chêne rouge','fr').ordinal,14);
-        assert.match(db.prepare('EXPLAIN QUERY PLAN '+label).get('chêne rouge','fr').detail,/label_lookup/u);
+        assert.match(db.prepare('EXPLAIN QUERY PLAN '+label).get('chêne rouge','fr').detail,/PRIMARY KEY/u);
         assert.equal(db.prepare('SELECT count(*) AS n FROM occurrence').get().n,14);
     }finally{db.close();other.close();}
 });
@@ -116,4 +125,25 @@ test('prefix pilot scope and failed source validation cannot publish a complete 
     assert.ok(shard.add(1,['a','b','c'].map(iri)));
     assert.equal(shard.add(2,['d','e','f'].map(iri)),false);
     assert.equal(shard.drain().wires,5);
+});
+
+test('dictionary lookup treats a digest bucket as a hint and checks full structural identity',()=>{
+    const db=new DatabaseSync(':memory:');
+    try{
+        db.exec(dictionarySchema);
+        const dictionary=createRdfDictionary(db,{identity:'one-document'});
+        const first=dictionary.intern(iri('Alpha'));
+        const alternative=dictionary.intern(iri('Beta'));
+        const hash=db.prepare('SELECT digest FROM term_key WHERE term=?').get(first).digest;
+        db.prepare('INSERT INTO term_key VALUES(?,?)').run(hash,alternative);
+        const reopened=createRdfDictionary(db,{identity:'one-document'});
+        assert.equal(reopened.find(iri('Alpha')),first);
+        assert.equal(reopened.find(iri('Beta')),alternative);
+        assert.equal(reopened.intern(iri('Alpha')),first);
+        assert.equal(db.prepare('SELECT count(*) AS n FROM term').get().n,2);
+        const embedded=['literal','A\0B','http://www.w3.org/2001/XMLSchema#string','',''];
+        const exact=reopened.intern(embedded);
+        assert.equal(reopened.find(embedded),exact);
+        assert.deepEqual(reopened.unpack(exact),embedded);
+    }finally{db.close();}
 });
