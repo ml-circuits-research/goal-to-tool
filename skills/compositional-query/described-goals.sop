@@ -1,0 +1,7 @@
+@described_identity query.binding concept="composed-described-identity" role="identity"
+@described_subject query.role concept="composed-described-identity" semantic="possessor" field="subject"
+@described_field query.role concept="composed-described-identity" semantic="property" field="field"
+@described_criteria query.role concept="composed-described-identity" semantic="source" field="criteria"
+@entity_intent goal.intent concept="answer.composed-entity-query" description="Identify the entity matching the relation and independently checked semantic criteria."
+@entity_wanted kb.pattern concept="verified-described-entity" subject=?topic field=?property criteria=?source
+@entity_answer goal.want intent=$entity_intent pattern=$entity_wanted order=1

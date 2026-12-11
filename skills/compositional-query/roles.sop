@@ -4,3 +4,7 @@
 @name compositional.role key="name" use="identity-name"
 @concept compositional.role key="concept" use="head"
 @inferred compositional.role key="inferred" use="provenance"
+@property compositional.role key="property" use="criterion"
+@written compositional.frame predicate="write" anchor_role="agent" answer_role="theme"
+@directed compositional.frame predicate="direct" anchor_role="agent" answer_role="theme"
+@composed compositional.frame predicate="compose" anchor_role="agent" answer_role="theme"

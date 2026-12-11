@@ -1,0 +1,2 @@
+@identity query.binding concept="composed-query-identity" role="identity"
+@criteria query.role concept="composed-query-identity" semantic="source" field="criteria"

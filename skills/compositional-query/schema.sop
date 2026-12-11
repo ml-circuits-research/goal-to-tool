@@ -1,4 +1,8 @@
-@compositional core.module name=compositional version=1 exports=role
+@compositional core.module name=compositional version=1 exports=role exports=frame
 @compositional.role core.type of=compositional.role closed=true
 @compositional.role.key core.slot of=compositional.role key=key kind=string present=true
 @compositional.role.use core.slot of=compositional.role key=use kind=string present=true
+@compositional.frame core.type of=compositional.frame closed=true
+@compositional.frame.predicate core.slot of=compositional.frame key=predicate kind=string present=true
+@compositional.frame.anchor_role core.slot of=compositional.frame key=anchor_role kind=string present=true
+@compositional.frame.answer_role core.slot of=compositional.frame key=answer_role kind=string present=true

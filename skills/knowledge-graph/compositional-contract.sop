@@ -3,3 +3,8 @@
 @composed_relations kb.pattern concept="composed-relation-candidates" criteria=?criteria subject=?subject field=?field candidates=?candidates
 @composed_relation_input tool.need tool=$tool_graph_bind_composed_relation order=1 pattern=$composed_relations
 @composed_property_input tool.need tool=$tool_graph_read_composed_property order=1 pattern=$composed_relations
+@described_candidates kb.pattern concept="composed-described-candidates" criteria=?criteria subject=?subject field=?field candidates=?candidates
+@described_given tool.need tool=$tool_graph_check_described_candidates order=1 pattern=$described_candidates
+@described_checked kb.pattern concept="composed-described-checked" criteria=?criteria subject=?subject field=?field checked=?checked
+@verified_identity tool.need tool=$tool_graph_bind_described_result order=1 pattern=$described_checked
+@verified_answer tool.need tool=$tool_graph_report_described_result order=1 pattern=$described_checked

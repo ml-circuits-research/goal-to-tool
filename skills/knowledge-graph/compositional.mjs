@@ -1,9 +1,8 @@
 import {field,result} from '../../tools/default/reasoning-common.mjs';
 import {semanticTool} from '../../tools/default/semantic-tool.mjs';
-import {compileQueryRoles,composedPropertyIntent,lowerCompositionalQuery,readCompositionalQuery} from '../compositional-query/index.mjs';
+import {compileQueryRoles,readCompositionalQuery} from '../compositional-query/index.mjs';
 import {parseSop} from '../../lib/sop.mjs';
-import {matchRecord,stableKey,unboxData} from '../../lib/terms.mjs';
-import {acceptedReads} from './relational-strategy.mjs';
+import {stableKey} from '../../lib/terms.mjs';
 import {graphNumber} from './format.mjs';
 
 const identityInput={criteria:'Record'};
@@ -31,29 +30,41 @@ function capability(name,concept,inputs,parameters,output,handler) {
             fields:{...Object.fromEntries(Object.keys(parameters).map(role=>[role,inputs[role]])),[output]:'Record'}}],run:handler});
 }
 
-export function createGraphCompositionalStrategy({rolesText,nativeText,sourceText,contractText}){
+export function createGraphCompositionalStrategy({rolesText,sourceText,contractText}){
     const roles=compileQueryRoles(rolesText);
     // Source metadata owns the classification relation. The provider does not choose one.
     const declarations=parseSop(sourceText).wires;
-    if(declarations.length!==1||declarations[0].type!=='graph-composition.source'||
-        Object.keys(declarations[0]).length!==3||graphNumber(declarations[0].classification,'P')===null)
+    const source=declarations.find(row=>row.type==='graph-composition.source');
+    if(!source||Object.keys(source).length!==3||graphNumber(source.classification,'P')===null)
         throw Error('Expected a graph classification relation declaration');
-    const classification=declarations[0].classification;
+    const classification=source.classification;
+    const frames=new Map();
+    for(const row of declarations.filter(row=>row!==source)){
+        const expected=roles.frames.get(row.predicate);
+        if(row.type!=='graph-composition.frame'||Object.keys(row).length!==8||!expected||
+            expected.anchorRole!==row.anchor_role||expected.answerRole!==row.answer_role||
+            !['forward','reverse'].includes(row.direction)||graphNumber(row.property,'P')===null||
+            row.provenance!=='https://www.wikidata.org/wiki/Property:'+row.property||frames.has(row.predicate))
+            throw Error('Invalid graph frame declaration');
+        frames.set(row.predicate,row);
+    }
     const verifyCriteria=criteria=>{
         if(typeof criteria?.originalSemanticGoal!=='string')return null;
         const ir=readCompositionalQuery(criteria.originalSemanticGoal,{roles});
         const node=ir?.nodes.find(row=>row.id===criteria.node);
         if(!node)return null;
         if(criteria.label!==undefined)return node.anchor?.label===criteria.label&&criteria.pending?.length===0?node:null;
-        if(!proper(criteria,node)||stableKey(criteria.pending)!==stableKey(node.pending))return null;
+        if(!proper(criteria,node)||stableKey(criteria.pending)!==stableKey(node.pending)||
+            stableKey(criteria.criterion??null)!==stableKey(node.criterion??null))return null;
         return node;
     };
-    const sourceEvidence=(read,subject,hashes)=>{
+    const sourceEvidence=(read,subject,hashes,direction='forward')=>{
+        const [anchor,target]=direction==='reverse'?['object','subject']:['subject','object'];
         if(!['ok','partial'].includes(read.status)||read.entity?.id!==subject.id||graphNumber(read.relation?.id,'P')===null||
-            !read.citations?.length||read.citations.some(row=>row.sourceRevision!==hashes.graph||row.subject!==subject.id||
+            !read.citations?.length||read.citations.some(row=>row.sourceRevision!==hashes.graph||row[anchor]!==subject.id||
                 row.predicate!==read.relation.id||typeof row.url!=='string'||!row.url.startsWith('https://')||
                 typeof row.id!=='string'||!Number.isSafeInteger(row.row)||row.row<1)||
-            read.values.some(value=>!read.citations.some(row=>row.object===value.id)))return null;
+            read.values.some(value=>!read.citations.some(row=>row[target]===value.id)))return null;
         return read.citations;
     };
     const tools=[
@@ -123,68 +134,72 @@ export function createGraphCompositionalStrategy({rolesText,nativeText,sourceTex
                 return emitter(concept,args,'answer',{values,citations},citations,{summary});
             })),
     ];
-    const catalogText=nativeText+'\n'+contractText;
-    function readResult(response,{catalog}){
-        const run=response?.result;
-        const [task]=parseSop(response.effectiveRequestText??'').wires;
-        if(task?.concept!==composedPropertyIntent||!run?.history)return null;
-        const objective=run.assessments?.at(-1)?.objective;
-        const reads=acceptedReads(run,catalog);
-        function witnessed(concept,select){
-            return reads.flatMap(({receipt,facts})=>facts.filter(fact=>fact.concept===concept&&select(fact,receipt)&&
-                run.history.some(row=>row.source===receipt.tool&&row.active&&stableKey(row.fact)===stableKey(fact)))
-                .map(fact=>({fact,receipt})));
-        }
-        const wanted=objective?.trace?.find(row=>row.kind==='want'&&row.parent==='task'&&row.concept===verified)?.pattern;
-        const support=new Set(objective?.trace?.filter(row=>row.kind==='query').flatMap(row=>row.support??[])??[]);
-        const trustedSteps=[identity,relation].flatMap(concept=>witnessed(concept,(fact,receipt)=>
-            receipt.status==='ok'&&receipt.epistemic==='observed'&&receipt.complete&&
-            stableKey(unboxData(fact.identity))===stableKey(receipt.value?.identity)&&
-            run.history.some(row=>support.has(row.id)&&stableKey(row.fact)===stableKey(fact))));
-        const citations=rows=>[...new Map(rows.filter(row=>typeof row?.id==='string'&&
-            typeof row.url==='string'&&row.url.startsWith('https://')).map(row=>[row.id,row])).values()];
-        const progress=citations(trustedSteps.flatMap(row=>row.receipt.evidence));
-        if(response.status==='solved'){
-            const [final]=witnessed(verified,(fact,receipt)=>wanted&&receipt.status==='ok'&&receipt.complete&&
-                receipt.epistemic==='observed'&&matchRecord(wanted,fact)&&
-                stableKey(unboxData(fact.answer))===stableKey(receipt.value?.answer)&&
-                stableKey(receipt.value.answer.citations)===stableKey(receipt.evidence));
-            return final?{observation:{...final.receipt,value:{...final.receipt.value.answer,
-                citations:citations([...progress,...final.receipt.evidence])}}}:
-                {presentation:'The source proof did not establish a verified property result.'};
-        }
-        if(!['blocked','budget','tool_stopped','needs_input'].includes(response.status))return null;
-        const pending=objective?.goal??wanted;
-        const pendingCandidate=pending?.concept===identity?candidate:relationCandidates;
-        const rows=witnessed(pendingCandidate,(fact,receipt)=>pending&&
-            stableKey(fact.criteria)===stableKey(pending.criteria)&&
-            (pendingCandidate===candidate||pending.field===fact.field&&stableKey(pending.subject)===stableKey(fact.subject))&&
-            receipt.status==='ok'&&receipt.epistemic==='candidate'&&
-            stableKey(unboxData(fact.candidates))===stableKey(receipt.value?.candidates));
-        const candidates=rows.at(-1)?.receipt;
-        const entries=candidates?.value.candidates.rows??[];
-        const examples=entries.map(row=>row.label+' ('+row.identity.id+')');
-        const proven=trustedSteps.slice(-3).map(({fact})=>{
-            const value=unboxData(fact.identity);
-            return 'The graph established '+(fact.field?'“'+fact.field+'” as ':'an intermediate identity ') +value.id+'.';
-        });
-        if(examples.length)proven.push('The graph returned '+new Intl.ListFormat('en').format(examples)+
-            ' as possible matches'+(candidates.value.candidates.truncated?', with further matches possible.':'.'));
-        const criteria=unboxData(pending?.criteria);
-        const rolesToCheck=criteria?.pending?.map(slot=>slot.role).filter(Boolean)??[];
-        proven.push(rolesToCheck.length?'The requested result remains open. The source did not establish the '+new Intl.ListFormat('en').format(rolesToCheck)+' criteria.':
-            'The graph did not establish the remaining query binding.');
-        const evidence=citations([...progress,...(candidates?.evidence??[]).map(row=>({...row,candidateEvidence:true}))]);
-        return {openGoal:evidence.length>0,presentation:proven.join(' '),citations:evidence};
+    const describedCandidates='composed-described-candidates';
+    const describedChecked='composed-described-checked';
+    function verifyDescription({criteria,subject,field},hashes){
+        const node=verifyCriteria(criteria),frame=frames.get(field);
+        return node?.operation==='described'&&node.selector===field&&frame&&hasIdentity(subject,hashes)?{node,frame}:null;
     }
-    return {tools,catalogText,readResult,project(sop){
-        const ir=readCompositionalQuery(sop,{roles});
-        if(!ir)return null;
-        const root=ir.nodes.find(node=>node.id===ir.root);
-        const anchor=ir.nodes.find(node=>node.id===root.anchor?.node);
-        if(!anchor||anchor.operation==='identity'&&!anchor.pending.length&&!root.pending.length)return null;
-        const requestText=lowerCompositionalQuery(ir);
-        return requestText?{status:'grounded',reference:true,intent:composedPropertyIntent,requestText,
-            evidence:{originalSemanticGoal:sop,queryGraph:ir}}:null;
-    }};
+    async function matching({subject},frame,graphStore,signal){
+        const {direction,property}=frame;
+        const read=await graphStore.lookup({entity:subject.id,attribute:property,direction,limit:8},{signal});
+        const hashes=graphStore.snapshot.hashes;
+        const citations=sourceEvidence(read,subject,hashes,direction);
+        if(!citations||read.relation.id!==property)return null;
+        const rows=read.values.map(row=>({identity:key(hashes,row.id),label:row.aliases[0]??row.id}));
+        return {rows,truncated:!read.complete,citations};
+    }
+    async function checkClass({rows,citations,truncated},className,graphStore,signal){
+        const type=await graphStore.resolveEntity(className,{signal});
+        const hashes=graphStore.snapshot.hashes;
+        const values=await Promise.all(rows.map(async row=>{
+            if(type.status!=='ok')return {row:{...row,classVerified:false},evidence:[]};
+            const observed=await graphStore.lookup({entity:row.identity.id,attribute:classification},{signal});
+            const proof=sourceEvidence(observed,row.identity,hashes)?.filter(item=>item.object===type.record.id)??[];
+            return {row:{...row,classVerified:proof.length>0},evidence:proof};
+        }));
+        const proof=values.flatMap(item=>item.evidence);
+        return {rows:values.map(item=>item.row),truncated,citations:[...citations,...proof,...(proof.length?[type.evidence]:[])]};
+    }
+    const scopeParams={subject:'subject',field:'field',criteria:'criteria'};
+    tools.push(
+        capability('graph.collect-described-candidates',describedCandidates,relationInput,scopeParams,'candidates',
+            async (args,{graphStore,signal})=>{
+                const verified=verifyDescription(args,graphStore.snapshot.hashes);
+                const evidence=verified&&await matching(args,verified.frame,graphStore,signal);
+                return evidence?emitter(describedCandidates,args,'candidates',evidence,evidence.citations,
+                    {epistemic:'candidate'}):miss();
+            }),
+        capability('graph.check-described-candidates',describedChecked,{...relationInput,candidates:'Record'},scopeParams,'checked',
+            async ({candidates,...args},{graphStore,signal})=>{
+                const hashes=graphStore.snapshot.hashes;
+                const verified=verifyDescription(args,hashes);
+                const reread=verified&&await matching(args,verified.frame,graphStore,signal);
+                if(!reread||stableKey(reread)!==stableKey(candidates))return miss();
+                const checked=await checkClass(reread,verified.node.criterion.className,graphStore,signal);
+                return emitter(describedChecked,args,'checked',checked,checked.citations);
+            }),
+    );
+    for(const [concept,output,name] of [
+        ['composed-described-identity','identity','graph.bind-described-result'],
+        ['verified-described-entity','answer','graph.report-described-result'],
+    ]){
+        tools.push(capability(name,concept,{...relationInput,checked:'Record'},scopeParams,output,
+            async ({checked,...args},{graphStore,signal})=>{
+                const hashes=graphStore.snapshot.hashes;
+                const verified=verifyDescription(args,hashes);
+                if(!verified||verified.node.pending.length||
+                    verified.node.criterion.frameSlots.some(slot=>slot.state==='pending')||
+                    checked.truncated||!checked.rows?.length||checked.rows.some(row=>!row.classVerified||!hasIdentity(row.identity,hashes))||
+                    output==='identity'&&checked.rows.length!==1)return miss();
+                const sourceRead=await matching(args,verified.frame,graphStore,signal);
+                if(!sourceRead||stableKey(await checkClass(sourceRead,verified.node.criterion.className,graphStore,signal))
+                    !==stableKey(checked))return miss();
+                const summary='The source records '+new Intl.ListFormat('en').format(checked.rows.map(row=>row.label))+
+                    ' for the requested relation and class.';
+                return emitter(concept,args,output,output==='identity'?checked.rows[0].identity:
+                    {values:checked.rows,citations:checked.citations},checked.citations,{summary});
+            }));
+    }
+    return {tools,catalogText:contractText};
 }

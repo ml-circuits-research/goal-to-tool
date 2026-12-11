@@ -3,11 +3,20 @@ import {createValueWriter,emitSemantic} from '../../lib/values.mjs';
 import {parseSop} from '../../lib/sop.mjs';
 
 const kinds=new Set(['semantic-goal.query','semantic-goal.info']);
-const uses=new Set(['property-owner','pending-edge','identity-name','head','provenance']);
+const uses=new Set(['property-owner','pending-edge','identity-name','head','provenance','criterion']);
 
 export function compileQueryRoles(text){
-    const roles=new Map();
+    const roles=new Map(), frames=new Map();
     for(const row of parseSop(text).wires){
+        if(row.type==='compositional.frame'){
+            const {predicate,anchor_role,answer_role}=row;
+            if(Object.keys(row).length!==5||typeof predicate!=='string'||!predicate.trim()||
+                !['agent','theme','recipient','beneficiary','location','source','destination'].includes(anchor_role)||
+                !['agent','theme','recipient','beneficiary','location','source','destination'].includes(answer_role)||
+                anchor_role===answer_role||frames.has(predicate))throw Error('Invalid compositional frame declaration');
+            frames.set(predicate,{predicate,anchorRole:anchor_role,answerRole:answer_role});
+            continue;
+        }
         if(row.type!=='compositional.role'||Object.keys(row).length!==4||
             !/^[a-z][a-z0-9-]*$/u.test(row.key)||!uses.has(row.use)||roles.has(row.key))
             throw Error('Invalid compositional query role declaration');
@@ -16,15 +25,16 @@ export function compileQueryRoles(text){
     for(const use of ['property-owner','identity-name','head'])
         if([...roles.values()].filter(value=>value===use).length!==1)
             throw Error('Expected one declared '+use+' role');
-    return roles;
+    return {roles,frames};
 }
 
 const one=values=>values.length===1?values[0]:null;
 const text=slot=>slot?.kind==='string'&&slot.value.trim()&&slot.value.length<=220?slot.value:null;
 
 /** Interpret a checked query graph without substituting entities or discarding constraints. */
-export function readCompositionalQuery(sop,{roles}={}){
-    if(typeof sop!=='string'||sop.length>8192||!(roles instanceof Map))return null;
+export function readCompositionalQuery(sop,{roles:program}={}){
+    if(typeof sop!=='string'||sop.length>8192||!(program?.roles instanceof Map))return null;
+    const {roles,frames}=program;
     const check=checkSemanticGoal(sop);
     if(!check.ok)return null;
     const graph=new Map(check.wires.map(wire=>[wire.id,wire]));
@@ -38,7 +48,27 @@ export function readCompositionalQuery(sop,{roles}={}){
         const owner=one(role('property-owner'));
         const head=one(role('head'));
         const name=role('identity-name');
-        let operation='unresolved',selector,anchor;
+        let operation='unresolved',selector,anchor,criterion;
+        const relationSlot=one(role('criterion').filter(slot=>slot.kind==='ref'));
+        const linked=relationSlot&&graph.get(relationSlot.value.$ref);
+        const predicate=linked&&text(one(linked.slots.filter(slot=>slot.key==='concept')));
+        const frame=frames.get(predicate);
+        const participant=frame&&one(linked.slots.filter(slot=>slot.key===frame.anchorRole));
+        const gap=frame&&linked.slots.filter(slot=>slot.key===frame.answerRole);
+        const gapMatches=gap&&(gap.length===0||gap.length===1&&(
+            gap[0].kind==='atom'&&gap[0].value==='asked'||gap[0].kind==='ref'&&gap[0].value.$ref===wire.id));
+        const scopedParticipant=participant&&(participant.kind==='ref'&&participant.value.$ref!==wire.id||text(participant));
+        if(wire.type==='semantic-goal.query'&&kinds.has(linked?.type)&&frame&&text(head)&&!owner&&!name.length&&
+            scopedParticipant&&gapMatches){
+            operation='described';
+            selector=frame.predicate;
+            anchor=participant.kind==='ref'?{node:participant.value.$ref}:{label:participant.value};
+            criterion={node:linked.id,className:head.value,...frame,frameSlots:linked.slots.map(slot=>({
+                role:slot.key,kind:slot.kind,value:slot.value,state:
+                    ['concept',frame.anchorRole,frame.answerRole].includes(slot.key)?'bound':'pending'}))};
+            used.add(relationSlot);
+            used.add(head);
+        }
         if(kinds.has(wire.type)&&owner&&text(head)&&(owner.kind==='ref'||text(owner))){
             operation='property';
             selector=head.value;
@@ -56,36 +86,37 @@ export function readCompositionalQuery(sop,{roles}={}){
             if(state==='pending')pending.push(slot);
             return {...slot,state};
         });
-        nodes.push({id:wire.id,kind:wire.type,operation,selector,anchor,pending,witness});
+        nodes.push({id:wire.id,kind:wire.type,operation,selector,anchor,criterion,pending,witness});
     }
     return {root:check.root,nodes,originalSemanticGoal:sop};
 }
 
 const ref=id=>({$ref:id});
 export const composedPropertyIntent='answer.composed-source-property';
+export const composedEntityIntent='answer.composed-entity-query';
 
 /** Lower reachable value-producing nodes to the native query binding protocol. */
 export function lowerCompositionalQuery(ir){
     const graph=new Map(ir?.nodes.map(node=>[node.id,node]));
     const root=graph.get(ir?.root);
-    if(root?.operation!=='property')return null;
+    if(!['property','described'].includes(root?.operation))return null;
     const writer=createValueWriter('composed');
     const rows=[], visited=new Map(), visiting=new Set();
     const lower=(key,value)=>writer.lower(key,value);
     // Scope keeps every checked slot and referenced query node available to providers.
     // Only the original reader supplies its contents.
     const criteria=node=>({originalSemanticGoal:ir.originalSemanticGoal,node:node.id,pending:node.pending,
-        ...(node.selector&&{selector:node.selector})});
+        ...(node.selector&&{selector:node.selector}),...(node.criterion&&{criterion:node.criterion})});
     function bind(node){
         if(node&&visited.has(node.id))return visited.get(node.id);
         if(!node||visiting.has(node.id))return null;
         visiting.add(node.id);
         const id=ref('query_'+(visited.size+visiting.size));
         const row={id,type:'semantic-goal.query'};
-        if(node.operation==='property'){
+        if(['property','described'].includes(node.operation)){
             const subject=bindAnchor(node.anchor,node);
             if(!subject)return null;
-            Object.assign(row,{concept:'composed-relation-identity',possessor:subject,
+            Object.assign(row,{concept:node.operation==='described'?'composed-described-identity':'composed-relation-identity',possessor:subject,
                 property:lower('property',node.selector),source:lower('source',criteria(node))});
         }else Object.assign(row,{concept:'composed-query-identity',source:lower('source',criteria(node))});
         rows.push(row);
@@ -103,7 +134,7 @@ export function lowerCompositionalQuery(ir){
     }
     const subject=bindAnchor(root.anchor,root);
     if(!subject)return null;
-    const requestText=emitSemantic([{id:ref('task'),type:'semantic-goal.task',concept:composedPropertyIntent,
+    const requestText=emitSemantic([{id:ref('task'),type:'semantic-goal.task',concept:root.operation==='described'?composedEntityIntent:composedPropertyIntent,
         agent:'assistant',topic:subject,property:lower('property',root.selector),source:lower('source',criteria(root))},
     ...rows.reverse(),...writer.wires]);
     return checkSemanticGoal(requestText).ok?requestText:null;

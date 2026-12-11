@@ -1,3 +1,10 @@
-@graph-composition core.module name=graph-composition version=1 exports=source
+@graph-composition core.module name=graph-composition version=1 exports=source exports=frame
 @graph-composition.source core.type of=graph-composition.source closed=true
 @graph-composition.source.classification core.slot of=graph-composition.source key=classification kind=string present=true
+@graph-composition.frame core.type of=graph-composition.frame closed=true
+@graph-composition.frame.predicate core.slot of=graph-composition.frame key=predicate kind=string present=true
+@graph-composition.frame.anchor_role core.slot of=graph-composition.frame key=anchor_role kind=string present=true
+@graph-composition.frame.answer_role core.slot of=graph-composition.frame key=answer_role kind=string present=true
+@graph-composition.frame.direction core.slot of=graph-composition.frame key=direction kind=string present=true
+@graph-composition.frame.property core.slot of=graph-composition.frame key=property kind=string present=true
+@graph-composition.frame.provenance core.slot of=graph-composition.frame key=provenance kind=string present=true

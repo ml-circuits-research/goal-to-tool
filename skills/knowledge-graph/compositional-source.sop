@@ -1,1 +1,4 @@
 @class graph-composition.source classification="P31"
+@authorship graph-composition.frame predicate="write" anchor_role="agent" answer_role="theme" direction="reverse" property="P50" provenance="https://www.wikidata.org/wiki/Property:P50"
+@film_direction graph-composition.frame predicate="direct" anchor_role="agent" answer_role="theme" direction="reverse" property="P57" provenance="https://www.wikidata.org/wiki/Property:P57"
+@musical_composition graph-composition.frame predicate="compose" anchor_role="agent" answer_role="theme" direction="reverse" property="P86" provenance="https://www.wikidata.org/wiki/Property:P86"
