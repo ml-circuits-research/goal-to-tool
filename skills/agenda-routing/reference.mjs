@@ -240,9 +240,11 @@ export function prepareReferenceIntents(definitions,source,base,{catalogExtensio
         const added = parseSop(generated[key]).wires.filter(wire => !ids.has(wire.id.$ref));
         combined[key] = serializeCircuit([...original,...added]);
     }
+    // Native extensions can supply required parameter premises of their own tools.
+    if(catalogExtensions.length)combined.catalogText=serializeCircuit([combined.catalogText,...catalogExtensions]
+        .flatMap(text=>parseSop(text).wires));
     const compiled=declareFocusedCatalog(declareRelationalObservation(installIntentRoles(combined,source)));
-    const extensions=[...catalogExtensions,...(base?.catalogGoalText?[propertyInvestigation]:[])];
-    if(extensions.length)compiled.catalogText=serializeCircuit([compiled.catalogText,...extensions]
+    if(base?.catalogGoalText)compiled.catalogText=serializeCircuit([compiled.catalogText,propertyInvestigation]
         .flatMap(text=>parseSop(text).wires));
     return {definitions:all, compiled,
         lowerReferenceRequest:(sop,evidence)=>lowerReferenceRequest(sop,{...evidence,availableIntents})};

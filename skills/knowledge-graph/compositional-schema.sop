@@ -1,0 +1,3 @@
+@graph-composition core.module name=graph-composition version=1 exports=source
+@graph-composition.source core.type of=graph-composition.source closed=true
+@graph-composition.source.classification core.slot of=graph-composition.source key=classification kind=string present=true

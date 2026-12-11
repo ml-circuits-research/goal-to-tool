@@ -1,0 +1,6 @@
+@possessor compositional.role key="possessor" use="property-owner"
+@whole compositional.role key="whole" use="pending-edge"
+@purpose compositional.role key="purpose" use="pending-edge"
+@name compositional.role key="name" use="identity-name"
+@concept compositional.role key="concept" use="head"
+@inferred compositional.role key="inferred" use="provenance"

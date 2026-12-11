@@ -1,0 +1,4 @@
+@compositional core.module name=compositional version=1 exports=role
+@compositional.role core.type of=compositional.role closed=true
+@compositional.role.key core.slot of=compositional.role key=key kind=string present=true
+@compositional.role.use core.slot of=compositional.role key=use kind=string present=true

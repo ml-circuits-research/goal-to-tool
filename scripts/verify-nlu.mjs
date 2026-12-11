@@ -2,7 +2,9 @@ import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { catalogSchemas } from '../lib/contracts.mjs';
+import { createGraphCompositionalStrategy } from '../skills/knowledge-graph/compositional.mjs';
+import { buildToolCatalog } from '../tools/default/catalog.mjs';
+import { catalogSchemas,loadCatalog } from '../lib/contracts.mjs';
 import { nativeSchemas } from '../lib/native-facts.mjs';
 import { packageSchemas } from '../knowledge/knowledge-package.mjs';
 import { parseSop } from '../lib/sop.mjs';
@@ -80,6 +82,7 @@ for (const [folder, filename, schemaFile = 'schema.sop'] of [
     ['remembered-article', 'routing.sop', '../agenda-routing/schema.sop'],
     ['semantic-evidence-search', 'supporting-excerpt-intent.sop', '../agenda-routing/schema.sop'],
     ['passage-dialogue', 'knowledge.sop'], ['qa-retrieval', 'roles.sop'],
+    ['compositional-query', 'roles.sop'], ['knowledge-graph', 'compositional-source.sop', 'compositional-schema.sop'],
 ]) {
     const base = new URL('../skills/' + folder + '/', import.meta.url);
     const schemaText = await readFile(new URL(schemaFile, base), 'utf8');
@@ -89,12 +92,23 @@ for (const [folder, filename, schemaFile = 'schema.sop'] of [
     if (folder === 'qa-retrieval') assert.deepEqual(checkCircuit(archiveMetadata(), schema), [], 'qa.archive');
 }
 
-for(const filename of ['native-goals.sop','attested-goals.sop']) {
-    const catalogGoals=await readFile(new URL('../skills/catalog-read/'+filename,import.meta.url),'utf8');
+for(const filename of ['catalog-read/native-goals.sop','catalog-read/attested-goals.sop']) {
+    const catalogGoals=await readFile(new URL('../skills/'+filename,import.meta.url),'utf8');
     const catalogGoalWire=encodeInterchangeSop(catalogGoals,'catalog');
-    assert.deepEqual(checkCircuit(catalogGoalWire,interchange.catalog),[],'catalog-read/'+filename);
+    assert.deepEqual(checkCircuit(catalogGoalWire,interchange.catalog),[],filename);
     assert.deepEqual(parseSop(decodeInterchangeSop(catalogGoalWire,'catalog')).wires,parseSop(catalogGoals).wires);
 }
+
+const graphCompositionFiles=['compositional-query/roles.sop','compositional-query/native-goals.sop',
+    'knowledge-graph/compositional-source.sop','knowledge-graph/compositional-contract.sop'];
+const [rolesText,nativeText,sourceText,contractText]=await Promise.all(graphCompositionFiles.map(file=>
+    readFile(new URL('../skills/'+file,import.meta.url),'utf8')));
+const composition=createGraphCompositionalStrategy({rolesText,nativeText,sourceText,contractText});
+const compositionCatalog=buildToolCatalog(composition.tools).catalogText+'\n'+composition.catalogText;
+loadCatalog(compositionCatalog);
+const compositionWires=encodeInterchangeSop(compositionCatalog,'catalog');
+assert.deepEqual(checkCircuit(compositionWires,interchange.catalog),[],'compiled graph composition catalog');
+assert.deepEqual(parseSop(decodeInterchangeSop(compositionWires,'catalog')).wires,parseSop(compositionCatalog).wires);
 
 const nativeTypes = { ...nativeSchemas, ...packageSchemas };
 const carrier = new Set(['semantic-goal.info', 'semantic-goal.attachment']);

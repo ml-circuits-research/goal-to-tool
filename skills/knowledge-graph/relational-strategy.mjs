@@ -11,7 +11,7 @@ const token=value=>typeof value==='string'&&value.length>0;
 const distinct=rows=>[...new Map(rows.map(row=>[stableKey(row),row])).values()];
 const plain=fact=>Object.fromEntries(Object.entries(fact).map(([key,value])=>[key,unboxData(value)]));
 
-function acceptedReads(run,catalog){
+export function acceptedReads(run,catalog){
     const accepted=new Set(parseSop(run.traceText??'').wires.filter(row=>row.type==='agent.event'&&row.kind==='observed')
         .map(row=>row.operation));
     return run.observations.flatMap(row=>{

@@ -1,0 +1,9 @@
+@identity query.binding concept="composed-query-identity" role="identity"
+@criteria query.role concept="composed-query-identity" semantic="source" field="criteria"
+@relation query.binding concept="composed-relation-identity" role="identity"
+@relation_subject query.role concept="composed-relation-identity" semantic="possessor" field="subject"
+@relation_field query.role concept="composed-relation-identity" semantic="property" field="field"
+@relation_criteria query.role concept="composed-relation-identity" semantic="source" field="criteria"
+@intent goal.intent concept="answer.composed-source-property" description="Establish the property of the resolved semantic query node with all retained criteria."
+@wanted kb.pattern concept="verified-composed-property" subject=?topic field=?property criteria=?source
+@answer goal.want intent=$intent pattern=$wanted order=1

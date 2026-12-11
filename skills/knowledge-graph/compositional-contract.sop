@@ -1,0 +1,5 @@
+@candidate_input kb.pattern concept="composed-identity-candidates" criteria=?criteria candidates=?candidates
+@candidate_read tool.need tool=$tool_graph_establish_query_identity order=1 pattern=$candidate_input
+@composed_relations kb.pattern concept="composed-relation-candidates" criteria=?criteria subject=?subject field=?field candidates=?candidates
+@composed_relation_input tool.need tool=$tool_graph_bind_composed_relation order=1 pattern=$composed_relations
+@composed_property_input tool.need tool=$tool_graph_read_composed_property order=1 pattern=$composed_relations
