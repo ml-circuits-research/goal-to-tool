@@ -27,6 +27,8 @@ node "$skill_path/evaluate.mjs" evaluate "$property_db" "$study_path/source.json
     "$study_path/questions.jsonl" "$study_path/rankings.json" "$study_path/results.json" "$study_path/audit-verdicts.json"
 ```
 
+For the separately frozen grammar-constrained condition, use a distinct experiment directory. Pass the free-generation manifest as the fourth argument to `prepare.mjs`. Supply the same GGUF asset and pass the port and `constrained` as the third and fourth arguments to `run-generation.sh`. Use the same checked encoder directory and vector cache. The model server uses only loopback and exits when that invocation finishes. [Measured results](RESULTS.md)
+
 ## How a checked hypothesis could enter planning
 
 A relation whose role bindings and requested datatype are established by an original semantic circuit can still lack a provider-compatible property identity. A source-owned metadata discovery tool can advertise a typed candidate effect keyed by the remaining relation obligation and its scope. Input to the retriever comes from declared semantic roles and the original reading, never a fabricated complete proof or a trusted rewrite. The observation carries alternative property descriptions, datatype compatibility, score provenance and exact source release. Search stays optional and bounded, and a candidate must be verified independently before it may bind a sourced property or discharge the requested goal.
