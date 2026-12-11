@@ -114,8 +114,8 @@ back to the same indexed ID. The prefix-based estimate fell to 40.13 GiB
 for both final formats, before scratch. At the time, about 73 GiB was free.
 The required 25 GiB reserve left about 7.9 GiB of final headroom, while
 the temporary disk bound for the largest source member remained higher.
-A full build still needs a verified bounded index-build strategy or more
-storage. No full archive was converted beyond the pilot scope.
+At this stage, a full build still required a bounded index-building strategy
+or more storage.
 
 ## Index construction modes
 
@@ -161,8 +161,7 @@ The same prefix-based extrapolation projects 41.29 GiB of final SOP and
 online SQLite. Adding the 25 GiB reserve and 128 MiB transaction allowance
 would consume about 66.41 GiB of the roughly 71.6 GiB then available.
 Approximately 5.2 GiB remains for prediction error and other filesystem
-use. This is a candidate capacity estimate. The full source has not
-been imported or sized at that read density.
+use. This was the pilot-based capacity estimate before the full conversion.
 
 ### Reproduce the complete YAGO conversion
 
@@ -197,3 +196,46 @@ a fresh directory and retain the 25 GiB free-space reserve and online
 transaction allowance. A census verifies source and shard fit. Its
 indexed-size estimate comes from pilot measurements and remains an
 estimate until the actual conversion.
+
+### Completed YAGO 4.6.0 English-entity import
+
+The five-component import completed at 07:06:10 UTC on December 11,
+2026, in 5 hours 49 minutes. The complete release manifest SHA-256 is
+`963e33b1f6ffa979bb21acf2fbed0bd579980ee39889eff3444e8b31c748d273`.
+The source scope covers all five published ZIPs for English-Wikipedia
+entities, including their multilingual labels, taxonomy, schema and
+RDF-star fact metadata. Separate additional-entity archives and rejection
+logs are outside this scope. The raw ZIPs, complete census, build
+provenance, component manifests and indexes are retained in local data.
+[YAGO 4.6.0 archive, creators and CC BY 4.0 license](https://doi.org/10.5281/zenodo.10949648).
+
+| Component | RDF occurrences | SOP wires | SOP shards | ZIP parts | Compressed SOP bytes | SQLite bytes |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Schema | 5,536 | 10,391 | 6 | 1 | 121,745 | 552,960 |
+| Taxonomy | 3,199,992 | 6,369,637 | 3,186 | 7 | 90,437,537 | 499,580,928 |
+| Facts | 74,496,996 | 143,452,356 | 71,744 | 141 | 2,002,992,583 | 8,095,105,024 |
+| Metadata | 6,221,745 | 20,593,621 | 10,304 | 21 | 276,734,532 | 872,206,336 |
+| Labels | 185,924,920 | 363,600,091 | 181,845 | 356 | 5,017,995,868 | 27,663,765,504 |
+| **Total** | **269,849,189** | **534,026,096** | **267,085** | **526** | **7,388,282,265** | **37,131,210,752** |
+
+A read-only audit rehashed the release, all five component manifests, each
+census report, and the frozen checker, schema and dependency files. It
+compared the source fingerprints recorded by the census, build and intake
+and checked the archived publisher checksums and source file sizes.
+Each complete census count matched the manifest and SQLite metadata.
+ZIP directories independently confirmed the shard counts, names, byte
+caps and sizes. The audit checked the first and last actual SOP shard in
+each component with the frozen schema checker, then compared the first and
+last occurrence in each against the SQLite term reconstruction. An
+indexed read attached the first metadata row to a matching asserted fact.
+The last metadata row was present as a quoted annotation, and its quoted
+statement stayed out of the asserted-value read. The audit used bounded
+boundary reads and did not rehash every archive, decompress every output
+shard or rescan all SQLite rows.
+
+The full read-only store opens when explicitly given this manifest hash
+and all five component names. Corpus completeness describes coverage of
+these archives. Query limits, language filters, namesakes, explicit
+qualifiers, and unsupported semantics still affect what a runtime request
+can establish. The full import does not change the existing four-component
+positive-evidence scope or switch any deployment to the complete release.
