@@ -1,0 +1,16 @@
+# Portable MiniLM retrieval replay
+
+Use the upstream float and int8 ONNX exports from the same pinned Apache-2.0 all-MiniLM-L6-v2 checkpoint. The ONNX tokenizer vocabulary and WASM are shared with the existing passage reader. No model fit or benchmark-driven threshold was performed. The data are the previously frozen 320 grammar-constrained draws, 256 accepted generated requests, and the paired 320 literal controls. [Pinned upstream asset directory](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/tree/1110a243fdf4706b3f48f1d95db1a4f5529b4d41/onnx) · [ONNX Runtime Web runtime configuration](https://onnxruntime.ai/docs/tutorials/web/env-flags-and-session-options.html)
+
+| Execution and source vectors | Generated origin at 1/5/12 across 320 draws | Literal origin at 1/5/12 | Generated first rank equal | Literal first rank equal |
+| --- | ---: | ---: | ---: | ---: |
+| PyTorch and float source reference | 252/256/256 | 319/320/320 | 256/256 | 320/320 |
+| JS/WASM float and float source | 252/256/256 | 318/320/320 | 256/256 | 319/320 |
+| JS/WASM int8 and float source | 253/256/256 | 318/320/320 | 254/256 | 319/320 |
+| JS/WASM int8 and per-row signed-byte source | 253/256/256 | 318/320/320 | 254/256 | 319/320 |
+
+All 576 tokenizer sequences matched the reference. Float embedding cosine was at least 0.99999988. Quantized median and minimum were 0.99311 and 0.98157. The full quantized shortlist agreed with about 11.07 of 12 generated candidates and 11.09 literal candidates on average. Near ties, scores and complete ordering are allowed to differ. One literal origin moved out of first place and remained within five. Runtime exact lexical alternatives are preserved before semantic ranking. The table measures originating metadata, not native equivalence or chat accuracy.
+
+On one local Node CPU core, quantized artifacts were 23,026,053 model bytes and 20,652,464 source-vector and scale bytes, plus a 488 KB manifest. The common 11,210,254-byte WASM is already used by the passage model. Full float stages used 90,405,214 model bytes and 81,758,208 vector bytes. The quantized replay measured about 111 ms local artifact read and ZIP extraction, 585 ms index and model initialization, and 82 ms for the first full-index query. Warm query encoding p50/p95 was 5.54/11.84 ms and ranking p50/p95 was 31.56/32.14 ms. No browser network timing was measured. The ordinary Node fixture observed a slow first encoder use and reused the loaded bundle on its next turn. The owned Node test used the browser-capable WASM runtime.
+
+Prepare portability artifacts with `prepare-portability.py` using the frozen source manifest, question JSONL and complete source vector archive. Invoke `check-portability.mjs DIR PRIOR_RANKINGS QA_ASSETS float|int8|int8-packed OUTPUT` for each arm. Use `pack-vectors.py SOURCE_JSON ENCODER_DIR SOURCE_VECTOR_NPZ NEW_DIR` for the deployment data, which uses source records and checks the existing full document index without opening generated questions. The model and tokenizer digests are enforced by the runtime. The tested vector manifest digest is `1ade29ad6818fb558d97d932637b860532cfa84de456692dbb50ce945bd9f542`. [Generation and original retrieval protocol](PROTOCOL.md)
