@@ -28,7 +28,7 @@ const sourceEffect={concept:sourceValues,provide:false,outcomes:['partial','ok']
 const miss=reason=>result({reason},'This RDF release did not establish the requested property.',
     {status:'not-found',epistemic:'summary'});
 
-function fieldResolution(store,attribute,profile,signal,selection){
+export function resolveRdfField(store,attribute,profile,signal,selection){
     const declared=profile.fields.get(attribute);
     if(declared&&selection!==undefined)return {status:'invalid'};
     if(declared)return {status:'ok',predicate:declared.predicate,language:declared.language,declaration:declared.id.$ref,evidence:[]};
@@ -72,7 +72,7 @@ function fieldResolution(store,attribute,profile,signal,selection){
     return {status:'ok',predicate:property.iri,evidence:property.citations};
 }
 
-function display(term){
+export function displayRdfTerm(term){
     if(term[0]==='literal')return '“'+term[1].slice(0,160)+(term[1].length>160?'…':'')+'”'+
         (term[3]?' ('+term[3]+')':'');
     if(term[0]==='iri')return term[1];
@@ -96,7 +96,7 @@ function proveScope(store,subject,requested,profile,signal){
     return {requestedRole:requested.requestedRole,pending,proofs};
 }
 function sourceRead(store,requested,profile,signal,input,linked){
-    const relation=fieldResolution(store,requested.rawField,profile,signal,input.rdfPredicate);
+    const relation=resolveRdfField(store,requested.rawField,profile,signal,input.rdfPredicate);
     if(relation.status==='ambiguous')return reportRdfChoices({input,requested:requested.rawField,role:'property',store,...relation});
     if(relation.status!=='ok')return miss('rdf-field-'+relation.status);
     const resolved=linked?{status:'ok',identity:linked}:
@@ -121,7 +121,7 @@ function sourceRead(store,requested,profile,signal,input,linked){
         qualifiers:row.qualifiers,qualifiersComplete:row.qualifiersComplete}));
     const citations=[...typedValues.map(row=>row.citation),...(linked?.citations??[])];
     const distinct=[...new Map(typedValues.map(value=>[JSON.stringify(value.term),value.term])).values()];
-    const rendered=distinct.map(display).filter(value=>value!==null);
+    const rendered=distinct.map(displayRdfTerm).filter(value=>value!==null);
     const formatted=new Intl.ListFormat('en').format(rendered.slice(0,4));
     const year=requested.requestedRole==='year'&&distinct.length===1?projectRecordedCivilYear(distinct[0])?.low:undefined;
     const subject=requested.rawEntity;
@@ -237,7 +237,7 @@ export function createRdfPropertySource(profileText,{directory,manifestSha256,id
             ]});
         }
     });
-    return {tools:identityTool?[identityTool,tool]:[tool],open,present(response,{catalog}={}){
+    return {tools:identityTool?[identityTool,tool]:[tool],open,profile,bridge,present(response,{catalog}={}){
         const run=response?.result;
         if(!catalog||response?.status!==run?.status||!['blocked','budget','tool_stopped'].includes(run?.status)||!Array.isArray(run.calls)||!Array.isArray(run.observations))return null;
         let events;

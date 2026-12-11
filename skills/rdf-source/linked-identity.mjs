@@ -47,29 +47,36 @@ export function rdfLinkedIdentityTool(bridge,manifestSha256,open){
         run({name,external},{signal}){
             const miss=(reason,data={},facts=[])=>result({reason,...data},'The scoped RDF evidence did not resolve an exact identity link.',
                 {status:'not-found',epistemic:'summary',facts,evidence:data.citations??[]});
-            if(external?.source!==bridge.source||!sha.test(external.graph)||!sha.test(external.aliases)||
-                typeof external.id!=='string'||!new RegExp('^'+bridge.id_prefix+'[1-9][0-9]{0,17}$','u').test(external.id))
-                return miss('invalid-external-identity');
             let store;
             try{store=open();}catch{return miss('rdf-release-unavailable');}
-            const target=bridge.namespace+external.id;
-            const observed=store.readIncoming(target,bridge.predicate,{signal});
-            const rows=observed.rows;
-            const subjects=new Set(rows.filter(row=>row.subject[0]==='iri').map(row=>row.subject[1]));
-            const citations=rows.flatMap(row=>[row.citation,...row.qualifiers.map(qualifier=>qualifier.citation)]);
-            const links={target,predicate:bridge.predicate,complete:observed.complete,scope:store.scopeEvidence,rows};
+            const checked=readExternalRdfIdentity(store,bridge,external,{signal});
+            if(!checked.links)return miss(checked.reason);
             const matching={name,external,manifest:manifestSha256};
+            const {links,citations}=checked;
             const facts=[{concept:linkEvidence,...matching,links}];
-            if(!observed.complete||subjects.size!==1||rows.some(row=>row.subject[0]!=='iri'||
-                !row.qualifiersComplete||row.qualifiers.length)){
-                const reason=!observed.complete?'rdf-identity-cutoff':!rows.length?'rdf-identity-not-found':
-                    subjects.size>1?'ambiguous-rdf-identity':'qualified-rdf-identity';
-                return miss(reason,{links,citations},facts);
-            }
-            const [iri]=subjects;
-            const identity={iri,release:store.release,manifestSha256,selector:name,external,links,citations};
+            if(!checked.iri)return miss(checked.reason,{links,citations},facts);
+            const identity={iri:checked.iri,release:store.release,manifestSha256,selector:name,external,links,citations};
             return result({identity,links},'An exact identity link is recorded in the scoped RDF source.',
                 {epistemic:'observed',evidence:citations,facts:[...facts,{concept:linkedIdentity,...matching,identity}]});
         }
     });
+}
+
+export function readExternalRdfIdentity(store,bridge,external,{signal}={}){
+    if(external?.source!==bridge.source||!sha.test(external.graph)||!sha.test(external.aliases)||
+        typeof external.id!=='string'||!new RegExp('^'+bridge.id_prefix+'[1-9][0-9]{0,17}$','u').test(external.id))
+        return {reason:'invalid-external-identity'};
+    const target=bridge.namespace+external.id;
+    const observed=store.readIncoming(target,bridge.predicate,{signal});
+    const rows=observed.rows;
+    const subjects=new Set(rows.filter(row=>row.subject[0]==='iri').map(row=>row.subject[1]));
+    const citations=rows.flatMap(row=>[row.citation,...row.qualifiers.map(qualifier=>qualifier.citation)]);
+    const links={target,predicate:bridge.predicate,complete:observed.complete,scope:store.scopeEvidence,rows};
+    if(!observed.complete||subjects.size!==1||rows.some(row=>row.subject[0]!=='iri'||!row.qualifiersComplete||row.qualifiers.length)){
+        const reason=!observed.complete?'rdf-identity-cutoff':!rows.length?'rdf-identity-not-found':
+            subjects.size>1?'ambiguous-rdf-identity':'qualified-rdf-identity';
+        return {reason,links,citations};
+    }
+    const [iri]=subjects;
+    return {iri,links,citations};
 }

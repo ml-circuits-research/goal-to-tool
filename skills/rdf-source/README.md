@@ -159,3 +159,16 @@ counts with complete import manifests, and opens the resulting scope to check th
 metadata. It writes the scope SOP, omission census, and `inventory.json` with all digests and counts.
 It hard-links the existing databases and makes no duplicate database copies. Treat both directories'
 database files as immutable. The command leaves the full-release builder and its outputs alone.
+
+RDF composition is an additional Node opt-in on a positive scoped descriptor. Set
+`rdfPropertyRelease.compositional: true` to let the installed source participate in the existing
+compositional query goals. Typed terminal literals retain lexical spelling and datatype. Only a single
+supported IRI binds the next entity. Graph identities from a preceding observation still require
+the same exact RDF identity link. The adapter retains scoped source observations for incomplete
+results in the trace.
+
+A source can opt into recorded relation sets by supplying `compositionFramesPath`, with one
+`rdf-source.composition-frame` declaration per supported semantic frame. The declaration identifies
+the semantic relation and roles, recorded predicate and direction, and the source for that mapping.
+A source without those declarations does not advertise recorded relation sets. No RDF composition
+provider certifies world closure, supplies a class-filter decision, or binds a literal as an entity.

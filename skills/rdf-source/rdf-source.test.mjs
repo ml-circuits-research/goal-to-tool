@@ -6,12 +6,16 @@ import {join,resolve} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {zipSync} from 'fflate';
 import {serializeCircuit} from '../../lib/sop.mjs';
+import {runAgent} from '../../lib/engine.mjs';
+import {serializeNativeFacts} from '../../lib/native-facts.mjs';
+import {createRdfCompositionalTools} from './compositional.mjs';
 import {bindObservedChoice} from '../../lib/observed-clarification.mjs';
 import {unboxData} from '../../lib/terms.mjs';
 import {createThinkingSession} from '../../lib/thinking-session.mjs';
 import {buildToolCatalog} from '../../tools/default/catalog.mjs';
 import {importRdf,yagoComponents} from '../../tools/knowledge-import/import-rdf.mjs';
 import {contentHash} from '../../tools/knowledge-import/rdf-wires.mjs';
+import {createCompositionalStrategy} from '../compositional-query/strategy.mjs';
 import {createTypedComparisonStrategy} from '../typed-comparison/index.mjs';
 import {openRdfSource} from './store.mjs';
 import {createRdfPropertySource} from './property.mjs';
@@ -395,16 +399,29 @@ test('scoped RDF joins a declared external identity in the unchanged property go
 e:b <urn:fixture:corresponds> <urn:fixture:id:X42>; e:weight "0.125"^^xsd:decimal .
 e:c <urn:fixture:corresponds> <urn:fixture:id:X43>; e:weight "0.200"^^xsd:decimal .
 e:d <urn:fixture:corresponds> <urn:fixture:id:X43>; e:weight "0.300"^^xsd:decimal .
-e:a <urn:fixture:corresponds> <urn:fixture:id:X41> .
+e:a <urn:fixture:corresponds> <urn:fixture:id:X41>; e:curator e:lead; e:authored e:leaf, e:square .
+e:lead e:weight "0.900"^^xsd:decimal; e:date "1822-02-03+01:00"^^xsd:date; e:width 8, 9; e:caption "recorded"@en, "enregistré"@fr; rdfs:comment "preliminary note"; e:overflow
+    ${Array.from({length:33},(_,index)=>'e:member'+index).join(', ')} .
+e:e <urn:fixture:corresponds> <urn:fixture:id:X47>; e:curator e:alternate .
+e:leaf <urn:fixture:corresponds> <urn:fixture:id:X48> .
+e:alternate e:weight "0.300"^^xsd:decimal .
+e:qualifiedOwner e:weight "0.960"^^xsd:decimal .
+e:b e:curator e:qualifiedOwner .
+e:a e:assistant e:lead, e:alternate .
 e:c <urn:fixture:corresponds> <urn:wrong:id:X45> .
 e:c <urn:fixture:corresponds> <urn:fixture:id:X46> .`,
         meta:head+`<< e:b e:weight "0.125"^^xsd:decimal >> e:restriction "estimated" .
-<< e:c <urn:fixture:corresponds> <urn:fixture:id:X46> >> e:restriction "tentative" .`,
+<< e:c <urn:fixture:corresponds> <urn:fixture:id:X46> >> e:restriction "tentative" .
+<< e:qualifiedOwner e:weight "0.960"^^xsd:decimal >> e:restriction "estimated" .`,
         taxonomy:head+`e:f rdfs:label "Weight"@en; <http://www.w3.org/ns/shacl#path> e:weight .
 e:g rdfs:label "Length"@en; <http://www.w3.org/ns/shacl#path> e:length .
 e:h rdfs:label "Inscription"@en; <http://www.w3.org/ns/shacl#path> e:date .
 e:i rdfs:label "Classification"@en; <http://www.w3.org/ns/shacl#path> rdf:type .
-e:j rdfs:label "Description"@en; <http://www.w3.org/ns/shacl#path> rdfs:comment .`
+e:j rdfs:label "Description"@en; <http://www.w3.org/ns/shacl#path> rdfs:comment .
+e:k rdfs:label "Curator"@en; <http://www.w3.org/ns/shacl#path> e:curator .
+e:l rdfs:label "Assistant"@en; <http://www.w3.org/ns/shacl#path> e:assistant .
+e:m rdfs:label "Width"@en; <http://www.w3.org/ns/shacl#path> e:width .
+e:n rdfs:label "Overflow"@en; <http://www.w3.org/ns/shacl#path> e:overflow .`
     });
     const census=JSON.stringify({component:'labels',archiveSha256:'a'.repeat(64),entrySha256:'b'.repeat(64),
         quads:1,quotedTermOccurrences:0,predicates:{'http://www.w3.org/2000/01/rdf-schema#comment':1}});
@@ -417,7 +434,8 @@ e:j rdfs:label "Description"@en; <http://www.w3.org/ns/shacl#path> rdfs:comment 
     const {loadSchema,checkCircuit}=await import(pathToFileURL(resolve(checker)).href);
     assert.deepEqual(checkCircuit(scoped,loadSchema(semantics)),[]);
     assert.deepEqual(checkCircuit(bridge,loadSchema(semantics)),[]);
-    const profile=propertyProfile('test.scoped-property').replace('component="labels" ','');
+    const profile=propertyProfile('test.scoped-property').replace('component="labels" ','').trimEnd()+
+        ' field=$caption\n@caption rdf-source.field alias="caption" predicate="urn:example:rdf:caption" language="en"\n';
     const provider=createRdfPropertySource(profile,{directory,manifestSha256:contentHash(scoped),identityBridgeText:bridge});
     t.after(()=>provider.close());
     const external=(name,id)=>semanticTool({
@@ -471,6 +489,107 @@ e:j rdfs:label "Description"@en; <http://www.w3.org/ns/shacl#path> rdfs:comment 
             if(id==='X46')assert.equal(links.rows[0].qualifiers[0].object[1],'tentative');
         }
     }
+    const [rolesText,identityText,composedText,cardinalityText]=await Promise.all(
+        ['roles.sop','identity-goals.sop','native-goals.sop','cardinality-goals.sop'].map(name=>
+            readFile(new URL('../compositional-query/'+name,import.meta.url),'utf8')));
+    const framesText='@recorded rdf-source.composition-frame relation="write" predicate="urn:example:rdf:authored" '+
+        'anchor_role="agent" answer_role="theme" direction="forward" provenance="https://example.test/recording-policy"';
+    assert.deepEqual(checkCircuit(framesText,loadSchema(semantics)),[]);
+    const strategy=createCompositionalStrategy({rolesText,identityText,nativeText:composedText,cardinalityText});
+    const composed=createRdfCompositionalTools({...provider,rolesText,framesText,manifest:contentHash(scoped)});
+    const buildComposed=({seed=external('test.proven-catalog','X41'),reverse=false}={})=>{
+        const tools=[seed,...provider.tools,...composed,...strategy.tools];
+        const definitions=reverse?tools.reverse():tools;
+        const built=buildToolCatalog(definitions);
+        const catalogText=[built.catalogText,identityText,composedText,cardinalityText].join('\n');
+        return createThinkingSession({definitions,compiled:{...built,catalogText}});
+    };
+    const chained=(last='weight',middle='curator',scope='')=>'@q semantic-goal.query concept="'+last+'" possessor=$middle'+scope+
+        '\n@middle semantic-goal.query concept="'+middle+'" possessor=$owner\n@owner semantic-goal.query name="Nola"';
+    function composeRequest(session,sop){
+        const plan=strategy.project(sop,{catalog:session.registered.catalog});
+        assert.ok(plan?.requestText,sop);
+        return plan.requestText;
+    }
+    const session=buildComposed();
+    const fixed=composeRequest(session,chained());
+    const solved=await session.submit({requestText:fixed});
+    assert.equal(solved.status,'solved',JSON.stringify(solved.result.calls));
+    const terminal=solved.result.facts.find(row=>row.concept==='verified-composed-property');
+    assert.equal(unboxData(terminal.answer).values[0].term[1],'0.900');
+    assert.equal(solved.result.facts.filter(row=>row.concept==='composed-relation-identity').length,1);
+    const date=await session.submit({requestText:composeRequest(session,chained('inscription'))});
+    assert.equal(date.status,'solved');
+    assert.deepEqual(unboxData(date.result.facts.find(row=>row.concept==='verified-composed-property').answer).values[0].term,
+        ['literal','1822-02-03+01:00',xsd+'date','','']);
+    const caption=await session.submit({requestText:composeRequest(session,chained('caption'))});
+    assert.equal(caption.status,'solved');
+    assert.deepEqual(unboxData(caption.result.facts.find(row=>row.concept==='verified-composed-property').answer).values
+        .map(row=>row.term.slice(1,4)),[['recorded','http://www.w3.org/1999/02/22-rdf-syntax-ns#langString','en']]);
+    const substituted=buildComposed({reverse:true,seed:external('test.other-catalog','X42')});
+    const qualified=await substituted.submit({requestText:fixed});
+    assert.notEqual(qualified.status,'solved');
+    assert.ok(qualified.result.facts.some(row=>row.concept==='observed-composed-rdf-values'&&
+        unboxData(row.values).rows.some(record=>record.term[1]==='0.960'&&record.qualifiers.length)));
+    const missing=await buildComposed({seed:external('test.other-no-link','X44')}).submit({requestText:fixed});
+    assert.notEqual(missing.status,'solved');
+    const binding=solved.result.facts.find(row=>row.concept==='composed-relation-identity');
+    const identity=unboxData(binding.identity);
+    const {catalogText,invoke}=session.registered;
+    const supplied=async mid=>runAgent({catalogText,invoke,requestText:fixed,
+        domainContextText:serializeNativeFacts([{...binding,identity:mid}])});
+    const alternate=await buildComposed({reverse:true,seed:external('test.other-valid','X47')}).submit({requestText:fixed});
+    assert.equal(alternate.status,'solved');
+    const alternateBinding=alternate.result.facts.find(row=>row.concept==='composed-relation-identity');
+    const changed=await supplied(unboxData(alternateBinding.identity));
+    assert.equal(changed.status,'solved');
+    assert.ok(!changed.calls.some(call=>call.tool.endsWith('.bind-relation')));
+    assert.equal(unboxData(changed.facts.find(row=>row.concept==='verified-composed-property').answer).values[0].term[1],'0.300');
+    const wrongRevision=await supplied({...identity,manifestSha256:'0'.repeat(64)});
+    assert.notEqual(wrongRevision.status,'solved');
+    for(const sop of [chained('description'),chained('weight','weight'),chained('weight','assistant'),
+        chained('weight','curator',' time="1822"'),chained().replace('name="Nola"','concept="sculpture" name="Nola"')]){
+        const fresh=buildComposed();
+        const outcome=await fresh.submit({requestText:composeRequest(fresh,sop)});
+        assert.notEqual(outcome.status,'solved',sop);
+        assert.ok(!outcome.result.facts.some(row=>row.concept==='verified-composed-property'));
+    }
+    const width=await session.submit({requestText:composeRequest(session,chained('width'))});
+    assert.equal(width.status,'solved');
+    assert.deepEqual(unboxData(width.result.facts.find(row=>row.concept==='verified-composed-property').answer)
+        .values.map(row=>row.term[1]),['8','9']);
+    const bounded='@q semantic-goal.query concept="overflow" possessor=$middle\n'+
+        '@middle semantic-goal.query concept="curator" possessor=$owner\n@owner semantic-goal.query name="Nola"';
+    const boundedRun=await session.submit({requestText:composeRequest(session,bounded)});
+    assert.notEqual(boundedRun.status,'solved');
+    const cutoff=unboxData(boundedRun.result.facts.find(row=>row.concept==='observed-composed-rdf-values'&&row.field==='overflow')?.values);
+    assert.equal(cutoff.complete,false);
+    assert.equal(cutoff.rows.length,32);
+    const counted='@q semantic-goal.query concept="write" agent=$owner theme=$n\n'+
+        '@owner semantic-goal.query name="Nola"\n@n semantic-goal.query quantity=asked';
+    const countRun=await session.submit({requestText:composeRequest(session,counted)});
+    const set=countRun.result.facts.find(row=>row.concept==='recorded-relation-set');
+    assert.ok(set);
+    assert.equal(unboxData(set.collection).values.length,2);
+    assert.notEqual(countRun.status,'solved');
+    assert.ok(!countRun.result.facts.some(row=>row.concept==='verified-collection-scope'));
+    const timeCount=counted.replace('concept="write"','concept="write" tense=past');
+    const temporal=await session.submit({requestText:composeRequest(session,timeCount)});
+    assert.notEqual(temporal.status,'solved');
+    assert.match(strategy.present(temporal,{catalog:session.registered.catalog})?.presentation??'',/tense/u);
+    const filtered=counted.replace('quantity=asked','concept="sculpture" quantity=asked');
+    const subset=await session.submit({requestText:composeRequest(session,filtered)});
+    assert.ok(subset.result.facts.some(row=>row.concept==='recorded-relation-set'));
+    assert.ok(!subset.result.facts.some(row=>row.concept==='recorded-class-cardinality'));
+    const empty=buildComposed({seed:external('test.empty-set','X47')});
+    const emptySet=await empty.submit({requestText:composeRequest(empty,counted)});
+    assert.ok(!emptySet.result.facts.some(row=>row.concept==='recorded-relation-cardinality'));
+    const reverseCount=counted.replace('agent=$owner theme=$n','agent=$n theme=$owner');
+    const inverse=buildComposed({seed:external('test.inverse-set','X48')});
+    const inverseResult=await inverse.submit({requestText:composeRequest(inverse,reverseCount)});
+    const inverseSet=unboxData(inverseResult.result.facts.find(row=>row.concept==='recorded-relation-set')?.collection);
+    assert.equal(inverseSet.direction,'reverse');
+    assert.equal(inverseSet.values[0].term[1],fixture+'a');
     const store=provider.open();
     assert.equal(store.resolveIdentity('Weight').status,'invalid');
     assert.equal(store.readPredicate({

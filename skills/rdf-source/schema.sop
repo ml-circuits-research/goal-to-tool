@@ -1,4 +1,4 @@
-@rdf-source core.module name=rdf-source version=1 exports=release exports=component exports=measurement exports=property exports=field exports=field-index exports=field-capability exports=omission exports=identity-bridge
+@rdf-source core.module name=rdf-source version=1 exports=release exports=component exports=measurement exports=property exports=field exports=field-index exports=field-capability exports=omission exports=identity-bridge exports=composition-frame
 @rdf-source.release core.type of=rdf-source.release closed=true
 @rdf-source.release.name core.slot of=rdf-source.release key=name kind=string present=true
 @rdf-source.release.version core.slot of=rdf-source.release key=version kind=string present=true
@@ -59,3 +59,11 @@
 @rdf-source.identity-bridge.namespace core.slot of=rdf-source.identity-bridge key=namespace kind=string present=true
 @rdf-source.identity-bridge.id_prefix core.slot of=rdf-source.identity-bridge key=id_prefix kind=string present=true
 @rdf-source.identity-bridge.predicate core.slot of=rdf-source.identity-bridge key=predicate kind=string present=true
+
+@rdf-source.composition-frame core.type of=rdf-source.composition-frame closed=true
+@rdf-source.composition-frame.relation core.slot of=rdf-source.composition-frame key=relation kind=string present=true
+@rdf-source.composition-frame.predicate core.slot of=rdf-source.composition-frame key=predicate kind=string present=true
+@rdf-source.composition-frame.anchor_role core.slot of=rdf-source.composition-frame key=anchor_role kind=string present=true
+@rdf-source.composition-frame.answer_role core.slot of=rdf-source.composition-frame key=answer_role kind=string present=true
+@rdf-source.composition-frame.direction core.slot of=rdf-source.composition-frame key=direction kind=string present=true
+@rdf-source.composition-frame.provenance core.slot of=rdf-source.composition-frame key=provenance kind=string present=true
