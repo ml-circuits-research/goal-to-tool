@@ -7,3 +7,10 @@ The interchange profiles retain exact legacy wire IDs and references. They map l
 Use `encodeInterchangeSop(source, 'catalog' | 'knowledge')` to convert existing contracts or facts and `decodeInterchangeSop(source, profile)` before invoking a low-level API that takes a legacy circuit. The folder and ZIP package loaders, and the tool ZIP loader, accept the corresponding interchange files directly. Existing unconverted workspace snapshots, bindings, runtime traces, and tests still use their original profiles.
 
 Run `npm run verify:nlu` to validate both schemas and check the eligible catalogs and knowledge circuits with the upstream validator. The verifier also compares each converted circuit with its decoded wire representation.
+
+The generated profiles support the core `decimal` value kind. Numeric fields
+also retain the core `atom` kind for exponent notation, which the local numeric
+parser validates. Conversion preserves parsed numeric values and may
+canonicalize their spelling. Validating the schema declarations themselves
+requires a core schema that recognizes `decimal`. The separate pinned
+semantic-goal schema has its own slot-specific numeric rules.

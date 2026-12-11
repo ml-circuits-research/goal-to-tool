@@ -16,7 +16,7 @@
 @gtt-knowledge.knowledge-dataset.path core.slot of=gtt-knowledge.knowledge-dataset key=path kind=string present=true
 @gtt-knowledge.knowledge-dataset.format core.slot of=gtt-knowledge.knowledge-dataset key=format kind=string present=true
 @gtt-knowledge.knowledge-dataset.mapping core.slot of=gtt-knowledge.knowledge-dataset key=mapping kind=ref type=gtt-knowledge.wire
-@gtt-knowledge.knowledge-dataset.observed_at core.slot of=gtt-knowledge.knowledge-dataset key=observed_at kind=integer kind=atom
+@gtt-knowledge.knowledge-dataset.observed_at core.slot of=gtt-knowledge.knowledge-dataset key=observed_at kind=integer kind=decimal kind=atom
 @gtt-knowledge.knowledge-dataset.delimiter core.slot of=gtt-knowledge.knowledge-dataset key=delimiter kind=string
 @gtt-knowledge.knowledge-mapping core.type of=gtt-knowledge.knowledge-mapping extends=gtt-knowledge.wire closed=true
 @gtt-knowledge.knowledge-mapping.concept core.slot of=gtt-knowledge.knowledge-mapping key=concept kind=string present=true
@@ -29,20 +29,20 @@
 @gtt-knowledge.knowledge-constant core.type of=gtt-knowledge.knowledge-constant extends=gtt-knowledge.wire closed=true
 @gtt-knowledge.knowledge-constant.mapping core.slot of=gtt-knowledge.knowledge-constant key=mapping kind=ref type=gtt-knowledge.wire present=true
 @gtt-knowledge.knowledge-constant.role core.slot of=gtt-knowledge.knowledge-constant key=role kind=string present=true
-@gtt-knowledge.knowledge-constant.value core.slot of=gtt-knowledge.knowledge-constant key=value kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire present=true many=true
+@gtt-knowledge.knowledge-constant.value core.slot of=gtt-knowledge.knowledge-constant key=value kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire present=true many=true
 @gtt-knowledge.knowledge-value core.type of=gtt-knowledge.knowledge-value extends=gtt-knowledge.wire closed=true
 @gtt-knowledge.knowledge-value.mapping core.slot of=gtt-knowledge.knowledge-value key=mapping kind=ref type=gtt-knowledge.wire present=true
 @gtt-knowledge.knowledge-value.role core.slot of=gtt-knowledge.knowledge-value key=role kind=string present=true
 @gtt-knowledge.knowledge-value.from core.slot of=gtt-knowledge.knowledge-value key=from kind=string present=true
-@gtt-knowledge.knowledge-value.to core.slot of=gtt-knowledge.knowledge-value key=to kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire present=true many=true
+@gtt-knowledge.knowledge-value.to core.slot of=gtt-knowledge.knowledge-value key=to kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire present=true many=true
 @gtt-knowledge.knowledge-check core.type of=gtt-knowledge.knowledge-check extends=gtt-knowledge.wire closed=true
 @gtt-knowledge.knowledge-check.name core.slot of=gtt-knowledge.knowledge-check key=name kind=string present=true
 @gtt-knowledge.knowledge-check.pattern core.slot of=gtt-knowledge.knowledge-check key=pattern kind=ref type=gtt-knowledge.wire present=true
-@gtt-knowledge.knowledge-check.min core.slot of=gtt-knowledge.knowledge-check key=min kind=integer kind=atom present=true
-@gtt-knowledge.knowledge-check.max core.slot of=gtt-knowledge.knowledge-check key=max kind=integer kind=atom
+@gtt-knowledge.knowledge-check.min core.slot of=gtt-knowledge.knowledge-check key=min kind=integer kind=decimal kind=atom present=true
+@gtt-knowledge.knowledge-check.max core.slot of=gtt-knowledge.knowledge-check key=max kind=integer kind=decimal kind=atom
 @gtt-knowledge.kb-pattern core.type of=gtt-knowledge.kb-pattern extends=gtt-knowledge.extensible closed=true
 @gtt-knowledge.kb-pattern.concept core.slot of=gtt-knowledge.kb-pattern key=concept kind=string present=true
-@gtt-knowledge.kb-pattern.polarity core.slot of=gtt-knowledge.kb-pattern key=polarity kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire many=true
+@gtt-knowledge.kb-pattern.polarity core.slot of=gtt-knowledge.kb-pattern key=polarity kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire many=true
 @gtt-knowledge.kb-fact core.type of=gtt-knowledge.kb-fact extends=gtt-knowledge.extensible closed=true
 @gtt-knowledge.kb-fact.concept core.slot of=gtt-knowledge.kb-fact key=concept kind=string present=true
 @gtt-knowledge.kb-fact.polarity core.slot of=gtt-knowledge.kb-fact key=polarity kind=string
@@ -52,7 +52,7 @@
 @gtt-knowledge.kb-observation.outcome core.slot of=gtt-knowledge.kb-observation key=outcome kind=string present=true
 @gtt-knowledge.kb-evidence core.type of=gtt-knowledge.kb-evidence extends=gtt-knowledge.wire closed=true
 @gtt-knowledge.kb-evidence.fact core.slot of=gtt-knowledge.kb-evidence key=fact kind=ref type=gtt-knowledge.wire present=true
-@gtt-knowledge.kb-evidence.observed_at core.slot of=gtt-knowledge.kb-evidence key=observed_at kind=integer kind=atom present=true
+@gtt-knowledge.kb-evidence.observed_at core.slot of=gtt-knowledge.kb-evidence key=observed_at kind=integer kind=decimal kind=atom present=true
 @gtt-knowledge.kb-evidence.source core.slot of=gtt-knowledge.kb-evidence key=source kind=string present=true
 @gtt-knowledge.kb-page core.type of=gtt-knowledge.kb-page extends=gtt-knowledge.wire closed=true
 @gtt-knowledge.kb-page.source core.slot of=gtt-knowledge.kb-page key=source kind=string present=true
@@ -61,119 +61,119 @@
 @gtt-knowledge.kb-page.cursor core.slot of=gtt-knowledge.kb-page key=cursor kind=string present=true
 @gtt-knowledge.kb-page.next_cursor core.slot of=gtt-knowledge.kb-page key=next_cursor kind=string
 @gtt-knowledge.kb-page.complete core.slot of=gtt-knowledge.kb-page key=complete enum=true enum=false present=true
-@gtt-knowledge.kb-page.count core.slot of=gtt-knowledge.kb-page key=count kind=integer kind=atom present=true
-@gtt-knowledge.kb-page.observed_at core.slot of=gtt-knowledge.kb-page key=observed_at kind=integer kind=atom
+@gtt-knowledge.kb-page.count core.slot of=gtt-knowledge.kb-page key=count kind=integer kind=decimal kind=atom present=true
+@gtt-knowledge.kb-page.observed_at core.slot of=gtt-knowledge.kb-page key=observed_at kind=integer kind=decimal kind=atom
 @gtt-knowledge.semantic-goal-info core.type of=gtt-knowledge.semantic-goal-info extends=gtt-knowledge.wire closed=true
-@gtt-knowledge.semantic-goal-info.concept core.slot of=gtt-knowledge.semantic-goal-info key=concept kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire
-@gtt-knowledge.semantic-goal-info.name core.slot of=gtt-knowledge.semantic-goal-info key=name kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire many=true
-@gtt-knowledge.semantic-goal-info.property core.slot of=gtt-knowledge.semantic-goal-info key=property kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire many=true
-@gtt-knowledge.semantic-goal-info.most core.slot of=gtt-knowledge.semantic-goal-info key=most kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire many=true
-@gtt-knowledge.semantic-goal-info.more core.slot of=gtt-knowledge.semantic-goal-info key=more kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire many=true
-@gtt-knowledge.semantic-goal-info.less core.slot of=gtt-knowledge.semantic-goal-info key=less kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire many=true
-@gtt-knowledge.semantic-goal-info.least core.slot of=gtt-knowledge.semantic-goal-info key=least kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire many=true
-@gtt-knowledge.semantic-goal-info.quantity core.slot of=gtt-knowledge.semantic-goal-info key=quantity kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire
-@gtt-knowledge.semantic-goal-info.minimum core.slot of=gtt-knowledge.semantic-goal-info key=minimum kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire
-@gtt-knowledge.semantic-goal-info.maximum core.slot of=gtt-knowledge.semantic-goal-info key=maximum kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire
-@gtt-knowledge.semantic-goal-info.animacy core.slot of=gtt-knowledge.semantic-goal-info key=animacy kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire
-@gtt-knowledge.semantic-goal-info.gender core.slot of=gtt-knowledge.semantic-goal-info key=gender kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire
-@gtt-knowledge.semantic-goal-info.unit core.slot of=gtt-knowledge.semantic-goal-info key=unit kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire
-@gtt-knowledge.semantic-goal-info.rate core.slot of=gtt-knowledge.semantic-goal-info key=rate kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire many=true
-@gtt-knowledge.semantic-goal-info.either core.slot of=gtt-knowledge.semantic-goal-info key=either kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire many=true
-@gtt-knowledge.semantic-goal-info.relation core.slot of=gtt-knowledge.semantic-goal-info key=relation kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire
-@gtt-knowledge.semantic-goal-info.text core.slot of=gtt-knowledge.semantic-goal-info key=text kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire
-@gtt-knowledge.semantic-goal-info.tense core.slot of=gtt-knowledge.semantic-goal-info key=tense kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire
-@gtt-knowledge.semantic-goal-info.aspect core.slot of=gtt-knowledge.semantic-goal-info key=aspect kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire many=true
-@gtt-knowledge.semantic-goal-info.modality core.slot of=gtt-knowledge.semantic-goal-info key=modality kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire
-@gtt-knowledge.semantic-goal-info.polarity core.slot of=gtt-knowledge.semantic-goal-info key=polarity kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire
-@gtt-knowledge.semantic-goal-info.identity core.slot of=gtt-knowledge.semantic-goal-info key=identity kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire
-@gtt-knowledge.semantic-goal-info.focus core.slot of=gtt-knowledge.semantic-goal-info key=focus kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire
-@gtt-knowledge.semantic-goal-info.certainty core.slot of=gtt-knowledge.semantic-goal-info key=certainty kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire
-@gtt-knowledge.semantic-goal-info.emphasis core.slot of=gtt-knowledge.semantic-goal-info key=emphasis kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire
-@gtt-knowledge.semantic-goal-info.attitude core.slot of=gtt-knowledge.semantic-goal-info key=attitude kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire
-@gtt-knowledge.semantic-goal-info.degree core.slot of=gtt-knowledge.semantic-goal-info key=degree kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire
-@gtt-knowledge.semantic-goal-info.speaker core.slot of=gtt-knowledge.semantic-goal-info key=speaker kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire
-@gtt-knowledge.semantic-goal-info.mood core.slot of=gtt-knowledge.semantic-goal-info key=mood kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire
-@gtt-knowledge.semantic-goal-info.agent core.slot of=gtt-knowledge.semantic-goal-info key=agent kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire many=true
-@gtt-knowledge.semantic-goal-info.theme core.slot of=gtt-knowledge.semantic-goal-info key=theme kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire many=true
-@gtt-knowledge.semantic-goal-info.recipient core.slot of=gtt-knowledge.semantic-goal-info key=recipient kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire many=true
-@gtt-knowledge.semantic-goal-info.possessor core.slot of=gtt-knowledge.semantic-goal-info key=possessor kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire many=true
-@gtt-knowledge.semantic-goal-info.whole core.slot of=gtt-knowledge.semantic-goal-info key=whole kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire many=true
-@gtt-knowledge.semantic-goal-info.location core.slot of=gtt-knowledge.semantic-goal-info key=location kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire many=true
-@gtt-knowledge.semantic-goal-info.time core.slot of=gtt-knowledge.semantic-goal-info key=time kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire many=true
-@gtt-knowledge.semantic-goal-info.source core.slot of=gtt-knowledge.semantic-goal-info key=source kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire many=true
-@gtt-knowledge.semantic-goal-info.destination core.slot of=gtt-knowledge.semantic-goal-info key=destination kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire many=true
-@gtt-knowledge.semantic-goal-info.beneficiary core.slot of=gtt-knowledge.semantic-goal-info key=beneficiary kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire many=true
-@gtt-knowledge.semantic-goal-info.instrument core.slot of=gtt-knowledge.semantic-goal-info key=instrument kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire many=true
-@gtt-knowledge.semantic-goal-info.manner core.slot of=gtt-knowledge.semantic-goal-info key=manner kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire many=true
-@gtt-knowledge.semantic-goal-info.cause core.slot of=gtt-knowledge.semantic-goal-info key=cause kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire many=true
-@gtt-knowledge.semantic-goal-info.concession core.slot of=gtt-knowledge.semantic-goal-info key=concession kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire many=true
-@gtt-knowledge.semantic-goal-info.purpose core.slot of=gtt-knowledge.semantic-goal-info key=purpose kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire many=true
-@gtt-knowledge.semantic-goal-info.condition core.slot of=gtt-knowledge.semantic-goal-info key=condition kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire many=true
-@gtt-knowledge.semantic-goal-info.topic core.slot of=gtt-knowledge.semantic-goal-info key=topic kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire many=true
-@gtt-knowledge.semantic-goal-info.duration core.slot of=gtt-knowledge.semantic-goal-info key=duration kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire many=true
-@gtt-knowledge.semantic-goal-info.frequency core.slot of=gtt-knowledge.semantic-goal-info key=frequency kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire many=true
-@gtt-knowledge.semantic-goal-info.accompanier core.slot of=gtt-knowledge.semantic-goal-info key=accompanier kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire many=true
-@gtt-knowledge.semantic-goal-info.standard core.slot of=gtt-knowledge.semantic-goal-info key=standard kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire many=true
-@gtt-knowledge.semantic-goal-info.exception core.slot of=gtt-knowledge.semantic-goal-info key=exception kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire many=true
-@gtt-knowledge.semantic-goal-info.given core.slot of=gtt-knowledge.semantic-goal-info key=given kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire many=true
-@gtt-knowledge.semantic-goal-info.depends core.slot of=gtt-knowledge.semantic-goal-info key=depends kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire many=true
-@gtt-knowledge.semantic-goal-info.inferred core.slot of=gtt-knowledge.semantic-goal-info key=inferred kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire many=true
+@gtt-knowledge.semantic-goal-info.concept core.slot of=gtt-knowledge.semantic-goal-info key=concept kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire
+@gtt-knowledge.semantic-goal-info.name core.slot of=gtt-knowledge.semantic-goal-info key=name kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire many=true
+@gtt-knowledge.semantic-goal-info.property core.slot of=gtt-knowledge.semantic-goal-info key=property kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire many=true
+@gtt-knowledge.semantic-goal-info.most core.slot of=gtt-knowledge.semantic-goal-info key=most kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire many=true
+@gtt-knowledge.semantic-goal-info.more core.slot of=gtt-knowledge.semantic-goal-info key=more kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire many=true
+@gtt-knowledge.semantic-goal-info.less core.slot of=gtt-knowledge.semantic-goal-info key=less kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire many=true
+@gtt-knowledge.semantic-goal-info.least core.slot of=gtt-knowledge.semantic-goal-info key=least kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire many=true
+@gtt-knowledge.semantic-goal-info.quantity core.slot of=gtt-knowledge.semantic-goal-info key=quantity kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire
+@gtt-knowledge.semantic-goal-info.minimum core.slot of=gtt-knowledge.semantic-goal-info key=minimum kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire
+@gtt-knowledge.semantic-goal-info.maximum core.slot of=gtt-knowledge.semantic-goal-info key=maximum kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire
+@gtt-knowledge.semantic-goal-info.animacy core.slot of=gtt-knowledge.semantic-goal-info key=animacy kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire
+@gtt-knowledge.semantic-goal-info.gender core.slot of=gtt-knowledge.semantic-goal-info key=gender kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire
+@gtt-knowledge.semantic-goal-info.unit core.slot of=gtt-knowledge.semantic-goal-info key=unit kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire
+@gtt-knowledge.semantic-goal-info.rate core.slot of=gtt-knowledge.semantic-goal-info key=rate kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire many=true
+@gtt-knowledge.semantic-goal-info.either core.slot of=gtt-knowledge.semantic-goal-info key=either kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire many=true
+@gtt-knowledge.semantic-goal-info.relation core.slot of=gtt-knowledge.semantic-goal-info key=relation kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire
+@gtt-knowledge.semantic-goal-info.text core.slot of=gtt-knowledge.semantic-goal-info key=text kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire
+@gtt-knowledge.semantic-goal-info.tense core.slot of=gtt-knowledge.semantic-goal-info key=tense kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire
+@gtt-knowledge.semantic-goal-info.aspect core.slot of=gtt-knowledge.semantic-goal-info key=aspect kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire many=true
+@gtt-knowledge.semantic-goal-info.modality core.slot of=gtt-knowledge.semantic-goal-info key=modality kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire
+@gtt-knowledge.semantic-goal-info.polarity core.slot of=gtt-knowledge.semantic-goal-info key=polarity kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire
+@gtt-knowledge.semantic-goal-info.identity core.slot of=gtt-knowledge.semantic-goal-info key=identity kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire
+@gtt-knowledge.semantic-goal-info.focus core.slot of=gtt-knowledge.semantic-goal-info key=focus kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire
+@gtt-knowledge.semantic-goal-info.certainty core.slot of=gtt-knowledge.semantic-goal-info key=certainty kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire
+@gtt-knowledge.semantic-goal-info.emphasis core.slot of=gtt-knowledge.semantic-goal-info key=emphasis kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire
+@gtt-knowledge.semantic-goal-info.attitude core.slot of=gtt-knowledge.semantic-goal-info key=attitude kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire
+@gtt-knowledge.semantic-goal-info.degree core.slot of=gtt-knowledge.semantic-goal-info key=degree kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire
+@gtt-knowledge.semantic-goal-info.speaker core.slot of=gtt-knowledge.semantic-goal-info key=speaker kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire
+@gtt-knowledge.semantic-goal-info.mood core.slot of=gtt-knowledge.semantic-goal-info key=mood kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire
+@gtt-knowledge.semantic-goal-info.agent core.slot of=gtt-knowledge.semantic-goal-info key=agent kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire many=true
+@gtt-knowledge.semantic-goal-info.theme core.slot of=gtt-knowledge.semantic-goal-info key=theme kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire many=true
+@gtt-knowledge.semantic-goal-info.recipient core.slot of=gtt-knowledge.semantic-goal-info key=recipient kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire many=true
+@gtt-knowledge.semantic-goal-info.possessor core.slot of=gtt-knowledge.semantic-goal-info key=possessor kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire many=true
+@gtt-knowledge.semantic-goal-info.whole core.slot of=gtt-knowledge.semantic-goal-info key=whole kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire many=true
+@gtt-knowledge.semantic-goal-info.location core.slot of=gtt-knowledge.semantic-goal-info key=location kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire many=true
+@gtt-knowledge.semantic-goal-info.time core.slot of=gtt-knowledge.semantic-goal-info key=time kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire many=true
+@gtt-knowledge.semantic-goal-info.source core.slot of=gtt-knowledge.semantic-goal-info key=source kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire many=true
+@gtt-knowledge.semantic-goal-info.destination core.slot of=gtt-knowledge.semantic-goal-info key=destination kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire many=true
+@gtt-knowledge.semantic-goal-info.beneficiary core.slot of=gtt-knowledge.semantic-goal-info key=beneficiary kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire many=true
+@gtt-knowledge.semantic-goal-info.instrument core.slot of=gtt-knowledge.semantic-goal-info key=instrument kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire many=true
+@gtt-knowledge.semantic-goal-info.manner core.slot of=gtt-knowledge.semantic-goal-info key=manner kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire many=true
+@gtt-knowledge.semantic-goal-info.cause core.slot of=gtt-knowledge.semantic-goal-info key=cause kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire many=true
+@gtt-knowledge.semantic-goal-info.concession core.slot of=gtt-knowledge.semantic-goal-info key=concession kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire many=true
+@gtt-knowledge.semantic-goal-info.purpose core.slot of=gtt-knowledge.semantic-goal-info key=purpose kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire many=true
+@gtt-knowledge.semantic-goal-info.condition core.slot of=gtt-knowledge.semantic-goal-info key=condition kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire many=true
+@gtt-knowledge.semantic-goal-info.topic core.slot of=gtt-knowledge.semantic-goal-info key=topic kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire many=true
+@gtt-knowledge.semantic-goal-info.duration core.slot of=gtt-knowledge.semantic-goal-info key=duration kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire many=true
+@gtt-knowledge.semantic-goal-info.frequency core.slot of=gtt-knowledge.semantic-goal-info key=frequency kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire many=true
+@gtt-knowledge.semantic-goal-info.accompanier core.slot of=gtt-knowledge.semantic-goal-info key=accompanier kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire many=true
+@gtt-knowledge.semantic-goal-info.standard core.slot of=gtt-knowledge.semantic-goal-info key=standard kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire many=true
+@gtt-knowledge.semantic-goal-info.exception core.slot of=gtt-knowledge.semantic-goal-info key=exception kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire many=true
+@gtt-knowledge.semantic-goal-info.given core.slot of=gtt-knowledge.semantic-goal-info key=given kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire many=true
+@gtt-knowledge.semantic-goal-info.depends core.slot of=gtt-knowledge.semantic-goal-info key=depends kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire many=true
+@gtt-knowledge.semantic-goal-info.inferred core.slot of=gtt-knowledge.semantic-goal-info key=inferred kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire many=true
 @gtt-knowledge.semantic-goal-attachment core.type of=gtt-knowledge.semantic-goal-attachment extends=gtt-knowledge.wire closed=true
-@gtt-knowledge.semantic-goal-attachment.concept core.slot of=gtt-knowledge.semantic-goal-attachment key=concept kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire
-@gtt-knowledge.semantic-goal-attachment.name core.slot of=gtt-knowledge.semantic-goal-attachment key=name kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire many=true
-@gtt-knowledge.semantic-goal-attachment.property core.slot of=gtt-knowledge.semantic-goal-attachment key=property kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire many=true
-@gtt-knowledge.semantic-goal-attachment.most core.slot of=gtt-knowledge.semantic-goal-attachment key=most kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire many=true
-@gtt-knowledge.semantic-goal-attachment.more core.slot of=gtt-knowledge.semantic-goal-attachment key=more kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire many=true
-@gtt-knowledge.semantic-goal-attachment.less core.slot of=gtt-knowledge.semantic-goal-attachment key=less kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire many=true
-@gtt-knowledge.semantic-goal-attachment.least core.slot of=gtt-knowledge.semantic-goal-attachment key=least kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire many=true
-@gtt-knowledge.semantic-goal-attachment.quantity core.slot of=gtt-knowledge.semantic-goal-attachment key=quantity kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire
-@gtt-knowledge.semantic-goal-attachment.minimum core.slot of=gtt-knowledge.semantic-goal-attachment key=minimum kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire
-@gtt-knowledge.semantic-goal-attachment.maximum core.slot of=gtt-knowledge.semantic-goal-attachment key=maximum kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire
-@gtt-knowledge.semantic-goal-attachment.animacy core.slot of=gtt-knowledge.semantic-goal-attachment key=animacy kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire
-@gtt-knowledge.semantic-goal-attachment.gender core.slot of=gtt-knowledge.semantic-goal-attachment key=gender kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire
-@gtt-knowledge.semantic-goal-attachment.unit core.slot of=gtt-knowledge.semantic-goal-attachment key=unit kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire
-@gtt-knowledge.semantic-goal-attachment.rate core.slot of=gtt-knowledge.semantic-goal-attachment key=rate kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire many=true
-@gtt-knowledge.semantic-goal-attachment.either core.slot of=gtt-knowledge.semantic-goal-attachment key=either kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire many=true
-@gtt-knowledge.semantic-goal-attachment.relation core.slot of=gtt-knowledge.semantic-goal-attachment key=relation kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire
-@gtt-knowledge.semantic-goal-attachment.text core.slot of=gtt-knowledge.semantic-goal-attachment key=text kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire
-@gtt-knowledge.semantic-goal-attachment.tense core.slot of=gtt-knowledge.semantic-goal-attachment key=tense kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire
-@gtt-knowledge.semantic-goal-attachment.aspect core.slot of=gtt-knowledge.semantic-goal-attachment key=aspect kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire many=true
-@gtt-knowledge.semantic-goal-attachment.modality core.slot of=gtt-knowledge.semantic-goal-attachment key=modality kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire
-@gtt-knowledge.semantic-goal-attachment.polarity core.slot of=gtt-knowledge.semantic-goal-attachment key=polarity kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire
-@gtt-knowledge.semantic-goal-attachment.identity core.slot of=gtt-knowledge.semantic-goal-attachment key=identity kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire
-@gtt-knowledge.semantic-goal-attachment.focus core.slot of=gtt-knowledge.semantic-goal-attachment key=focus kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire
-@gtt-knowledge.semantic-goal-attachment.certainty core.slot of=gtt-knowledge.semantic-goal-attachment key=certainty kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire
-@gtt-knowledge.semantic-goal-attachment.emphasis core.slot of=gtt-knowledge.semantic-goal-attachment key=emphasis kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire
-@gtt-knowledge.semantic-goal-attachment.attitude core.slot of=gtt-knowledge.semantic-goal-attachment key=attitude kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire
-@gtt-knowledge.semantic-goal-attachment.degree core.slot of=gtt-knowledge.semantic-goal-attachment key=degree kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire
-@gtt-knowledge.semantic-goal-attachment.speaker core.slot of=gtt-knowledge.semantic-goal-attachment key=speaker kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire
-@gtt-knowledge.semantic-goal-attachment.mood core.slot of=gtt-knowledge.semantic-goal-attachment key=mood kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire
-@gtt-knowledge.semantic-goal-attachment.agent core.slot of=gtt-knowledge.semantic-goal-attachment key=agent kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire many=true
-@gtt-knowledge.semantic-goal-attachment.theme core.slot of=gtt-knowledge.semantic-goal-attachment key=theme kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire many=true
-@gtt-knowledge.semantic-goal-attachment.recipient core.slot of=gtt-knowledge.semantic-goal-attachment key=recipient kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire many=true
-@gtt-knowledge.semantic-goal-attachment.possessor core.slot of=gtt-knowledge.semantic-goal-attachment key=possessor kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire many=true
-@gtt-knowledge.semantic-goal-attachment.whole core.slot of=gtt-knowledge.semantic-goal-attachment key=whole kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire many=true
-@gtt-knowledge.semantic-goal-attachment.location core.slot of=gtt-knowledge.semantic-goal-attachment key=location kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire many=true
-@gtt-knowledge.semantic-goal-attachment.time core.slot of=gtt-knowledge.semantic-goal-attachment key=time kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire many=true
-@gtt-knowledge.semantic-goal-attachment.source core.slot of=gtt-knowledge.semantic-goal-attachment key=source kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire many=true
-@gtt-knowledge.semantic-goal-attachment.destination core.slot of=gtt-knowledge.semantic-goal-attachment key=destination kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire many=true
-@gtt-knowledge.semantic-goal-attachment.beneficiary core.slot of=gtt-knowledge.semantic-goal-attachment key=beneficiary kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire many=true
-@gtt-knowledge.semantic-goal-attachment.instrument core.slot of=gtt-knowledge.semantic-goal-attachment key=instrument kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire many=true
-@gtt-knowledge.semantic-goal-attachment.manner core.slot of=gtt-knowledge.semantic-goal-attachment key=manner kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire many=true
-@gtt-knowledge.semantic-goal-attachment.cause core.slot of=gtt-knowledge.semantic-goal-attachment key=cause kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire many=true
-@gtt-knowledge.semantic-goal-attachment.concession core.slot of=gtt-knowledge.semantic-goal-attachment key=concession kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire many=true
-@gtt-knowledge.semantic-goal-attachment.purpose core.slot of=gtt-knowledge.semantic-goal-attachment key=purpose kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire many=true
-@gtt-knowledge.semantic-goal-attachment.condition core.slot of=gtt-knowledge.semantic-goal-attachment key=condition kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire many=true
-@gtt-knowledge.semantic-goal-attachment.topic core.slot of=gtt-knowledge.semantic-goal-attachment key=topic kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire many=true
-@gtt-knowledge.semantic-goal-attachment.duration core.slot of=gtt-knowledge.semantic-goal-attachment key=duration kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire many=true
-@gtt-knowledge.semantic-goal-attachment.frequency core.slot of=gtt-knowledge.semantic-goal-attachment key=frequency kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire many=true
-@gtt-knowledge.semantic-goal-attachment.accompanier core.slot of=gtt-knowledge.semantic-goal-attachment key=accompanier kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire many=true
-@gtt-knowledge.semantic-goal-attachment.standard core.slot of=gtt-knowledge.semantic-goal-attachment key=standard kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire many=true
-@gtt-knowledge.semantic-goal-attachment.exception core.slot of=gtt-knowledge.semantic-goal-attachment key=exception kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire many=true
-@gtt-knowledge.semantic-goal-attachment.given core.slot of=gtt-knowledge.semantic-goal-attachment key=given kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire many=true
-@gtt-knowledge.semantic-goal-attachment.depends core.slot of=gtt-knowledge.semantic-goal-attachment key=depends kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire many=true
-@gtt-knowledge.semantic-goal-attachment.inferred core.slot of=gtt-knowledge.semantic-goal-attachment key=inferred kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire many=true
+@gtt-knowledge.semantic-goal-attachment.concept core.slot of=gtt-knowledge.semantic-goal-attachment key=concept kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire
+@gtt-knowledge.semantic-goal-attachment.name core.slot of=gtt-knowledge.semantic-goal-attachment key=name kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire many=true
+@gtt-knowledge.semantic-goal-attachment.property core.slot of=gtt-knowledge.semantic-goal-attachment key=property kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire many=true
+@gtt-knowledge.semantic-goal-attachment.most core.slot of=gtt-knowledge.semantic-goal-attachment key=most kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire many=true
+@gtt-knowledge.semantic-goal-attachment.more core.slot of=gtt-knowledge.semantic-goal-attachment key=more kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire many=true
+@gtt-knowledge.semantic-goal-attachment.less core.slot of=gtt-knowledge.semantic-goal-attachment key=less kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire many=true
+@gtt-knowledge.semantic-goal-attachment.least core.slot of=gtt-knowledge.semantic-goal-attachment key=least kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire many=true
+@gtt-knowledge.semantic-goal-attachment.quantity core.slot of=gtt-knowledge.semantic-goal-attachment key=quantity kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire
+@gtt-knowledge.semantic-goal-attachment.minimum core.slot of=gtt-knowledge.semantic-goal-attachment key=minimum kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire
+@gtt-knowledge.semantic-goal-attachment.maximum core.slot of=gtt-knowledge.semantic-goal-attachment key=maximum kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire
+@gtt-knowledge.semantic-goal-attachment.animacy core.slot of=gtt-knowledge.semantic-goal-attachment key=animacy kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire
+@gtt-knowledge.semantic-goal-attachment.gender core.slot of=gtt-knowledge.semantic-goal-attachment key=gender kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire
+@gtt-knowledge.semantic-goal-attachment.unit core.slot of=gtt-knowledge.semantic-goal-attachment key=unit kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire
+@gtt-knowledge.semantic-goal-attachment.rate core.slot of=gtt-knowledge.semantic-goal-attachment key=rate kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire many=true
+@gtt-knowledge.semantic-goal-attachment.either core.slot of=gtt-knowledge.semantic-goal-attachment key=either kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire many=true
+@gtt-knowledge.semantic-goal-attachment.relation core.slot of=gtt-knowledge.semantic-goal-attachment key=relation kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire
+@gtt-knowledge.semantic-goal-attachment.text core.slot of=gtt-knowledge.semantic-goal-attachment key=text kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire
+@gtt-knowledge.semantic-goal-attachment.tense core.slot of=gtt-knowledge.semantic-goal-attachment key=tense kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire
+@gtt-knowledge.semantic-goal-attachment.aspect core.slot of=gtt-knowledge.semantic-goal-attachment key=aspect kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire many=true
+@gtt-knowledge.semantic-goal-attachment.modality core.slot of=gtt-knowledge.semantic-goal-attachment key=modality kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire
+@gtt-knowledge.semantic-goal-attachment.polarity core.slot of=gtt-knowledge.semantic-goal-attachment key=polarity kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire
+@gtt-knowledge.semantic-goal-attachment.identity core.slot of=gtt-knowledge.semantic-goal-attachment key=identity kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire
+@gtt-knowledge.semantic-goal-attachment.focus core.slot of=gtt-knowledge.semantic-goal-attachment key=focus kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire
+@gtt-knowledge.semantic-goal-attachment.certainty core.slot of=gtt-knowledge.semantic-goal-attachment key=certainty kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire
+@gtt-knowledge.semantic-goal-attachment.emphasis core.slot of=gtt-knowledge.semantic-goal-attachment key=emphasis kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire
+@gtt-knowledge.semantic-goal-attachment.attitude core.slot of=gtt-knowledge.semantic-goal-attachment key=attitude kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire
+@gtt-knowledge.semantic-goal-attachment.degree core.slot of=gtt-knowledge.semantic-goal-attachment key=degree kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire
+@gtt-knowledge.semantic-goal-attachment.speaker core.slot of=gtt-knowledge.semantic-goal-attachment key=speaker kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire
+@gtt-knowledge.semantic-goal-attachment.mood core.slot of=gtt-knowledge.semantic-goal-attachment key=mood kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire
+@gtt-knowledge.semantic-goal-attachment.agent core.slot of=gtt-knowledge.semantic-goal-attachment key=agent kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire many=true
+@gtt-knowledge.semantic-goal-attachment.theme core.slot of=gtt-knowledge.semantic-goal-attachment key=theme kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire many=true
+@gtt-knowledge.semantic-goal-attachment.recipient core.slot of=gtt-knowledge.semantic-goal-attachment key=recipient kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire many=true
+@gtt-knowledge.semantic-goal-attachment.possessor core.slot of=gtt-knowledge.semantic-goal-attachment key=possessor kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire many=true
+@gtt-knowledge.semantic-goal-attachment.whole core.slot of=gtt-knowledge.semantic-goal-attachment key=whole kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire many=true
+@gtt-knowledge.semantic-goal-attachment.location core.slot of=gtt-knowledge.semantic-goal-attachment key=location kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire many=true
+@gtt-knowledge.semantic-goal-attachment.time core.slot of=gtt-knowledge.semantic-goal-attachment key=time kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire many=true
+@gtt-knowledge.semantic-goal-attachment.source core.slot of=gtt-knowledge.semantic-goal-attachment key=source kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire many=true
+@gtt-knowledge.semantic-goal-attachment.destination core.slot of=gtt-knowledge.semantic-goal-attachment key=destination kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire many=true
+@gtt-knowledge.semantic-goal-attachment.beneficiary core.slot of=gtt-knowledge.semantic-goal-attachment key=beneficiary kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire many=true
+@gtt-knowledge.semantic-goal-attachment.instrument core.slot of=gtt-knowledge.semantic-goal-attachment key=instrument kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire many=true
+@gtt-knowledge.semantic-goal-attachment.manner core.slot of=gtt-knowledge.semantic-goal-attachment key=manner kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire many=true
+@gtt-knowledge.semantic-goal-attachment.cause core.slot of=gtt-knowledge.semantic-goal-attachment key=cause kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire many=true
+@gtt-knowledge.semantic-goal-attachment.concession core.slot of=gtt-knowledge.semantic-goal-attachment key=concession kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire many=true
+@gtt-knowledge.semantic-goal-attachment.purpose core.slot of=gtt-knowledge.semantic-goal-attachment key=purpose kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire many=true
+@gtt-knowledge.semantic-goal-attachment.condition core.slot of=gtt-knowledge.semantic-goal-attachment key=condition kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire many=true
+@gtt-knowledge.semantic-goal-attachment.topic core.slot of=gtt-knowledge.semantic-goal-attachment key=topic kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire many=true
+@gtt-knowledge.semantic-goal-attachment.duration core.slot of=gtt-knowledge.semantic-goal-attachment key=duration kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire many=true
+@gtt-knowledge.semantic-goal-attachment.frequency core.slot of=gtt-knowledge.semantic-goal-attachment key=frequency kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire many=true
+@gtt-knowledge.semantic-goal-attachment.accompanier core.slot of=gtt-knowledge.semantic-goal-attachment key=accompanier kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire many=true
+@gtt-knowledge.semantic-goal-attachment.standard core.slot of=gtt-knowledge.semantic-goal-attachment key=standard kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire many=true
+@gtt-knowledge.semantic-goal-attachment.exception core.slot of=gtt-knowledge.semantic-goal-attachment key=exception kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire many=true
+@gtt-knowledge.semantic-goal-attachment.given core.slot of=gtt-knowledge.semantic-goal-attachment key=given kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire many=true
+@gtt-knowledge.semantic-goal-attachment.depends core.slot of=gtt-knowledge.semantic-goal-attachment key=depends kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire many=true
+@gtt-knowledge.semantic-goal-attachment.inferred core.slot of=gtt-knowledge.semantic-goal-attachment key=inferred kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire many=true
 @gtt-knowledge.field core.type of=gtt-knowledge.field closed=true
 @gtt-knowledge.field.owner core.slot of=gtt-knowledge.field key=owner kind=ref type=gtt-knowledge.extensible present=true
 @gtt-knowledge.field.role core.slot of=gtt-knowledge.field key=role kind=string present=true
-@gtt-knowledge.field.value core.slot of=gtt-knowledge.field key=value kind=string kind=integer kind=atom kind=ref type=gtt-knowledge.wire present=true many=true
+@gtt-knowledge.field.value core.slot of=gtt-knowledge.field key=value kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-knowledge.wire present=true many=true

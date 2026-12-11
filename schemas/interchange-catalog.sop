@@ -7,12 +7,12 @@
 @gtt-catalog.type-spec.base core.slot of=gtt-catalog.type-spec key=base kind=string
 @gtt-catalog.type-spec.item core.slot of=gtt-catalog.type-spec key=item kind=string
 @gtt-catalog.type-spec.closed core.slot of=gtt-catalog.type-spec key=closed enum=true enum=false
-@gtt-catalog.type-spec.minimum core.slot of=gtt-catalog.type-spec key=minimum kind=integer kind=atom
-@gtt-catalog.type-spec.maximum core.slot of=gtt-catalog.type-spec key=maximum kind=integer kind=atom
+@gtt-catalog.type-spec.minimum core.slot of=gtt-catalog.type-spec key=minimum kind=integer kind=decimal kind=atom
+@gtt-catalog.type-spec.maximum core.slot of=gtt-catalog.type-spec key=maximum kind=integer kind=decimal kind=atom
 @gtt-catalog.type-spec.description core.slot of=gtt-catalog.type-spec key=description kind=string
 @gtt-catalog.type-enum core.type of=gtt-catalog.type-enum extends=gtt-catalog.wire closed=true
 @gtt-catalog.type-enum.of core.slot of=gtt-catalog.type-enum key=of kind=ref type=gtt-catalog.wire present=true
-@gtt-catalog.type-enum.value core.slot of=gtt-catalog.type-enum key=value kind=string kind=integer kind=atom kind=ref type=gtt-catalog.wire present=true many=true
+@gtt-catalog.type-enum.value core.slot of=gtt-catalog.type-enum key=value kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-catalog.wire present=true many=true
 @gtt-catalog.type-field core.type of=gtt-catalog.type-field extends=gtt-catalog.wire closed=true
 @gtt-catalog.type-field.of core.slot of=gtt-catalog.type-field key=of kind=ref type=gtt-catalog.wire present=true
 @gtt-catalog.type-field.name core.slot of=gtt-catalog.type-field key=name kind=string present=true
@@ -27,17 +27,17 @@
 @gtt-catalog.rule-spec.description core.slot of=gtt-catalog.rule-spec key=description kind=string
 @gtt-catalog.rule-when core.type of=gtt-catalog.rule-when extends=gtt-catalog.wire closed=true
 @gtt-catalog.rule-when.rule core.slot of=gtt-catalog.rule-when key=rule kind=ref type=gtt-catalog.wire present=true
-@gtt-catalog.rule-when.order core.slot of=gtt-catalog.rule-when key=order kind=integer kind=atom present=true
+@gtt-catalog.rule-when.order core.slot of=gtt-catalog.rule-when key=order kind=integer kind=decimal kind=atom present=true
 @gtt-catalog.rule-when.pattern core.slot of=gtt-catalog.rule-when key=pattern kind=ref type=gtt-catalog.wire present=true
 @gtt-catalog.rule-then core.type of=gtt-catalog.rule-then extends=gtt-catalog.wire closed=true
 @gtt-catalog.rule-then.rule core.slot of=gtt-catalog.rule-then key=rule kind=ref type=gtt-catalog.wire present=true
 @gtt-catalog.rule-then.pattern core.slot of=gtt-catalog.rule-then key=pattern kind=ref type=gtt-catalog.wire present=true
 @gtt-catalog.rule-guard core.type of=gtt-catalog.rule-guard extends=gtt-catalog.wire closed=true
 @gtt-catalog.rule-guard.rule core.slot of=gtt-catalog.rule-guard key=rule kind=ref type=gtt-catalog.wire present=true
-@gtt-catalog.rule-guard.order core.slot of=gtt-catalog.rule-guard key=order kind=integer kind=atom present=true
+@gtt-catalog.rule-guard.order core.slot of=gtt-catalog.rule-guard key=order kind=integer kind=decimal kind=atom present=true
 @gtt-catalog.rule-guard.operator core.slot of=gtt-catalog.rule-guard key=operator kind=string present=true
-@gtt-catalog.rule-guard.left core.slot of=gtt-catalog.rule-guard key=left kind=string kind=integer kind=atom kind=ref type=gtt-catalog.wire present=true many=true
-@gtt-catalog.rule-guard.right core.slot of=gtt-catalog.rule-guard key=right kind=string kind=integer kind=atom kind=ref type=gtt-catalog.wire present=true many=true
+@gtt-catalog.rule-guard.left core.slot of=gtt-catalog.rule-guard key=left kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-catalog.wire present=true many=true
+@gtt-catalog.rule-guard.right core.slot of=gtt-catalog.rule-guard key=right kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-catalog.wire present=true many=true
 @gtt-catalog.policy-scope core.type of=gtt-catalog.policy-scope extends=gtt-catalog.wire closed=true
 @gtt-catalog.policy-scope.purpose core.slot of=gtt-catalog.policy-scope key=purpose kind=string present=true
 @gtt-catalog.policy-scope.kind core.slot of=gtt-catalog.policy-scope key=kind kind=string present=true
@@ -50,7 +50,7 @@
 @gtt-catalog.policy-forbid.description core.slot of=gtt-catalog.policy-forbid key=description kind=string
 @gtt-catalog.policy-penalty core.type of=gtt-catalog.policy-penalty extends=gtt-catalog.wire closed=true
 @gtt-catalog.policy-penalty.tool core.slot of=gtt-catalog.policy-penalty key=tool kind=ref type=gtt-catalog.wire present=true
-@gtt-catalog.policy-penalty.amount core.slot of=gtt-catalog.policy-penalty key=amount kind=integer kind=atom present=true
+@gtt-catalog.policy-penalty.amount core.slot of=gtt-catalog.policy-penalty key=amount kind=integer kind=decimal kind=atom present=true
 @gtt-catalog.policy-penalty.when core.slot of=gtt-catalog.policy-penalty key=when kind=ref type=gtt-catalog.wire
 @gtt-catalog.policy-penalty.purpose core.slot of=gtt-catalog.policy-penalty key=purpose kind=string
 @gtt-catalog.policy-penalty.description core.slot of=gtt-catalog.policy-penalty key=description kind=string
@@ -79,34 +79,34 @@
 @gtt-catalog.tool-spec.name core.slot of=gtt-catalog.tool-spec key=name kind=string present=true
 @gtt-catalog.tool-spec.handler core.slot of=gtt-catalog.tool-spec key=handler kind=string present=true
 @gtt-catalog.tool-spec.kind core.slot of=gtt-catalog.tool-spec key=kind kind=string present=true
-@gtt-catalog.tool-spec.cost core.slot of=gtt-catalog.tool-spec key=cost kind=integer kind=atom present=true
-@gtt-catalog.tool-spec.retries core.slot of=gtt-catalog.tool-spec key=retries kind=integer kind=atom present=true
+@gtt-catalog.tool-spec.cost core.slot of=gtt-catalog.tool-spec key=cost kind=integer kind=decimal kind=atom present=true
+@gtt-catalog.tool-spec.retries core.slot of=gtt-catalog.tool-spec key=retries kind=integer kind=decimal kind=atom present=true
 @gtt-catalog.tool-spec.idempotent core.slot of=gtt-catalog.tool-spec key=idempotent enum=true enum=false present=true
 @gtt-catalog.tool-spec.executable core.slot of=gtt-catalog.tool-spec key=executable kind=string
 @gtt-catalog.tool-spec.description core.slot of=gtt-catalog.tool-spec key=description kind=string
 @gtt-catalog.tool-param core.type of=gtt-catalog.tool-param extends=gtt-catalog.wire closed=true
 @gtt-catalog.tool-param.tool core.slot of=gtt-catalog.tool-param key=tool kind=ref type=gtt-catalog.wire present=true
 @gtt-catalog.tool-param.name core.slot of=gtt-catalog.tool-param key=name kind=string present=true
-@gtt-catalog.tool-param.variable core.slot of=gtt-catalog.tool-param key=variable kind=string kind=integer kind=atom kind=ref type=gtt-catalog.wire present=true many=true
+@gtt-catalog.tool-param.variable core.slot of=gtt-catalog.tool-param key=variable kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-catalog.wire present=true many=true
 @gtt-catalog.tool-param.datatype core.slot of=gtt-catalog.tool-param key=datatype kind=string present=true
 @gtt-catalog.tool-param.required core.slot of=gtt-catalog.tool-param key=required enum=true enum=false present=true
-@gtt-catalog.tool-param.default core.slot of=gtt-catalog.tool-param key=default kind=string kind=integer kind=atom kind=ref type=gtt-catalog.wire many=true
+@gtt-catalog.tool-param.default core.slot of=gtt-catalog.tool-param key=default kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-catalog.wire many=true
 @gtt-catalog.tool-param.description core.slot of=gtt-catalog.tool-param key=description kind=string
 @gtt-catalog.tool-output core.type of=gtt-catalog.tool-output extends=gtt-catalog.wire closed=true
 @gtt-catalog.tool-output.tool core.slot of=gtt-catalog.tool-output key=tool kind=ref type=gtt-catalog.wire present=true
 @gtt-catalog.tool-output.name core.slot of=gtt-catalog.tool-output key=name kind=string present=true
-@gtt-catalog.tool-output.variable core.slot of=gtt-catalog.tool-output key=variable kind=string kind=integer kind=atom kind=ref type=gtt-catalog.wire present=true many=true
+@gtt-catalog.tool-output.variable core.slot of=gtt-catalog.tool-output key=variable kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-catalog.wire present=true many=true
 @gtt-catalog.tool-output.datatype core.slot of=gtt-catalog.tool-output key=datatype kind=string present=true
 @gtt-catalog.tool-output.scope core.slot of=gtt-catalog.tool-output key=scope kind=string
 @gtt-catalog.tool-output.description core.slot of=gtt-catalog.tool-output key=description kind=string
 @gtt-catalog.tool-local core.type of=gtt-catalog.tool-local extends=gtt-catalog.wire closed=true
 @gtt-catalog.tool-local.tool core.slot of=gtt-catalog.tool-local key=tool kind=ref type=gtt-catalog.wire present=true
-@gtt-catalog.tool-local.variable core.slot of=gtt-catalog.tool-local key=variable kind=string kind=integer kind=atom kind=ref type=gtt-catalog.wire present=true many=true
+@gtt-catalog.tool-local.variable core.slot of=gtt-catalog.tool-local key=variable kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-catalog.wire present=true many=true
 @gtt-catalog.tool-local.datatype core.slot of=gtt-catalog.tool-local key=datatype kind=string present=true
 @gtt-catalog.tool-local.description core.slot of=gtt-catalog.tool-local key=description kind=string
 @gtt-catalog.tool-need core.type of=gtt-catalog.tool-need extends=gtt-catalog.wire closed=true
 @gtt-catalog.tool-need.tool core.slot of=gtt-catalog.tool-need key=tool kind=ref type=gtt-catalog.wire present=true
-@gtt-catalog.tool-need.order core.slot of=gtt-catalog.tool-need key=order kind=integer kind=atom present=true
+@gtt-catalog.tool-need.order core.slot of=gtt-catalog.tool-need key=order kind=integer kind=decimal kind=atom present=true
 @gtt-catalog.tool-need.pattern core.slot of=gtt-catalog.tool-need key=pattern kind=ref type=gtt-catalog.wire present=true
 @gtt-catalog.tool-provide core.type of=gtt-catalog.tool-provide extends=gtt-catalog.wire closed=true
 @gtt-catalog.tool-provide.tool core.slot of=gtt-catalog.tool-provide key=tool kind=ref type=gtt-catalog.wire present=true
@@ -131,63 +131,63 @@
 @gtt-catalog.tool-reconcile.receipt core.slot of=gtt-catalog.tool-reconcile key=receipt kind=ref type=gtt-catalog.wire
 @gtt-catalog.tool-argv core.type of=gtt-catalog.tool-argv extends=gtt-catalog.wire closed=true
 @gtt-catalog.tool-argv.tool core.slot of=gtt-catalog.tool-argv key=tool kind=ref type=gtt-catalog.wire present=true
-@gtt-catalog.tool-argv.order core.slot of=gtt-catalog.tool-argv key=order kind=integer kind=atom present=true
-@gtt-catalog.tool-argv.value core.slot of=gtt-catalog.tool-argv key=value kind=string kind=integer kind=atom kind=ref type=gtt-catalog.wire present=true many=true
+@gtt-catalog.tool-argv.order core.slot of=gtt-catalog.tool-argv key=order kind=integer kind=decimal kind=atom present=true
+@gtt-catalog.tool-argv.value core.slot of=gtt-catalog.tool-argv key=value kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-catalog.wire present=true many=true
 @gtt-catalog.sg-pattern core.type of=gtt-catalog.sg-pattern extends=gtt-catalog.wire closed=true
-@gtt-catalog.sg-pattern.concept core.slot of=gtt-catalog.sg-pattern key=concept kind=string kind=integer kind=atom kind=ref type=gtt-catalog.wire present=true many=true
-@gtt-catalog.sg-pattern.name core.slot of=gtt-catalog.sg-pattern key=name kind=string kind=integer kind=atom kind=ref type=gtt-catalog.wire many=true
-@gtt-catalog.sg-pattern.property core.slot of=gtt-catalog.sg-pattern key=property kind=string kind=integer kind=atom kind=ref type=gtt-catalog.wire many=true
-@gtt-catalog.sg-pattern.most core.slot of=gtt-catalog.sg-pattern key=most kind=string kind=integer kind=atom kind=ref type=gtt-catalog.wire many=true
-@gtt-catalog.sg-pattern.more core.slot of=gtt-catalog.sg-pattern key=more kind=string kind=integer kind=atom kind=ref type=gtt-catalog.wire many=true
-@gtt-catalog.sg-pattern.less core.slot of=gtt-catalog.sg-pattern key=less kind=string kind=integer kind=atom kind=ref type=gtt-catalog.wire many=true
-@gtt-catalog.sg-pattern.least core.slot of=gtt-catalog.sg-pattern key=least kind=string kind=integer kind=atom kind=ref type=gtt-catalog.wire many=true
-@gtt-catalog.sg-pattern.quantity core.slot of=gtt-catalog.sg-pattern key=quantity kind=string kind=integer kind=atom kind=ref type=gtt-catalog.wire many=true
-@gtt-catalog.sg-pattern.minimum core.slot of=gtt-catalog.sg-pattern key=minimum kind=string kind=integer kind=atom kind=ref type=gtt-catalog.wire many=true
-@gtt-catalog.sg-pattern.maximum core.slot of=gtt-catalog.sg-pattern key=maximum kind=string kind=integer kind=atom kind=ref type=gtt-catalog.wire many=true
-@gtt-catalog.sg-pattern.animacy core.slot of=gtt-catalog.sg-pattern key=animacy kind=string kind=integer kind=atom kind=ref type=gtt-catalog.wire many=true
-@gtt-catalog.sg-pattern.gender core.slot of=gtt-catalog.sg-pattern key=gender kind=string kind=integer kind=atom kind=ref type=gtt-catalog.wire many=true
-@gtt-catalog.sg-pattern.unit core.slot of=gtt-catalog.sg-pattern key=unit kind=string kind=integer kind=atom kind=ref type=gtt-catalog.wire many=true
-@gtt-catalog.sg-pattern.rate core.slot of=gtt-catalog.sg-pattern key=rate kind=string kind=integer kind=atom kind=ref type=gtt-catalog.wire many=true
-@gtt-catalog.sg-pattern.either core.slot of=gtt-catalog.sg-pattern key=either kind=string kind=integer kind=atom kind=ref type=gtt-catalog.wire many=true
-@gtt-catalog.sg-pattern.relation core.slot of=gtt-catalog.sg-pattern key=relation kind=string kind=integer kind=atom kind=ref type=gtt-catalog.wire many=true
-@gtt-catalog.sg-pattern.tense core.slot of=gtt-catalog.sg-pattern key=tense kind=string kind=integer kind=atom kind=ref type=gtt-catalog.wire many=true
-@gtt-catalog.sg-pattern.aspect core.slot of=gtt-catalog.sg-pattern key=aspect kind=string kind=integer kind=atom kind=ref type=gtt-catalog.wire many=true
-@gtt-catalog.sg-pattern.modality core.slot of=gtt-catalog.sg-pattern key=modality kind=string kind=integer kind=atom kind=ref type=gtt-catalog.wire many=true
-@gtt-catalog.sg-pattern.polarity core.slot of=gtt-catalog.sg-pattern key=polarity kind=string kind=integer kind=atom kind=ref type=gtt-catalog.wire many=true
-@gtt-catalog.sg-pattern.identity core.slot of=gtt-catalog.sg-pattern key=identity kind=string kind=integer kind=atom kind=ref type=gtt-catalog.wire many=true
-@gtt-catalog.sg-pattern.focus core.slot of=gtt-catalog.sg-pattern key=focus kind=string kind=integer kind=atom kind=ref type=gtt-catalog.wire many=true
-@gtt-catalog.sg-pattern.certainty core.slot of=gtt-catalog.sg-pattern key=certainty kind=string kind=integer kind=atom kind=ref type=gtt-catalog.wire many=true
-@gtt-catalog.sg-pattern.emphasis core.slot of=gtt-catalog.sg-pattern key=emphasis kind=string kind=integer kind=atom kind=ref type=gtt-catalog.wire many=true
-@gtt-catalog.sg-pattern.attitude core.slot of=gtt-catalog.sg-pattern key=attitude kind=string kind=integer kind=atom kind=ref type=gtt-catalog.wire many=true
-@gtt-catalog.sg-pattern.degree core.slot of=gtt-catalog.sg-pattern key=degree kind=string kind=integer kind=atom kind=ref type=gtt-catalog.wire many=true
-@gtt-catalog.sg-pattern.speaker core.slot of=gtt-catalog.sg-pattern key=speaker kind=string kind=integer kind=atom kind=ref type=gtt-catalog.wire many=true
-@gtt-catalog.sg-pattern.mood core.slot of=gtt-catalog.sg-pattern key=mood kind=string kind=integer kind=atom kind=ref type=gtt-catalog.wire many=true
-@gtt-catalog.sg-pattern.agent core.slot of=gtt-catalog.sg-pattern key=agent kind=string kind=integer kind=atom kind=ref type=gtt-catalog.wire many=true
-@gtt-catalog.sg-pattern.theme core.slot of=gtt-catalog.sg-pattern key=theme kind=string kind=integer kind=atom kind=ref type=gtt-catalog.wire many=true
-@gtt-catalog.sg-pattern.recipient core.slot of=gtt-catalog.sg-pattern key=recipient kind=string kind=integer kind=atom kind=ref type=gtt-catalog.wire many=true
-@gtt-catalog.sg-pattern.possessor core.slot of=gtt-catalog.sg-pattern key=possessor kind=string kind=integer kind=atom kind=ref type=gtt-catalog.wire many=true
-@gtt-catalog.sg-pattern.whole core.slot of=gtt-catalog.sg-pattern key=whole kind=string kind=integer kind=atom kind=ref type=gtt-catalog.wire many=true
-@gtt-catalog.sg-pattern.location core.slot of=gtt-catalog.sg-pattern key=location kind=string kind=integer kind=atom kind=ref type=gtt-catalog.wire many=true
-@gtt-catalog.sg-pattern.time core.slot of=gtt-catalog.sg-pattern key=time kind=string kind=integer kind=atom kind=ref type=gtt-catalog.wire many=true
-@gtt-catalog.sg-pattern.source core.slot of=gtt-catalog.sg-pattern key=source kind=string kind=integer kind=atom kind=ref type=gtt-catalog.wire many=true
-@gtt-catalog.sg-pattern.destination core.slot of=gtt-catalog.sg-pattern key=destination kind=string kind=integer kind=atom kind=ref type=gtt-catalog.wire many=true
-@gtt-catalog.sg-pattern.beneficiary core.slot of=gtt-catalog.sg-pattern key=beneficiary kind=string kind=integer kind=atom kind=ref type=gtt-catalog.wire many=true
-@gtt-catalog.sg-pattern.instrument core.slot of=gtt-catalog.sg-pattern key=instrument kind=string kind=integer kind=atom kind=ref type=gtt-catalog.wire many=true
-@gtt-catalog.sg-pattern.manner core.slot of=gtt-catalog.sg-pattern key=manner kind=string kind=integer kind=atom kind=ref type=gtt-catalog.wire many=true
-@gtt-catalog.sg-pattern.cause core.slot of=gtt-catalog.sg-pattern key=cause kind=string kind=integer kind=atom kind=ref type=gtt-catalog.wire many=true
-@gtt-catalog.sg-pattern.concession core.slot of=gtt-catalog.sg-pattern key=concession kind=string kind=integer kind=atom kind=ref type=gtt-catalog.wire many=true
-@gtt-catalog.sg-pattern.purpose core.slot of=gtt-catalog.sg-pattern key=purpose kind=string kind=integer kind=atom kind=ref type=gtt-catalog.wire many=true
-@gtt-catalog.sg-pattern.condition core.slot of=gtt-catalog.sg-pattern key=condition kind=string kind=integer kind=atom kind=ref type=gtt-catalog.wire many=true
-@gtt-catalog.sg-pattern.topic core.slot of=gtt-catalog.sg-pattern key=topic kind=string kind=integer kind=atom kind=ref type=gtt-catalog.wire many=true
-@gtt-catalog.sg-pattern.duration core.slot of=gtt-catalog.sg-pattern key=duration kind=string kind=integer kind=atom kind=ref type=gtt-catalog.wire many=true
-@gtt-catalog.sg-pattern.frequency core.slot of=gtt-catalog.sg-pattern key=frequency kind=string kind=integer kind=atom kind=ref type=gtt-catalog.wire many=true
-@gtt-catalog.sg-pattern.accompanier core.slot of=gtt-catalog.sg-pattern key=accompanier kind=string kind=integer kind=atom kind=ref type=gtt-catalog.wire many=true
-@gtt-catalog.sg-pattern.standard core.slot of=gtt-catalog.sg-pattern key=standard kind=string kind=integer kind=atom kind=ref type=gtt-catalog.wire many=true
-@gtt-catalog.sg-pattern.exception core.slot of=gtt-catalog.sg-pattern key=exception kind=string kind=integer kind=atom kind=ref type=gtt-catalog.wire many=true
-@gtt-catalog.sg-pattern.inferred core.slot of=gtt-catalog.sg-pattern key=inferred kind=string kind=integer kind=atom kind=ref type=gtt-catalog.wire many=true
+@gtt-catalog.sg-pattern.concept core.slot of=gtt-catalog.sg-pattern key=concept kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-catalog.wire present=true many=true
+@gtt-catalog.sg-pattern.name core.slot of=gtt-catalog.sg-pattern key=name kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-catalog.wire many=true
+@gtt-catalog.sg-pattern.property core.slot of=gtt-catalog.sg-pattern key=property kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-catalog.wire many=true
+@gtt-catalog.sg-pattern.most core.slot of=gtt-catalog.sg-pattern key=most kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-catalog.wire many=true
+@gtt-catalog.sg-pattern.more core.slot of=gtt-catalog.sg-pattern key=more kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-catalog.wire many=true
+@gtt-catalog.sg-pattern.less core.slot of=gtt-catalog.sg-pattern key=less kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-catalog.wire many=true
+@gtt-catalog.sg-pattern.least core.slot of=gtt-catalog.sg-pattern key=least kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-catalog.wire many=true
+@gtt-catalog.sg-pattern.quantity core.slot of=gtt-catalog.sg-pattern key=quantity kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-catalog.wire many=true
+@gtt-catalog.sg-pattern.minimum core.slot of=gtt-catalog.sg-pattern key=minimum kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-catalog.wire many=true
+@gtt-catalog.sg-pattern.maximum core.slot of=gtt-catalog.sg-pattern key=maximum kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-catalog.wire many=true
+@gtt-catalog.sg-pattern.animacy core.slot of=gtt-catalog.sg-pattern key=animacy kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-catalog.wire many=true
+@gtt-catalog.sg-pattern.gender core.slot of=gtt-catalog.sg-pattern key=gender kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-catalog.wire many=true
+@gtt-catalog.sg-pattern.unit core.slot of=gtt-catalog.sg-pattern key=unit kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-catalog.wire many=true
+@gtt-catalog.sg-pattern.rate core.slot of=gtt-catalog.sg-pattern key=rate kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-catalog.wire many=true
+@gtt-catalog.sg-pattern.either core.slot of=gtt-catalog.sg-pattern key=either kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-catalog.wire many=true
+@gtt-catalog.sg-pattern.relation core.slot of=gtt-catalog.sg-pattern key=relation kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-catalog.wire many=true
+@gtt-catalog.sg-pattern.tense core.slot of=gtt-catalog.sg-pattern key=tense kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-catalog.wire many=true
+@gtt-catalog.sg-pattern.aspect core.slot of=gtt-catalog.sg-pattern key=aspect kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-catalog.wire many=true
+@gtt-catalog.sg-pattern.modality core.slot of=gtt-catalog.sg-pattern key=modality kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-catalog.wire many=true
+@gtt-catalog.sg-pattern.polarity core.slot of=gtt-catalog.sg-pattern key=polarity kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-catalog.wire many=true
+@gtt-catalog.sg-pattern.identity core.slot of=gtt-catalog.sg-pattern key=identity kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-catalog.wire many=true
+@gtt-catalog.sg-pattern.focus core.slot of=gtt-catalog.sg-pattern key=focus kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-catalog.wire many=true
+@gtt-catalog.sg-pattern.certainty core.slot of=gtt-catalog.sg-pattern key=certainty kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-catalog.wire many=true
+@gtt-catalog.sg-pattern.emphasis core.slot of=gtt-catalog.sg-pattern key=emphasis kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-catalog.wire many=true
+@gtt-catalog.sg-pattern.attitude core.slot of=gtt-catalog.sg-pattern key=attitude kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-catalog.wire many=true
+@gtt-catalog.sg-pattern.degree core.slot of=gtt-catalog.sg-pattern key=degree kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-catalog.wire many=true
+@gtt-catalog.sg-pattern.speaker core.slot of=gtt-catalog.sg-pattern key=speaker kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-catalog.wire many=true
+@gtt-catalog.sg-pattern.mood core.slot of=gtt-catalog.sg-pattern key=mood kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-catalog.wire many=true
+@gtt-catalog.sg-pattern.agent core.slot of=gtt-catalog.sg-pattern key=agent kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-catalog.wire many=true
+@gtt-catalog.sg-pattern.theme core.slot of=gtt-catalog.sg-pattern key=theme kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-catalog.wire many=true
+@gtt-catalog.sg-pattern.recipient core.slot of=gtt-catalog.sg-pattern key=recipient kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-catalog.wire many=true
+@gtt-catalog.sg-pattern.possessor core.slot of=gtt-catalog.sg-pattern key=possessor kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-catalog.wire many=true
+@gtt-catalog.sg-pattern.whole core.slot of=gtt-catalog.sg-pattern key=whole kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-catalog.wire many=true
+@gtt-catalog.sg-pattern.location core.slot of=gtt-catalog.sg-pattern key=location kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-catalog.wire many=true
+@gtt-catalog.sg-pattern.time core.slot of=gtt-catalog.sg-pattern key=time kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-catalog.wire many=true
+@gtt-catalog.sg-pattern.source core.slot of=gtt-catalog.sg-pattern key=source kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-catalog.wire many=true
+@gtt-catalog.sg-pattern.destination core.slot of=gtt-catalog.sg-pattern key=destination kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-catalog.wire many=true
+@gtt-catalog.sg-pattern.beneficiary core.slot of=gtt-catalog.sg-pattern key=beneficiary kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-catalog.wire many=true
+@gtt-catalog.sg-pattern.instrument core.slot of=gtt-catalog.sg-pattern key=instrument kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-catalog.wire many=true
+@gtt-catalog.sg-pattern.manner core.slot of=gtt-catalog.sg-pattern key=manner kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-catalog.wire many=true
+@gtt-catalog.sg-pattern.cause core.slot of=gtt-catalog.sg-pattern key=cause kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-catalog.wire many=true
+@gtt-catalog.sg-pattern.concession core.slot of=gtt-catalog.sg-pattern key=concession kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-catalog.wire many=true
+@gtt-catalog.sg-pattern.purpose core.slot of=gtt-catalog.sg-pattern key=purpose kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-catalog.wire many=true
+@gtt-catalog.sg-pattern.condition core.slot of=gtt-catalog.sg-pattern key=condition kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-catalog.wire many=true
+@gtt-catalog.sg-pattern.topic core.slot of=gtt-catalog.sg-pattern key=topic kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-catalog.wire many=true
+@gtt-catalog.sg-pattern.duration core.slot of=gtt-catalog.sg-pattern key=duration kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-catalog.wire many=true
+@gtt-catalog.sg-pattern.frequency core.slot of=gtt-catalog.sg-pattern key=frequency kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-catalog.wire many=true
+@gtt-catalog.sg-pattern.accompanier core.slot of=gtt-catalog.sg-pattern key=accompanier kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-catalog.wire many=true
+@gtt-catalog.sg-pattern.standard core.slot of=gtt-catalog.sg-pattern key=standard kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-catalog.wire many=true
+@gtt-catalog.sg-pattern.exception core.slot of=gtt-catalog.sg-pattern key=exception kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-catalog.wire many=true
+@gtt-catalog.sg-pattern.inferred core.slot of=gtt-catalog.sg-pattern key=inferred kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-catalog.wire many=true
 @gtt-catalog.kb-pattern core.type of=gtt-catalog.kb-pattern extends=gtt-catalog.extensible closed=true
-@gtt-catalog.kb-pattern.concept core.slot of=gtt-catalog.kb-pattern key=concept kind=string kind=integer kind=atom kind=ref type=gtt-catalog.wire present=true many=true
-@gtt-catalog.kb-pattern.polarity core.slot of=gtt-catalog.kb-pattern key=polarity kind=string kind=integer kind=atom kind=ref type=gtt-catalog.wire many=true
+@gtt-catalog.kb-pattern.concept core.slot of=gtt-catalog.kb-pattern key=concept kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-catalog.wire present=true many=true
+@gtt-catalog.kb-pattern.polarity core.slot of=gtt-catalog.kb-pattern key=polarity kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-catalog.wire many=true
 @gtt-catalog.query-role core.type of=gtt-catalog.query-role extends=gtt-catalog.wire closed=true
 @gtt-catalog.query-role.concept core.slot of=gtt-catalog.query-role key=concept kind=string present=true
 @gtt-catalog.query-role.semantic core.slot of=gtt-catalog.query-role key=semantic kind=string present=true
@@ -197,7 +197,7 @@
 @gtt-catalog.goal-intent.description core.slot of=gtt-catalog.goal-intent key=description kind=string
 @gtt-catalog.goal-want core.type of=gtt-catalog.goal-want extends=gtt-catalog.wire closed=true
 @gtt-catalog.goal-want.intent core.slot of=gtt-catalog.goal-want key=intent kind=ref type=gtt-catalog.wire present=true
-@gtt-catalog.goal-want.order core.slot of=gtt-catalog.goal-want key=order kind=integer kind=atom present=true
+@gtt-catalog.goal-want.order core.slot of=gtt-catalog.goal-want key=order kind=integer kind=decimal kind=atom present=true
 @gtt-catalog.goal-want.pattern core.slot of=gtt-catalog.goal-want key=pattern kind=ref type=gtt-catalog.wire present=true
 @gtt-catalog.query-binding core.type of=gtt-catalog.query-binding extends=gtt-catalog.wire closed=true
 @gtt-catalog.query-binding.concept core.slot of=gtt-catalog.query-binding key=concept kind=string present=true
@@ -209,7 +209,7 @@
 @gtt-catalog.fact-key core.type of=gtt-catalog.fact-key extends=gtt-catalog.wire closed=true
 @gtt-catalog.fact-key.fact core.slot of=gtt-catalog.fact-key key=fact kind=ref type=gtt-catalog.wire present=true
 @gtt-catalog.fact-key.role core.slot of=gtt-catalog.fact-key key=role kind=string present=true
-@gtt-catalog.fact-key.order core.slot of=gtt-catalog.fact-key key=order kind=integer kind=atom present=true
+@gtt-catalog.fact-key.order core.slot of=gtt-catalog.fact-key key=order kind=integer kind=decimal kind=atom present=true
 @gtt-catalog.fact-slot core.type of=gtt-catalog.fact-slot extends=gtt-catalog.wire closed=true
 @gtt-catalog.fact-slot.fact core.slot of=gtt-catalog.fact-slot key=fact kind=ref type=gtt-catalog.wire present=true
 @gtt-catalog.fact-slot.role core.slot of=gtt-catalog.fact-slot key=role kind=string present=true
@@ -219,4 +219,4 @@
 @gtt-catalog.field core.type of=gtt-catalog.field closed=true
 @gtt-catalog.field.owner core.slot of=gtt-catalog.field key=owner kind=ref type=gtt-catalog.extensible present=true
 @gtt-catalog.field.role core.slot of=gtt-catalog.field key=role kind=string present=true
-@gtt-catalog.field.value core.slot of=gtt-catalog.field key=value kind=string kind=integer kind=atom kind=ref type=gtt-catalog.wire present=true many=true
+@gtt-catalog.field.value core.slot of=gtt-catalog.field key=value kind=string kind=integer kind=decimal kind=atom kind=ref type=gtt-catalog.wire present=true many=true

@@ -71,6 +71,31 @@ for (const profile of ['catalog', 'knowledge']) {
     assert.deepEqual(checkSchema(text), []);
     interchange[profile] = loadSchema(text);
 }
+// Numeric values can occur in typed fields, generic terms, and open extension
+// fields. Scientific notation remains valid under core's atom classification.
+const numericInterchange = {
+    catalog: '@tool tool.spec name="precision" handler="precision" kind="pure" cost=0.25 retries=0 idempotent=true\n'
+        + '@argument tool.argv tool=$tool order=1 value=-0.125\n'
+        + '@pattern kb.pattern concept="measurement" amount=.5 uncertainty=1e-9\n',
+    knowledge: '@measurement kb.fact concept="measurement" total=2.75 residual=-.0625 precision=-2.5e-9\n'
+        + '@evidence kb.evidence fact=$measurement observedAt=1.25 source="clock"\n'
+        + '@scalar semantic-goal.info concept="number" theme=-1.5 theme=2e-8\n'
+};
+const expectedNumeric = {
+    catalog: [{cost:0.25,retries:0},{order:1,value:-0.125},{amount:0.5,uncertainty:1e-9}],
+    knowledge: [{total:2.75,residual:-0.0625,precision:-2.5e-9},{observedAt:1.25},{theme:[-1.5,2e-8]}]
+};
+for (const [profile, source] of Object.entries(numericInterchange)) {
+    const encoded = encodeInterchangeSop(source, profile);
+    assert.deepEqual(checkCircuit(encoded, interchange[profile]), [], profile + ' numeric interoperability');
+    const decoded = parseSop(decodeInterchangeSop(encoded, profile)).wires;
+    assert.deepEqual(decoded, parseSop(source).wires);
+    expectedNumeric[profile].forEach((expected, index) => {
+        for (const [key, value] of Object.entries(expected))
+            assert.deepEqual(decoded[index][key], value, profile + ' numeric field ' + key);
+    });
+}
+
 for (const [folder, filename, schemaFile = 'schema.sop'] of [
     ['arithmetic', 'grammar.sop'], ['passage-search', 'controls.sop'], ['typed-obligations','vocabulary.sop'], ['calendar-day','months.sop'],
     ['agenda-routing', 'consumer.sop', 'consumer-schema.sop'], ['agenda-routing', 'consumer-intents.sop'],
