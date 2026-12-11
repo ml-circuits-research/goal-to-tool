@@ -179,3 +179,23 @@ and both original participant roles must match before the adapter reads the decl
 the indicated direction. Those reads return related evidence with the original circuit and its
 pending scope. They do not verify the requested participant, event time, class, or count. A label
 or SHACL path alone does not authorize this event mapping.
+
+To opt into tolerant RDF relation hypotheses, supply the same fixed property-hypothesis assets used
+by the graph strategy and set `rdfPropertyRelease.hypothesisPredicatesPath` and
+`hypothesisPredicatesSha256`. A positive-scope descriptor and an independently available identity
+provider are still required. Scoped RDF and graph probes can compete in the same native search.
+The original verified property goal remains open after a hypothesis-only observation.
+
+Build the pack from a sealed YAGO positive scope, the complete predicate censuses and the archived
+Wikidata directClaim export.
+
+```sh
+node tools/knowledge-import/build-yago-property-hypotheses.mjs \
+  SCOPE_DIRECTORY CENSUS_DIRECTORY DIRECT_CLAIMS_JSON DIRECT_CLAIMS_SHA256 NEW_OUTPUT
+```
+
+The pack inventories asserted, annotation and declared predicates, including undocumented and
+unjoined entries. Only source-attested SHACL path and directClaim joins enter the unchanged global
+Wikidata retrieval neighborhood. Each candidate probe retains all archived origin/path witnesses for
+its predicate and carries exact RDF terms, source rows, and qualifiers. A vocabulary entry, absent
+assertion, or truncated result does not establish a relationship, count, or rejection of a fact.

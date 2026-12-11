@@ -36,7 +36,9 @@ function present(response,{catalog}){
         const rendering=hypothesis.direction==='forward'?
             subject.label+' has “'+hypothesis.label+'” values '+records:
             records+' have “'+hypothesis.label+'” value '+subject.label;
+        const qualified=proven.values.some(value=>value.assertions?.some(row=>!row.qualifiersComplete||row.qualifiers.length));
         const presentation='Under one interpretation, the source records that '+rendering+'.'+
+            (qualified?' Some rows carry source qualifications or incomplete annotation evidence.':'')+
             (proven.reason==='cutoff'?' Additional records may exist.':'')+
             ' The mapping to the original requested relation remains unconfirmed.'+limitation;
         return {openGoal:true,presentation,citations:sources(proven.evidence)};
@@ -58,7 +60,9 @@ function present(response,{catalog}){
             'identity-not-found':'The installed source did not identify the named participant.',
             'scoped-source-miss':'The source had no matching records for the candidate relations checked.',
             'source-unavailable':'The installed source did not make a compatible lookup available.',
-            cutoff:'The bounded source investigation ended before establishing any matching values.',
+            cutoff:unresolved.predicateCovered===false?
+                'The installed evidence scope omits a component that records this predicate.':
+                'The bounded source investigation ended before establishing any matching values.',
         };
         const checked=[...new Set(outcomes.filter(row=>row.reason==='scoped-source-miss').map(attempted).filter(Boolean))];
         const last=attempted(unresolved);

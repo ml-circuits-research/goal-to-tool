@@ -39,7 +39,7 @@ export function createPropertyHypothesisIndex({vocabulary,encoder,vectors,mode='
             const hasHypotheses=exactInVocabulary.length||order.length;
             order=exactInVocabulary.length?exact:order.filter(id=>first.has(id));
             const notes=new Map(lexical.map(row=>[row.id,row]));
-            const ranked=[];
+            const ranked=new Map();
             for(const id of order){
                 const meta=notes.get(id)??vocabulary.search(id,{limit:1,signal}).candidates[0];
                 if(!meta)continue;
@@ -47,17 +47,26 @@ export function createPropertyHypothesisIndex({vocabulary,encoder,vectors,mode='
                 if(!label||label.length>240)continue;
                 const eligibleTypes=meta.notes.datatype.map(row=>row.value);
                 const declarations=first.get(id)??[];
-                for(const cap of declarations){
+                const countByBackend=new Map();
+                const eligible=declarations.filter(cap=>meta.notes.directClaim.some(row=>row.value===cap.claim)&&
+                    (!cap.datatype||!eligibleTypes.length||eligibleTypes.includes(cap.datatype)));
+                const roundRobin=eligible.map(cap=>{
+                    const count=countByBackend.get(cap.backend)??0;
+                    countByBackend.set(cap.backend,count+1);
+                    return {cap,count};
+                }).sort((left,right)=>left.count-right.count);
+                for(const {cap} of roundRobin){
                     const claim=meta.notes.directClaim.find(row=>row.value===cap.claim);
-                    if(!claim||cap.datatype&&eligibleTypes.length&&!eligibleTypes.includes(cap.datatype))continue;
-                    const evidence=unique([claim.citation,...meta.notes.label.slice(0,1).map(row=>row.citation),
+                    const evidence=unique([claim.citation,...(cap.evidence??[]),...meta.notes.label.slice(0,1).map(row=>row.citation),
                         ...meta.notes.description.slice(0,1).map(row=>row.citation)]);
-                    ranked.push({predicate:cap.predicate,backend:cap.backend,revision:cap.revision,property:meta.iri,
+                    const key=JSON.stringify([cap.backend,cap.revision,cap.predicate,cap.direction]);
+                    if(ranked.has(key))continue;
+                    ranked.set(key,{predicate:cap.predicate,backend:cap.backend,revision:cap.revision,property:meta.iri,
                         claim:cap.claim,label,direction:cap.direction,metadataRevision:revision,method:mode,evidence,...(semanticScores?.has(id)&&{score:semanticScores.get(id)})});
-                    if(ranked.length>=limit)return {candidates:ranked};
+                    if(ranked.size>=limit)return {candidates:[...ranked.values()]};
                 }
             }
-            return {candidates:ranked,...(!ranked.length&&{
+            return {candidates:[...ranked.values()],...(!ranked.size&&{
                 disposition:hasHypotheses?'unsupported-mapping':'unconfirmed-mapping',
             })};
         },

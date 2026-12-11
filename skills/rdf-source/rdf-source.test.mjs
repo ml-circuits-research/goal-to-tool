@@ -9,6 +9,8 @@ import {serializeCircuit} from '../../lib/sop.mjs';
 import {runAgent} from '../../lib/engine.mjs';
 import {serializeNativeFacts} from '../../lib/native-facts.mjs';
 import {createRdfCompositionalTools} from './compositional.mjs';
+import {createRdfHypothesisBackend} from './hypotheses.mjs';
+import {createRelationHypothesisStrategy} from '../property-hypotheses/strategy.mjs';
 import {bindObservedChoice} from '../../lib/observed-clarification.mjs';
 import {unboxData} from '../../lib/terms.mjs';
 import {createThinkingSession} from '../../lib/thinking-session.mjs';
@@ -402,7 +404,9 @@ e:d <urn:fixture:corresponds> <urn:fixture:id:X43>; e:weight "0.300"^^xsd:decima
 e:a <urn:fixture:corresponds> <urn:fixture:id:X41>; e:curator e:lead; e:authored e:leaf, e:square .
 e:lead e:weight "0.900"^^xsd:decimal; e:date "1822-02-03+01:00"^^xsd:date; e:width 8, 9; e:caption "recorded"@en, "enregistré"@fr; rdfs:comment "preliminary note"; e:overflow
     ${Array.from({length:33},(_,index)=>'e:member'+index).join(', ')} .
-e:e <urn:fixture:corresponds> <urn:fixture:id:X47>; e:curator e:alternate .
+e:e <urn:fixture:corresponds> <urn:fixture:id:X47>; e:curator e:alternate; e:estimate "0.501"^^xsd:decimal .
+e:a e:estimate "0.070"^^xsd:decimal, "matte"@En .
+e:a e:bounded ${Array.from({length:9},(_,index)=>'"item-'+index+'"').join(', ')} .
 e:leaf <urn:fixture:corresponds> <urn:fixture:id:X48> .
 e:alternate e:weight "0.300"^^xsd:decimal .
 e:qualifiedOwner e:weight "0.960"^^xsd:decimal .
@@ -412,6 +416,8 @@ e:c <urn:fixture:corresponds> <urn:wrong:id:X45> .
 e:c <urn:fixture:corresponds> <urn:fixture:id:X46> .`,
         meta:head+`<< e:b e:weight "0.125"^^xsd:decimal >> e:restriction "estimated" .
 << e:c <urn:fixture:corresponds> <urn:fixture:id:X46> >> e:restriction "tentative" .
+<< e:a e:estimate "0.070"^^xsd:decimal >> e:restriction "estimated" .
+<< e:a e:quotedOnly "not asserted" >> e:restriction "reported" .
 << e:qualifiedOwner e:weight "0.960"^^xsd:decimal >> e:restriction "estimated" .`,
         taxonomy:head+`e:f rdfs:label "Weight"@en; <http://www.w3.org/ns/shacl#path> e:weight .
 e:g rdfs:label "Length"@en; <http://www.w3.org/ns/shacl#path> e:length .
@@ -604,6 +610,86 @@ e:n rdfs:label "Overflow"@en; <http://www.w3.org/ns/shacl#path> e:overflow .`
     const inverseSet=unboxData(inverseResult.result.facts.find(row=>row.concept==='recorded-relation-set')?.collection);
     assert.equal(inverseSet.direction,'reverse');
     assert.equal(inverseSet.values[0].term[1],fixture+'a');
+    const inventory=[['estimate',true],['bounded',true],['quotedOnly',true],
+        ['unjoined',true],['comment',false]].map(([key,declared])=>({
+        predicate:key==='comment'?'http://www.w3.org/2000/01/rdf-schema#comment':fixture+key,
+        declared,forward:true,reverse:false,assertedComponents:['facts']}));
+    const [estimate,boundedProperty,quotedProperty,,omittedProperty]=inventory;
+    const hypothesisEvidence=id=>({id,url:'https://example.test/metadata/'+id});
+    const mappings=inventory.filter(row=>row!==inventory[3]).flatMap((row,index)=>[{
+        property:'P'+(index+1),propertyIri:'urn:test:property/P'+(index+1),claim:'urn:test:claim:P'+(index+1),
+        predicate:row.predicate,evidence:['origin','path','claim'].map(role=>hypothesisEvidence(role+index))
+    }]);
+    mappings.push({...mappings[0],property:'P7',propertyIri:'urn:test:property/P7',claim:'urn:test:claim:P7',
+        evidence:['alternate-origin','same-path','alternate-claim'].map(hypothesisEvidence)});
+    const hypothesisText=JSON.stringify({version:1,manifest:contentHash(scoped),directClaimsSha256:'e'.repeat(64),
+        inventory,mappings,unjoinedMappings:[]});
+    const hypothesisAsset={text:hypothesisText,sha256:contentHash(hypothesisText)};
+    const hypothesisBackend=createRdfHypothesisBackend({source:provider,pack:hypothesisAsset,manifest:contentHash(scoped)});
+    assert.equal(hypothesisBackend.capabilities().inventory.length,5);
+    assert.ok(!hypothesisBackend.capabilities().predicates.some(row=>row.predicate===inventory[3].predicate));
+    const metadata=await readFile(new URL('../property-hypotheses/goal.sop',import.meta.url),'utf8');
+    const query='@ask semantic-goal.query concept="engrave" tense=past agent=$n theme=asked\n@n semantic-goal.query name="Tavia"';
+    const projection=projectNamedProperty(query,{text:'Read the source relation.',allowOpenRelations:true});
+    const nativeGoals=nativeGoal.split('\n').filter(line=>line.startsWith('@source_focus_named_')||
+        line.startsWith('@semantic_property_')).join('\n')+'\n';
+    async function probe(predicate,{seed='X41',subject,candidateEdit,reverse=false,backend=hypothesisBackend}={}){
+        const reverseRows=reverse?backend.capabilities().predicates.slice().reverse():backend.capabilities().predicates;
+        const strategy=createRelationHypothesisStrategy({catalogText:metadata,backends:[{...backend,capabilities:()=>
+            ({revision:hypothesisAsset.sha256,predicates:reverseRows})}],openIndex:async()=>({search(_query,eligible){
+            const choice=eligible.find(row=>row.predicate===predicate);
+            return {candidates:[{...choice,label:'recorded estimate',property:'urn:test:property/'+choice.property,...candidateEdit}]};
+        }})});
+        const {resultMode:_,...ordinary}=provider.tools[1];
+        const missProof=semanticTool({...ordinary,parameters:ordinary.parameters.filter(port=>port.name!=='linkedSubject'),
+            parameterNeeds:[],run:()=>result({},'No alternative source establishes this relation.',{status:'not-found'})});
+        const base=subject?[provider.tools[0],missProof]:provider.tools;
+        const definitions=[external(reverse?'test.substitute-link':'test.external-link',seed),...base,...strategy.tools];
+        const built=buildToolCatalog(definitions),catalogText=built.catalogText+nativeGoals+strategy.catalogText;
+        const session=createThinkingSession({definitions,compiled:{...built,catalogText}});
+        const response=subject?await runAgent({catalogText,invoke:session.registered.invoke,requestText:projection.requestText,
+            domainContextText:serializeNativeFacts([{...subject,external:unboxData(subject.external),identity:unboxData(subject.identity)}])})
+            .then(result=>({status:result.status,effectiveRequestText:projection.requestText,result})):
+            await session.submit({requestText:projection.requestText});
+        assert.ok(response.result,response.cnlText);
+        const trace=response.result.facts.find(row=>row.concept==='scoped-relation-probe-outcome'&&
+            unboxData(row.probe)?.hypothesis?.predicate===predicate);
+        assert.equal(response.effectiveRequestText,projection.requestText);
+        assert.notEqual(response.status,'solved');
+        return {response,probe:unboxData(trace?.probe),catalog:session.registered.catalog,visible:strategy.present(response,{catalog:session.registered.catalog})};
+    }
+    const measured=await probe(estimate.predicate);
+    assert.deepEqual(measured.probe.values.map(row=>row.term.slice(1,4)),
+        [['0.070',xsd+'decimal',''],['matte',rdf+'langString','en']]);
+    assert.equal(measured.probe.values[0].assertions[0].qualifiers[0].object[1],'estimated');
+    assert.equal(measured.probe.mappings.length,2);
+    assert.match(measured.visible.presentation,/qualifications/);
+    const preobserved=measured.response.result.facts.find(row=>row.concept==='linked-source-identity');
+    const reused=await probe(estimate.predicate,{subject:preobserved});
+    assert.deepEqual(reused.probe.values,measured.probe.values);
+    assert.ok(!reused.response.result.calls.some(call=>call.tool==='test.link-external-id'),JSON.stringify(reused.response.result.calls.map(call=>[call.tool,call.args.entity,call.args.name])));
+    const revised=await probe(estimate.predicate,{seed:'X47',reverse:true});
+    assert.equal(revised.probe.values[0].term[1],'0.501');
+    const unavailable=await probe(estimate.predicate,{seed:'X44'});
+    assert.ok(!unavailable.response.result.calls.some(call=>call.tool.endsWith('.probe-hypothesis')));
+    const mismatch=await probe(estimate.predicate,{candidateEdit:{claim:'urn:test:claim:wrong'}});
+    assert.equal(mismatch.probe.reason,'unconfirmed-mapping');
+    const realCall=measured.response.result.calls.find(call=>call.tool===hypothesisBackend.tool.name);
+    let attemptedSourceOpen=false;
+    const isolated=createRdfHypothesisBackend({source:{...provider,open(){attemptedSourceOpen=true;return provider.open();}},
+        pack:hypothesisAsset,manifest:contentHash(scoped)});
+    const wrongRevisionSop=await isolated.tool.run({...realCall.args,hypothesis:{...realCall.args.hypothesis,revision:'0'.repeat(64)}},
+        {catalog:measured.catalog,operationId:'wrong-metadata-revision'});
+    assert.match(wrongRevisionSop,/unconfirmed-mapping/u);
+    assert.equal(attemptedSourceOpen,false);
+    const limited=await probe(boundedProperty.predicate);
+    assert.equal(limited.probe.reason,'cutoff');
+    assert.equal(limited.probe.values.length,8);
+    const quoted=await probe(quotedProperty.predicate);
+    assert.equal(quoted.probe.reason,'scoped-source-miss');
+    const omitted=await probe(omittedProperty.predicate);
+    assert.equal(omitted.probe.reason,'cutoff');
+    assert.equal(omitted.probe.predicateCovered,false);
     const store=provider.open();
     const {readExternalRdfIdentity}=await import('./linked-identity.mjs');
     assert.deepEqual(readExternalRdfIdentity(store,undefined,{source:'synthetic'}),{reason:'invalid-external-identity'});

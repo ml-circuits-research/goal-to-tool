@@ -63,12 +63,12 @@ export function createMetadataHypothesisTool({openIndex,backends}){
     });
 }
 
-export function createRelationHypothesisReader({scope,name,read}){
+export function createRelationHypothesisReader({scope,name,read,inputs=[],requires=[]}){
     if(!text(scope)||!text(name)||typeof read!=='function')throw TypeError('Expected a scoped relation reader');
     return semanticTool({...standard,name,cost:1,description:'Read exact source rows for one unverified relation interpretation.',
-        parameters:[...scopeInput,field('ordinal','integer'),field('hypothesis','Record')],
+        parameters:[...scopeInput,field('ordinal','integer'),field('hypothesis','Record'),...inputs],
         parameterNeeds:[{concept:candidateFact,constants:{backend:scope},
-            parameters:{...scopePorts,ordinal:'ordinal',hypothesis:'hypothesis'}}],
+            parameters:{...scopePorts,ordinal:'ordinal',hypothesis:'hypothesis'}},...requires],
         outputs:[field('probe','Record')],
         observedFacts:[
             {concept:valueFact,fields:traceResultFields,parameters:scopePorts,outputs:{probe:'probe'}},
@@ -77,7 +77,7 @@ export function createRelationHypothesisReader({scope,name,read}){
             {concept:subjectBlocker,fields:{...scopeFields,backend:'string'},parameters:scopePorts,
                 constants:{backend:scope},provide:false,required:false},
         ],
-        async run({request,entity,field,ordinal,hypothesis},context){
+        async run({request,entity,field,ordinal,hypothesis,...inputs},context){
             const {signal}=context;
             const bound={input:request,entity,field};
             const demand=demandForProperty(bound);
@@ -85,7 +85,7 @@ export function createRelationHypothesisReader({scope,name,read}){
                 hypothesis?.backend!==scope||!text(hypothesis.predicate)||!text(hypothesis.revision)||
                 !text(hypothesis.label)||!['forward','reverse'].includes(hypothesis.direction)||
                 !Array.isArray(hypothesis.evidence)||!hypothesis.evidence.length||!hypothesis.evidence.every(citation))return notFound();
-            const checked=await read({demand,hypothesis,signal,context});
+            const checked=await read({demand,hypothesis,signal,context,inputs,entity});
             if(!knownOutcomes.has(checked?.reason)||!Array.isArray(checked.evidence)||!checked.evidence.every(citation))
                 throw Error('Malformed source hypothesis observation');
             const values=checked.values??[];

@@ -141,3 +141,41 @@ test('a scoped miss names the checked subject, relation directions and retained 
     assert.match(visible.presentation,/no records for “recorded collection” from Anya Fox and “recorded collection” pointing to Anya Fox/u);
     assert.match(visible.presentation,/did not establish.*tense/u);
 });
+
+test('the global neighborhood stays fixed and equivalent predicate probes are deduplicated',async()=>{
+    const {createPropertyHypothesisIndex}=await import('./index.mjs');
+    const rows=['P1','P2','P3','P4','P5','P6'].map(id=>({
+        id,iri:'urn:metadata:'+id,matches:[],notes:{
+            directClaim:[{value:'urn:claim:'+id,citation:evidence('claim-'+id)[0]}],
+            label:[{value:'label '+id,citation:evidence('label-'+id)[0]}],description:[],
+            datatype:id==='P4'?[{value:'Quantity'}]:[]
+        }
+    }));
+    const rankCalls=[];
+    const index=createPropertyHypothesisIndex({
+        vocabulary:{metadata:{release:'frozen'},search(value){return {candidates:rows.filter(row=>row.id===value)};}},
+        encoder:{async encode(){return [{vector:new Float32Array(384)}];}},
+        vectors:{revision:'frozen',rank(_vector,options){
+            rankCalls.push(options);
+            return rows.slice(0,options.limit).map(row=>({id:row.id,score:0.8}));
+        }}
+    });
+    const cap=(property,predicate,backend='rdf')=>({property,predicate,backend,direction:'forward',
+        revision:'source-v1',claim:'urn:claim:'+property});
+    const demand={relation:'novel term',answerRole:'theme'};
+    const noForcedNearest=await index.search(demand,[cap('P6','outside')]);
+    assert.equal(noForcedNearest.candidates.length,0);
+    const found=await index.search(demand,[cap('P1','merged'),cap('P2','merged'),cap('P3','different'),cap('P6','outside')]);
+    assert.deepEqual(found.candidates.map(row=>[row.predicate,row.label]),[['merged','label P1'],['different','label P3']]);
+    const earlier=await index.search(demand,[cap('P1','P1','graph'),cap('P2','P2','graph')]);
+    assert.deepEqual(earlier.candidates.map(row=>row.predicate),['P1','P2']);
+    const first=cap('P1','P1','graph');
+    const equalRank=[first,{...first,direction:'reverse'},cap('P1','rdf-predicate','rdf')];
+    for(const alternatives of [equalRank,equalRank.slice().reverse()]){
+        const mixed=await index.search(demand,alternatives);
+        assert.deepEqual(new Set(mixed.candidates.map(row=>row.backend)),new Set(['graph','rdf']));
+    }
+    const literal=await index.search(demand,[{...cap('P4','P4','graph'),datatype:'WikibaseItem'},cap('P4','decimal')]);
+    assert.deepEqual(literal.candidates.map(row=>row.predicate),['decimal']);
+    assert.ok(rankCalls.every(options=>options.limit===5&&!Object.hasOwn(options,'allowed')));
+});

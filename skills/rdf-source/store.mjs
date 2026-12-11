@@ -292,6 +292,13 @@ function openSource({directory,manifestSha256,requiredComponents,positive=false}
                 return {path:null,alternatives:[]};
             return typeEvidence(subject,requiredClass,new Set(neutralTypeQualifiers),signal);
         },
+        componentDocuments(){return parts.map(part=>({...part.details}));},
+        /** Return indexed source ontology statements without requiring labels to exist. */
+        schemaStatements(predicate,components){
+            if(!iri(predicate)||!Array.isArray(components)||!components.length||
+                components.some(name=>!parts.some(part=>part.name===name)))throw TypeError('Invalid RDF ontology scope');
+            return parts.filter(part=>components.includes(part.name)).flatMap(part=>part.schemaEdges(predicate));
+        },
         /** Inspect declared property metadata for an offline capability sidecar. */
         *propertySchemaRows({components,languages,path,propertyType}){
             const ontology=parts.filter(part=>components.includes(part.name));
