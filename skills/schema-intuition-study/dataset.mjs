@@ -141,11 +141,11 @@ export const featureNames=[
     'labelCoverage','aliasCoverage','descriptionCoverage','labelJaccard','aliasJaccard','descriptionJaccard',
     'typeKnown','typeCompatible','typeContradictory','requiredRoleCount','sourceTermKinds',
 ];
-function features(study,query,id,cue,idf,mass,stableKindCount){
+function features(study,query,id,cue,idf,mass,stableKindCount,masked=true){
     const row=study.records.get(id);
     const cover=[0,0,0],jaccard=[0,0,0], kinds=new Set();
     for(const term of row.lexical){
-        if(term.key===query.source.key||term.key===query.queryKey)continue;
+        if(masked&&(term.key===query.source.key||term.key===query.queryKey))continue;
         const index=roles.indexOf(term.role),overlap=term.tokens.filter(value=>cue.has(value));
         kinds.add(term.role);
         cover[index]=Math.max(cover[index],overlap.reduce((sum,value)=>sum+idf(value),0)/mass);
@@ -190,6 +190,20 @@ export function pools(study,query,{stableKindCount=false}={}){
             status:statusFor(study,query,id),tie:hash('candidate/'+study.records.get(id).iri)};
     }).filter(row=>row.score>0).sort((a,b)=>b.score-a.score||a.tie.localeCompare(b.tie));
     return {full:fullIds,fullComplete:full.complete,masked:scored.slice(0,size.shortlist),maskedComplete:complete&&scored.length<=size.shortlist};
+}
+
+export function fullPool(study,query){
+    const found=study.store.search(query.phrase,{limit:size.shortlist,maxPerTerm:size.postings});
+    const count=term=>study.postings.get(term)?.size??0;
+    const words=query.queryTokens.slice().sort((a,b)=>count(a)-count(b));
+    const cue=new Set(words.slice(0,size.tokens));
+    const idf=token=>Math.log(1+study.records.size/(1+count(token)));
+    const mass=[...cue].reduce((sum,token)=>sum+idf(token),0);
+    const candidates=found.candidates.map(candidate=>{
+        const id=study.shortToId.get(candidate.id);
+        return {id,features:features(study,query,id,cue,idf,mass,true,false),score:candidate.score};
+    });
+    return {candidates,complete:found.complete&&words.length<=size.tokens};
 }
 
 export function scoreStudy(study,{stableKindCount=false}={}){

@@ -1,0 +1,13 @@
+# Unmasked source confirmation
+
+This additional confirmation asks whether the frozen masked-trained models transfer to queries with the full source inventory available. Select at most 200 new property family components from the remaining held-out partition, excluding the 356 diagnostic families and the 400 masked confirmation families. Freeze the selection before opening either confirmation outcome.
+
+Use the pinned Princeton WordNet 3.1 noun inventory. From an independently selected lowercase source label with at least two words, replace one noun of at least three letters with a lowercase single-word member of its only recorded noun synset. Try positions from right to left and select a replacement by fixed hash. Ignore clearly marked offensive glosses. Reject unchanged phrases and any resulting normalized phrase that appears as an exact label, alias or description in the full property index. A paired control uses an independently selected literal source alias, or the source label when an alias is unavailable. Keep the entire source index and every candidate metadata kind available in both conditions.
+
+Use the published vocabulary's actual lexical order as baseline, unchanged. Rerank the same bounded candidates with the already frozen linear and MLP packages and the same feature order, computed on unmasked metadata. Replay native metadata witnesses using the known originating source spelling under the same datatype constraint. This verifies the candidate's source association to the original wording, not a runtime proof that the generated synonym preserves ontology or event roles. Report both ordinary candidate recall and independently replayed metadata outcomes relative to that weaker source-origin labeling. The literal condition checks potential regression on existing exact aliases. Neither condition uses public questions or runs a new model fit.
+
+WordNet 3.1 Copyright 2011 by Princeton University. All rights reserved. The database is provided as is, without express or implied warranty. [Pinned source and license](https://wordnet.princeton.edu/license-and-commercial-use)
+
+The selector found 20 eligible unused families under these rules, yielding 20 novel variants and 20 literal controls. The insufficient pool was retained instead of weakening the criterion. The frozen manifest SHA-256 is `1d866f048c0867664c7d426b5cb95d1f219615c249af4e871501dd83b3bc1ee1`. Selection did not open the masked results or evaluate either model. The small panel gives limited evidence about wider language transfer.
+
+Generate the manifest with `node skills/schema-intuition-study/unmasked.mjs PROPERTY_SQLITE WORDNET_ZIP NEW_MANIFEST`.
