@@ -1,5 +1,7 @@
-import {checkSemanticGoal} from '../../lib/semantic-goal.mjs';
+import {checkSemanticGoal,queriedTarget} from '../../lib/semantic-goal.mjs';
 import {parseSop} from '../../lib/sop.mjs';
+import {readPropertyGoal} from '../property-goal/index.mjs';
+import {hasNativePassageFieldSupport} from './relation-verification.mjs';
 import {cognitiveRequest} from '../../tools/default/catalog.mjs';
 import {isReadingSourceId} from './reading-source.mjs';
 import {ownsWhWord, passageRepairGoal, readingRepairFrame, whWord} from './reading-repair.mjs';
@@ -83,17 +85,9 @@ export function publicQuestion({sop, text, syntax, sourceId, originalGoals} = {}
     return !personal.test(text) && !live.test(text)
       ? readingRepairFrame({sop, text, syntax, sourceId, originalGoals}) : null;
   if (sop === passageRepairGoal) return null;
-  const question = text.trim(),
-    first = wh.exec(question)?.[1].toLowerCase() ?? (sourceId && scopedInterrogative(question, syntax));
-  if (
-    !first ||
-    !question.slice(first.length).trim() ||
-    /[?!]\s*\S/u.test(question) ||
-    personal.test(question) ||
-    live.test(question) ||
-    (sourceId === undefined && unfinished.test(question))
-  )
-    return null;
+  const question = text.trim();
+  if (/[?!]\s*\S/u.test(question)||personal.test(question)||live.test(question)||
+      (sourceId===undefined&&unfinished.test(question)))return null;
   const checked = checkSemanticGoal(sop);
   if (
     !checked.ok ||
@@ -115,11 +109,23 @@ export function publicQuestion({sop, text, syntax, sourceId, originalGoals} = {}
     )
   )
     return null;
-  if (
-    checked.wires[0].type !== query &&
-    !recoveredQuestion(checked, syntax, first)
-  )
-    return null;
+  const byId = new Map(checked.wires.map(wire => [wire.id, wire]));
+  const targets = checked.wires.flatMap(wire => wire.slots.map(slot => queriedTarget(slot, byId))
+    .filter(target => target?.kind === 'noun').map(target => ({wire, target})));
+  const identityQueries=checked.wires.filter(wire=>wire.slots.some(slot=>
+    slot.key==='identity'&&slot.kind==='atom'&&slot.value==='asked'));
+  const typedProperty = identityQueries.length ? readPropertyGoal(sop) : null;
+  // The ordinary span verifier cannot establish arbitrary requested classes or modifiers.
+  if (identityQueries.length && (identityQueries.length!==1||targets.length!==1||
+      targets[0].target.node!==identityQueries[0].id||targets[0].wire.id!==checked.root ||
+      typedProperty?.requestedRole !== 'year' || typedProperty.obligations.length || !typedProperty.evidence.requestedTarget ||
+      !hasNativePassageFieldSupport(typedProperty.attribute))) return null;
+  const preposed=sourceId&&typedProperty&&question.endsWith('?')?
+    (question.match(/[\p{L}]+/gu)??[]).filter(word=>wh.test(word)):[];
+  const first=wh.exec(question)?.[1].toLowerCase()??(sourceId&&scopedInterrogative(question,syntax))??
+    (preposed.length===1?preposed[0].toLowerCase():null);
+  if(!first||!question.slice(first.length).trim()||
+      checked.wires[0].type!==query&&!recoveredQuestion(checked,syntax,first))return null;
   const namedEntities = checked.wires
     .map((wire) =>
       wire.slots
@@ -128,7 +134,8 @@ export function publicQuestion({sop, text, syntax, sourceId, originalGoals} = {}
         .join(' ')
     )
     .filter(Boolean);
-  return {question, namedEntities, sourceId, recovered: checked.wires[0].type !== query};
+  return {question, namedEntities, sourceId, recovered: checked.wires[0].type !== query,
+    ...(typedProperty && {typedProperty})};
 }
 
 export function groundPassageQuestion(sop, {text, syntax = [], sourceId} = {}) {
@@ -140,7 +147,9 @@ export function groundPassageQuestion(sop, {text, syntax = [], sourceId} = {}) {
     status: 'grounded',
     skill: frame.sourceId ? 'supplied-passage-question' : 'encyclopedia-question',
     tool: verifyTool,
-    evidence: {originalSemanticGoal: sop, recoveredQuestion: frame.recovered, ...(frame.sourceId && {sourceId: frame.sourceId})},
+    evidence: {originalSemanticGoal: sop, recoveredQuestion: frame.recovered,
+      ...(frame.typedProperty && {requestedTarget: frame.typedProperty.evidence.requestedTarget}),
+      ...(frame.sourceId && {sourceId: frame.sourceId})},
     requestText: cognitiveRequest(verifyTool, input)
   };
 }

@@ -1,4 +1,4 @@
-import {checkSemanticGoal} from '../../lib/semantic-goal.mjs';
+import {checkSemanticGoal,queriedTarget} from '../../lib/semantic-goal.mjs';
 import {createValueWriter,emitSemantic} from '../../lib/values.mjs';
 import {parseSop} from '../../lib/sop.mjs';
 
@@ -31,7 +31,7 @@ export function compileQueryRoles(text){
 const one=values=>values.length===1?values[0]:null;
 const text=slot=>slot?.kind==='string'&&slot.value.trim()&&slot.value.length<=220?slot.value:null;
 
-function bindFrame(clause,frames,describedId,{explicit=false}={}){
+function bindFrame(clause,frames,describedId,graph,{explicit=false}={}){
     if(!clause||!kinds.has(clause.type))return null;
     const head=one(clause.slots.filter(slot=>slot.key==='concept'));
     const frame=frames.get(text(head));
@@ -42,14 +42,14 @@ function bindFrame(clause,frames,describedId,{explicit=false}={}){
         const anchor=one(clause.slots.filter(slot=>slot.key===anchorRole));
         const answers=clause.slots.filter(slot=>slot.key===answerRole);
         const gap=one(answers);
-        const asked=gap?.kind==='atom'&&gap.value==='asked';
+        const target=queriedTarget(gap,graph);
         const self=gap?.kind==='ref'&&gap.value.$ref===describedId;
         if(!anchor||!(anchor.kind==='ref'&&anchor.value.$ref!==describedId||text(anchor))||
-            !(asked||!explicit&&(self||answers.length===0)))continue;
+            !(target||!explicit&&(self||answers.length===0)))continue;
         const used=new Set([head,anchor,...(gap?[gap]:[])]);
         candidates.push({
             anchor:anchor.kind==='ref'?{node:anchor.value.$ref}:{label:anchor.value},
-            predicate:frame.predicate,anchorRole,answerRole,used,
+            predicate:frame.predicate,anchorRole,answerRole,used,target,
         });
     }
     return one(candidates);
@@ -70,7 +70,7 @@ function bindCountedFrame(clause,frames,graph){
         // An explicit class is a condition, while a fragment without a
         // class may still ask for the cardinality of the frame's open role.
         if(!className&&value.slots.some(entry=>entry.key==='concept'))continue;
-        const binding=bindFrame(clause,frames,value.id);
+        const binding=bindFrame(clause,frames,value.id,graph);
         if(!binding||binding.answerRole!==role||binding.used.has(slot)===false)continue;
         const slots=value.slots.map((entry,index)=>({role:entry.key,kind:entry.kind,value:entry.value,index,
             state:entry===quantity||entry===head?'bound':'pending'}));
@@ -99,19 +99,25 @@ export function readCompositionalQuery(sop,{roles:program}={}){
         let operation='unresolved',selector,anchor,criterion;
         const relationSlot=one(role('criterion').filter(slot=>slot.kind==='ref'));
         const linked=relationSlot&&graph.get(relationSlot.value.$ref);
-        const relative=text(head)&&bindFrame(linked,frames,wire.id);
+        const relative=text(head)&&bindFrame(linked,frames,wire.id,graph);
         const counted=wire.type==='semantic-goal.query'&&bindCountedFrame(wire,frames,graph);
-        const direct=wire.type==='semantic-goal.query'&&bindFrame(wire,frames,wire.id,{explicit:true});
+        const direct=wire.type==='semantic-goal.query'&&bindFrame(wire,frames,wire.id,graph,{explicit:true});
         const binding=[relative,direct,counted].filter(Boolean).length===1?(relative||direct||counted):null;
         if(wire.type==='semantic-goal.query'&&binding&&!owner&&!name.length){
             const parent=relative?linked:wire;
             operation=counted?'cardinality':'described';
             selector=binding.predicate;
             anchor=binding.anchor;
-            criterion={node:parent.id,...(relative&&{className:head.value}),...(counted&&{count:counted.count}),
-                predicate:binding.predicate,
-                anchorRole:binding.anchorRole,answerRole:binding.answerRole,frameSlots:parent.slots.map(slot=>({
-                    role:slot.key,kind:slot.kind,value:slot.value,state:binding.used.has(slot)?'bound':'pending'}))};
+            const requested=binding.target?.kind==='noun'?binding.target:null;
+            const targetClass=relative?head.value:requested?.noun;
+            criterion={node:parent.id,...(targetClass&&{className:targetClass}),...(counted&&{count:counted.count}),
+                ...(requested&&{requestedTarget:requested}),predicate:binding.predicate,
+                anchorRole:binding.anchorRole,answerRole:binding.answerRole,frameSlots:[
+                    ...parent.slots.map(slot=>({
+                        role:slot.key,kind:slot.kind,value:slot.value,state:binding.used.has(slot)?'bound':'pending'})),
+                    ...(requested?.constraints??[]).map(slot=>({
+                        node:requested.node,role:slot.key,kind:slot.kind,value:slot.value,state:'pending'}))
+                ]};
             if(relative){
                 used.add(relationSlot);
                 used.add(head);

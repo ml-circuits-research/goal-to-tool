@@ -179,3 +179,25 @@ test('the global neighborhood stays fixed and equivalent predicate probes are de
     assert.deepEqual(literal.candidates.map(row=>row.predicate),['decimal']);
     assert.ok(rankCalls.every(options=>options.limit===5&&!Object.hasOwn(options,'allowed')));
 });
+
+test('noun identity, quantity and polarity keep their distinct evidence roles',()=>{
+    const original='@q semantic-goal.query concept="visit" agent=$n location=$city\n'+
+        '@n semantic-goal.query name="Jasper" name="Wynn"\n'+
+        '@city semantic-goal.query concept="city" identity=asked time=1903';
+    const demand=unresolvedRelation(original,{legacyUnresolvedTargets:false});
+    assert.equal(demand.asked,'participant');
+    assert.equal(demand.answerClass,'city');
+    assert.deepEqual(demand.requestedTarget.reference,{$ref:'city'});
+    assert.ok(demand.pending.some(row=>row.node==='city'&&row.role==='time'&&row.value===1903));
+    const definite=original.replace(' identity=asked','');
+    assert.equal(unresolvedRelation(definite,{legacyUnresolvedTargets:false}),null);
+    const legacy=original.replace(' identity=asked time=1903','');
+    const cue=unresolvedRelation(legacy);
+    assert.equal(cue.asked,undefined);
+    assert.equal(cue.targetStatus,'unresolved');
+    assert.ok(cue.pending.some(row=>row.role==='unresolved identity'));
+    const count=original.replace('identity=asked time=1903','quantity=asked');
+    assert.equal(unresolvedRelation(count).asked,'count');
+    assert.equal(unresolvedRelation(original.replace('concept="visit"','concept="visit" polarity=asked')),null);
+    assert.equal(unresolvedRelation(original.replace('identity=asked','identity="asked"')),null);
+});

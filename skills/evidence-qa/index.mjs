@@ -2,6 +2,7 @@ import {field, result} from '../../tools/default/reasoning-common.mjs';
 import {publicQuestion, verifyTool} from './ground.mjs';
 import {selectedReadingSource} from './reading-source.mjs';
 import {checkPassageRelation} from './relation-verification.mjs';
+import {readYearSpan} from '../catalog-read/date-span.mjs';
 
 export {groundPassageQuestion, recoverSuppliedPassageQuestion} from './ground.mjs';
 export {createReadingSource, maxReadingSourceLength} from './reading-source.mjs';
@@ -221,7 +222,12 @@ export const evidenceTools = [
         return stop(
           'The proposed answer could not be verified against its source.'
         );
-      const relation = checkPassageRelation(input, passage, proposal);
+      const typed = frame.typedProperty;
+      const relation = checkPassageRelation(input, passage, proposal,typed?
+        {requireOwner:true,owner:typed.rawEntity,field:typed.attribute}:undefined);
+      const projected = typed && relation.status === 'supported' && readYearSpan(proposal.answer);
+      if (typed && !projected)
+        return stop('The cited words did not establish the requested year for this subject.');
       if (relation.status === 'different-relation') {
         return stop('The cited words establish the property “' +
           relation.observed.join('” or “') + '”. The requested property “' +
@@ -261,13 +267,15 @@ export const evidenceTools = [
         ...(sourceRevision && {sourceRevision}),
         ...(snapshot && {snapshot})
       };
+      const answer=projected?(projected.year<0?String(-projected.year)+' BCE':String(projected.year)):proposal.answer;
       return result(
         {
-          answer: proposal.answer,
+          answer,
           confidence: proposal.confidence,
-          citations: [citation]
+          citations: [citation],
+          ...(projected&&{requestedTarget:typed.evidence.requestedTarget})
         },
-        proposal.answer,
+        answer,
         {epistemic: 'observed', evidence: [citation]}
       );
     }

@@ -92,3 +92,18 @@ test('mixed association and lexical modifiers retain both the requested field an
     assert.deepEqual(goal.evidence.inferred,['concept','property']);
     assert.equal(goal.evidence.witness.flatMap(row=>row.slots).length,8);
 });
+
+test('an explicitly requested year preserves its noun wire under the declared event projection',()=>{
+    const root=q('event',{concept:'die',tense:'past',agent:ref('person'),time:ref('year')});
+    const person=q('person',{name:['Nola','Mercer']});
+    const typed=read([root,person,q('year',{concept:'year',identity:'asked'})]);
+    const legacy=read([q('event',{concept:'die',tense:'past',agent:ref('person'),time:'year'}),person]);
+    assert.equal(typed.goal.requestedRole,'year');
+    assert.equal(legacy.goal.attribute,typed.goal.attribute);
+    assert.deepEqual(typed.goal.evidence.requestedTarget.reference,ref('year'));
+    assert.equal(typed.goal.evidence.originalSemanticGoal,typed.sop);
+    for(const request of [
+        q('year',{concept:'year'}),q('year',{concept:'month',identity:'asked'}),
+        q('year',{concept:'year',identity:'asked',relation:'before',time:1899})
+    ])assert.equal(read([root,person,request]).goal,null);
+});

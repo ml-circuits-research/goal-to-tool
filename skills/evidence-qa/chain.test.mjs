@@ -119,3 +119,37 @@ test('prepositional interrogatives need a linked interrogative slot in supplied-
   assert.equal(publicQuestion({...input, syntax:input.syntax.replace('from=$c','from=$other')}),null);
   assert.equal(publicQuestion({...input, sourceId:undefined}),null);
 });
+
+test('passage verification preserves an explicit year target and requires the recorded date and subject',async()=>{
+  const sop='@q semantic-goal.query concept="die" tense=past agent=$owner time=$year\n'+
+    '@owner semantic-goal.query name="Nola" name="Mercer"\n'+
+    '@year semantic-goal.query concept="year" identity=asked';
+  const query={sop,text:'Which year did Nola Mercer die?',syntax:''};
+  const frame=publicQuestion(query);
+  assert.equal(frame.typedProperty.requestedRole,'year');
+  assert.deepEqual(frame.typedProperty.evidence.requestedTarget.reference,{$ref:'year'});
+  assert.equal(publicQuestion({...query,sop:sop.replace('concept="year"','concept="month"')}),null);
+  assert.equal(publicQuestion({...query,sop:sop+' time=1880'}),null);
+  const tool=evidenceTools.find(row=>row.name===verifyTool);
+  const context=text=>{
+    const record={id:'authored-date',title:'Nola Mercer',text,url:'https://example.test/date',source:'Authored local evidence'};
+    const answer='18 October 1894', start=text.indexOf(answer);
+    return {evidence:{retrieval:{passages:[record]},proposal:{passageId:record.id,answer,start,end:start+answer.length,confidence:1}}};
+  };
+  const request=groundPassageQuestion(sop,{text:query.text,syntax:['']});
+  assert.equal(request.evidence.originalSemanticGoal,sop);
+  // Exercise the public tool return via the native session's usual dependencies.
+  const session=createThinkingSession({definitions:evidenceTools,context:{
+    passageSearch:async()=>({search:async()=>({passages:context('Nola Mercer died on 18 October 1894.').evidence.retrieval.passages,complete:true})}),
+    passageQA:async()=>({answer:async()=>{
+      const {answer,confidence,...evidence}=context('Nola Mercer died on 18 October 1894.').evidence.proposal;
+      return {status:'answered',answer,confidence,evidence};
+    }})
+  }});
+  assert.ok(tool);
+  const accepted=await session.submit({requestText:request.requestText});
+  assert.equal(accepted.status,'solved',accepted.cnlText);
+  assert.equal(accepted.observation.value.answer,'1894');
+  assert.equal(accepted.observation.value.citations[0].text,'Nola Mercer died on 18 October 1894.');
+  assert.deepEqual(accepted.observation.value.requestedTarget.reference,{$ref:'year'});
+});

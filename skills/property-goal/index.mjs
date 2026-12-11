@@ -1,4 +1,4 @@
-import {checkSemanticGoal} from '../../lib/semantic-goal.mjs';
+import {checkSemanticGoal,queriedTarget} from '../../lib/semantic-goal.mjs';
 import {parseSop,serializeCircuit} from '../../lib/sop.mjs';
 import {compileSemanticMatcher} from '../semantic-matcher/index.mjs';
 import {normalizeKey} from '../factual/keys.mjs';
@@ -61,7 +61,10 @@ export function compilePropertyVocabulary(text){
         const alternate=modifiers.length===1?normalizeSurface(head+' '+modifiers[0]):rawField;
         if(!recordedText(rawField)||!normalize(rawField))return null;
         const obligations=[];
-        const {slots: rootSlots}=checked.wires.find(wire=>wire.id===checked.root);
+        const byId=new Map(checked.wires.map(wire=>[wire.id,wire]));
+        const {slots: rootSlots}=byId.get(checked.root);
+        const requestedTarget=mapping.operation==='event'&&rootSlots.map(slot=>queriedTarget(slot,byId))
+            .find(target=>target?.kind==='noun');
         for(const slot of rootSlots.filter(slot=>['whole','purpose'].includes(slot.key)))
             obligations.push({role:slot.key,kind:slot.kind,value:slot.value});
         if(mapping.operation==='property'&&mapping.predicate==='use')
@@ -81,7 +84,8 @@ export function compilePropertyVocabulary(text){
             ...(normalize(alternate)!==normalize(rawField)&&{alternativeAttribute:normalize(alternate)}),
             requestedRole:mapping.requested_role,operation:mapping.operation,obligations,
             evidence:{pattern:found.pattern,witness:found.witness,originalSemanticGoal:sop,
-                predicate:mapping.predicate,tense,modifiers,ownerConcept,quantity,inferred:get('inferred')}};
+                predicate:mapping.predicate,tense,modifiers,ownerConcept,quantity,inferred:get('inferred'),
+                ...(requestedTarget&&{requestedTarget})}};
     };
 }
 

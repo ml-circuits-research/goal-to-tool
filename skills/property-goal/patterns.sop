@@ -109,7 +109,12 @@
 @event_year_owner property-goal.role node=$event_year_root key="agent" order="sequence" item=$owner
 @event_year_tense property-goal.role node=$event_year_root key="tense" order="sequence" item=$eventTense
 @year_request property-goal.term kind="string" literal="year"
-@event_year_requested property-goal.role node=$event_year_root key="time" order="sequence" item=$year_request
+@year_identity property-goal.node wire_kind="semantic-goal.query"
+@year_identity_head property-goal.role node=$year_identity key="concept" order="sequence" item=$year_request
+@year_identity_marker property-goal.role node=$year_identity key="identity" order="sequence" item=$asked
+@year_identity_ref property-goal.term kind="ref" target=$year_identity
+@year_target property-goal.term kind="choice" choice=$year_request choice=$year_identity_ref
+@event_year_requested property-goal.role node=$event_year_root key="time" order="sequence" item=$year_target
 @event_year_location property-goal.role node=$event_year_root key="location" order="sequence" item=$location_slot minimum=0
 @event_year_condition property-goal.role node=$event_year_root key="condition" order="sequence" item=$condition_slot minimum=0
 @event_year_polarity property-goal.role node=$event_year_root key="polarity" order="sequence" item=$polarity minimum=0

@@ -53,9 +53,9 @@ test('native role inversion reads the same real source triple in both directions
     t.after(()=>rm(folder,{recursive:true,force:true}));
     const graph=join(folder,'source.gz'),archive=join(folder,'alias.tar.gz'),destination=join(folder,'snapshot.sqlite');
     await Promise.all([
-        writeFile(graph,gzipSync('Q1\tP50\tQ2\nQ3\tP50\tQ4\n')),
-        writeFile(join(folder,'wikidata5m_entity.txt'),'Q1\tObsidian\nQ2\tRook\nQ3\tBeryl\nQ4\tCalyx\n'),
-        writeFile(join(folder,'wikidata5m_relation.txt'),'P50\tauthor\n')
+        writeFile(graph,gzipSync('Q1\tP50\tQ2\nQ3\tP50\tQ4\nQ1\tP31\tQ5\n')),
+        writeFile(join(folder,'wikidata5m_entity.txt'),'Q1\tObsidian\nQ2\tRook\nQ3\tBeryl\nQ4\tCalyx\nQ5\tBook\n'),
+        writeFile(join(folder,'wikidata5m_relation.txt'),'P50\tauthor\nP31\tinstance of\n')
     ]);
     execFileSync('tar',['-czf',archive,'-C',folder,'wikidata5m_entity.txt','wikidata5m_relation.txt']);
     const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
@@ -87,4 +87,40 @@ test('native role inversion reads the same real source triple in both directions
         assert.equal(partial.openGoal,true);
         assert.match(partial.presentation,/date|time/u);
     }
+    const typed=(author,tail=' identity=asked')=>
+        '@event semantic-goal.query concept="write" agent="'+author+'" theme=$wanted\n'+
+        '@wanted semantic-goal.query concept="book"'+tail;
+    const fixed=typed('Rook');
+    const authored=strategy.project(fixed,{catalog:createThinkingSession({
+        definitions:provider.tools,compiled,context:{graphStore}
+    }).registered.catalog});
+    assert.equal(authored.evidence.originalSemanticGoal,fixed);
+    const node=authored.evidence.queryGraph.nodes[0];
+    assert.equal(node.criterion.className,'book');
+    assert.deepEqual(node.criterion.requestedTarget.reference,{$ref:'wanted'});
+    for(const reverse of [false,true]){
+        const original=provider.tools;
+        const replacements=reverse?original.map((tool,index)=>({...tool,name:'alternate.asked-source-'+index})):original;
+        const suffix=name=>name.replaceAll(/[^A-Za-z0-9_]/gu,'_');
+        const contract=original.reduce((text,tool,index)=>text.replaceAll('$tool_'+suffix(tool.name),
+            '$tool_'+suffix(replacements[index].name)),provider.catalogText);
+        const tools=reverse?replacements.reverse():replacements;
+        const compiled=buildToolCatalog(tools);
+        compiled.catalogText+=[identityText,nativeText,describedText,contract].join('\n');
+        const session=createThinkingSession({definitions:tools,compiled,context:{graphStore}});
+        const catalog=session.registered.catalog;
+        const result=await session.submitText(authored.requestText);
+        assert.equal(result.status,'solved');
+        assert.ok(strategy.present(result,{catalog}).observation.evidence.some(row=>row.predicate==='P31'&&row.object==='Q5'));
+        const missing=strategy.project(typed('Calyx'),{catalog});
+        const unproved=await session.submitText(missing.requestText);
+        assert.notEqual(unproved.status,'solved');
+        assert.match(strategy.present(unproved,{catalog}).presentation,/class/u);
+        const modified=strategy.project(typed('Rook',' identity=asked time=1902'),{catalog});
+        const scoped=await session.submitText(modified.requestText);
+        assert.notEqual(scoped.status,'solved');
+        assert.match(strategy.present(scoped,{catalog}).presentation,/time/u);
+        assert.equal(strategy.project(typed('Rook',''),{catalog}),null);
+    }
+
 });
