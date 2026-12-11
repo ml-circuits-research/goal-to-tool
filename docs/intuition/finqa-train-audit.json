@@ -1,0 +1,70 @@
+{
+  "sourceRevision": "0f16e2867befa6840783e58be38c9efb9229d742",
+  "sourceTrainSha256": "49f237eb9779b569473b26b08048867d04635a7cc39ad6a7a5664c55bb428db6",
+  "rows": 6251,
+  "uniqueIds": 6251,
+  "duplicateIds": [],
+  "missingObservationFields": {},
+  "programs": {
+    "matches-annotated-execution": 6251
+  },
+  "operators": {
+    "divide": 4445,
+    "multiply": 567,
+    "greater": 124,
+    "subtract": 2739,
+    "add": 1512,
+    "table_average": 95,
+    "table_max": 48,
+    "table_min": 27,
+    "table_sum": 36,
+    "exp": 5
+  },
+  "programLengths": {
+    "1": 3717,
+    "2": 2013,
+    "3": 331,
+    "4": 94,
+    "5": 90,
+    "6": 6
+  },
+  "terminalDependencyDepth": {
+    "1": 3723,
+    "2": 2081,
+    "3": 368,
+    "4": 64,
+    "5": 12,
+    "6": 3
+  },
+  "distinctOrderedOperationAndReferenceSkeletons": 382,
+  "distinctShapesWithAtLeast10Examples": 36,
+  "largestShapeExamples": [
+    2058,
+    1217,
+    852,
+    242,
+    147,
+    114,
+    108,
+    90,
+    71,
+    69
+  ],
+  "elapsedSeconds": 0.05461249698419124,
+  "rowsPerSecond": 114460.98137225783,
+  "executedSourceFunctions": [
+    "eval_program",
+    "process_row",
+    "program_tokenization",
+    "str_to_num"
+  ],
+  "evaluatorSha256": "845cd131cab843eceff256cf6d392978cc470a7da4a80107beb56027fdca5c13",
+  "annotationIssues": [],
+  "limitations": [
+    "Execution/annotation consistency is not independent semantic correctness.",
+    "Skeletons hide literal values and table keys; repeated literals do not establish shared source identity.",
+    "This audit does not train a model, solve English, execute the ReAct planner or install data in inference.",
+    "Only train was downloaded; dev/test/private data remain absent.",
+    "No LLM or model API is used."
+  ]
+}

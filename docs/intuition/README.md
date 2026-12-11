@@ -8,6 +8,7 @@ Version 7 introduced a CPU-trained neural model that **ranks a batch of candidat
 | [Training and results](training.md) | Real data from the first training run, splits, baselines, measurements, and limits. |
 | [Collection and retraining](collection.md) | Labels from evidence, unknown data, persistent splits, promotion, and rollback. |
 | [Sources and extensions](sources.md) | Primary research, candidate external sources, and their conversion into the project's format. |
+| [Executable learning environments](learning-environments.md) | Deterministic feedback, training-only FinQA intake, dataset boundaries and schema-learning curriculum limits. |
 
 ## Executable API
 

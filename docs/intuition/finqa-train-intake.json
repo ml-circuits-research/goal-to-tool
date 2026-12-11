@@ -1,0 +1,58 @@
+{
+  "source": "https://github.com/czyssrs/FinQA",
+  "revision": "0f16e2867befa6840783e58be38c9efb9229d742",
+  "retrievedAt": "2026-12-11T09:17:27.758224+00:00",
+  "split": "train",
+  "rows": 6251,
+  "files": [
+    {
+      "path": "README.md",
+      "url": "https://raw.githubusercontent.com/czyssrs/FinQA/0f16e2867befa6840783e58be38c9efb9229d742/README.md",
+      "bytes": 6518,
+      "sha256": "eb86779cfed6f0a253913761d8e4fabe032a29d9fcf2944e56c23bf007064605",
+      "gitBlob": "8fc89f8402714c39385a80c3d7d5e947ae27fcab"
+    },
+    {
+      "path": "LICENSE",
+      "url": "https://raw.githubusercontent.com/czyssrs/FinQA/0f16e2867befa6840783e58be38c9efb9229d742/LICENSE",
+      "bytes": 1067,
+      "sha256": "92c0e67bd762c15c07ba60de09558338315a8ebf99aac4f51f487179809ac087",
+      "gitBlob": "fb3b513238ba5ec7e0799cb1190ff30c759a5bdf"
+    },
+    {
+      "path": "dataset/train.json",
+      "url": "https://raw.githubusercontent.com/czyssrs/FinQA/0f16e2867befa6840783e58be38c9efb9229d742/dataset/train.json",
+      "bytes": 78216616,
+      "sha256": "49f237eb9779b569473b26b08048867d04635a7cc39ad6a7a5664c55bb428db6",
+      "gitBlob": "a6c2c5a60f9abe3fba5a793cc4d9e1dee2e09209"
+    },
+    {
+      "path": "code/generator/operation_list.txt",
+      "url": "https://raw.githubusercontent.com/czyssrs/FinQA/0f16e2867befa6840783e58be38c9efb9229d742/code/generator/operation_list.txt",
+      "bytes": 84,
+      "sha256": "1999eb4f158595f2aa3830efae97696872057fed238665083f98be9fc7f9588c",
+      "gitBlob": "5627b72be166683c527446fdaf7098d547b3f5c2"
+    },
+    {
+      "path": "code/evaluate/evaluate.py",
+      "url": "https://raw.githubusercontent.com/czyssrs/FinQA/0f16e2867befa6840783e58be38c9efb9229d742/code/evaluate/evaluate.py",
+      "bytes": 14305,
+      "sha256": "845cd131cab843eceff256cf6d392978cc470a7da4a80107beb56027fdca5c13",
+      "gitBlob": "4829a4ca58a5725fb3f7a46b3b23b7f7e848a512"
+    }
+  ],
+  "purpose": "Offline teacher/program corpus intake and deterministic-evaluator feasibility. No runtime installation or training yet.",
+  "excludedSplits": [
+    "dev",
+    "test",
+    "private_test"
+  ],
+  "licenseFile": "LICENSE",
+  "importedSourceCodeExecuted": "Only the four inspected, import-free evaluator functions in an isolated builtin scope; no full module import.",
+  "executedSourceFunctions": [
+    "eval_program",
+    "process_row",
+    "program_tokenization",
+    "str_to_num"
+  ]
+}
