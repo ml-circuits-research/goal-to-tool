@@ -64,10 +64,13 @@ incomplete enumeration, malformed records, cancellation and competing identity
 values. Node integration uses those contract-defined reads with injected checked
 circuits to isolate the planner. An exploratory language test on six authored
 questions with the pinned `a83e942` reader in rVSS and brainVSS produced no
-exact admissions across 12 readings. The observed forms lacked the declared
-day constraint, had different slot structure, or failed the current circuit
-check. No text repair was added. This is a typed-SG and finite-source capability,
-with no measured natural-language or public QA gain.
+exact admissions across 12 readings. A consumer checker mismatch initially
+rejected four root-relative circuits. After synchronizing the checker with the
+pinned reader, all 12 passed form validation. The typed projector still left all
+12 open because it could not establish a supported day constraint, and some had
+additional structure or meaning gaps. No text repair was added. This is a
+typed-SG and finite-source capability, with no measured natural-language or
+public QA gain.
 
 ## Ordinary search baseline
 

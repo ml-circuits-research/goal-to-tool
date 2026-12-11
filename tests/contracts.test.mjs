@@ -152,3 +152,18 @@ test('reconciliation receipts are concrete selectors bound only by reconciler in
  assert.throws(()=>loadCatalog(source+reconciliation.replace('property="confirmed"','property=3')),/property must be string/);
  assert.throws(()=>loadCatalog(source+reconciliation.replace('receipt=$receipt','receipt=$absent')),/Pattern refers to missing/);
 });
+
+test('pinned semantic-goal form permits root-relative gaps under property only',()=>{
+ const relative='@root semantic-goal.query concept="mural" property=$clause identity=asked\n'+
+  '@clause semantic-goal.info concept="restore" agent=$person theme=$root\n'+
+  '@person semantic-goal.info name="Edda" name="Vale"\n';
+ assert.deepEqual(checkSemanticGoal(relative).findings,[]);
+ const arbitrary=relative.replace('property=$clause identity=asked','identity=asked theme=$clause');
+ assert.deepEqual(checkSemanticGoal(arbitrary).findings,[{code:'goal-referred',wire:'root'}]);
+ const mixed=relative.replace('identity=asked','identity=asked theme=$outside')+
+  '@outside semantic-goal.info concept="review" theme=$root\n';
+ // Upstream traverses through the relative backlink, then through the root's other roles.
+ assert.deepEqual(checkSemanticGoal(mixed).findings,[]);
+ const self=relative.replace('theme=$root','theme=$clause');
+ assert.ok(checkSemanticGoal(self).findings.some(finding=>finding.code==='refers-to-itself'));
+});
