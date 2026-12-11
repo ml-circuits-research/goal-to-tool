@@ -78,3 +78,14 @@ open as answers while retaining this evidence. A qualifier's presence
 never implies the unqualified claim. The profile's explicit English
 description mapping uses `rdfs:comment`, and returns a miss if the
 source records no matching comments.
+
+When complete lookup yields competing source identities, the provider
+records labelled candidates with their exact source attestations. The
+existing native observed-choice protocol can refine the original request
+with an offered source identity. Choices are tied to the role, original
+selector and release manifest, and the provider revalidates the offered
+identity against that release after each reply. Up to four choices are
+shown and up to eight candidates are retained in a receipt. Any truncated
+set is identified as limited. Predicates without a verified ontology
+path or property type remain unresolved, and property values never
+select a subject or predicate.

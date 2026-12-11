@@ -50,7 +50,7 @@ function openComponent(root,entry){
         const aliases=db.prepare(`SELECT l.subject, MIN(l.ordinal) AS ordinal FROM label l
             JOIN term t ON t.id=l.subject AND t.kind=1
             WHERE l.normalized=? AND l.language=? GROUP BY l.subject ORDER BY l.subject LIMIT ?`);
-        const labelOccurrence=db.prepare('SELECT predicate FROM occurrence WHERE ordinal=?');
+        const labelOccurrence=db.prepare('SELECT predicate,object FROM occurrence WHERE ordinal=?');
         const outgoing=db.prepare('SELECT ordinal,predicate,object FROM occurrence INDEXED BY occurrence_forward WHERE subject=? AND predicate=? ORDER BY ordinal LIMIT ?');
         const annotations=db.prepare('SELECT ordinal,predicate,object FROM occurrence INDEXED BY occurrence_forward WHERE subject=? LIMIT ?');
         const spelling=db.prepare('SELECT terms FROM spelling WHERE ordinal=?');
@@ -69,8 +69,8 @@ function openComponent(root,entry){
         return {name:entry.name,details,close:()=>db.close(),
             aliases(value,language,limit){return aliases.all(losslessText(value),language,limit).map(row=>{
                 const term=dictionary.unpack(row.subject);
-                const predicate=dictionary.unpack(labelOccurrence.get(row.ordinal).predicate)[1];
-                return {iri:term[1],citation:citation(details,row.ordinal,predicate)};
+                const attested=record({...labelOccurrence.get(row.ordinal),ordinal:row.ordinal});
+                return {iri:term[1],attestedLabel:attested.object,citation:attested.citation};
             });},
             edges(subject,predicate,limit){
                 const id=dictionary.find(subject);
@@ -183,7 +183,7 @@ export function openRdfSource({directory,manifestSha256,requiredComponents=[]}){
                 for(const row of aliases){
                     if(seen.has(row.iri))continue;
                     if(seen.size>=indexLimit){truncated=true;continue;}
-                    seen.set(row.iri,{...active,iri:row.iri,label:selector,citation:row.citation});
+                    seen.set(row.iri,{...active,iri:row.iri,label:selector,attestedLabel:row.attestedLabel,citation:row.citation});
                 }
             }
             const matches=[...seen.values()];

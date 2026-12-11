@@ -6,6 +6,7 @@ import {semanticTool} from '../../tools/default/semantic-tool.mjs';
 import {field,result} from '../../tools/default/reasoning-common.mjs';
 import {readFactualQuery} from '../factual/index.mjs';
 import {propertyEffect,propertyObservation} from '../catalog-read/property-evidence.mjs';
+import {bindings,choiceEffects,reportRdfChoices,validateRdfChoice} from './property-choices.mjs';
 import {openRdfSource} from './store.mjs';
 
 const rdfType='http://www.w3.org/1999/02/22-rdf-syntax-ns#type';
@@ -15,6 +16,7 @@ const safeText=value=>typeof value==='string'&&value.length<=220&&Boolean(value.
 const normalize=value=>safeText(value)?value.normalize('NFC').trim().toLowerCase().replace(/\s+/gu,' '):null;
 const fieldMatch=(row,keys)=>Object.keys(row).every(key=>['id','type',...keys].includes(key));
 const requestFields=['sop','text','syntax'];
+const selectorFields=Object.values(bindings);
 const sourceValues='sourced-rdf-values';
 const sourceEffect={concept:sourceValues,provide:false,outcomes:['partial','ok'],required:true,
     inputRole:'input',parameters:{field:'field',entity:'entity'},outputs:{typedValues:'typedValues'},
@@ -32,38 +34,48 @@ function readQuery(sop,normalize){
     return query;
 }
 
-function fieldResolution(store,attribute,profile,signal){
+function fieldResolution(store,attribute,profile,signal,selection){
     const declared=profile.fields.get(attribute);
+    if(declared&&selection!==undefined)return {status:'invalid'};
     if(declared)return {status:'ok',predicate:declared.predicate,language:declared.language,declaration:declared.id.$ref,evidence:[]};
     const aliases=store.resolveIdentity(attribute,{languages:profile.languages,components:profile.ontology,signal});
-    if(aliases.truncated)return {status:'ambiguous'};
     const choices=aliases.status==='ok'?[aliases.identity]:aliases.candidates??[];
     const byPredicate=new Map();
-    function accept(predicate,citations){
-        byPredicate.set(predicate,[...byPredicate.get(predicate)??[],...citations]);
+    function accept(predicate,choice,citations){
+        const prior=byPredicate.get(predicate);
+        byPredicate.set(predicate,{iri:predicate,label:prior?.label??choice.attestedLabel?.[1]??attribute,
+            attestedLabel:prior?.attestedLabel??choice.attestedLabel,
+            citations:prior?.citations??citations});
     }
     const unresolved=[];
     for(const candidate of choices){
         const paths=store.readPredicate(candidate,profile.path,{limit:8,signal});
-        if(!paths.complete)return {status:'ambiguous'};
+        if(!paths.complete){unresolved.push(candidate);continue;}
         const unqualified=paths.rows.filter(row=>row.object[0]==='iri'&&row.qualifiersComplete&&!row.qualifiers.length);
-        if(unqualified.length!==paths.rows.length)return {status:'ambiguous'};
-        for(const row of unqualified)accept(row.object[1],[candidate.citation,row.citation]);
+        if(unqualified.length!==paths.rows.length){unresolved.push(candidate);continue;}
+        for(const row of unqualified)accept(row.object[1],candidate,[candidate.citation,row.citation]);
         if(unqualified.length)continue;
         const types=store.readPredicate(candidate,rdfType,{limit:8,signal});
-        if(!types.complete)return {status:'ambiguous'};
+        if(!types.complete){unresolved.push(candidate);continue;}
         const direct=types.rows.find(row=>row.object[0]==='iri'&&row.object[1]===profile.property_type&&
             row.qualifiersComplete&&!row.qualifiers.length);
-        if(direct)accept(candidate.iri,[candidate.citation,direct.citation]);
+        if(direct)accept(candidate.iri,candidate,[candidate.citation,direct.citation]);
         else unresolved.push(candidate);
     }
-    // A labelled predicate often has no independent rdf:Property typing.
-    // Its identical IRI can still be proven by an independently labelled shape path.
-    if(unresolved.length&&!unresolved.every(candidate=>byPredicate.has(candidate.iri)))
-        return {status:choices.length>1?'ambiguous':'not-found'};
-    if(byPredicate.size!==1)return {status:byPredicate.size?'ambiguous':'not-found'};
-    const [[predicate,evidence]]=byPredicate;
-    return {status:'ok',predicate,evidence};
+    // A direct label and an independently attested path to the same IRI are one candidate.
+    const uncertain=unresolved.filter(candidate=>!byPredicate.has(candidate.iri));
+    const candidates=[...byPredicate.values()];
+    const truncated=aliases.truncated===true;
+    const ambiguous=candidates.length>1||uncertain.length>0&&choices.length>1||truncated;
+    if(selection!==undefined){
+        const predicate=ambiguous&&validateRdfChoice(selection,'property',attribute,store,candidates);
+        return predicate?{status:'ok',predicate,evidence:byPredicate.get(predicate).citations}:{status:'invalid'};
+    }
+    if(ambiguous)return {status:'ambiguous',candidates,truncated,
+        unresolved:uncertain.map(candidate=>({iri:candidate.iri,attestedLabel:candidate.attestedLabel,citation:candidate.citation}))};
+    if(candidates.length!==1)return {status:'not-found'};
+    const [property]=candidates;
+    return {status:'ok',predicate:property.iri,evidence:property.citations};
 }
 
 function display(term){
@@ -72,16 +84,28 @@ function display(term){
     if(term[0]==='iri')return term[1];
     return null;
 }
-function sourceRead(store,requested,profile,signal){
-    const relation=fieldResolution(store,requested.attribute,profile,signal);
+function sourceRead(store,requested,profile,signal,input){
+    const relation=fieldResolution(store,requested.attribute,profile,signal,input.rdfPredicate);
+    if(relation.status==='ambiguous')return reportRdfChoices({input,requested:requested.attribute,role:'property',store,...relation});
     if(relation.status!=='ok')return miss('rdf-field-'+relation.status);
     const resolved=store.resolveIdentity(requested.entity,{languages:profile.languages,signal});
-    if(resolved.status!=='ok')return miss('rdf-subject-'+resolved.status);
-    const read=store.readPredicate(resolved.identity,relation.predicate,{limit:16,signal});
+    let subjectIdentity;
+    if(resolved.status==='ambiguous'){
+        const candidates=resolved.candidates.map(row=>({iri:row.iri,label:row.attestedLabel?.[1]??row.label,attestedLabel:row.attestedLabel,citations:[row.citation]}));
+        if(input.rdfSubject===undefined){
+            return reportRdfChoices({input,requested:requested.entity,role:'subject',store,candidates,truncated:resolved.truncated});
+        }
+        const selected=validateRdfChoice(input.rdfSubject,'subject',requested.entity,store,candidates);
+        subjectIdentity=resolved.candidates.find(row=>row.iri===selected);
+    }else if(resolved.status==='ok'&&input.rdfSubject===undefined){
+        subjectIdentity=resolved.identity;
+    }
+    if(!subjectIdentity)return miss('rdf-subject-'+resolved.status);
+    const read=store.readPredicate(subjectIdentity,relation.predicate,{limit:16,signal});
     const rows=read.rows?.filter(row=>relation.language===undefined||
         row.object[0]==='literal'&&row.object[3]===relation.language)??[];
     if(!rows.length)return miss('rdf-source-property-'+read.status);
-    const typedValues=rows.map(row=>({term:row.object,citation:{...row.citation,recordId:resolved.identity.iri},
+    const typedValues=rows.map(row=>({term:row.object,citation:{...row.citation,recordId:subjectIdentity.iri},
         qualifiers:row.qualifiers,qualifiersComplete:row.qualifiersComplete}));
     const citations=typedValues.map(row=>row.citation);
     const distinct=[...new Map(typedValues.map(value=>[JSON.stringify(value.term),value.term])).values()];
@@ -89,9 +113,9 @@ function sourceRead(store,requested,profile,signal){
     const formatted=new Intl.ListFormat('en').format(rendered.slice(0,4));
     const subject=requested.entity;
     const label=requested.attribute;
-    const value={values:typedValues,entity:resolved.identity.iri,field:label,citations,fieldEvidence:relation.evidence,
+    const value={values:typedValues,entity:subjectIdentity.iri,field:label,citations,fieldEvidence:relation.evidence,
         ...(relation.declaration&&{fieldDeclaration:relation.declaration})};
-    const evidence={identity:resolved.identity,predicate:relation.predicate,typedValues,enumerationComplete:read.complete};
+    const evidence={identity:subjectIdentity,predicate:relation.predicate,typedValues,enumerationComplete:read.complete};
     const reasons=[];
     if(!read.complete)reasons.push('the source page was incomplete');
     if(typedValues.some(row=>!row.qualifiersComplete||row.qualifiers.length))reasons.push('the records carry scope qualifiers');
@@ -103,9 +127,9 @@ function sourceRead(store,requested,profile,signal){
             ' of '+subject+'.'+found+' The requested value stays open because '+reasons.join(' and ')+'.';
         return {value:{...value,reason:reasons.join(', ')},summary,citations,evidence,partial:true};
     }
-    const summary=resolved.identity.release+' records '+label+' for '+subject+' as '+formatted+'.';
+    const summary=subjectIdentity.release+' records '+label+' for '+subject+' as '+formatted+'.';
     const [citation]=citations;
-    const selector={record:citation.id,entity:resolved.identity.iri,name:subject,profile:profile.version,
+    const selector={record:citation.id,entity:subjectIdentity.iri,name:subject,profile:profile.version,
         source:citation.source,revision:store.manifestSha256,sourceUrl:citation.url,sourceField:relation.predicate};
     return {value,summary,citations,citation,selector,typedValues,evidence};
 }
@@ -145,16 +169,16 @@ export function createRdfPropertySource(profileText,{directory,manifestSha256}){
     const tool=semanticTool({
         name:policy.name,kind:'read',family:'knowledge',cost:2,nativeParameters:true,continueOnMiss:true,
         description:'Read a verified typed property for a uniquely identified record in an installed RDF release.',
-        inputFields:requestFields.map(key=>field(key,'string')),
+        inputFields:[...requestFields.map(key=>field(key,'string')),...selectorFields.map(key=>field(key,'Record',false))],
         parameters:[field('entity','string'),field('field','string')],outputs:[field('typedValues','Records')],
-        observedFacts:[{...propertyEffect,outputs:{typedValues:'typedValues'}},sourceEffect],
+        observedFacts:[{...propertyEffect,outputs:{typedValues:'typedValues'}},sourceEffect,...choiceEffects],
         run(input,{parameters,signal}){
-            if(Object.keys(input).some(key=>!requestFields.includes(key)))return miss('rdf-source-scope');
+            if(Object.keys(input).some(key=>!requestFields.includes(key)&&!selectorFields.includes(key)))return miss('rdf-source-scope');
             const planned=readQuery(input.sop), requested=readQuery(input.sop,normalize);
             if(!requested||planned?.entity!==parameters.entity||planned.attribute!==parameters.field)return miss('rdf-property-scope');
             let source;
             try{source=open();}catch{return miss('rdf-release-unavailable');}
-            const data=sourceRead(source,requested,profile,signal);
+            const data=sourceRead(source,requested,profile,signal,input);
             if(data.status)return data;
             const scoped={concept:sourceValues,input,entity:parameters.entity,field:parameters.field,...data.evidence};
             if(data.partial)return result(data.value,data.summary,{status:'partial',epistemic:'summary',

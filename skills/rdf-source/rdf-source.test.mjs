@@ -6,6 +6,7 @@ import {join,resolve} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {zipSync} from 'fflate';
 import {serializeCircuit} from '../../lib/sop.mjs';
+import {bindObservedChoice} from '../../lib/observed-clarification.mjs';
 import {unboxData} from '../../lib/terms.mjs';
 import {createThinkingSession} from '../../lib/thinking-session.mjs';
 import {buildToolCatalog} from '../../tools/default/catalog.mjs';
@@ -263,7 +264,20 @@ test('RDF aliases prove a property path, preserve lexical values and retain unre
     assert.deepEqual(unboxData(fact.typedValues)[0].term,['literal','0.070',xsd+'decimal','','']);
     assert.equal(readCatalogGoalResult(ready).value.fieldEvidence.length,2);
     const unknown=await a.session.submitText(a.plan('pigment','Tavia').requestText);
-    assert.equal(unknown.status,'blocked');
+    assert.equal(unknown.status,'needs_input');
+    const candidates=unknown.result.facts.find(row=>row.concept==='rdf-property-candidates');
+    assert.deepEqual(unboxData(candidates.candidates).map(row=>row.iri),[fixture+'other',fixture+'surface']);
+    assert.ok(unboxData(candidates.candidates).every(row=>row.attestedLabel[1]==='Pigment'&&row.citations.length===2));
+    await a.session.submitText('Cancel');
+    const ambiguity=unknown.result.facts.find(row=>row.concept==='observed-input-ambiguity');
+    const offered=unboxData(ambiguity.options)[1].value;
+    const original=a.plan('pigment','Tavia').requestText;
+    for(const selection of [{...offered,manifestSha256:'0'.repeat(64)},
+        {...offered,iri:fixture+'unoffered'},{...offered,requested:'gloss'}]){
+        const refused=await a.session.submitText(bindObservedChoice(original,'rdfPredicate',selection));
+        assert.equal(refused.status,'blocked');
+        assert.equal(refused.result.facts.some(row=>row.concept==='verified-source-property'&&row.field==='pigment'),false);
+    }
     assert.equal(unknown.result.facts.some(row=>row.concept==='verified-source-property'&&row.field==='pigment'),false);
     const partial=await a.session.submitText(a.plan('gloss','Oren').requestText);
     assert.equal(partial.status,'blocked');
