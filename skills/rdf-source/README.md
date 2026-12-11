@@ -116,3 +116,31 @@ the source has an applicable record. Open providers remain eligible
 through their own contracts. A configured sidecar that is missing or
 fails its checks makes only that property provider unavailable. The Node
 workspace can still use other providers and ordinary tools.
+
+## Exact identity links in an explicit positive-evidence scope
+
+The optional Node descriptor uses `rdfPropertyRelease: {directory, manifestSha256, profilePath, identityBridgePath}`.
+For YAGO, use `yago-positive-property.sop` and `yago-wikidata-identity.sop` for the two profile paths. Install
+an independent provider of `public-source-entity(name, source, identity)`. For Wikidata5M, the existing
+Node options `graphDatabasePath` and `graphRelationalQueries: true` install that provider. All providers
+run under the original property goal. Without an independently established identity for the same selector,
+there is no RDF subject read. The default `yago-property.sop` still expects all five components.
+
+The directory contains a hash-pinned `positive-scope.sop` instead of the full release rollup. Its header is
+`rdf-source.release` with `coverage="positive-subset"` and explicitly listed `component` and `omission`
+references. Each component points to a directory containing its complete importer manifest and read-only
+SQLite index. Each `rdf-source.omission` names an omitted component and records its complete census JSON
+filename and SHA-256 digest. Use the full parser census over the pinned original archive, including counts,
+entry and archive digests, and quoted-term count.
+
+The bridge queries an exact declared external identifier term and preserves every matched assertion,
+including duplicate witnesses and qualifiers, inside the bounded query result. It supplies a linked
+subject only when a single RDF IRI is established under the declared component scope. Additional identities,
+qualified or truncated links, and absent links leave the subject unresolved. The archived graph identity
+and source assertion receipts are available in the native trace. RDF property facts retain exact lexical
+forms, datatype and language, source row citations and annotations. If an omitted component contains the
+predicate, or can contain RDF-star qualifiers, a positive result from the included components is partial.
+The source does not establish global absence, complete descriptions, unique names, or world-level counts.
+A positive scope installs no measurement profile by default. Explicit `measurementProfilePaths` can
+install a civil-year provider. It uses the same linked identity, an independently established source class,
+and a complete, compatible date observation.

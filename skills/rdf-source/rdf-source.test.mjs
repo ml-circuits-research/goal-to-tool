@@ -385,3 +385,101 @@ test('RDF semantic property goals are source-substitutable and cannot discharge 
         assert.equal(unproven.status,'blocked');
     }
 });
+
+test('scoped RDF joins a declared external identity in the unchanged property goal',integration,async t=>{
+    const dir=await mkdtemp(join(tmpdir(),'rdf-linked-'));
+    t.after(()=>rm(dir,{recursive:true,force:true}));
+    const directory=join(dir,'pack');
+    await release(dir,directory,{
+        facts:head+`e:a <urn:fixture:corresponds> <urn:fixture:id:X41>; e:weight "0.070"^^xsd:decimal; e:length 8; e:date "1822-02-03"^^xsd:date; rdf:type e:Sculpture; rdfs:comment "excerpt" .
+e:b <urn:fixture:corresponds> <urn:fixture:id:X42>; e:weight "0.125"^^xsd:decimal .
+e:c <urn:fixture:corresponds> <urn:fixture:id:X43>; e:weight "0.200"^^xsd:decimal .
+e:d <urn:fixture:corresponds> <urn:fixture:id:X43>; e:weight "0.300"^^xsd:decimal .
+e:a <urn:fixture:corresponds> <urn:fixture:id:X41> .
+e:c <urn:fixture:corresponds> <urn:wrong:id:X45> .
+e:c <urn:fixture:corresponds> <urn:fixture:id:X46> .`,
+        meta:head+`<< e:b e:weight "0.125"^^xsd:decimal >> e:restriction "estimated" .
+<< e:c <urn:fixture:corresponds> <urn:fixture:id:X46> >> e:restriction "tentative" .`,
+        taxonomy:head+`e:f rdfs:label "Weight"@en; <http://www.w3.org/ns/shacl#path> e:weight .
+e:g rdfs:label "Length"@en; <http://www.w3.org/ns/shacl#path> e:length .
+e:h rdfs:label "Inscription"@en; <http://www.w3.org/ns/shacl#path> e:date .
+e:i rdfs:label "Classification"@en; <http://www.w3.org/ns/shacl#path> rdf:type .
+e:j rdfs:label "Description"@en; <http://www.w3.org/ns/shacl#path> rdfs:comment .`
+    });
+    const census=JSON.stringify({component:'labels',archiveSha256:'a'.repeat(64),entrySha256:'b'.repeat(64),
+        quads:1,quotedTermOccurrences:0,predicates:{'http://www.w3.org/2000/01/rdf-schema#comment':1}});
+    await writeFile(join(directory,'omitted.json'),census);
+    const complete=await readFile(join(directory,'release.sop'),'utf8');
+    const scoped=complete.replace('coverage="complete"','coverage="positive-subset" omission=$omit')+
+        '@omit rdf-source.omission name="labels" census="omitted.json" census_digest="'+contentHash(census)+'"\n';
+    await writeFile(join(directory,'positive-scope.sop'),scoped);
+    const bridge='@bridge rdf-source.identity-bridge name="test.link-external-id" source="synthetic" namespace="urn:fixture:id:" id_prefix="X" predicate="urn:fixture:corresponds"\n';
+    const {loadSchema,checkCircuit}=await import(pathToFileURL(resolve(checker)).href);
+    assert.deepEqual(checkCircuit(scoped,loadSchema(semantics)),[]);
+    assert.deepEqual(checkCircuit(bridge,loadSchema(semantics)),[]);
+    const profile=propertyProfile('test.scoped-property').replace('component="labels" ','');
+    const provider=createRdfPropertySource(profile,{directory,manifestSha256:contentHash(scoped),identityBridgeText:bridge});
+    t.after(()=>provider.close());
+    const external=(name,id)=>semanticTool({
+        name,kind:'read',family:'knowledge',cost:1,nativeParameters:true,parameterOnly:true,inputFields:[],
+        description:'Independently attest a synthetic identity.',
+        parameters:[field('name','string')],outputs:[field('identity','Record')],
+        observedFacts:[{concept:'public-source-entity',fields:{name:'string',source:'string',identity:'Record'},
+            parameters:{name:'name'},constants:{source:'synthetic'},outputs:{identity:'identity'}}],
+        run({name:selector}){
+            const identity={source:'synthetic',id,graph:'c'.repeat(64),aliases:'d'.repeat(64)};
+            return result({identity},'Synthetic attestation.',{epistemic:'observed',
+                facts:[{concept:'public-source-entity',name:selector,source:'synthetic',identity}]});
+        }
+    });
+    const ask=async (field,id,alias='test.external-identity')=>{
+        const tools=[external(alias,id),...provider.tools];
+        const built=buildToolCatalog(tools);
+        const catalogText=built.catalogText+nativeGoal.split('\n').filter(line=>
+            line.startsWith('@source_focus_named_')&&!line.startsWith('@source_focus_named_summary')).join('\n')+'\n';
+        const session=createThinkingSession({definitions:tools,compiled:{...built,catalogText}});
+        const plan=projectNamedProperty(propertyQuestion(field,'Tavia'),{text:'Read the field.',syntax:[]});
+        return session.submitText(plan.requestText);
+    };
+    for(const [field,term] of [
+        ['weight',['literal','0.070',xsd+'decimal','','']],
+        ['length',['literal','8',xsd+'integer','','']],
+        ['inscription',['literal','1822-02-03',xsd+'date','','']],
+        ['classification',['iri',fixture+'Sculpture']]
+    ]){
+        const response=await ask(field,'X41','test.substitute-external');
+        assert.equal(response.status,'solved',JSON.stringify(response.result.calls));
+        assert.deepEqual(response.result.calls.map(call=>call.tool),
+            ['test.substitute-external','test.link-external-id','test.scoped-property']);
+        const proof=response.result.facts.find(row=>row.concept==='verified-source-property');
+        assert.deepEqual(unboxData(proof.typedValues)[0].term,term);
+        const identity=unboxData(response.result.facts.find(row=>row.concept==='linked-source-identity').identity);
+        assert.equal(identity.links.rows.length,2);
+    }
+    for(const [field,id,expected] of [['weight','X42','sourced-rdf-values'],['description','X41','sourced-rdf-values'],
+        ['weight','X43','source-identity-links'],['weight','X44','source-identity-links'],
+        ['weight','X45','source-identity-links'],['weight','X46','source-identity-links']]){
+        const response=await ask(field,id);
+        assert.notEqual(response.status,'solved');
+        assert.ok(response.result.facts.some(row=>row.concept===expected),JSON.stringify(response.result.calls));
+        assert.equal(response.result.facts.some(row=>row.concept==='verified-source-property'),false);
+        if(expected==='source-identity-links'){
+            assert.equal(response.result.calls.some(call=>call.tool==='test.scoped-property'),false);
+            const [witness]=response.result.facts.filter(row=>row.concept===expected);
+            const links=unboxData(witness.links);
+            assert.equal(links.rows.length,({X43:2,X46:1})[id]??0);
+            if(id==='X46')assert.equal(links.rows[0].qualifiers[0].object[1],'tentative');
+        }
+    }
+    const store=provider.open();
+    assert.equal(store.resolveIdentity('Weight').status,'invalid');
+    assert.equal(store.readPredicate({
+        iri:fixture+'a',release:store.release,manifestSha256:store.manifestSha256
+    },'http://www.w3.org/2000/01/rdf-schema#comment').complete,false);
+    const {openPositiveRdfSource}=await import('./store.mjs');
+    assert.throws(()=>openPositiveRdfSource({directory,manifestSha256:contentHash(scoped),
+        requiredComponents:['facts','taxonomy']}),/incomplete RDF release manifest/u);
+    await writeFile(join(directory,'omitted.json'),census+' ');
+    assert.throws(()=>openPositiveRdfSource({directory,manifestSha256:contentHash(scoped),
+        requiredComponents:['facts','taxonomy','meta']}),/census checksum/u);
+});

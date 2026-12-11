@@ -1,0 +1,1 @@
+@yago_wikidata rdf-source.identity-bridge name="knowledge.link-yago-wikidata-identity" source="wikidata5m" namespace="http://www.wikidata.org/entity/" id_prefix="Q" predicate="http://www.w3.org/2002/07/owl#sameAs"

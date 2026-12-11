@@ -8,7 +8,8 @@ import {propertyEffect,propertyObservation,requiresSemanticEffect,semanticProper
 import {bindings,choiceEffects,reportRdfChoices,validateRdfChoice} from './property-choices.mjs';
 import {projectRecordedCivilYear} from './measurement.mjs';
 import {compileFieldCapabilities} from './field-capabilities.mjs';
-import {openRdfSource} from './store.mjs';
+import {openPositiveRdfSource,openRdfSource} from './store.mjs';
+import {linkedIdentityRequirement,rdfLinkedIdentityTool,readIdentityBridge,scopedLinkedIdentity} from './linked-identity.mjs';
 
 const rdfType='http://www.w3.org/1999/02/22-rdf-syntax-ns#type';
 const sequence=value=>value===undefined?[]:Array.isArray(value)?value:[value];
@@ -81,7 +82,8 @@ function proveScope(store,subject,requested,profile,signal){
     const pending=[],proofs=[];
     for(const obligation of requested.obligations){
         if(obligation.role==='polarity'&&obligation.value==='positive')continue;
-        if(obligation.role==='entity-class'){
+        if(obligation.role==='entity-class'&&store.coversPredicate(rdfType)&&
+            store.coversPredicate('http://www.w3.org/2000/01/rdf-schema#subClassOf')){
             const type=store.resolveIdentity(obligation.value,{languages:profile.languages,components:profile.ontology,signal});
             const proof=type.status==='ok'&&store.proveType(subject,type.identity.iri,{signal});
             if(proof?.path){
@@ -93,11 +95,12 @@ function proveScope(store,subject,requested,profile,signal){
     }
     return {requestedRole:requested.requestedRole,pending,proofs};
 }
-function sourceRead(store,requested,profile,signal,input){
+function sourceRead(store,requested,profile,signal,input,linked){
     const relation=fieldResolution(store,requested.rawField,profile,signal,input.rdfPredicate);
     if(relation.status==='ambiguous')return reportRdfChoices({input,requested:requested.rawField,role:'property',store,...relation});
     if(relation.status!=='ok')return miss('rdf-field-'+relation.status);
-    const resolved=store.resolveIdentity(requested.rawEntity,{languages:profile.languages,signal});
+    const resolved=linked?{status:'ok',identity:linked}:
+        store.resolveIdentity(requested.rawEntity,{languages:profile.languages,signal});
     let subjectIdentity;
     if(resolved.status==='ambiguous'){
         const candidates=resolved.candidates.map(row=>({iri:row.iri,label:row.attestedLabel?.[1]??row.label,attestedLabel:row.attestedLabel,citations:[row.citation]}));
@@ -116,7 +119,7 @@ function sourceRead(store,requested,profile,signal,input){
     if(!rows.length)return miss('rdf-source-property-'+read.status);
     const typedValues=rows.map(row=>({term:row.object,citation:{...row.citation,recordId:subjectIdentity.iri},
         qualifiers:row.qualifiers,qualifiersComplete:row.qualifiersComplete}));
-    const citations=typedValues.map(row=>row.citation);
+    const citations=[...typedValues.map(row=>row.citation),...(linked?.citations??[])];
     const distinct=[...new Map(typedValues.map(value=>[JSON.stringify(value.term),value.term])).values()];
     const rendered=distinct.map(display).filter(value=>value!==null);
     const formatted=new Intl.ListFormat('en').format(rendered.slice(0,4));
@@ -126,7 +129,10 @@ function sourceRead(store,requested,profile,signal,input){
     const scope=proveScope(store,subjectIdentity,requested,profile,signal);
     const value={values:typedValues,entity:subjectIdentity.iri,field:label,citations,scope,fieldEvidence:relation.evidence,...(year!==undefined&&{year}),
         ...(relation.declaration&&{fieldDeclaration:relation.declaration})};
-    const evidence={identity:subjectIdentity,predicate:relation.predicate,typedValues,enumerationComplete:read.complete,scope};
+    const predicateCovered=store.coversPredicate(relation.predicate);
+    if(linked)Object.assign(scope,{...store.scopeEvidence,predicateCovered});
+    const evidence={identity:subjectIdentity,predicate:relation.predicate,typedValues,
+        enumerationComplete:read.complete&&predicateCovered,scope};
     const reasons=[];
     if(scope.pending.length)reasons.push('the requested '+[...new Set(scope.pending.map(row=>row.role.replace('-',' ')))].join(' and ')+' scope was unverified');
     if(requested.requestedRole==='time'&&distinct.some(term=>!projectRecordedCivilYear(term)))
@@ -135,7 +141,8 @@ function sourceRead(store,requested,profile,signal,input){
         reasons.push('the source values do not establish the requested identity');
     if(requested.requestedRole==='year'&&year===undefined)
         reasons.push('the source values do not establish the requested civil year');
-    if(!read.complete)reasons.push('the source page was incomplete');
+    if(!read.complete&&predicateCovered)reasons.push('the source page was incomplete');
+    if(!predicateCovered)reasons.push('the omitted source components may contain additional records for this property');
     if(typedValues.some(row=>!row.qualifiersComplete||row.qualifiers.length))reasons.push('the records carry scope qualifiers');
     if(distinct.length!==1)reasons.push('multiple distinct values are recorded');
     if(rendered.length!==distinct.length)reasons.push('the value needs a structured interpretation');
@@ -178,7 +185,8 @@ export function readRdfPropertyProfile(profileText){
 
 
 /** Install a scoped release through one lazy, closeable provider descriptor. */
-export function createRdfPropertySource(profileText,{directory,manifestSha256},capabilities){
+export function createRdfPropertySource(profileText,{directory,manifestSha256,identityBridgeText},capabilities){
+    const bridge=identityBridgeText===undefined?undefined:readIdentityBridge(identityBridgeText);
     const profile=readRdfPropertyProfile(profileText);
     const policy=profile;
     const {requiredComponents}=profile;
@@ -191,18 +199,22 @@ export function createRdfPropertySource(profileText,{directory,manifestSha256},c
     function open(){
         if(closed)throw Error('The RDF release reader is closed');
         if(!store){
-            const opened=openRdfSource({directory,manifestSha256,requiredComponents});
+            const createStore=bridge?openPositiveRdfSource:openRdfSource;
+            const opened=createStore({directory,manifestSha256,requiredComponents});
             if(opened.release!==profile.version){opened.close();throw Error('RDF release does not match its provider profile');}
             store=opened;
         }
         return store;
     }
+    const identityTool=bridge&&rdfLinkedIdentityTool(bridge,manifestSha256,open);
     const tool=semanticTool({
         ...constraint,
         name:policy.name,kind:'read',family:'knowledge',cost:2,nativeParameters:true,continueOnMiss:true,
         description:'Read a verified typed property for a uniquely identified record in an installed RDF release.',
         inputFields:[...requestFields.map(key=>field(key,'string')),...selectorFields.map(key=>field(key,'Record',false))],
-        parameters:[field('entity','string'),field('field','string')],outputs:[field('typedValues','Records')],
+        parameters:[field('entity','string'),field('field','string'),...(bridge?[field('linkedSubject','Record')]:[])],
+        ...(bridge&&{parameterNeeds:[linkedIdentityRequirement('entity',manifestSha256)]}),
+        outputs:[field('typedValues','Records')],
         observedFacts:[{...propertyEffect,required:false,outputs:{typedValues:'typedValues'}},{...semanticPropertyEffect,outputs:{typedValues:'typedValues'}},sourceEffect,...choiceEffects,...constraint?.observedFacts??[]],
         run(input,{parameters,signal}){
             if(Object.keys(input).some(key=>!requestFields.includes(key)&&!selectorFields.includes(key)))return miss('rdf-source-scope');
@@ -211,7 +223,10 @@ export function createRdfPropertySource(profileText,{directory,manifestSha256},c
                 requested.attribute!==parameters.field)return miss('rdf-property-scope');
             let source;
             try{source=open();}catch{return miss('rdf-release-unavailable');}
-            const data=sourceRead(source,requested,profile,signal,input);
+            const linked=parameters.linkedSubject;
+            if(bridge&&(!scopedLinkedIdentity(linked,parameters.entity,source)||input.rdfSubject!==undefined))
+                return miss('rdf-linked-identity-unverified');
+            const data=sourceRead(source,requested,profile,signal,input,bridge?linked:undefined);
             if(data.status)return data;
             const scoped={concept:sourceValues,input,entity:parameters.entity,field:parameters.field,...data.evidence};
             if(data.partial)return result(data.value,data.summary,{status:'partial',epistemic:'summary',
@@ -222,7 +237,7 @@ export function createRdfPropertySource(profileText,{directory,manifestSha256},c
             ]});
         }
     });
-    return {tools:[tool],open,present(response,{catalog}={}){
+    return {tools:identityTool?[identityTool,tool]:[tool],open,present(response,{catalog}={}){
         const run=response?.result;
         if(!catalog||response?.status!==run?.status||!['blocked','budget','tool_stopped'].includes(run?.status)||!Array.isArray(run.calls)||!Array.isArray(run.observations))return null;
         let events;
@@ -262,11 +277,13 @@ export function createRdfPropertySource(profileText,{directory,manifestSha256},c
             if(!root||!matchRecord({...root.pattern,concept:sourceValues},scoped))continue;
             const value=unboxData(observed.value), evidence=unboxData(observed.evidence);
             const values=unboxData(scoped.typedValues), identity=unboxData(scoped.identity);
-            const citations=values.map(row=>row.citation);
+            const propertyCitations=values.map(row=>row.citation);
+            if(bridge&&stableKey(identity)!==stableKey(call.args.linkedSubject))continue;
+            const citations=[...propertyCitations,...(bridge?identity?.citations??[]:[])];
             if(identity?.manifestSha256!==manifestSha256||identity.release!==profile.version||
                 value?.entity!==identity.iri||stableKey(values)!==stableKey(value.values)||
                 !citations.length||stableKey(citations)!==stableKey(value.citations)||
-                stableKey(citations)!==stableKey(evidence)||citations.some(citation=>citation?.recordId!==identity.iri||
+                stableKey(citations)!==stableKey(evidence)||propertyCitations.some(citation=>citation?.recordId!==identity.iri||
                     citation.sourceField!==scoped.predicate||typeof citation.url!=='string'||!citation.url.startsWith('https://')||typeof citation.id!=='string'||!citation.id))continue;
             return {openGoal:true,presentation:observed.summary,citations};
         }

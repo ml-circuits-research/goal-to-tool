@@ -1,6 +1,7 @@
 import {parseSop} from '../../lib/sop.mjs';
 import {semanticTool} from '../../tools/default/semantic-tool.mjs';
 import {field,result} from '../../tools/default/reasoning-common.mjs';
+import {linkedIdentityRequirement,scopedLinkedIdentity} from './linked-identity.mjs';
 
 const xsd='http://www.w3.org/2001/XMLSchema#';
 const predicates={
@@ -34,7 +35,8 @@ const miss=(reason,details={})=>result({reason,...details},'The RDF source did n
     {status:'not-found',epistemic:'summary'});
 
 /** Build tools advertised by this source's declared measurement projection. */
-export function createRdfMeasurementTools(profileText){
+export function createRdfMeasurementTools(profileText,{linkedManifest}={}){
+    if(linkedManifest!==undefined&&!/^[a-f0-9]{64}$/u.test(linkedManifest))throw Error('Invalid linked RDF measurement scope');
     const {wires}=parseSop(profileText);
     if(!wires.length)throw Error('Missing RDF measurement profile');
     return wires.map(rule=>{
@@ -52,13 +54,16 @@ export function createRdfMeasurementTools(profileText){
         return semanticTool({
             name,kind:'read',family:'knowledge',description:'Read a recorded civil year from an attributed RDF literal.',
             nativeParameters:true,parameterOnly:true,inputFields:[],continueOnMiss:true,
-            parameters:[field('selector','string')],outputs:[field('operand','Record')],
+            parameters:[field('selector','string'),...(linkedManifest?[field('linkedSubject','Record')]:[])],
+            ...(linkedManifest&&{parameterNeeds:[linkedIdentityRequirement('selector',linkedManifest)]}),
+            outputs:[field('operand','Record')],
             observedFacts:[{concept,fields,required:true,constants:{dimension},
                 parameters:{selector:'selector'},outputs:{operand:'operand'}}],
-            run({selector},{rdfSource,openRdfSource,signal}){
+            run({selector,linkedSubject},{rdfSource,openRdfSource,signal}){
                 let source;
                 try{source=rdfSource??openRdfSource?.();}catch{return miss('source-unavailable');}
-                const entity=source?.resolveIdentity(selector,{languages,requiredClass:subject_type,neutralTypeQualifiers:acceptedTypeQualifiers,signal});
+                const entity=linkedManifest?exactOperandIdentity(source,linkedSubject,selector,subject_type,acceptedTypeQualifiers,signal):
+                    source?.resolveIdentity(selector,{languages,requiredClass:subject_type,neutralTypeQualifiers:acceptedTypeQualifiers,signal});
                 if(entity?.status!=='ok')return miss(entity?.status??'source-unavailable',
                     entity?.status==='ambiguous'?{candidates:entity.candidates,truncated:entity.truncated}:
                     entity?.status==='unverified-type'?{identity:entity.identity,typeEvidence:entity.typeEvidence}:{});
@@ -84,4 +89,11 @@ export function createRdfMeasurementTools(profileText){
             }
         });
     });
+}
+
+function exactOperandIdentity(source,identity,selector,type,neutralTypeQualifiers,signal){
+    if(!source||!scopedLinkedIdentity(identity,selector,source))return {status:'unverified-identity'};
+    const proof=source.proveType(identity,type,{neutralTypeQualifiers,signal});
+    if(!proof.path)return {status:'unverified-type',identity,typeEvidence:proof};
+    return {status:'ok',identity,typeCitations:proof.path.map(row=>row.citation),typeEvidence:proof};
 }

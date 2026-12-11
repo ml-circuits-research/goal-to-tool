@@ -1,4 +1,4 @@
-@rdf-source core.module name=rdf-source version=1 exports=release exports=component exports=measurement exports=property exports=field exports=field-index exports=field-capability
+@rdf-source core.module name=rdf-source version=1 exports=release exports=component exports=measurement exports=property exports=field exports=field-index exports=field-capability exports=omission exports=identity-bridge
 @rdf-source.release core.type of=rdf-source.release closed=true
 @rdf-source.release.name core.slot of=rdf-source.release key=name kind=string present=true
 @rdf-source.release.version core.slot of=rdf-source.release key=version kind=string present=true
@@ -48,3 +48,14 @@
 @rdf-source.field-capability.ordinal core.slot of=rdf-source.field-capability key=ordinal kind=integer present=true
 @rdf-source.field-capability.witness core.slot of=rdf-source.field-capability key=witness kind=string present=true
 @rdf-source.field-capability.range_witness core.slot of=rdf-source.field-capability key=range_witness kind=string present=true
+@rdf-source.release.omission core.slot of=rdf-source.release key=omission kind=ref type=rdf-source.omission many=true
+@rdf-source.omission core.type of=rdf-source.omission closed=true
+@rdf-source.omission.name core.slot of=rdf-source.omission key=name kind=string present=true
+@rdf-source.omission.census core.slot of=rdf-source.omission key=census kind=string present=true
+@rdf-source.omission.census_digest core.slot of=rdf-source.omission key=census_digest kind=string present=true
+@rdf-source.identity-bridge core.type of=rdf-source.identity-bridge closed=true
+@rdf-source.identity-bridge.name core.slot of=rdf-source.identity-bridge key=name kind=string present=true
+@rdf-source.identity-bridge.source core.slot of=rdf-source.identity-bridge key=source kind=string present=true
+@rdf-source.identity-bridge.namespace core.slot of=rdf-source.identity-bridge key=namespace kind=string present=true
+@rdf-source.identity-bridge.id_prefix core.slot of=rdf-source.identity-bridge key=id_prefix kind=string present=true
+@rdf-source.identity-bridge.predicate core.slot of=rdf-source.identity-bridge key=predicate kind=string present=true

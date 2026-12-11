@@ -52,6 +52,7 @@ function openComponent(root,entry){
             WHERE l.normalized=? AND l.language=? GROUP BY l.subject ORDER BY l.subject LIMIT ?`);
         const labelOccurrence=db.prepare('SELECT predicate,object FROM occurrence WHERE ordinal=?');
         const outgoing=db.prepare('SELECT ordinal,predicate,object FROM occurrence INDEXED BY occurrence_forward WHERE subject=? AND predicate=? ORDER BY ordinal LIMIT ?');
+        const incoming=db.prepare('SELECT ordinal,subject,predicate,object FROM occurrence INDEXED BY occurrence_reverse WHERE object=? AND predicate=? ORDER BY ordinal LIMIT ?');
         const annotations=db.prepare('SELECT ordinal,predicate,object FROM occurrence INDEXED BY occurrence_forward WHERE subject=? LIMIT ?');
         const spelling=db.prepare('SELECT terms FROM spelling WHERE ordinal=?');
         function scopeRaw(term){
@@ -93,6 +94,14 @@ function openComponent(root,entry){
                     if(subject[0]==='iri'&&subjects.has(subject[1]))yield {subject:subject[1],...record(row)};
                 }
             },
+            incoming(object,predicate,limit){
+                const target=dictionary.find(object), property=dictionary.find(['iri',predicate]);
+                if(target===undefined||property===undefined)return [];
+                return incoming.all(target,property,limit).map(row=>{
+                    const raw=spelling.get(row.ordinal);
+                    return {...record(row),subject:raw?scopeRaw(JSON.parse(raw.terms)[0]):dictionary.unpack(row.subject)};
+                });
+            },
             edges(subject,predicate,limit){
                 const id=dictionary.find(subject);
                 const keyId=predicate&&dictionary.find(['iri',predicate]);
@@ -104,17 +113,54 @@ function openComponent(root,entry){
 
 /** Open an explicitly installed complete release. No external lookup or downloader. */
 export function openRdfSource({directory,manifestSha256,requiredComponents=[]}){
+    return openSource({directory,manifestSha256,requiredComponents});
+}
+
+/** Open only explicitly listed complete documents under a positive-evidence scope. */
+export function openPositiveRdfSource({directory,manifestSha256,requiredComponents}){
+    if(!requiredComponents?.length)throw TypeError('The included RDF components must be declared');
+    return openSource({directory,manifestSha256,requiredComponents,positive:true});
+}
+
+function openSource({directory,manifestSha256,requiredComponents,positive=false}){
     if(!hash(manifestSha256)||!Array.isArray(requiredComponents))throw TypeError('An expected RDF release manifest hash is required');
     const root=realpathSync(directory);
-    const text=readFileSync(within(root,'release.sop'),'utf8');
+    const text=readFileSync(within(root,positive?'positive-scope.sop':'release.sop'),'utf8');
     if(contentHash(text)!==manifestSha256)throw Error('RDF release manifest checksum mismatch');
-    const [release,...entries]=parseSop(text).wires;
+    const [release,...wires]=parseSop(text).wires;
+    const omissions=wires.filter(row=>row.type==='rdf-source.omission');
+    const entries=wires.filter(row=>row.type!=='rdf-source.omission');
+    const omittedPredicates=new Set();
+    let omittedQuotes=false;
+    if(positive){
+        const refs=sequence(release?.omission).map(value=>value?.$ref);
+        if(!refs.length||refs.length!==omissions.length||new Set(refs).size!==refs.length||
+            new Set(omissions.map(row=>row.name)).size!==omissions.length||
+            omissions.some(row=>!only(row,'name','census','census_digest')||!refs.includes(row.id?.$ref)||
+                !/^[A-Za-z0-9_-]+$/u.test(row.name)||!hash(row.census_digest)||
+                !/^[A-Za-z0-9_-]+\.json$/u.test(row.census)||requiredComponents.includes(row.name)))
+            throw Error('Invalid RDF omission census declaration');
+        for(const row of omissions){
+            const censusText=readFileSync(within(root,row.census),'utf8');
+            if(contentHash(censusText)!==row.census_digest)throw Error('RDF omission census checksum mismatch');
+            const census=JSON.parse(censusText), predicates=Object.entries(census.predicates??{});
+            if(census.component!==row.name||!hash(census.archiveSha256)||!hash(census.entrySha256)||
+                !Number.isSafeInteger(census.quads)||census.quads<0||
+                !Number.isSafeInteger(census.quotedTermOccurrences)||census.quotedTermOccurrences<0||
+                predicates.some(([predicate,count])=>!iri(predicate)||!Number.isSafeInteger(count)||count<1)||
+                predicates.reduce((sum,[,count])=>sum+count,0)!==census.quads)
+                throw Error('Invalid complete RDF omission census');
+            omittedQuotes||=census.quotedTermOccurrences>0;
+            for(const [predicate] of predicates)omittedPredicates.add(predicate);
+        }
+    }else if(omissions.length)throw Error('Unexpected omitted RDF component');
     const ids=sequence(release?.component).map(row=>row?.$ref);
     const names=new Set(entries.map(row=>row.name));
-    if(release?.type!=='rdf-source.release'||!only(release,'name','version','coverage','component')||release.coverage!=='complete'||
+    if(release?.type!=='rdf-source.release'||!only(release,'name','version','coverage','component',...(positive?['omission']:[]))||
+        release.coverage!==(positive?'positive-subset':'complete')||
         typeof release.name!=='string'||typeof release.version!=='string'||entries.length<1||entries.length>32||
         ids.length!==entries.length||new Set(ids).size!==entries.length||names.size!==entries.length||
-        requiredComponents.some(name=>!names.has(name))||entries.some(row=>row.type!=='rdf-source.component'||
+        (positive&&names.size!==requiredComponents.length)||requiredComponents.some(name=>!names.has(name))||entries.some(row=>row.type!=='rdf-source.component'||
             !only(row,'name','directory','manifest_digest')||!ids.includes(row.id.$ref)||
             typeof row.name!=='string'||!hash(row.manifest_digest)||typeof row.directory!=='string'||
             !/^[A-Za-z0-9_-]+(?:\/[A-Za-z0-9_-]+)*$/u.test(row.directory)))
@@ -140,23 +186,27 @@ export function openRdfSource({directory,manifestSha256,requiredComponents=[]}){
         return value?.release===active.release&&value.manifestSha256===active.manifestSha256&&iri(value.iri)?
             value.iri:null;
     }
-    function describedEdges(subject,predicate,limit,signal,components){
-        const {complete,rows}=edges(subject,predicate,limit,signal,components);
+    function describe(subject,predicate,{complete,rows},limit,signal){
+        complete&&=!omittedQuotes;
         let sound=complete, quoteBudget=limit;
         const cached=new Map();
         const output=rows.map(row=>{
-            const termKey=key(row.object);
+            const owner=row.subject??subject;
+            const termKey=key([owner,row.object]);
             let linked=cached.get(termKey);
             if(!linked){
                 if(!quoteBudget){sound=false;return {...row,qualifiers:[],qualifiersComplete:false};}
-                linked=edges(['quoted',subject,['iri',predicate],row.object],null,quoteBudget,signal);
+                linked=edges(['quoted',owner,['iri',predicate],row.object],null,quoteBudget,signal);
                 cached.set(termKey,linked);
                 quoteBudget-=linked.rows.length;
             }
             sound&&=linked.complete;
-            return {...row,qualifiers:linked.rows,qualifiersComplete:linked.complete};
+            return {...row,qualifiers:linked.rows,qualifiersComplete:linked.complete&&!omittedQuotes};
         });
         return {complete:sound,rows:output};
+    }
+    function describedEdges(subject,predicate,limit,signal,components){
+        return describe(subject,predicate,edges(subject,predicate,limit,signal,components),limit,signal);
     }
     function typeEvidence(subject,requiredClass,neutral,signal){
         const pending=[];
@@ -188,9 +238,28 @@ export function openRdfSource({directory,manifestSha256,requiredComponents=[]}){
 
     return Object.freeze({
         ...active,
+        ...(positive&&{scopeEvidence:Object.freeze({
+            coverage:'positive-subset',manifestSha256,
+            included:Object.freeze(entries.map(row=>row.name)),
+            omitted:Object.freeze(omissions.map(row=>row.name))
+        })}),
+        coversPredicate(predicate){return !omittedPredicates.has(predicate);},
+        readIncoming(object,predicate,{limit=32,signal}={}){
+            if(!iri(object)||!iri(predicate)||!Number.isSafeInteger(limit)||limit<1||limit>128)
+                return {status:'invalid',complete:false,rows:[]};
+            const target=['iri',object], rows=[];
+            for(const part of parts){
+                signal?.throwIfAborted();
+                rows.push(...part.incoming(target,predicate,limit+1-rows.length));
+                if(rows.length>limit)break;
+            }
+            const described=describe(null,predicate,{complete:rows.length<=limit&&!omittedPredicates.has(predicate),
+                rows:rows.slice(0,limit)},limit,signal);
+            return {status:!described.complete?'truncated':rows.length?'ok':'not-found',...described};
+        },
         close(){for(const part of parts.splice(0))part.close();},
         resolveIdentity(selector,{languages=['en','mul',''],requiredClass,neutralTypeQualifiers=[],components,signal}={}){
-            if(typeof selector!=='string'||selector.length>220||!normalize(selector)||
+            if(positive&&components===undefined||typeof selector!=='string'||selector.length>220||!normalize(selector)||
                 !Array.isArray(languages)||!languages.length||languages.length>8||
                 languages.some(lang=>typeof lang!=='string'||lang.length>40||lang!==lang.toLowerCase())||
                 requiredClass!==undefined&&!iri(requiredClass)||!Array.isArray(neutralTypeQualifiers)||
@@ -216,9 +285,12 @@ export function openRdfSource({directory,manifestSha256,requiredComponents=[]}){
             if(evidence.path===null)return {status:'unverified-type',identity:resolved,typeEvidence:evidence};
             return {status:'ok',identity:resolved,typeCitations:evidence.path.map(row=>row.citation),typeEvidence:evidence};
         },
-        proveType(resolved,requiredClass,{signal}={}){
+        proveType(resolved,requiredClass,{signal,neutralTypeQualifiers=[]}={}){
             const subject=identity(resolved);
-            return subject&&iri(requiredClass)?typeEvidence(subject,requiredClass,new Set(),signal):{path:null,alternatives:[]};
+            if(!subject||!iri(requiredClass)||omittedPredicates.has(rdfType)||omittedPredicates.has(subclass)||
+                !Array.isArray(neutralTypeQualifiers)||neutralTypeQualifiers.length>32||!neutralTypeQualifiers.every(iri))
+                return {path:null,alternatives:[]};
+            return typeEvidence(subject,requiredClass,new Set(neutralTypeQualifiers),signal);
         },
         /** Inspect declared property metadata for an offline capability sidecar. */
         *propertySchemaRows({components,languages,path,propertyType}){
@@ -249,8 +321,9 @@ export function openRdfSource({directory,manifestSha256,requiredComponents=[]}){
             const subject=identity(resolved);
             if(!subject||!iri(predicate)||!Number.isSafeInteger(limit)||limit<1||limit>128||components!==undefined&&
                 (!Array.isArray(components)||!components.length||components.some(name=>!parts.some(part=>part.name===name))))return {status:'invalid'};
-            const {complete,rows}=describedEdges(['iri',subject],predicate,limit,signal,components);
-            return {status:!complete?'truncated':rows.length?'ok':'not-found',complete,rows};
+            const read=describedEdges(['iri',subject],predicate,limit,signal,components);
+            const complete=read.complete&&!omittedPredicates.has(predicate);
+            return {status:!complete?'truncated':read.rows.length?'ok':'not-found',complete,rows:read.rows};
         }
     });
 }
