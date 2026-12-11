@@ -109,10 +109,17 @@ export async function auditOne(study,query,candidateIds,options={}){
     }
     const positives=executed.filter(row=>row.observed);
     const features=new Set(traced.map(row=>JSON.stringify(row.features)));
-    const lexical=pools(study,query).masked;
+    const lexical=options.metadata??pools(study,query).masked;
     const metadata=new Map(lexical.map(row=>[row.id,JSON.stringify(row.features)]));
     const unknownFeatures=new Set(executed.filter(row=>!row.observed).map(row=>metadata.get(row.id)).filter(Boolean));
     const structurallyMixed=positives.length>0&&positives.length<executed.length;
+    const byId=new Map(executed.map(row=>[row.id,row.observed]));
+    const measured=options.orderings&&Object.fromEntries(Object.entries(options.orderings).map(([key,ids])=>{
+        const verified=ids.filter(id=>byId.has(id)).map(id=>byId.get(id));
+        const first=verified.findIndex(Boolean)+1;
+        return [key,{top1:Number(first===1),top5:Number(first>0&&first<=5),
+            top12:Number(first>0&&first<=12),reciprocalRank:first?1/first:0}];
+    }));
     return {proposed:tools.length,eligible:traced.length,verified:positives.length,unknown:executed.length-positives.length,
         tie:Number(traced.length>1&&features.size===1),features:features.size,plansComplete:rank.complete,
         nativeFirst:Number(executed.find(row=>row.name===rank.first.tool.name)?.observed??false),
@@ -120,7 +127,7 @@ export async function auditOne(study,query,candidateIds,options={}){
         lexical5:Number(executed.slice(0,5).some(row=>row.observed)),
         oracleAll:Number(positives.length>0),mixedStructuralTie:Number(structurallyMixed&&features.size===1),
         positiveUniqueNumeric:Number(structurallyMixed&&positives.some(row=>
-            metadata.has(row.id)&&!unknownFeatures.has(metadata.get(row.id))))};
+            metadata.has(row.id)&&!unknownFeatures.has(metadata.get(row.id)))),...(measured&&{measured})};
 }
 
 async function run(path,output){

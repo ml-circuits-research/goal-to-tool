@@ -1,0 +1,1 @@
+@model study.model-freeze weights_digest="5117434eb0bcad911866640b0c96d8b71cdfc182c13e9daf39f0b9a8831b138d" confirmation_digest="e8e29752301cca9ab524b5924dd118d61cbf28ebf25777f7cd635d889e7695de" training_digest="f47b2cbd2dd3263d8b6203f9b5934936c02169a86f117973e856bce42b83c106" feature_version="query-independent-source-kinds-v1" linear_parameters=12 mlp_parameters=417

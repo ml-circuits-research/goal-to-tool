@@ -141,7 +141,7 @@ export const featureNames=[
     'labelCoverage','aliasCoverage','descriptionCoverage','labelJaccard','aliasJaccard','descriptionJaccard',
     'typeKnown','typeCompatible','typeContradictory','requiredRoleCount','sourceTermKinds',
 ];
-function features(study,query,id,cue,idf,mass){
+function features(study,query,id,cue,idf,mass,stableKindCount){
     const row=study.records.get(id);
     const cover=[0,0,0],jaccard=[0,0,0], kinds=new Set();
     for(const term of row.lexical){
@@ -154,10 +154,10 @@ function features(study,query,id,cue,idf,mass){
     const compatible=query.requestedType&&row.types.has(query.requestedType);
     const contradiction=query.requestedType&&row.types.size===1&&!compatible;
     return [...cover,...jaccard,Number(row.types.size>0),Number(Boolean(compatible)),Number(Boolean(contradiction)),
-        query.requestedType?2:1,kinds.size];
+        query.requestedType?2:1,stableKindCount?new Set(row.lexical.map(term=>term.role)).size:kinds.size];
 }
 
-export function pools(study,query){
+export function pools(study,query,{stableKindCount=false}={}){
     const full=study.store.search(query.phrase,{limit:size.shortlist,maxPerTerm:size.postings});
     const fullIds=full.candidates.map(row=>study.shortToId.get(row.id));
     // A single retained string identifies a token indexed only by that field.
@@ -185,14 +185,14 @@ export function pools(study,query){
         for(const id of posting.slice(0,size.postings))bounded.add(id);
     }
     const scored=[...bounded].map(id=>{
-        const values=features(study,query,id,cue,idf,mass);
+        const values=features(study,query,id,cue,idf,mass,stableKindCount);
         return {id,features:values,score:weights.reduce((sum,weight,i)=>sum+weight*(values[i]+values[3+i]),0),
             status:statusFor(study,query,id),tie:hash('candidate/'+study.records.get(id).iri)};
     }).filter(row=>row.score>0).sort((a,b)=>b.score-a.score||a.tie.localeCompare(b.tie));
     return {full:fullIds,fullComplete:full.complete,masked:scored.slice(0,size.shortlist),maskedComplete:complete&&scored.length<=size.shortlist};
 }
 
-export function scoreStudy(study){
+export function scoreStudy(study,{stableKindCount=false}={}){
     const counters={},dataset=[];
     const metrics=(ids,query)=>({
         origin1:Number(ids[0]===query.target.id),origin5:Number(ids.slice(0,5).includes(query.target.id)),
@@ -200,7 +200,7 @@ export function scoreStudy(study){
         attested12:Number(ids.some(id=>statusFor(study,query,id)==='attested')),empty:Number(!ids.length),
     });
     for(const query of study.selected){
-        const {full,masked,fullComplete,maskedComplete}=pools(study,query);
+        const {full,masked,fullComplete,maskedComplete}=pools(study,query,{stableKindCount});
         const key=query.split+'/'+query.form,bucket=counters[key]??={groups:0,full:{},masked:{}};
         bucket.groups++;
         for(const [method,ids,complete] of [['full',full,fullComplete],['masked',masked.map(row=>row.id),maskedComplete]])
@@ -214,13 +214,13 @@ export function scoreStudy(study){
 }
 
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
-    const [database,output]=process.argv.slice(2);
-    if(!database||!output)throw Error('Usage: node dataset.mjs PROPERTY_SQLITE OUTPUT_JSON');
+    const [database,output,mode]=process.argv.slice(2);
+    if(!database||!output||mode!==undefined&&mode!=='--fit')throw Error('Usage: node dataset.mjs PROPERTY_SQLITE OUTPUT_JSON [--fit]');
     const study=loadStudy(database);
     try{
-        const {counters,dataset}=scoreStudy(study);
+        const {counters,dataset}=scoreStudy(study,{stableKindCount:mode==='--fit'});
         const {partition,components,largest}=study.groups;
-        await writeFile(output,JSON.stringify({release:study.store.metadata.release,partition,components,largest,featureNames,counters,dataset})+'\n');
+        await writeFile(output,JSON.stringify({release:study.store.metadata.release,partition,components,largest,...(mode==='--fit'&&{featureVersion:'query-independent-source-kinds-v1'}),featureNames,counters,dataset})+'\n');
         console.log(JSON.stringify({partition,components,largest,counters,pairs:dataset.reduce((n,row)=>n+row.candidates.length,0)}));
     }finally{study.store.close();}
 }
