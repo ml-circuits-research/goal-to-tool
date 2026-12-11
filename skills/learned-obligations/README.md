@@ -55,7 +55,11 @@ transport for this declared set computation.
 The closed [library](library.sop) stores structural literals, typed roles,
 connected operations and typed query frontiers. The [evidence](outcomes.sop)
 connects fragment IDs to fit verification and frozen case IDs to terminal
-outcomes. The expansion emits ordinary rule prerequisites before search.
+outcomes. Both arms include recorded native status, observed value, compile
+and native runtime in integer microseconds, expansions, calls, and plan
+proofs. The requested native goal remains visible when no plan proof exists.
+Fragment-application records describe compiler activity before search. An
+unanswered episode has a null observed value and an empty plan-proof list. The expansion emits ordinary rule prerequisites before search.
 Provider IDs, snapshots and results are absent from fragment patterns.
 The native planner selects compatible providers and validates their observations.
 Every original slot is accounted for or kept as a pending obligation. Separate

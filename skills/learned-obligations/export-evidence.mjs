@@ -28,14 +28,26 @@ const artifacts=[
         const frozenCase=frozen[index];
         if(frozenCase.seed!==seed||frozenCase.variant!==variant||frozenCase.catalogSha256!==catalogSha256||
             frozenCase.original!==original)throw Error('Case evidence differs from freeze');
-        const {baseline,learned}=arms;
-        const goal=arm=>arm.response?.proof?.find(row=>row.kind==='want')?.pattern??null;
+        function evidence(name){
+            const {response,projection,compileMs,verdict}=arms[name];
+            if(!response)throw Error('Missing native execution evidence for '+name+' case '+index);
+            const goal=response.proof?.find(row=>row.kind==='want')?.pattern??null;
+            const measurements={
+                Pending:JSON.stringify(projection.pending),
+                Status:response.status,
+                Value:JSON.stringify(response.value??null),
+                Goal:JSON.stringify(goal),
+                RuntimeUs:Math.round(response.elapsedMs*1000),
+                CompileUs:Math.round(compileMs*1000),
+                Expansions:response.expansions,
+                Calls:response.calls.length,
+                FragmentApplications:JSON.stringify(projection.fired),
+                PlanProofs:JSON.stringify(response.plans.flatMap(plan=>plan.proof?[plan.proof]:[]))
+            };
+            return {[name]:verdict,...Object.fromEntries(Object.entries(measurements).map(([field,value])=>[name+field,value]))};
+        }
         return {id:ref('outcome'+index),type:'fragment-benchmark.outcome',caseId:'case'+index,expected,
-            baseline:baseline.verdict,learned:learned.verdict,
-            baselinePending:JSON.stringify(baseline.projection.pending),learnedPending:JSON.stringify(learned.projection.pending),
-            learnedExpansions:learned.response.expansions,learnedAlternatives:learned.projection.fired.length,
-            learnedGoal:JSON.stringify(goal(learned)),baselineGoal:JSON.stringify(goal(baseline)),
-            learnedCalls:learned.response.calls.length
+            ...evidence('baseline'),...evidence('learned'),learnedAlternatives:arms.learned.projection.fired.length
         };
     })
 ];

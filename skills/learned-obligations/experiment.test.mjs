@@ -103,3 +103,30 @@ test('native execution preserves constraints, scope and real changed observation
     assert.ok(retained.pending.some(row=>row.slots.some(slot=>slot.key==='relation')));
     assert.notEqual((await execute(installed,retained,protocol.limits)).status,'solved');
 });
+
+test('compact outcomes preserve each arm’s observed result, elapsed work and absent proofs',async()=>{
+    const outcome=await readFile(new URL('./outcomes.sop',import.meta.url),'utf8');
+    const {wires}=parseSop(outcome);
+    assert.deepEqual(validateWires(wires,fragmentSchemas),[]);
+    const cases=wires.filter(row=>row.type==='fragment-benchmark.outcome');
+    assert.equal(cases.length,200);
+    for(const [index,row] of cases.entries()){
+        assert.equal(row.caseId,'case'+index);
+        assert.equal(row.baselineStatus,'blocked');
+        assert.equal(row.learnedStatus,'budget');
+        assert.equal(row.baselineExpansions,2);
+        assert.equal(row.learnedExpansions,2048);
+        for(const arm of ['baseline','learned']){
+            for(const field of ['RuntimeUs','CompileUs'])
+                assert.ok(Number.isSafeInteger(row[arm+field])&&row[arm+field]>=0);
+            assert.equal(JSON.parse(row[arm+'Value']),null);
+            assert.deepEqual(JSON.parse(row[arm+'PlanProofs']),[]);
+            assert.equal(row[arm+'Calls'],0);
+            assert.equal(JSON.parse(row[arm+'Goal']).concept,'lf-compare');
+        }
+        assert.deepEqual(JSON.parse(row.baselineFragmentApplications),[]);
+        const applications=JSON.parse(row.learnedFragmentApplications);
+        assert.equal(applications.length,116);
+        assert.ok(applications.every(item=>typeof item.wire==='string'&&item.checks===40));
+    }
+});

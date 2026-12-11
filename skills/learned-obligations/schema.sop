@@ -45,6 +45,20 @@
 @fragment_schema_fragment-benchmark_outcome_learnedGoal slot schema=$fragment_schema_fragment-benchmark_outcome name="learnedGoal" kind="string" required=true order=9
 @fragment_schema_fragment-benchmark_outcome_baselineGoal slot schema=$fragment_schema_fragment-benchmark_outcome name="baselineGoal" kind="string" required=true order=10
 @fragment_schema_fragment-benchmark_outcome_learnedCalls slot schema=$fragment_schema_fragment-benchmark_outcome name="learnedCalls" kind="number" required=true order=11
+@fragment_schema_fragment-benchmark_outcome_baselineStatus slot schema=$fragment_schema_fragment-benchmark_outcome name="baselineStatus" kind="string" required=true order=12
+@fragment_schema_fragment-benchmark_outcome_learnedStatus slot schema=$fragment_schema_fragment-benchmark_outcome name="learnedStatus" kind="string" required=true order=13
+@fragment_schema_fragment-benchmark_outcome_baselineValue slot schema=$fragment_schema_fragment-benchmark_outcome name="baselineValue" kind="string" required=true order=14
+@fragment_schema_fragment-benchmark_outcome_learnedValue slot schema=$fragment_schema_fragment-benchmark_outcome name="learnedValue" kind="string" required=true order=15
+@fragment_schema_fragment-benchmark_outcome_baselineRuntimeUs slot schema=$fragment_schema_fragment-benchmark_outcome name="baselineRuntimeUs" kind="number" required=true order=16
+@fragment_schema_fragment-benchmark_outcome_learnedRuntimeUs slot schema=$fragment_schema_fragment-benchmark_outcome name="learnedRuntimeUs" kind="number" required=true order=17
+@fragment_schema_fragment-benchmark_outcome_baselineCompileUs slot schema=$fragment_schema_fragment-benchmark_outcome name="baselineCompileUs" kind="number" required=true order=18
+@fragment_schema_fragment-benchmark_outcome_learnedCompileUs slot schema=$fragment_schema_fragment-benchmark_outcome name="learnedCompileUs" kind="number" required=true order=19
+@fragment_schema_fragment-benchmark_outcome_baselineExpansions slot schema=$fragment_schema_fragment-benchmark_outcome name="baselineExpansions" kind="number" required=true order=20
+@fragment_schema_fragment-benchmark_outcome_baselineCalls slot schema=$fragment_schema_fragment-benchmark_outcome name="baselineCalls" kind="number" required=true order=21
+@fragment_schema_fragment-benchmark_outcome_baselineFragmentApplications slot schema=$fragment_schema_fragment-benchmark_outcome name="baselineFragmentApplications" kind="string" required=true order=22
+@fragment_schema_fragment-benchmark_outcome_learnedFragmentApplications slot schema=$fragment_schema_fragment-benchmark_outcome name="learnedFragmentApplications" kind="string" required=true order=23
+@fragment_schema_fragment-benchmark_outcome_baselinePlanProofs slot schema=$fragment_schema_fragment-benchmark_outcome name="baselinePlanProofs" kind="string" required=true order=24
+@fragment_schema_fragment-benchmark_outcome_learnedPlanProofs slot schema=$fragment_schema_fragment-benchmark_outcome name="learnedPlanProofs" kind="string" required=true order=25
 @fragment_schema_fragment-benchmark_fit schema name="fragment-benchmark.fit" closed=true
 @fragment_schema_fragment-benchmark_fit_kind slot schema=$fragment_schema_fragment-benchmark_fit name="kind" kind="string" required=true order=1
 @fragment_schema_fragment-benchmark_fit_candidates slot schema=$fragment_schema_fragment-benchmark_fit name="candidates" kind="number" required=true order=2

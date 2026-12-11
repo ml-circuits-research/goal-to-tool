@@ -27,6 +27,20 @@
 @fragment-benchmark.outcome.learned_goal core.slot of=fragment-benchmark.outcome key=learned_goal kind=string present=true
 @fragment-benchmark.outcome.baseline_goal core.slot of=fragment-benchmark.outcome key=baseline_goal kind=string present=true
 @fragment-benchmark.outcome.learned_calls core.slot of=fragment-benchmark.outcome key=learned_calls kind=integer present=true
+@fragment-benchmark.outcome.baseline_status core.slot of=fragment-benchmark.outcome key=baseline_status kind=string present=true
+@fragment-benchmark.outcome.learned_status core.slot of=fragment-benchmark.outcome key=learned_status kind=string present=true
+@fragment-benchmark.outcome.baseline_value core.slot of=fragment-benchmark.outcome key=baseline_value kind=string present=true
+@fragment-benchmark.outcome.learned_value core.slot of=fragment-benchmark.outcome key=learned_value kind=string present=true
+@fragment-benchmark.outcome.baseline_runtime_us core.slot of=fragment-benchmark.outcome key=baseline_runtime_us kind=integer present=true
+@fragment-benchmark.outcome.learned_runtime_us core.slot of=fragment-benchmark.outcome key=learned_runtime_us kind=integer present=true
+@fragment-benchmark.outcome.baseline_compile_us core.slot of=fragment-benchmark.outcome key=baseline_compile_us kind=integer present=true
+@fragment-benchmark.outcome.learned_compile_us core.slot of=fragment-benchmark.outcome key=learned_compile_us kind=integer present=true
+@fragment-benchmark.outcome.baseline_expansions core.slot of=fragment-benchmark.outcome key=baseline_expansions kind=integer present=true
+@fragment-benchmark.outcome.baseline_calls core.slot of=fragment-benchmark.outcome key=baseline_calls kind=integer present=true
+@fragment-benchmark.outcome.baseline_fragment_applications core.slot of=fragment-benchmark.outcome key=baseline_fragment_applications kind=string present=true
+@fragment-benchmark.outcome.learned_fragment_applications core.slot of=fragment-benchmark.outcome key=learned_fragment_applications kind=string present=true
+@fragment-benchmark.outcome.baseline_plan_proofs core.slot of=fragment-benchmark.outcome key=baseline_plan_proofs kind=string present=true
+@fragment-benchmark.outcome.learned_plan_proofs core.slot of=fragment-benchmark.outcome key=learned_plan_proofs kind=string present=true
 @fragment-benchmark.fit core.type of=fragment-benchmark.fit closed=true
 @fragment-benchmark.fit.kind core.slot of=fragment-benchmark.fit key=kind kind=string present=true
 @fragment-benchmark.fit.candidates core.slot of=fragment-benchmark.fit key=candidates kind=integer present=true
