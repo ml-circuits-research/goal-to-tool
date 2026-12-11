@@ -2,6 +2,8 @@ import {serializeCircuit} from '../../lib/sop.mjs';
 import {field,result} from '../../tools/default/reasoning-common.mjs';
 import {semanticTool} from '../../tools/default/semantic-tool.mjs';
 
+export const obligationIdentifier=value=>typeof value==='string'&&Boolean(value.trim())&&value.length<=2048;
+
 const strings=keys=>Object.fromEntries(keys.split(' ').map(key=>[key,'string']));
 export const identity=strings('source revision label');
 export const scope=strings('source revision anchor relation orientation');
@@ -14,10 +16,14 @@ const stateKeys={
     'qo-identity':['source','revision','label','anchor'],
     'qo-enumerated-set':Object.keys(scope),
     'qo-scope':Object.keys(scope),
-    'qo-source-capability':['source','revision','snapshot']
+    'qo-source-capability':['source','revision','snapshot'],
+    'qo-relation-capability':['source','revision','profile','relation','orientation'],
+    'qo-class-capability':['source','revision','profile','classKey'],
+    'qo-date-capability':['source','revision','profile','dateField']
 };
 export const schemas={
     'qo-identity':{...identity,anchor:'string'},
+    'qo-identity-ambiguity':{...identity,candidates:'QOEntities',truncated:'boolean'},
     'qo-enumerated-set':{...collection,enumerationComplete:'boolean'},
     'qo-scope':{...scope,scopeVerified:'boolean'},
     'qo-class-evidence':{...collection,classKey:'string',decisions:'QOClassDecisions'},
@@ -30,7 +36,10 @@ export const schemas={
     'qo-verified-extremum':{...request,anchor:'string',winners:'QOEntities',bestDate:'string',empty:'boolean'},
     'qo-obstruction':{...scope,stage:'string',reason:'string',detail:'string',
         classKey:'string?',dateField:'string?',comparison:'string?',bound:'string?',order:'string?'},
-    'qo-source-capability':{source:'string',revision:'string',snapshot:'string'}
+    'qo-source-capability':{source:'string',revision:'string',snapshot:'string'},
+    'qo-relation-capability':strings('source revision profile relation orientation'),
+    'qo-class-capability':strings('source revision profile classKey'),
+    'qo-date-capability':strings('source revision profile dateField')
 };
 export const select=(record,fields)=>Object.fromEntries(Object.keys(fields).filter(key=>record[key]!==undefined).map(key=>[key,record[key]]));
 const ports=keys=>Object.fromEntries(keys.map(key=>[key,key]));
@@ -38,7 +47,7 @@ export const need=(concept,keys,constants)=>({concept,parameters:ports(keys),...
 export const effect=(concept,{parameters,outputs,constants,outcomes,provide,required=true}={})=>({
     concept,fields:schemas[concept],
     ...(stateKeys[concept]&&{mode:'state',keys:stateKeys[concept],
-        ...(concept!=='qo-source-capability'&&{memory:'session'})}),...(parameters&&{parameters:ports(parameters)}),...(outputs&&{outputs:ports(outputs)}),
+        ...(!concept.endsWith('-capability')&&{memory:'session'})}),...(parameters&&{parameters:ports(parameters)}),...(outputs&&{outputs:ports(outputs)}),
     ...(constants&&{constants}),...(outcomes&&{outcomes}),...(provide!==undefined&&{provide}),required
 });
 export function obligationTool({name,kind,description,inputs,outputs=[],needs=[],effects,run,cost=1,catalogFacts}){

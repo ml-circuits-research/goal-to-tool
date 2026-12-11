@@ -206,3 +206,64 @@ unjoined entries. Only source-attested SHACL path and directClaim joins enter th
 Wikidata retrieval neighborhood. Each candidate probe retains all archived origin/path witnesses for
 its predicate and carries exact RDF terms, source rows, and qualifiers. A vocabulary entry, absent
 assertion, or truncated result does not establish a relationship, count, or rejection of a fact.
+
+## Typed collection obligations
+
+Node can install the same four typed-obligation providers over a complete RDF
+release. Set `typedObligations.rdfRelease` to an object with `directory`,
+`manifestSha256` and `profilePath`, and set `typedObligations.vocabularyText`
+to the independent semantic vocabulary for the intended relation, class and
+date. The release component list in the profile must match the complete
+manifest. The source name and revision come from the verified manifest.
+The pipeline owns one read-only handle for this optional adapter and closes it.
+
+A profile declares allowed label languages, a bounded edge limit, exact
+relation IRIs and orientations, class IRIs, and date predicates. Write the
+profile against [typed-obligations-schema.sop](typed-obligations-schema.sop).
+The source advertises these combinations as catalog facts. The planner checks
+them as ordinary provider prerequisites before a relation, class, or date
+read. The profile fingerprint scopes them to the corresponding capability
+declaration. These facts say which inputs the source accepts. They do not
+predict whether a row exists.
+
+Identity requires one result from the indexed labels in the declared
+languages. An ambiguous result records cited candidate identities and leaves
+the requested collection open. The relation provider preserves full IRI
+identities up to the store's 2,048-character limit. It enumerates asserted
+edges in the declared orientation and deduplicates members while retaining
+occurrence citations. Cutoffs or unrepresentable members can make enumeration
+incomplete. Qualified edges and unread annotations leave relation scope open,
+even if all recorded members were enumerated. The receipt preserves unresolved
+edge and qualifier terms with their occurrence locators. A zero-row result can establish an empty recorded collection only
+after an exhaustive indexed lookup for the declared relation in the complete
+release and an independent asserted resource witness for that exact anchor.
+
+Class membership requires unqualified asserted type or subclass evidence.
+Missing or qualified membership evidence leaves the class unknown. The
+date provider accepts one distinct unqualified exact `xsd:date` lexical day
+in the declared Gregorian civil basis. It leaves missing, conflicting,
+qualified, timezone-bearing, BCE and coarser values unknown. Neither the
+collection nor the resulting extremum claims world completeness.
+
+### Complete YAGO release smoke
+
+The optional [YAGO birth collection profile](yago-birth-collection.sop)
+installs the exact source predicates used below. It does not declare a semantic
+frame or load a release on its own.
+
+A bounded Node smoke used all five local YAGO 4.6.0 components and six authored,
+checked circuits. The vocabulary expressed inverse `schema:birthPlace`
+for a place, independently checked `schema:Person`, and compared exact
+`schema:birthDate` days after 1800. No authorship or publication mapping was
+used. Each anchor came from the first indexed birth-place occurrence in a
+4,096-row window. Window starts were determined by the first eight hexadecimal
+digits of SHA-256 over `rdf-corpus-extrema-typed-v1:` plus the indices 0–5,
+reduced modulo the facts occurrence count minus 4,096, then incremented by
+one. Selection did not use dates, class evidence, or answers.
+
+The normal Node pipeline returned one verified answer with six checked
+birth-place, class-path and date citations. It returned two cited partials
+under the search budget and returned three cited identity ambiguities before
+relation reads. A separate indexed read replayed all six exact citations for the full
+answer. This tests real archive access and the visible evidence lifecycle
+under correct authored semantic circuits.

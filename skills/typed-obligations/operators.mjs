@@ -1,10 +1,10 @@
 import {stableKey} from '../../lib/terms.mjs';
 import {comparisons,isIsoDay} from './projection.mjs';
-import {collection,constraints,effect,need,obligationTool,observation,obstructionEffect,partial,qualified,recorded,request,select,schemas} from './contracts.mjs';
+import {collection,constraints,effect,need,obligationIdentifier,obligationTool,observation,obstructionEffect,partial,qualified,recorded,request,select,schemas} from './contracts.mjs';
 
 const keys=Object.keys;
 const named=value=>typeof value==='string'&&value.trim().length>0&&value.length<=240;
-const distinct=items=>Array.isArray(items)&&items.length<=256&&items.every(named)&&new Set(items).size===items.length;
+const distinct=items=>Array.isArray(items)&&items.length<=256&&items.every(obligationIdentifier)&&new Set(items).size===items.length;
 const subset=(items,values)=>distinct(values)&&values.every(value=>items.includes(value));
 const auditRows=(items,rows)=>distinct(items)&&Array.isArray(rows)&&rows.length<=items.length&&
     rows.every(row=>row&&items.includes(row.entity))&&new Set(rows.map(row=>row.entity)).size===rows.length;

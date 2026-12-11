@@ -22,6 +22,8 @@ import {contentHash} from '../../tools/knowledge-import/rdf-wires.mjs';
 import {createCompositionalStrategy} from '../compositional-query/strategy.mjs';
 import {createTypedComparisonStrategy} from '../typed-comparison/index.mjs';
 import {openRdfSource} from './store.mjs';
+import {openRdfObligationSource} from './typed-obligations.mjs';
+import {compileTypedObligationCatalog,createTypedObligationStrategy} from '../typed-obligations/index.mjs';
 import {createRdfPropertySource} from './property.mjs';
 import {field,result} from '../../tools/default/reasoning-common.mjs';
 import {semanticTool} from '../../tools/default/semantic-tool.mjs';
@@ -905,4 +907,123 @@ e:tokenShape rdfs:label "Engrave"@en; <http://www.w3.org/ns/shacl#path> e:produc
     assert.notEqual(wrong.status,'solved');
     const wrongBinding=wrong.result.facts.find(row=>row.concept==='cognition-result'&&row.tool==='fixture.open-relation');
     assert.equal(unboxData(wrongBinding.value).reason,'rdf-property-scope');
+});
+
+test('scoped RDF collection providers preserve exact days, membership, qualifiers and complete recorded emptiness',integration,async t=>{
+    const directory=await mkdtemp(join(tmpdir(),'rdf-obligations-'));
+    t.after(()=>rm(directory,{recursive:true,force:true}));
+    const longId=fixture+'survey-'+'station'.repeat(42);
+    const data=head+`e:archivist rdfs:label "North Archive"@en .
+e:empty rdfs:label "Empty Archive"@en .
+e:ambiguous rdfs:label "North Archive"@fr .
+e:Special rdfs:subClassOf e:Report .
+<${longId}> a e:Special; e:loggedAt e:archivist; e:observedOn "2023-07-03"^^xsd:date .
+e:b a e:Report; e:loggedAt e:archivist; e:observedOn "2022-02-28"^^xsd:date .`;
+    const config=(provider='ether',limit=8)=>`@scope rdf-obligation.profile name="${provider}" component="facts" component="meta" language="en" limit=${limit}
+@relation rdf-obligation.relation predicate="${fixture}loggedAt" orientation="inverse"
+@class rdf-obligation.class iri="${fixture}Report"
+@day rdf-obligation.date predicate="${fixture}observedOn" datatype="${xsd}date" basis="gregorian-civil-day"
+`;
+    const vocabularyText=`@frame qo.frame predicate="log" anchor_role="location" answer_role="theme" relation="${fixture}loggedAt" orientation="inverse" date_field="${fixture}observedOn"
+@class qo.class term="report" class_key="${fixture}Report"
+@order qo.order key="most" term="late" direction="max"
+@window qo.temporal relation="after" comparison="after"
+`;
+    const [typesText,goalsText]=await Promise.all(['types.sop','goals.sop'].map(file=>readFile(
+        new URL('../typed-obligations/'+file,import.meta.url),'utf8')));
+    const query=(label='North Archive')=>`@root semantic-goal.query concept="report" property=$event most="late"
+@event semantic-goal.query concept="log" location=$location time=$window
+@location semantic-goal.query ${label.split(' ').map(part=>'name='+JSON.stringify(part)).join(' ')}
+@window semantic-goal.query concept="date" relation=after theme="2020-01-01"`;
+    const base=await release(directory,join(directory,'base'),{
+        facts:data,meta:head+'<< e:phantom e:loggedAt e:archivist >> e:qualifier "unasserted" .'
+    });
+    const different=await release(directory,join(directory,'different'),{
+        facts:data.replace('2023-07-03','2021-07-03'),meta:''
+    },'Fixture 2');
+    const uncertain=await release(directory,join(directory,'uncertain'),{
+        facts:data.replace('e:b a e:Report;', 'e:b')+`
+e:timezone a e:Report; e:loggedAt e:archivist; e:observedOn "2028-01-12Z"^^xsd:date .
+e:several a e:Report; e:loggedAt e:archivist; e:observedOn "2028-01-12"^^xsd:date, "2029-01-12"^^xsd:date .
+e:imprecise a e:Report; e:loggedAt e:archivist; e:observedOn "2030"^^xsd:gYear .`,
+        meta:head+'<< e:b e:observedOn "2022-02-28"^^xsd:date >> e:qualifier "contested" .'
+    });
+    const qualified=await release(directory,join(directory,'qualified'),{
+        facts:data,meta:head+'<< e:b e:loggedAt e:archivist >> e:qualifier "past" .'
+    });
+    async function run(descriptor,profileText,label,overrides={}){
+        const source=openRdfObligationSource({...descriptor,profileText});
+        try{
+            const strategy=createTypedObligationStrategy({vocabularyText,typesText,goalsText,...source,...overrides});
+            const definitions=[...source.tools,...strategy.tools].reverse();
+            const session=createThinkingSession({definitions,compiled:compileTypedObligationCatalog(definitions,strategy)});
+            const projected=strategy.project(query(label));
+            assert.ok(projected.requestText,JSON.stringify(projected));
+            const response=await session.submit({requestText:projected.requestText,executionConstraints:{readOnly:true}});
+            return {response,run:response.result,shown:strategy.present(response,{catalog:session.registered.catalog}),
+                terminal:response.result.facts.find(row=>row.concept==='qo-verified-extremum')};
+        }finally{source.close();}
+    }
+    const first=await run(base,config());
+    assert.equal(first.response.status,'solved',first.response.cnlText);
+    assert.deepEqual(unboxData(first.terminal.winners),[longId]);
+    assert.equal(first.terminal.revision,base.manifestSha256);
+    assert.equal(first.terminal.bestDate,'2023-07-03');
+    assert.deepEqual(unboxData(first.run.facts.find(row=>row.concept==='qo-enumerated-set').items),[fixture+'b',longId]);
+    assert.ok(first.shown.citations.some(row=>row.sourceField==='http://www.w3.org/2000/01/rdf-schema#subClassOf'));
+    const substitute=await run(base,config('renamed'));
+    assert.deepEqual(unboxData(substitute.terminal.winners),[longId]);
+    assert.ok(substitute.run.calls.some(call=>call.tool==='renamed.classes'));
+    const ambiguous=await run(base,config().replace('language="en"','language="en" language="fr"'));
+    assert.equal(ambiguous.terminal,undefined);
+    const choices=ambiguous.run.facts.find(row=>row.concept==='qo-identity-ambiguity');
+    assert.equal(choices.revision,base.manifestSha256);
+    assert.deepEqual(unboxData(choices.candidates),[fixture+'archivist',fixture+'ambiguous']);
+    assert.ok(!ambiguous.run.calls.some(call=>call.tool.endsWith('.enumerate')));
+    assert.match(ambiguous.shown?.presentation,/competing identities/u);
+    assert.equal(ambiguous.shown?.citations.length,2);
+    const changed=await run(different,config('renamed'));
+    assert.deepEqual(unboxData(changed.terminal.winners),[fixture+'b']);
+    assert.notEqual(changed.terminal.revision,first.terminal.revision);
+    const empty=await run(base,config(),'Empty Archive');
+    assert.equal(empty.terminal.empty,true);
+    assert.match(empty.shown.presentation,/source collection has no qualifying records/);
+    assert.ok(empty.shown.citations.length);
+    const unknown=await run(base,config(),'Absent Archive');
+    assert.equal(unknown.terminal,undefined);
+    assert.ok(!unknown.run.calls.some(call=>call.tool.endsWith('.enumerate')));
+    const unresolved=await run(uncertain,config());
+    assert.equal(unresolved.terminal,undefined);
+    const decisions=unboxData(unresolved.run.facts.find(row=>row.concept==='qo-class-evidence').decisions);
+    assert.ok(!decisions.some(row=>row.entity===fixture+'b'));
+    const dates=unboxData(unresolved.run.facts.find(row=>row.concept==='qo-date-evidence').dates);
+    assert.ok(!dates.some(row=>[fixture+'b',fixture+'timezone',fixture+'several',fixture+'imprecise'].includes(row.entity)));
+    for(const [descriptor,profile] of [[qualified,config()],[base,config('limited',1)]]){
+        const pending=await run(descriptor,profile);
+        assert.equal(pending.terminal,undefined);
+        const observed=pending.run.facts.find(row=>row.concept==='qo-enumerated-set');
+        assert.equal(observed.enumerationComplete,descriptor===qualified);
+        assert.equal(pending.run.facts.find(row=>row.concept==='qo-scope').scopeVerified,false);
+        if(descriptor===qualified)assert.deepEqual(unboxData(observed.items),[fixture+'b',longId]);
+        const observation=pending.run.observations.find(row=>row.tool.endsWith('.enumerate'));
+        assert.match(observation.text,/sourceObservation/u);
+        if(descriptor===qualified){
+            assert.match(observation.text,/qualifier/u);
+            assert.match(observation.text,/past/u);
+            assert.doesNotMatch(pending.shown?.presentation??'',/confirmed qualifying/u);
+        }
+    }
+    const foreign=await run(base,config(),undefined,{revision:different.manifestSha256});
+    assert.equal(foreign.terminal,undefined);
+    assert.ok(!foreign.run.calls.some(call=>call.tool.startsWith('ether.')));
+    const inapplicable=await run(base,config().replace('orientation="inverse"','orientation="forward"'));
+    assert.equal(inapplicable.terminal,undefined);
+    assert.ok(!inapplicable.run.calls.some(call=>call.tool.endsWith('.enumerate')));
+    for(const [key,operation] of [['class_key','classes'],['date_field','dates']]){
+        const profile=vocabularyText.replace(new RegExp(key+'="[^"]+"','u'),key+'="urn:undeclared"');
+        const noCapability=await run(base,config(),undefined,{vocabularyText:profile});
+        assert.equal(noCapability.terminal,undefined);
+        assert.ok(!noCapability.run.calls.some(call=>call.tool.endsWith('.'+operation)));
+    }
+    assert.throws(()=>openRdfObligationSource({...base,profileText:config().replace(' component="meta"','')}),/all release components/);
 });

@@ -1,0 +1,15 @@
+@rdf-obligation core.module name=rdf-obligation version=1 exports=profile exports=relation exports=class exports=date
+@rdf-obligation.profile core.type of=rdf-obligation.profile closed=true
+@rdf-obligation.profile.name core.slot of=rdf-obligation.profile key=name kind=string present=true
+@rdf-obligation.profile.component core.slot of=rdf-obligation.profile key=component kind=string many=true present=true
+@rdf-obligation.profile.language core.slot of=rdf-obligation.profile key=language kind=string many=true present=true
+@rdf-obligation.profile.limit core.slot of=rdf-obligation.profile key=limit kind=integer present=true
+@rdf-obligation.relation core.type of=rdf-obligation.relation closed=true
+@rdf-obligation.relation.predicate core.slot of=rdf-obligation.relation key=predicate kind=string present=true
+@rdf-obligation.relation.orientation core.slot of=rdf-obligation.relation key=orientation kind=string present=true
+@rdf-obligation.class core.type of=rdf-obligation.class closed=true
+@rdf-obligation.class.iri core.slot of=rdf-obligation.class key=iri kind=string present=true
+@rdf-obligation.date core.type of=rdf-obligation.date closed=true
+@rdf-obligation.date.predicate core.slot of=rdf-obligation.date key=predicate kind=string present=true
+@rdf-obligation.date.datatype core.slot of=rdf-obligation.date key=datatype kind=string present=true
+@rdf-obligation.date.basis core.slot of=rdf-obligation.date key=basis kind=string present=true

@@ -54,6 +54,8 @@ function openComponent(root,entry){
         const outgoing=db.prepare('SELECT ordinal,predicate,object FROM occurrence INDEXED BY occurrence_forward WHERE subject=? AND predicate=? ORDER BY ordinal LIMIT ?');
         const incoming=db.prepare('SELECT ordinal,subject,predicate,object FROM occurrence INDEXED BY occurrence_reverse WHERE object=? AND predicate=? ORDER BY ordinal LIMIT ?');
         const annotations=db.prepare('SELECT ordinal,predicate,object FROM occurrence INDEXED BY occurrence_forward WHERE subject=? LIMIT ?');
+        const resourceSubject=db.prepare('SELECT ordinal,predicate,object FROM occurrence INDEXED BY occurrence_forward WHERE subject=? LIMIT 1');
+        const resourceObject=db.prepare('SELECT ordinal,predicate,object FROM occurrence INDEXED BY occurrence_reverse WHERE object=? LIMIT 1');
         const spelling=db.prepare('SELECT terms FROM spelling WHERE ordinal=?');
         function scopeRaw(term){
             if(term[0]==='blank')return ['blank',details.identity,term[1]];
@@ -93,6 +95,12 @@ function openComponent(root,entry){
                     const subject=dictionary.unpack(row.subject);
                     if(subject[0]==='iri'&&subjects.has(subject[1]))yield {subject:subject[1],...record(row)};
                 }
+            },
+            resourceWitness(value){
+                const resource=dictionary.find(['iri',value]);
+                if(resource===undefined)return null;
+                const row=resourceSubject.get(resource)||resourceObject.get(resource);
+                return row?record(row):null;
             },
             incoming(object,predicate,limit){
                 const target=dictionary.find(object), property=dictionary.find(['iri',predicate]);
@@ -187,6 +195,7 @@ function openSource({directory,manifestSha256,requiredComponents,positive=false}
             value.iri:null;
     }
     function describe(subject,predicate,{complete,rows},limit,signal){
+        const rowsComplete=complete;
         complete&&=!omittedQuotes;
         let sound=complete, quoteBudget=limit;
         const cached=new Map();
@@ -203,7 +212,7 @@ function openSource({directory,manifestSha256,requiredComponents,positive=false}
             sound&&=linked.complete;
             return {...row,qualifiers:linked.rows,qualifiersComplete:linked.complete&&!omittedQuotes};
         });
-        return {complete:sound,rows:output};
+        return {complete:sound,rowsComplete,rows:output};
     }
     function describedEdges(subject,predicate,limit,signal,components){
         return describe(subject,predicate,edges(subject,predicate,limit,signal,components),limit,signal);
@@ -238,12 +247,23 @@ function openSource({directory,manifestSha256,requiredComponents,positive=false}
 
     return Object.freeze({
         ...active,
+        name:release.name,
         scopeEvidence:Object.freeze({
             coverage:release.coverage,manifestSha256,
             included:Object.freeze(entries.map(row=>row.name)),
             omitted:Object.freeze(omissions.map(row=>row.name))
         }),
         coversPredicate(predicate){return !omittedPredicates.has(predicate);},
+        assertedResourceWitness(resolved,{signal}={}){
+            const subject=identity(resolved);
+            if(!subject)return null;
+            for(const part of parts){
+                signal?.throwIfAborted();
+                const witness=part.resourceWitness(subject);
+                if(witness)return witness;
+            }
+            return null;
+        },
         readIncoming(object,predicate,{limit=32,signal}={}){
             if(!iri(object)||!iri(predicate)||!Number.isSafeInteger(limit)||limit<1||limit>128)
                 return {status:'invalid',complete:false,rows:[]};
@@ -330,7 +350,7 @@ function openSource({directory,manifestSha256,requiredComponents,positive=false}
                 (!Array.isArray(components)||!components.length||components.some(name=>!parts.some(part=>part.name===name))))return {status:'invalid'};
             const read=describedEdges(['iri',subject],predicate,limit,signal,components);
             const complete=read.complete&&!omittedPredicates.has(predicate);
-            return {status:!complete?'truncated':read.rows.length?'ok':'not-found',complete,rows:read.rows};
+            return {status:!complete?'truncated':read.rows.length?'ok':'not-found',complete,rowsComplete:read.rowsComplete&&!omittedPredicates.has(predicate),rows:read.rows};
         }
     });
 }

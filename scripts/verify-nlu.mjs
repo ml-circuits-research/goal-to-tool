@@ -101,6 +101,7 @@ for (const [folder, filename, schemaFile = 'schema.sop'] of [
     ['agenda-routing', 'consumer.sop', 'consumer-schema.sop'], ['agenda-routing', 'consumer-intents.sop'],
     ['agenda-routing', 'policy.sop'], ['agenda-routing', '../../catalog/default/intent-providers.sop'],
     ['reference-request', 'routing.sop', '../agenda-routing/schema.sop'],
+    ['rdf-source', 'yago-birth-collection.sop', 'typed-obligations-schema.sop'],
     ['catalog-read', 'pantheon.sop'], ['catalog-read', 'geonames.sop'],
     ['catalog-read', 'continuation-routing.sop', '../agenda-routing/schema.sop'],
     ['schema-vocabulary', 'routing.sop', '../agenda-routing/schema.sop'],

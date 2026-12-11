@@ -1,0 +1,4 @@
+@profile rdf-obligation.profile name="yago-birth-collection" component="schema" component="taxonomy" component="facts" component="meta" component="labels" language="en" limit=32
+@recorded_birthplace rdf-obligation.relation predicate="http://schema.org/birthPlace" orientation="inverse"
+@person rdf-obligation.class iri="http://schema.org/Person"
+@recorded_birth_date rdf-obligation.date predicate="http://schema.org/birthDate" datatype="http://www.w3.org/2001/XMLSchema#date" basis="gregorian-civil-day"

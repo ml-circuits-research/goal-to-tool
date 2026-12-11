@@ -63,6 +63,25 @@ export function presentTypedObligation(response,{catalog}={}){
         const active=(concept,epistemic)=>read.flatMap(({receipt,facts})=>facts.filter(fact=>fact.concept===concept&&
             receipt.epistemic===epistemic).flatMap(fact=>run.history.filter(row=>row.active&&
                 row.source===receipt.tool&&same(row.fact,fact)).map(row=>({fact:plain(fact),receipt,id:row.id}))));
+        if(!desired&&['blocked','budget','tool_stopped'].includes(response.status)){
+            const binding=objective?.trace?.find(row=>row.source==='anchor'&&row.kind==='query'&&
+                row.parent==='request'&&row.relation==='recipient'&&row.concept==='qo-identity');
+            if(binding?.state==='missing'){
+                const exact=fact=>['source','revision','label'].every(key=>fact?.[key]===request[key]);
+                const ambiguity=active('qo-identity-ambiguity','candidate').find(({fact,receipt})=>
+                    exact(fact)&&exact(binding.pattern)&&receipt.status==='partial'&&
+                    same(fact.candidates,receipt.value?.candidates)&&fact.truncated===receipt.value?.truncated);
+                if(ambiguity){
+                    const {fact,receipt}=ambiguity;
+                    const options=fact.candidates.slice(0,5);
+                    const suffix=fact.truncated||fact.candidates.length>options.length?' The source may have additional matches.':'';
+                    return {openGoal:true,presentation:'The source has competing identities for '+request.label+
+                        (options.length?'. It lists '+list(options)+'.':'.')+suffix+' The requested collection remains open.',
+                    citations:receipt.evidence.filter(row=>typeof row?.id==='string'&&
+                        typeof row.url==='string'&&row.url.startsWith('https://')).slice(0,5)};
+                }
+            }
+        }
         if(request.bound&&typeof request.bound==='object'){
             const binding=objective?.trace?.find(row=>row.source==='calendar'&&row.kind==='query'&&
                 row.parent==='request'&&row.relation==='time'&&row.concept===calendarDay);
@@ -108,9 +127,13 @@ export function presentTypedObligation(response,{catalog}={}){
             same(fact.winners,receipt.value?.winners)&&fact.bestDate===receipt.value?.bestDate);
         const notes=active('qo-obstruction','summary').filter(({fact})=>witness(fact)&&
             ['classKey','dateField','comparison','bound','order'].every(role=>fact[role]===undefined||fact[role]===request[role]));
-        if(candidate?.fact.winners?.length)return {openGoal:true,
-            presentation:'Among the confirmed qualifying records, '+list(candidate.fact.winners)+' reached '+candidate.fact.bestDate+
+        if(candidate?.fact.winners?.length){
+            const scopeChecked=run.history.some(row=>row.active&&row.fact.concept==='qo-scope'&&
+                witness(row.fact)&&row.fact.scopeVerified===true);
+            const description=scopeChecked?'Among the confirmed qualifying records, ':'Among the records returned with unresolved relation scope, ';
+            return {openGoal:true,presentation:description+list(candidate.fact.winners)+' reached '+candidate.fact.bestDate+
                 '. The full source extremum remains open.',citations:citationsFor(supportClosure(run,[candidate.id]))};
+        }
         if(notes.length)return {openGoal:true,presentation:notes.at(-1).fact.detail,citations:citationsFor()};
     }catch{/* Malformed or uncoupled evidence cannot support presentation. */}
     return null;
