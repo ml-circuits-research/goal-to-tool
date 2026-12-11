@@ -20,13 +20,13 @@ const lookup=rows=>({lookup({entity,attribute}){
     const citation={id:'test-'+entity,title:'Fixture',source:'fixture',url:'https://example.test/'+entity,sourceRevision:'snapshot-1'};
     return {status:'ok',entity:{id:citation.id,name:entity},attribute,values:[{value,...citation}]};
 }});
-async function run(sop,rows,{rename=false,preference=true,extend="",adjust=tools=>tools,limits,domainContextText,signal}={}){
+async function run(sop,rows,{rename=false,preference=true,extend="",adjust=tools=>tools,limits,domainContextText,signal,openMeasurementCatalog=()=>lookup(rows)}={}){
     const plan=strategy.project(sop);
     assert.equal(plan?.evidence.originalSemanticGoal,sop);
     const definitions=adjust(strategy.tools.map((tool,index)=>rename?{...tool,name:'test.operation'+index}:tool));
     const generated=buildToolCatalog(definitions);
     const session=createThinkingSession({definitions,compiled:{...generated,catalogText:generated.catalogText+strategy.catalogText+extend},
-        context:{openMeasurementCatalog:()=>lookup(rows)},runOptions:{limits,signal}});
+        context:{openMeasurementCatalog},runOptions:{limits,signal}});
     const request=preference?plan.requestText:plan.requestText.replace(' given=$partial_frontier','')
         .replace(/^@partial_frontier.*\n/mu,'');
     const response=await session.submit({requestText:request,domainContextText});
@@ -185,4 +185,72 @@ test('one established record never predates itself at year precision',async()=>{
     assert.equal(view.observation.value.answer.holds,false);
     assert.equal(view.observation.value.answer.order,'equal');
     assert.equal(view.observation.value.citations.length,1);
+});
+
+
+const selection=(left,right,concept='oldest')=>'@g semantic-goal.query concept="'+concept+'" property=$list\n'+
+    '@list semantic-goal.query either=$left either=$right\n'+
+    '@left semantic-goal.query name="'+left+'"\n@right semantic-goal.query name="'+right+'"\n';
+
+test('binary selection combines two verified measurements, preserving direction and provider independence',async()=>{
+    const unchanged=selection('Aster','Rowan');
+    for(const [sop,rows,winner] of [
+        [unchanged,{Aster:'1832 CE',Rowan:'1833 CE'},'Aster'],
+        [unchanged,{Aster:'1839 CE',Rowan:'1833 CE'},'Rowan'],
+        [selection('Rowan','Aster','youngest'),{Aster:'1839 CE',Rowan:'1833 CE'},'Aster']
+    ]){
+        const {response,view}=await run(sop,rows,{rename:true});
+        assert.equal(response.status,'solved');
+        assert.equal(view.observation.value.answer.winner,winner);
+        assert.equal(view.observation.value.citations.length,2);
+        assert.ok(response.result.calls.every(call=>call.tool.startsWith('test.operation')));
+        assert.ok(response.result.calls.at(-1).args.first.reported);
+    }
+    for(const rows of [{Aster:'1832 CE'},{Aster:'1832 CE',Rowan:'1832 CE'}]){
+        const {response,view}=await run(unchanged,rows);
+        assert.equal(response.status,'blocked');
+        assert.equal(view.openGoal,true);
+        assert.equal(view.observation,undefined);
+    }
+});
+
+test('exact equal point measurements do not select an arbitrary winner',async()=>{
+    const sop='@g semantic-goal.query concept="have" tense=present agent=asked theme=$scale\n'+
+        '@scale semantic-goal.query concept="elevation" property=$list most="great"\n'+
+        '@list semantic-goal.query either="Aster" either="Rowan"\n';
+    const openMeasurementCatalog=()=>({lookup({entity,attribute}){
+        assert.equal(attribute,'elevation');
+        const citation={id:entity,url:'https://example.test/'+entity,source:'fixture',sourceRevision:'snapshot-1'};
+        return {status:'ok',attribute,entity:{id:entity,name:entity},values:[{...citation,value:140}]};
+    }});
+    const {response,view}=await run(sop,{},{openMeasurementCatalog});
+    assert.equal(response.status,'blocked');
+    assert.equal(view.openGoal,true);
+    assert.equal(view.observation,undefined);
+    assert.match(view.presentation,/Aster.*140 m.*Rowan.*140 m.*unique extreme/u);
+});
+
+test('binary selection retains all constraints and can reuse one trusted premise',async()=>{
+    const sop=selection('Aster','Rowan');
+    for(const rejected of [
+        '@g semantic-goal.query concept="oldest" theme=asked',
+        sop.replace('either=$left','either="Third" either=$left'),
+        sop.replace('property=$list','time=1900 property=$list'),
+        sop.replace('name="Aster"','name="Aster" quantity=1'),
+        sop.replace('property=$list','inferred="yes" property=$list')
+    ])assert.equal(strategy.project(rejected),null,rejected);
+    const first=await run(sop,{Aster:'1740 CE'});
+    const premise=first.response.result.facts.find(row=>row.concept==='source-measurement'&&row.selector==='Aster');
+    const domainContextText=serializeNativeFacts([{...premise,operand:unboxData(premise.operand)}]);
+    const generated=buildToolCatalog(strategy.tools);
+    const compiled={...generated,catalogText:generated.catalogText+strategy.catalogText};
+    const {invoke,catalog}=registerToolDefinitions(strategy.tools,{compiled,context:{openMeasurementCatalog:()=>lookup({Rowan:'1758 CE'})}});
+    const requestText=strategy.project(sop).requestText;
+    const result=await runAgent({catalogText:compiled.catalogText,requestText,domainContextText,invoke});
+    assert.equal(result.status,'solved');
+    const view=strategy.present({status:result.status,result,effectiveRequestText:requestText},{catalog});
+    assert.equal(view.observation.value.answer.winner,'Aster');
+    assert.deepEqual(view.observation.value.citations.map(row=>row.recordId),['test-Rowan']);
+    assert.deepEqual(result.calls.filter(row=>row.args.selector).map(row=>row.args.selector),['Rowan']);
+    assert.match(view.observation.summary,/Using the supplied measurement, Aster/u);
 });

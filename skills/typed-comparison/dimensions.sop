@@ -20,3 +20,7 @@
 @metre comparison.unit name="m" dimension=$elevation factor="1"
 @kilometre comparison.unit name="km" dimension=$elevation factor="1000"
 @year comparison.unit name="year" dimension=$birth factor="1"
+@oldest comparison.selection predicate="oldest" alternatives="property" dimension=$birth direction="less"
+@youngest comparison.selection predicate="youngest" alternatives="property" dimension=$birth direction="greater"
+@highest_elevation comparison.selection predicate="have" tense="present" asked="agent" container="theme" nominal="elevation" marker="most" degree="great" alternatives="property" dimension=$elevation direction="greater"
+@lowest_elevation comparison.selection predicate="have" tense="present" asked="agent" container="theme" nominal="elevation" marker="least" degree="low" alternatives="property" dimension=$elevation direction="less"

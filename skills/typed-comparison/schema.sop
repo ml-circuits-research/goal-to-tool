@@ -1,4 +1,4 @@
-@comparison core.module name=comparison version=1 exports=dimension exports=frame exports=source exports=unit
+@comparison core.module name=comparison version=1 exports=dimension exports=frame exports=source exports=unit exports=selection
 @comparison.dimension core.type of=comparison.dimension closed=true
 @comparison.dimension.name core.slot of=comparison.dimension key=name kind=string present=true
 @comparison.dimension.label core.slot of=comparison.dimension key=label kind=string present=true
@@ -25,3 +25,14 @@
 @comparison.unit.name core.slot of=comparison.unit key=name kind=string present=true
 @comparison.unit.dimension core.slot of=comparison.unit key=dimension kind=ref type=comparison.dimension present=true
 @comparison.unit.factor core.slot of=comparison.unit key=factor kind=string present=true
+@comparison.selection core.type of=comparison.selection closed=true
+@comparison.selection.predicate core.slot of=comparison.selection key=predicate kind=string present=true
+@comparison.selection.dimension core.slot of=comparison.selection key=dimension kind=ref type=comparison.dimension present=true
+@comparison.selection.direction core.slot of=comparison.selection key=direction kind=string present=true
+@comparison.selection.alternatives core.slot of=comparison.selection key=alternatives kind=string present=true
+@comparison.selection.container core.slot of=comparison.selection key=container kind=string
+@comparison.selection.nominal core.slot of=comparison.selection key=nominal kind=string
+@comparison.selection.marker core.slot of=comparison.selection key=marker kind=string
+@comparison.selection.degree core.slot of=comparison.selection key=degree kind=string
+@comparison.selection.tense core.slot of=comparison.selection key=tense kind=string
+@comparison.selection.asked core.slot of=comparison.selection key=asked kind=string

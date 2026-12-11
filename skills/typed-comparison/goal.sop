@@ -1,3 +1,6 @@
 @compare_measurements goal.intent concept="answer.typed-comparison" description="Compare two compatible independently sourced measurements."
 @comparison_wanted kb.pattern concept="source-comparison" left=?topic right=?standard dimension=?property direction=?manner
 @comparison_goal goal.want intent=$compare_measurements pattern=$comparison_wanted order=1
+@choose_measurement goal.intent concept="answer.typed-selection" description="Select the strictly extreme of two explicitly identified compatible source measurements."
+@selection_wanted kb.pattern concept="source-extremum" left=?topic right=?standard dimension=?property direction=?manner
+@selection_goal goal.want intent=$choose_measurement pattern=$selection_wanted order=1

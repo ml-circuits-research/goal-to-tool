@@ -37,3 +37,14 @@ assumption explicitly. The renderer adds citations only for checked source
 reads and does not treat supplied metadata as a fresh observation. Strict
 self-comparison of one unchanged source record is false even for a year-only
 value. Two distinct records in the same year provide no ordering proof.
+
+Declared selection frames also support a strict minimum or maximum among
+two explicit alternatives. The semantic circuit must contain both
+alternatives, their measure and direction, and no unhandled constraints.
+The selection uses the same units, source-basis rules and verified
+precision intervals as the comparison. Equal measurements, overlapping
+intervals, unknown values and incompatible snapshots leave the winner
+open. A supplied operand is marked as supplied and may skip its read.
+This feature does not order an entire class or a dynamically sized
+collection. Reader paraphrases that omit the alternative wires remain
+unresolved.
