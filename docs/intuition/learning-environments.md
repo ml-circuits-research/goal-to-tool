@@ -29,7 +29,7 @@ provides questions, report text/tables, annotated programs and execution answers
 Only `dataset/train.json` was downloaded at revision
 `0f16e2867befa6840783e58be38c9efb9229d742`. Development, test and private-test
 splits remain absent. The source and inspected evaluator are pinned in the
-[intake manifest](finqa-train-intake.json). Raw data stays outside repositories
+[intake and audit circuit](finqa-train-intake.sop). Raw data stays outside repositories
 under `local-data/learning/finqa/REVISION/`; it is not installed in chat knowledge,
 model assets or inference configuration.
 
@@ -58,7 +58,8 @@ The largest three skeletons account for 4,127 examples, so raw row count
 overstates structural diversity. Skeletons preserve operation order, previous
 result references and declared constant markers while hiding concrete numbers
 and row labels. They are not the same as checked native proof schemata.
-[Machine-readable audit](finqa-train-audit.json)
+[Machine-readable audit](finqa-train-intake.sop), checked against the closed
+[corpus report schema](../../schemas/learning-corpus.sop).
 
 The measured evaluator loop took about 0.05 seconds on the local machine,
 excluding corpus parsing and all agent/planner work. This shows that this
@@ -68,6 +69,7 @@ To reproduce after preparing the pinned files listed in the manifest:
 
 ```sh
 python3 tools/learning/audit-finqa.py /path/to/training-only-intake --output /path/to/report.json
+node tools/learning/export-finqa-audit.mjs /path/to/training-only-intake/intake.json /path/to/report.json /path/to/new-report.sop
 ```
 
 ## Information boundaries and unresolved work

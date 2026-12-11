@@ -1,0 +1,39 @@
+@source learning-corpus.source name="FinQA" revision="0f16e2867befa6840783e58be38c9efb9229d742" origin="https://github.com/czyssrs/FinQA" split="train" rows=6251 purpose="Offline teacher/program corpus intake and deterministic-evaluator feasibility. No runtime installation or training yet." license_file="LICENSE" excluded_split="dev" excluded_split="test" excluded_split="private_test" artifact=$file0 artifact=$file1 artifact=$file2 artifact=$file3 artifact=$file4 retrieved_at="2026-12-11T09:17:27.758224+00:00"
+@file0 learning-corpus.artifact name="README.md" origin="https://raw.githubusercontent.com/czyssrs/FinQA/0f16e2867befa6840783e58be38c9efb9229d742/README.md" bytes=6518 checksum="eb86779cfed6f0a253913761d8e4fabe032a29d9fcf2944e56c23bf007064605" git_blob="8fc89f8402714c39385a80c3d7d5e947ae27fcab"
+@file1 learning-corpus.artifact name="LICENSE" origin="https://raw.githubusercontent.com/czyssrs/FinQA/0f16e2867befa6840783e58be38c9efb9229d742/LICENSE" bytes=1067 checksum="92c0e67bd762c15c07ba60de09558338315a8ebf99aac4f51f487179809ac087" git_blob="fb3b513238ba5ec7e0799cb1190ff30c759a5bdf"
+@file2 learning-corpus.artifact name="dataset/train.json" origin="https://raw.githubusercontent.com/czyssrs/FinQA/0f16e2867befa6840783e58be38c9efb9229d742/dataset/train.json" bytes=78216616 checksum="49f237eb9779b569473b26b08048867d04635a7cc39ad6a7a5664c55bb428db6" git_blob="a6c2c5a60f9abe3fba5a793cc4d9e1dee2e09209"
+@file3 learning-corpus.artifact name="code/generator/operation_list.txt" origin="https://raw.githubusercontent.com/czyssrs/FinQA/0f16e2867befa6840783e58be38c9efb9229d742/code/generator/operation_list.txt" bytes=84 checksum="1999eb4f158595f2aa3830efae97696872057fed238665083f98be9fc7f9588c" git_blob="5627b72be166683c527446fdaf7098d547b3f5c2"
+@file4 learning-corpus.artifact name="code/evaluate/evaluate.py" origin="https://raw.githubusercontent.com/czyssrs/FinQA/0f16e2867befa6840783e58be38c9efb9229d742/code/evaluate/evaluate.py" bytes=14305 checksum="845cd131cab843eceff256cf6d392978cc470a7da4a80107beb56027fdca5c13" git_blob="4829a4ca58a5725fb3f7a46b3b23b7f7e848a512"
+@audit learning-corpus.audit source=$source rows=6251 unique_ids=6251 duplicate_ids=0 missing_fields=0 matched=6251 parse_rejected=0 execution_invalid=0 execution_exceptions=0 answer_disagreements=0 distinct_skeletons=382 skeletons_at_least_ten=36 elapsed_us=54612 executed_function="eval_program" executed_function="process_row" executed_function="program_tokenization" executed_function="str_to_num" evaluator_checksum="845cd131cab843eceff256cf6d392978cc470a7da4a80107beb56027fdca5c13" limitation="Execution/annotation consistency is not independent semantic correctness." limitation="Skeletons hide literal values and table keys; repeated literals do not establish shared source identity." limitation="This audit does not train a model, solve English, execute the ReAct planner or install data in inference." limitation="Only train was downloaded; dev/test/private data remain absent." limitation="No LLM or model API is used."
+@metric0 learning-corpus.metric audit=$audit category="operator" key="divide" count=4445
+@metric1 learning-corpus.metric audit=$audit category="operator" key="multiply" count=567
+@metric2 learning-corpus.metric audit=$audit category="operator" key="greater" count=124
+@metric3 learning-corpus.metric audit=$audit category="operator" key="subtract" count=2739
+@metric4 learning-corpus.metric audit=$audit category="operator" key="add" count=1512
+@metric5 learning-corpus.metric audit=$audit category="operator" key="table_average" count=95
+@metric6 learning-corpus.metric audit=$audit category="operator" key="table_max" count=48
+@metric7 learning-corpus.metric audit=$audit category="operator" key="table_min" count=27
+@metric8 learning-corpus.metric audit=$audit category="operator" key="table_sum" count=36
+@metric9 learning-corpus.metric audit=$audit category="operator" key="exp" count=5
+@metric10 learning-corpus.metric audit=$audit category="program-length" key="1" count=3717
+@metric11 learning-corpus.metric audit=$audit category="program-length" key="2" count=2013
+@metric12 learning-corpus.metric audit=$audit category="program-length" key="3" count=331
+@metric13 learning-corpus.metric audit=$audit category="program-length" key="4" count=94
+@metric14 learning-corpus.metric audit=$audit category="program-length" key="5" count=90
+@metric15 learning-corpus.metric audit=$audit category="program-length" key="6" count=6
+@metric16 learning-corpus.metric audit=$audit category="dependency-depth" key="1" count=3723
+@metric17 learning-corpus.metric audit=$audit category="dependency-depth" key="2" count=2081
+@metric18 learning-corpus.metric audit=$audit category="dependency-depth" key="3" count=368
+@metric19 learning-corpus.metric audit=$audit category="dependency-depth" key="4" count=64
+@metric20 learning-corpus.metric audit=$audit category="dependency-depth" key="5" count=12
+@metric21 learning-corpus.metric audit=$audit category="dependency-depth" key="6" count=3
+@metric22 learning-corpus.metric audit=$audit category="largest-skeleton" key="1" count=2058
+@metric23 learning-corpus.metric audit=$audit category="largest-skeleton" key="2" count=1217
+@metric24 learning-corpus.metric audit=$audit category="largest-skeleton" key="3" count=852
+@metric25 learning-corpus.metric audit=$audit category="largest-skeleton" key="4" count=242
+@metric26 learning-corpus.metric audit=$audit category="largest-skeleton" key="5" count=147
+@metric27 learning-corpus.metric audit=$audit category="largest-skeleton" key="6" count=114
+@metric28 learning-corpus.metric audit=$audit category="largest-skeleton" key="7" count=108
+@metric29 learning-corpus.metric audit=$audit category="largest-skeleton" key="8" count=90
+@metric30 learning-corpus.metric audit=$audit category="largest-skeleton" key="9" count=71
+@metric31 learning-corpus.metric audit=$audit category="largest-skeleton" key="10" count=69

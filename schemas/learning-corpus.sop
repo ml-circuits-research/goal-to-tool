@@ -1,0 +1,40 @@
+@learning-corpus core.module name=learning-corpus version=1 exports=source exports=artifact exports=audit exports=metric
+@learning-corpus.source core.type of=learning-corpus.source closed=true
+@learning-corpus.source.name core.slot of=learning-corpus.source key=name kind=string present=true
+@learning-corpus.source.revision core.slot of=learning-corpus.source key=revision kind=string present=true
+@learning-corpus.source.origin core.slot of=learning-corpus.source key=origin kind=string present=true
+@learning-corpus.source.split core.slot of=learning-corpus.source key=split kind=string present=true
+@learning-corpus.source.rows core.slot of=learning-corpus.source key=rows kind=integer present=true
+@learning-corpus.source.purpose core.slot of=learning-corpus.source key=purpose kind=string present=true
+@learning-corpus.source.license_file core.slot of=learning-corpus.source key=license_file kind=string present=true
+@learning-corpus.source.excluded_split core.slot of=learning-corpus.source key=excluded_split kind=string present=true many=true
+@learning-corpus.source.artifact core.slot of=learning-corpus.source key=artifact kind=ref type=learning-corpus.artifact present=true many=true
+@learning-corpus.source.retrieved_at core.slot of=learning-corpus.source key=retrieved_at kind=string present=true
+@learning-corpus.artifact core.type of=learning-corpus.artifact closed=true
+@learning-corpus.artifact.name core.slot of=learning-corpus.artifact key=name kind=string present=true
+@learning-corpus.artifact.origin core.slot of=learning-corpus.artifact key=origin kind=string present=true
+@learning-corpus.artifact.bytes core.slot of=learning-corpus.artifact key=bytes kind=integer present=true
+@learning-corpus.artifact.checksum core.slot of=learning-corpus.artifact key=checksum kind=string present=true
+@learning-corpus.artifact.git_blob core.slot of=learning-corpus.artifact key=git_blob kind=string present=true
+@learning-corpus.audit core.type of=learning-corpus.audit closed=true
+@learning-corpus.audit.source core.slot of=learning-corpus.audit key=source kind=ref type=learning-corpus.source present=true
+@learning-corpus.audit.rows core.slot of=learning-corpus.audit key=rows kind=integer present=true
+@learning-corpus.audit.unique_ids core.slot of=learning-corpus.audit key=unique_ids kind=integer present=true
+@learning-corpus.audit.duplicate_ids core.slot of=learning-corpus.audit key=duplicate_ids kind=integer present=true
+@learning-corpus.audit.missing_fields core.slot of=learning-corpus.audit key=missing_fields kind=integer present=true
+@learning-corpus.audit.matched core.slot of=learning-corpus.audit key=matched kind=integer present=true
+@learning-corpus.audit.parse_rejected core.slot of=learning-corpus.audit key=parse_rejected kind=integer present=true
+@learning-corpus.audit.execution_invalid core.slot of=learning-corpus.audit key=execution_invalid kind=integer present=true
+@learning-corpus.audit.execution_exceptions core.slot of=learning-corpus.audit key=execution_exceptions kind=integer present=true
+@learning-corpus.audit.answer_disagreements core.slot of=learning-corpus.audit key=answer_disagreements kind=integer present=true
+@learning-corpus.audit.distinct_skeletons core.slot of=learning-corpus.audit key=distinct_skeletons kind=integer present=true
+@learning-corpus.audit.skeletons_at_least_ten core.slot of=learning-corpus.audit key=skeletons_at_least_ten kind=integer present=true
+@learning-corpus.audit.elapsed_us core.slot of=learning-corpus.audit key=elapsed_us kind=integer present=true
+@learning-corpus.audit.executed_function core.slot of=learning-corpus.audit key=executed_function kind=string present=true many=true
+@learning-corpus.audit.evaluator_checksum core.slot of=learning-corpus.audit key=evaluator_checksum kind=string present=true
+@learning-corpus.audit.limitation core.slot of=learning-corpus.audit key=limitation kind=string present=true many=true
+@learning-corpus.metric core.type of=learning-corpus.metric closed=true
+@learning-corpus.metric.audit core.slot of=learning-corpus.metric key=audit kind=ref type=learning-corpus.audit present=true
+@learning-corpus.metric.category core.slot of=learning-corpus.metric key=category kind=string present=true
+@learning-corpus.metric.key core.slot of=learning-corpus.metric key=key kind=string present=true
+@learning-corpus.metric.count core.slot of=learning-corpus.metric key=count kind=integer present=true
