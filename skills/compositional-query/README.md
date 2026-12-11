@@ -45,12 +45,13 @@ The ordinary query resolver first establishes the anchor. The open
 tolerant investigation. A provider can supply `observed-nested-relation-candidate` for this exact
 scope. A distinct terminal provider can consume that candidate and emit
 `observed-nested-relation-property` with typed values and receipts. Neither observation binds the
-verified identity. The presenter checks both active native receipts before displaying conditional
-property evidence. An independently verified provider can implement the identity contract without
+verified identity. The presenter checks the effective request, the bound anchor and both active native receipts before
+displaying conditional property evidence. An independently verified provider can implement the identity contract without
 using the candidate as proof. Existing trusted frames keep their normal verification path.
 
 For the stock graph adapter, supply a graph database and the existing `propertyHypothesisAssets`.
-The shared metadata index ranks one installed predicate/direction candidate. The first graph read
+The shared metadata index ranks one installed predicate/direction candidate. Its provenance remains
+marked unconfirmed and separate from the graph edge witnesses. The first graph read
 requires one complete, source-scoped entity result from that candidate. The second read uses its exact
 snapshot ID and an unambiguous source alias for the requested property. Both are ordinary separate
 read tools. An unproductive top candidate or ambiguous source result can leave the request open.

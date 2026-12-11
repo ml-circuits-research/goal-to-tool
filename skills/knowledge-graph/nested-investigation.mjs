@@ -30,8 +30,12 @@ export function createNestedGraphInvestigation({store,backend,openIndex}){
             const found=await store.lookup({entity:anchor.id,attribute:mapping.predicate,direction:mapping.direction,limit:2},{signal});
             if(!validRows(found,anchor.id,mapping.predicate,mapping.direction,hashes)||found.values.length!==1)return null;
             const [record]=found.values;
+            const {backend:source,revision:sourceRevision,predicate,direction,property,claim,label,metadataRevision,method,score}=mapping;
+            const hypothesis={status:'unconfirmed',source,sourceRevision,predicate,direction,property,claim,label,
+                metadataRevision,method,...(Number.isFinite(score)&&{score}),
+                evidence:mapping.evidence.slice(0,8)};
             return {anchor,identity:identity(hashes,record.id),label:record.aliases[0]??record.id,
-                predicate:mapping.predicate,direction:mapping.direction,citations:found.citations};
+                predicate,direction,hypothesis,citations:found.citations};
         }}),
         nestedPropertyProbe({name:'graph.inspect-nested-property',async findProperty({demand,candidate},{signal}){
             const hashes=store.snapshot.hashes;

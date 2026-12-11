@@ -67,25 +67,29 @@ export function matchesNestedRelation({criteria,field}){
     return rebuilt&&field===rebuilt.relation&&stableKey(criteria)===stableKey(rebuilt)?rebuilt:null;
 }
 
+function anchorScope(criteria){
+    const {originalSemanticGoal,anchor}=criteria;
+    return {originalSemanticGoal,node:anchor.node,selector:anchor.label,pending:[]};
+}
+
 export function lowerNestedRelation(criteria){
-    const {originalSemanticGoal,anchor,continuation}=criteria;
+    const {originalSemanticGoal,continuation}=criteria;
     const writer=createValueWriter('nested');
     const lower=(value)=>writer.lower('source',value);
-    const anchorScope={originalSemanticGoal,node:anchor.node,selector:anchor.label,pending:[]};
     const rows=[
         {id:ref('task'),type:'semantic-goal.task',concept:task,agent:'assistant',topic:ref('owner'),
             property:writer.lower('property',continuation.field),source:lower({originalSemanticGoal,node:continuation.node,
                 selector:continuation.field,pending:criteria.pending.filter(row=>row.node===continuation.node)})},
         {id:ref('owner'),type:'semantic-goal.query',concept:nestedIdentity,possessor:ref('anchor'),
             property:writer.lower('property',criteria.relation),source:lower(criteria)},
-        {id:ref('anchor'),type:'semantic-goal.query',concept:named,source:lower(anchorScope)}
+        {id:ref('anchor'),type:'semantic-goal.query',concept:named,source:lower(anchorScope(criteria))}
     ];
     const requestText=emitSemantic([...rows,...writer.wires]);
     return checkSemanticGoal(requestText).ok?requestText:null;
 }
 
-function activeEvidence(run,catalog,pattern,concept,output){
-    return acceptedReads(run,catalog).flatMap(({receipt,facts})=>{
+function activeEvidence(run,reads,pattern,concept,output){
+    return reads.flatMap(({receipt,facts})=>{
         if(receipt.epistemic!=='observed'||receipt.status!=='ok'||!receipt.complete)return [];
         return facts.filter(fact=>fact.concept===concept&&Object.keys(nestedKey).every(role=>
             stableKey(fact[role])===stableKey(pattern[role]))&&
@@ -98,17 +102,35 @@ export const cited=rows=>Array.isArray(rows)&&rows.length>0&&rows.length<=16&&ro
 export const sourceValues=values=>Array.isArray(values)&&values.length>0&&values.length<=4&&
     values.every(value=>typeof value?.label==='string'&&value.label.trim()&&value.label.length<=240&&
         value.term&&typeof value.term==='object');
-export function presentNestedRelation(response,{catalog}){
+export function presentNestedRelation(response,{catalog}={}){
     const run=response?.result;
-    if(!run?.history||!['blocked','budget','tool_stopped'].includes(response.status))return null;
-    const pattern=run.assessments.at(-1)?.objective?.goal;
-    if(pattern?.concept!==nestedIdentity)return null;
+    if(!catalog||run?.status!==response?.status||!['blocked','budget','tool_stopped'].includes(response?.status)||
+        !Array.isArray(run.history)||!Array.isArray(run.assessments))return null;
+    try{return presentCheckedRun(response,run,catalog);}
+    catch{return null;}
+}
+
+function presentCheckedRun(response,run,catalog){
+    const objective=run.assessments.at(-1)?.objective;
+    const pattern=objective?.goal;
+    if(pattern?.concept!==nestedIdentity||objective.query!=='owner'||pattern.polarity!=='positive')return null;
     const criteria=matchesNestedRelation({criteria:unboxData(pattern.criteria),field:pattern.field});
-    if(!criteria)return null;
-    const leads=activeEvidence(run,catalog,pattern,nestedCandidate,'candidate');
-    const studied=activeEvidence(run,catalog,pattern,nestedEvidence,'answer').find(row=>{
+    if(!criteria||lowerNestedRelation(criteria)!==response.effectiveRequestText)return null;
+    const anchor=objective.trace?.find(row=>row.source==='anchor'&&row.kind==='query'&&row.concept===named);
+    if(anchor?.state!=='supported'||stableKey(unboxData(anchor.value))!==stableKey(unboxData(pattern.subject))||
+        stableKey(unboxData(anchor.pattern?.criteria))!==stableKey(anchorScope(criteria)))return null;
+    const reads=acceptedReads(run,catalog);
+    if(!reads.some(({receipt,facts})=>receipt.status==='ok'&&receipt.epistemic==='observed'&&receipt.complete&&
+        facts.some(fact=>fact.concept===named&&stableKey(unboxData(fact.identity))===stableKey(unboxData(pattern.subject))&&
+            stableKey(unboxData(fact.criteria))===stableKey(anchorScope(criteria))&&
+            stableKey(unboxData(fact.identity))===stableKey(receipt.value?.identity)&&
+            run.history.some(row=>anchor.support?.includes(row.id)&&row.active&&row.source===receipt.tool&&
+                stableKey(row.fact)===stableKey(fact)))))return null;
+    const leads=activeEvidence(run,reads,pattern,nestedCandidate,'candidate');
+    const studied=activeEvidence(run,reads,pattern,nestedEvidence,'answer').find(row=>{
         const {candidate,values,citations,...scope}=row.value??{};
-        return sourceValues(values)&&cited(citations)&&stableKey(row.receipt.evidence)===stableKey(citations)&&
+        return typeof candidate?.label==='string'&&candidate.label.trim()&&candidate.label.length<=240&&
+            sourceValues(values)&&cited(citations)&&stableKey(row.receipt.evidence)===stableKey(citations)&&
             stableKey(row.receipt.input?.candidate)===stableKey(candidate)&&
             stableKey(candidate?.anchor)===stableKey(unboxData(pattern.subject))&&
             stableKey(scope.identity)===stableKey(candidate?.identity)&&
