@@ -21,7 +21,7 @@ const capability=(name,parameters,observedFacts,run,extra={})=>semanticTool({nam
     kind:'read',family:'knowledge',parameterOnly:true,nativeParameters:true,continueOnMiss:true,inputFields:[],
     description:'Read from the bounded archive scope.',...extra});
 
-function fixture({allow=true,probeKind='read',suffix='',missing=false,setup=false}={}){
+function fixture({allow=true,probeKind='read',suffix='',missing=false,setup=false,unimplementedEvidence=false}={}){
     const direct=capability('source.direct'+suffix,ports,[established],async()=>miss(),
         {cost:1,outputs:[field('identity','string')]});
     const verify=capability('source.verify'+suffix,[...ports,field('hints','Strings')],[established],
@@ -56,7 +56,7 @@ function fixture({allow=true,probeKind='read',suffix='',missing=false,setup=fals
 `+(allow?`
 @obligation kb.pattern concept="verified-archive-identity" scope="licensed-archive" name=?name
 @discover kb.pattern concept="archive-inspection-result" scope="licensed-archive" name=?name
-@inspect investigation.spec obligation=$obligation discovery=$discover role="identity"
+@inspect investigation.spec obligation=$obligation discovery=$discover role="identity"${unimplementedEvidence?' mode="evidence-if-unimplemented"':''}
 `:'')+(setup?`
 @deny1 policy.forbid tool=$tool_source_direct
 @deny2 policy.forbid tool=$tool_source_verify
@@ -67,8 +67,8 @@ function request(domain=scope){
     return emitSemantic([{id:{$ref:'g'},type:'semantic-goal.task',concept:'answer.archive-identity',
         agent:'assistant',source:domain,topic:name}]);
 }
-function execute(context,options={},limits={},requestText=request(),domainContextText=''){
-    return createThinkingSession({...fixture(options),context,runOptions:{limits}}).submit({requestText,domainContextText});
+function execute(context,options={},limits={},requestText=request(),domainContextText='',contextText=''){
+    return createThinkingSession({...fixture(options),context,runOptions:{limits}}).submit({requestText,domainContextText,contextText});
 }
 const tools=response=>response.result?.calls?.map(call=>call.tool)??[];
 const identity=response=>response.result?.facts.findLast(fact=>fact.concept===established.concept)?.identity;
@@ -142,5 +142,26 @@ test('investigation declarations reject dropping a scoped obligation field',()=>
     ]){
         assert.throws(()=>createThinkingSession({...loaded,compiled:{...loaded.compiled,catalogText:text}}),
             /distinct observation scoped by typed obligation fields/);
+    }
+});
+
+
+test('declared evidence can run after an absent root provider without establishing the root',async()=>{
+    for(const suffix of ['','2']){
+        const options={missing:true,unimplementedEvidence:true,suffix};
+        const context={hints:['A','B'],truth:[]};
+        const reply=await execute(context,options);
+        assert.equal(reply.status,'blocked');
+        assert.deepEqual(tools(reply),['source.inspect'+suffix]);
+        assert.equal(identity(reply),undefined);
+        assert.equal(reply.result.diagnosis.investigations[0].mode,'evidence-if-unimplemented');
+        assert.ok(reply.result.facts.some(fact=>fact.concept===leads.concept));
+        const strict=await execute(context,options,{},request(),'',
+            '@preference semantic-goal.preference concept="interpretation" property="mode" theme="strict"');
+        assert.equal(strict.status,'blocked');
+        assert.deepEqual(tools(strict),[]);
+        const foreign=await execute(context,options,{},request('different-archive'));
+        assert.equal(foreign.status,'blocked');
+        assert.deepEqual(tools(foreign),[]);
     }
 });

@@ -74,6 +74,7 @@
 @gtt-catalog.investigation-spec.obligation core.slot of=gtt-catalog.investigation-spec key=obligation kind=ref type=gtt-catalog.wire present=true
 @gtt-catalog.investigation-spec.discovery core.slot of=gtt-catalog.investigation-spec key=discovery kind=ref type=gtt-catalog.wire present=true
 @gtt-catalog.investigation-spec.role core.slot of=gtt-catalog.investigation-spec key=role kind=string present=true
+@gtt-catalog.investigation-spec.mode core.slot of=gtt-catalog.investigation-spec key=mode kind=string
 @gtt-catalog.tool-spec core.type of=gtt-catalog.tool-spec extends=gtt-catalog.wire closed=true
 @gtt-catalog.tool-spec.name core.slot of=gtt-catalog.tool-spec key=name kind=string present=true
 @gtt-catalog.tool-spec.handler core.slot of=gtt-catalog.tool-spec key=handler kind=string present=true

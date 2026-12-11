@@ -72,6 +72,7 @@
 @tools_schema_investigation_spec_obligation slot schema=$tools_schema_investigation_spec name="obligation" kind="ref" required=true order=1
 @tools_schema_investigation_spec_discovery slot schema=$tools_schema_investigation_spec name="discovery" kind="ref" required=true order=2
 @tools_schema_investigation_spec_role slot schema=$tools_schema_investigation_spec name="role" kind="string" required=true order=3
+@tools_schema_investigation_spec_mode slot schema=$tools_schema_investigation_spec name="mode" kind="string" required=false order=4
 @tools_schema_tool_spec schema name="tool.spec" closed=true
 @tools_schema_tool_spec_name slot schema=$tools_schema_tool_spec name="name" kind="string" required=true order=1
 @tools_schema_tool_spec_handler slot schema=$tools_schema_tool_spec name="handler" kind="string" required=true order=2

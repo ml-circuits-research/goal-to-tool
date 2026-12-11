@@ -33,6 +33,7 @@
 @diagnostics_schema_diagnostic_investigation_demand slot schema=$diagnostics_schema_diagnostic_investigation name="demand" kind="ref" required=true order=4
 @diagnostics_schema_diagnostic_investigation_cost slot schema=$diagnostics_schema_diagnostic_investigation name="cost" kind="number" required=true order=5
 @diagnostics_schema_diagnostic_investigation_status slot schema=$diagnostics_schema_diagnostic_investigation name="status" kind="string" required=true order=6
+@diagnostics_schema_diagnostic_investigation_mode slot schema=$diagnostics_schema_diagnostic_investigation name="mode" kind="string" required=false order=7
 @diagnostics_schema_diagnostic_achievement schema name="diagnostic.achievement" closed=true
 @diagnostics_schema_diagnostic_achievement_source slot schema=$diagnostics_schema_diagnostic_achievement name="source" kind="string" required=true order=1
 @diagnostics_schema_diagnostic_achievement_state slot schema=$diagnostics_schema_diagnostic_achievement name="state" kind="string" required=true order=2
