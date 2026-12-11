@@ -1,0 +1,66 @@
+@plan_8 agent.plan execution="thinking_turn_1_attempt_1" revision=8 beliefRevision=9 complete=true cost=1 reason="achieve_task"
+@p8_call_1 agent.call plan=$plan_8 tool="reason.qo-verify-scope" contract="tool_reason_qo_verify_scope" ready=true selected=true operation="thinking_turn_1_attempt_1_operation_9"
+@p8_call_1_arg_source agent.argument call=$p8_call_1 name="source" value="archive"
+@p8_call_1_arg_revision agent.argument call=$p8_call_1 name="revision" value="r1"
+@p8_call_1_arg_label agent.argument call=$p8_call_1 name="label" value="Linden Research 1"
+@p8_call_1_arg_relation agent.argument call=$p8_call_1 name="relation" value="published"
+@p8_call_1_arg_orientation agent.argument call=$p8_call_1 name="orientation" value="forward"
+@p8_call_1_arg_classKey agent.argument call=$p8_call_1 name="classKey" value="report"
+@p8_call_1_arg_dateField agent.argument call=$p8_call_1 name="dateField" value="publication-date"
+@p8_call_1_arg_comparison agent.argument call=$p8_call_1 name="comparison" value="after"
+@p8_call_1_arg_bound agent.argument call=$p8_call_1 name="bound" value="2020-01-01"
+@p8_call_1_arg_order agent.argument call=$p8_call_1 name="order" value="max"
+@p8_call_1_arg_anchor agent.argument call=$p8_call_1 name="anchor" value="owner-1"
+@p8_call_1_arg_items agent.argument call=$p8_call_1 name="items" value=$p8_value_1
+@p8_call_1_arg_qualified agent.argument call=$p8_call_1 name="qualified" value=$p8_value_6
+@p8_call_1_arg_pending agent.argument call=$p8_call_1 name="pending" value=$p8_value_9
+@p8_call_1_arg_dates agent.argument call=$p8_call_1 name="dates" value=$p8_value_10
+@p8_call_1_arg_winners agent.argument call=$p8_call_1 name="winners" value=$p8_value_35
+@p8_call_1_arg_bestDate agent.argument call=$p8_call_1 name="bestDate" value="2028-04-03"
+@p8_call_1_arg_unknown agent.argument call=$p8_call_1 name="unknown" value=$p8_value_37
+@p8_call_1_arg_decidable agent.argument call=$p8_call_1 name="decidable" value=true
+@p8_call_1_output_epistemic agent.output call=$p8_call_1 name="epistemic" datatype="EpistemicStatus"
+@p8_call_1_output_value agent.output call=$p8_call_1 name="value" datatype="Record"
+@p8_call_1_output_evidence agent.output call=$p8_call_1 name="evidence" datatype="Records"
+@p8_call_1_output_summary agent.output call=$p8_call_1 name="summary" datatype="string"
+@p8_call_1_output_selected agent.output call=$p8_call_1 name="selected" datatype="QOEntities"
+@p8_call_1_output_selectedDate agent.output call=$p8_call_1 name="selectedDate" datatype="string"
+@p8_call_1_output_empty agent.output call=$p8_call_1 name="empty" datatype="boolean"
+@p8_call_1_output_input agent.output call=$p8_call_1 name="input" datatype="Input_reason_qo_verify_scope"
+@p8_value_1 semantic-goal.info concept="value-list" quantity=4 theme=$p8_value_2 theme=$p8_value_3 theme=$p8_value_4 theme=$p8_value_5
+@p8_value_2 semantic-goal.info concept="value-item" quantity=1 theme="record-1-0"
+@p8_value_3 semantic-goal.info concept="value-item" quantity=2 theme="record-1-1"
+@p8_value_4 semantic-goal.info concept="value-item" quantity=3 theme="record-1-2"
+@p8_value_5 semantic-goal.info concept="value-item" quantity=4 theme="record-1-3"
+@p8_value_6 semantic-goal.info concept="value-list" quantity=2 theme=$p8_value_7 theme=$p8_value_8
+@p8_value_7 semantic-goal.info concept="value-item" quantity=1 theme="record-1-2"
+@p8_value_8 semantic-goal.info concept="value-item" quantity=2 theme="record-1-3"
+@p8_value_9 semantic-goal.info concept="value-list" quantity=0
+@p8_value_10 semantic-goal.info concept="value-list" quantity=4 theme=$p8_value_11 theme=$p8_value_17 theme=$p8_value_23 theme=$p8_value_29
+@p8_value_11 semantic-goal.info concept="value-item" quantity=1 theme=$p8_value_12
+@p8_value_12 semantic-goal.info concept="value-record" quantity=4 theme=$p8_value_13 theme=$p8_value_14 theme=$p8_value_15 theme=$p8_value_16
+@p8_value_13 semantic-goal.info concept="value-field" property="entity" theme="record-1-0"
+@p8_value_14 semantic-goal.info concept="value-field" property="value" theme="2016-02-03"
+@p8_value_15 semantic-goal.info concept="value-field" property="precision" theme="day"
+@p8_value_16 semantic-goal.info concept="value-field" property="evidence" theme="record-1-0-date"
+@p8_value_17 semantic-goal.info concept="value-item" quantity=2 theme=$p8_value_18
+@p8_value_18 semantic-goal.info concept="value-record" quantity=4 theme=$p8_value_19 theme=$p8_value_20 theme=$p8_value_21 theme=$p8_value_22
+@p8_value_19 semantic-goal.info concept="value-field" property="entity" theme="record-1-1"
+@p8_value_20 semantic-goal.info concept="value-field" property="value" theme="2015-03-03"
+@p8_value_21 semantic-goal.info concept="value-field" property="precision" theme="day"
+@p8_value_22 semantic-goal.info concept="value-field" property="evidence" theme="record-1-1-date"
+@p8_value_23 semantic-goal.info concept="value-item" quantity=3 theme=$p8_value_24
+@p8_value_24 semantic-goal.info concept="value-record" quantity=4 theme=$p8_value_25 theme=$p8_value_26 theme=$p8_value_27 theme=$p8_value_28
+@p8_value_25 semantic-goal.info concept="value-field" property="entity" theme="record-1-2"
+@p8_value_26 semantic-goal.info concept="value-field" property="value" theme="2028-04-03"
+@p8_value_27 semantic-goal.info concept="value-field" property="precision" theme="day"
+@p8_value_28 semantic-goal.info concept="value-field" property="evidence" theme="record-1-2-date"
+@p8_value_29 semantic-goal.info concept="value-item" quantity=4 theme=$p8_value_30
+@p8_value_30 semantic-goal.info concept="value-record" quantity=4 theme=$p8_value_31 theme=$p8_value_32 theme=$p8_value_33 theme=$p8_value_34
+@p8_value_31 semantic-goal.info concept="value-field" property="entity" theme="record-1-3"
+@p8_value_32 semantic-goal.info concept="value-field" property="value" theme="2027-05-03"
+@p8_value_33 semantic-goal.info concept="value-field" property="precision" theme="day"
+@p8_value_34 semantic-goal.info concept="value-field" property="evidence" theme="record-1-3-date"
+@p8_value_35 semantic-goal.info concept="value-list" quantity=1 theme=$p8_value_36
+@p8_value_36 semantic-goal.info concept="value-item" quantity=1 theme="record-1-2"
+@p8_value_37 semantic-goal.info concept="value-list" quantity=0

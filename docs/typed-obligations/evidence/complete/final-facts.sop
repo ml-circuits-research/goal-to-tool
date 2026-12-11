@@ -1,0 +1,593 @@
+@observation kb.observation operation="thinking_turn_1_attempt_1_final" tool="agent.memory" outcome="solved"
+@fact_1 kb.fact concept="cognitive-capability" name="source1.identify" family="typed-obligations" kind="read" description="Resolve one explicit label in the pinned source." semantics="Resolve one explicit label in the pinned source." limits="Finite input; bounded computation." prerequisites=1 polarity="positive"
+@fact_2 kb.fact concept="qo-source-capability" source="archive" revision="r1" snapshot="[\"archive\",\"r1\"]" polarity="positive"
+@fact_3 kb.fact concept="cognitive-capability" name="source1.enumerate" family="typed-obligations" kind="read" description="Enumerate the scoped relation at the pinned source revision." semantics="Enumerate the scoped relation at the pinned source revision." limits="Finite input; bounded computation." prerequisites=1 polarity="positive"
+@fact_4 kb.fact concept="cognitive-capability" name="source1.classes" family="typed-obligations" kind="read" description="Read declared class evidence for the given collection." semantics="Read declared class evidence for the given collection." limits="Finite input; bounded computation." prerequisites=2 polarity="positive"
+@fact_5 kb.fact concept="cognitive-capability" name="source1.dates" family="typed-obligations" kind="read" description="Read recorded dates for the given collection and date dimension." semantics="Read recorded dates for the given collection and date dimension." limits="Finite input; bounded computation." prerequisites=2 polarity="positive"
+@fact_6 kb.fact concept="cognitive-capability" name="reason.qo-filter-class" family="typed-obligations" kind="pure" description="Partition collection members by observed class evidence." semantics="Partition collection members by observed class evidence." limits="Finite input; bounded computation." prerequisites=1 polarity="positive"
+@fact_7 kb.fact concept="cognitive-capability" name="reason.qo-filter-time" family="typed-obligations" kind="pure" description="Partition collection members by exact calendar dates." semantics="Partition collection members by exact calendar dates." limits="Finite input; bounded computation." prerequisites=1 polarity="positive"
+@fact_8 kb.fact concept="cognitive-capability" name="reason.qo-intersect" family="typed-obligations" kind="pure" description="Join class and time partitions on the same scoped collection." semantics="Join class and time partitions on the same scoped collection." limits="Finite input; bounded computation." prerequisites=2 polarity="positive"
+@fact_9 kb.fact concept="cognitive-capability" name="reason.qo-record-extremum" family="typed-obligations" kind="pure" description="Compute the recorded temporal extremum including ties and uncertainty." semantics="Compute the recorded temporal extremum including ties and uncertainty." limits="Finite input; bounded computation." prerequisites=1 polarity="positive"
+@fact_10 kb.fact concept="cognitive-capability" name="reason.qo-verify-scope" family="typed-obligations" kind="pure" description="Verify the complete scoped temporal extremum." semantics="Verify the complete scoped temporal extremum." limits="Finite input; bounded computation." prerequisites=5 polarity="positive"
+@fact_11 kb.fact concept="conversation-revision" scope="main" revision=0 polarity="positive"
+@fact_12 kb.fact tool="source1.identify" input=$native_value_1 status="ok" complete=true usable=true epistemic="observed" value=$native_value_6 evidence=$native_value_8 summary="The scoped obligation produced an observation." concept="cognition-result" polarity="positive"
+@fact_13 kb.fact source="archive" revision="r1" label="Linden Research 1" anchor="owner-1" concept="qo-identity" polarity="positive"
+@fact_14 kb.fact tool="source1.enumerate" input=$native_value_15 status="ok" complete=true usable=true epistemic="observed" value=$native_value_21 evidence=$native_value_32 summary="The source established the bounded relation scope and complete enumeration." concept="cognition-result" polarity="positive"
+@fact_15 kb.fact source="archive" revision="r1" anchor="owner-1" relation="published" orientation="forward" items=$native_value_39 enumerationComplete=true concept="qo-enumerated-set" polarity="positive"
+@fact_16 kb.fact source="archive" revision="r1" anchor="owner-1" relation="published" orientation="forward" scopeVerified=true concept="qo-scope" polarity="positive"
+@fact_17 kb.fact tool="source1.classes" input=$native_value_44 status="ok" complete=true usable=true epistemic="observed" value=$native_value_57 evidence=$native_value_80 summary="The scoped obligation produced an observation." concept="cognition-result" polarity="positive"
+@fact_18 kb.fact source="archive" revision="r1" anchor="owner-1" relation="published" orientation="forward" items=$native_value_87 classKey="report" decisions=$native_value_92 concept="qo-class-evidence" polarity="positive"
+@fact_19 kb.fact tool="reason.qo-filter-class" input=$native_value_113 status="ok" complete=true usable=true epistemic="entailed" value=$native_value_148 evidence=$native_value_157 summary="The scoped obligation produced an observation." concept="cognition-result" polarity="positive"
+@fact_20 kb.fact source="archive" revision="r1" anchor="owner-1" relation="published" orientation="forward" items=$native_value_158 classKey="report" classMembers=$native_value_163 classUnknown=$native_value_168 concept="qo-class-set" polarity="positive"
+@fact_21 kb.fact tool="source1.dates" input=$native_value_169 status="ok" complete=true usable=true epistemic="observed" value=$native_value_182 evidence=$native_value_209 summary="The scoped obligation produced an observation." concept="cognition-result" polarity="positive"
+@fact_22 kb.fact source="archive" revision="r1" anchor="owner-1" relation="published" orientation="forward" items=$native_value_216 dateField="publication-date" dates=$native_value_221 concept="qo-date-evidence" polarity="positive"
+@fact_23 kb.fact tool="reason.qo-filter-time" input=$native_value_246 status="ok" complete=true usable=true epistemic="entailed" value=$native_value_287 evidence=$native_value_294 summary="The scoped obligation produced an observation." concept="cognition-result" polarity="positive"
+@fact_24 kb.fact source="archive" revision="r1" anchor="owner-1" relation="published" orientation="forward" items=$native_value_295 dateField="publication-date" comparison="after" bound="2020-01-01" timeMembers=$native_value_300 timeUnknown=$native_value_303 dates=$native_value_304 concept="qo-temporal-set" polarity="positive"
+@fact_25 kb.fact tool="reason.qo-intersect" input=$native_value_329 status="ok" complete=true usable=true epistemic="entailed" value=$native_value_385 evidence=$native_value_392 summary="The scoped obligation produced an observation." concept="cognition-result" polarity="positive"
+@fact_26 kb.fact source="archive" revision="r1" anchor="owner-1" relation="published" orientation="forward" items=$native_value_393 classKey="report" dateField="publication-date" comparison="after" bound="2020-01-01" qualified=$native_value_398 pending=$native_value_401 dates=$native_value_402 concept="qo-qualified-set" polarity="positive"
+@fact_27 kb.fact tool="reason.qo-record-extremum" input=$native_value_427 status="ok" complete=true usable=true epistemic="entailed" value=$native_value_476 evidence=$native_value_485 summary="The scoped obligation produced an observation." concept="cognition-result" polarity="positive"
+@fact_28 kb.fact source="archive" revision="r1" anchor="owner-1" relation="published" orientation="forward" items=$native_value_486 classKey="report" dateField="publication-date" comparison="after" bound="2020-01-01" order="max" winners=$native_value_491 bestDate="2028-04-03" unknown=$native_value_493 decidable=true concept="qo-recorded-extremum" polarity="positive"
+@fact_29 kb.fact tool="reason.qo-verify-scope" input=$native_value_494 status="ok" complete=true usable=true epistemic="entailed" value=$native_value_553 evidence=$native_value_560 summary="The scoped obligation produced an observation." concept="cognition-result" polarity="positive"
+@fact_30 kb.fact source="archive" revision="r1" label="Linden Research 1" relation="published" orientation="forward" classKey="report" dateField="publication-date" comparison="after" bound="2020-01-01" order="max" anchor="owner-1" winners=$native_value_561 bestDate="2028-04-03" empty=false concept="qo-verified-extremum" polarity="positive"
+@native_value_1 semantic-goal.info concept="value-record" quantity=3 theme=$native_value_2 theme=$native_value_3 theme=$native_value_4
+@native_value_2 semantic-goal.info concept="value-field" property="source" theme="archive"
+@native_value_3 semantic-goal.info concept="value-field" property="revision" theme="r1"
+@native_value_4 semantic-goal.info concept="value-field" property="label" theme=$native_value_5
+@native_value_5 semantic-goal.attachment concept="text" text="Linden Research 1"
+@native_value_6 semantic-goal.info concept="value-record" quantity=1 theme=$native_value_7
+@native_value_7 semantic-goal.info concept="value-field" property="anchor" theme="owner-1"
+@native_value_8 semantic-goal.info concept="value-list" quantity=1 theme=$native_value_9
+@native_value_9 semantic-goal.info concept="value-item" quantity=1 theme=$native_value_10
+@native_value_10 semantic-goal.info concept="value-record" quantity=4 theme=$native_value_11 theme=$native_value_12 theme=$native_value_13 theme=$native_value_14
+@native_value_11 semantic-goal.info concept="value-field" property="id" theme="owner-1"
+@native_value_12 semantic-goal.info concept="value-field" property="url" theme="https://example.test/finite-archive/owner-1"
+@native_value_13 semantic-goal.info concept="value-field" property="source" theme="archive"
+@native_value_14 semantic-goal.info concept="value-field" property="sourceRevision" theme="r1"
+@native_value_15 semantic-goal.info concept="value-record" quantity=5 theme=$native_value_16 theme=$native_value_17 theme=$native_value_18 theme=$native_value_19 theme=$native_value_20
+@native_value_16 semantic-goal.info concept="value-field" property="source" theme="archive"
+@native_value_17 semantic-goal.info concept="value-field" property="revision" theme="r1"
+@native_value_18 semantic-goal.info concept="value-field" property="anchor" theme="owner-1"
+@native_value_19 semantic-goal.info concept="value-field" property="relation" theme="published"
+@native_value_20 semantic-goal.info concept="value-field" property="orientation" theme="forward"
+@native_value_21 semantic-goal.info concept="value-record" quantity=3 theme=$native_value_22 theme=$native_value_28 theme=$native_value_30
+@native_value_22 semantic-goal.info concept="value-field" property="items" theme=$native_value_23
+@native_value_23 semantic-goal.info concept="value-list" quantity=4 theme=$native_value_24 theme=$native_value_25 theme=$native_value_26 theme=$native_value_27
+@native_value_24 semantic-goal.info concept="value-item" quantity=1 theme="record-1-0"
+@native_value_25 semantic-goal.info concept="value-item" quantity=2 theme="record-1-1"
+@native_value_26 semantic-goal.info concept="value-item" quantity=3 theme="record-1-2"
+@native_value_27 semantic-goal.info concept="value-item" quantity=4 theme="record-1-3"
+@native_value_28 semantic-goal.info concept="value-field" property="enumerationComplete" theme=$native_value_29
+@native_value_29 semantic-goal.info concept="boolean" property="true"
+@native_value_30 semantic-goal.info concept="value-field" property="scopeVerified" theme=$native_value_31
+@native_value_31 semantic-goal.info concept="boolean" property="true"
+@native_value_32 semantic-goal.info concept="value-list" quantity=1 theme=$native_value_33
+@native_value_33 semantic-goal.info concept="value-item" quantity=1 theme=$native_value_34
+@native_value_34 semantic-goal.info concept="value-record" quantity=4 theme=$native_value_35 theme=$native_value_36 theme=$native_value_37 theme=$native_value_38
+@native_value_35 semantic-goal.info concept="value-field" property="id" theme="owner-1-collection"
+@native_value_36 semantic-goal.info concept="value-field" property="url" theme="https://example.test/finite-archive/owner-1-collection"
+@native_value_37 semantic-goal.info concept="value-field" property="source" theme="archive"
+@native_value_38 semantic-goal.info concept="value-field" property="sourceRevision" theme="r1"
+@native_value_39 semantic-goal.info concept="value-list" quantity=4 theme=$native_value_40 theme=$native_value_41 theme=$native_value_42 theme=$native_value_43
+@native_value_40 semantic-goal.info concept="value-item" quantity=1 theme="record-1-0"
+@native_value_41 semantic-goal.info concept="value-item" quantity=2 theme="record-1-1"
+@native_value_42 semantic-goal.info concept="value-item" quantity=3 theme="record-1-2"
+@native_value_43 semantic-goal.info concept="value-item" quantity=4 theme="record-1-3"
+@native_value_44 semantic-goal.info concept="value-record" quantity=7 theme=$native_value_45 theme=$native_value_46 theme=$native_value_47 theme=$native_value_48 theme=$native_value_49 theme=$native_value_50 theme=$native_value_56
+@native_value_45 semantic-goal.info concept="value-field" property="source" theme="archive"
+@native_value_46 semantic-goal.info concept="value-field" property="revision" theme="r1"
+@native_value_47 semantic-goal.info concept="value-field" property="anchor" theme="owner-1"
+@native_value_48 semantic-goal.info concept="value-field" property="relation" theme="published"
+@native_value_49 semantic-goal.info concept="value-field" property="orientation" theme="forward"
+@native_value_50 semantic-goal.info concept="value-field" property="items" theme=$native_value_51
+@native_value_51 semantic-goal.info concept="value-list" quantity=4 theme=$native_value_52 theme=$native_value_53 theme=$native_value_54 theme=$native_value_55
+@native_value_52 semantic-goal.info concept="value-item" quantity=1 theme="record-1-0"
+@native_value_53 semantic-goal.info concept="value-item" quantity=2 theme="record-1-1"
+@native_value_54 semantic-goal.info concept="value-item" quantity=3 theme="record-1-2"
+@native_value_55 semantic-goal.info concept="value-item" quantity=4 theme="record-1-3"
+@native_value_56 semantic-goal.info concept="value-field" property="classKey" theme="report"
+@native_value_57 semantic-goal.info concept="value-record" quantity=1 theme=$native_value_58
+@native_value_58 semantic-goal.info concept="value-field" property="decisions" theme=$native_value_59
+@native_value_59 semantic-goal.info concept="value-list" quantity=4 theme=$native_value_60 theme=$native_value_65 theme=$native_value_70 theme=$native_value_75
+@native_value_60 semantic-goal.info concept="value-item" quantity=1 theme=$native_value_61
+@native_value_61 semantic-goal.info concept="value-record" quantity=3 theme=$native_value_62 theme=$native_value_63 theme=$native_value_64
+@native_value_62 semantic-goal.info concept="value-field" property="entity" theme="record-1-0"
+@native_value_63 semantic-goal.info concept="value-field" property="membership" theme="member"
+@native_value_64 semantic-goal.info concept="value-field" property="evidence" theme="record-1-0-class"
+@native_value_65 semantic-goal.info concept="value-item" quantity=2 theme=$native_value_66
+@native_value_66 semantic-goal.info concept="value-record" quantity=3 theme=$native_value_67 theme=$native_value_68 theme=$native_value_69
+@native_value_67 semantic-goal.info concept="value-field" property="entity" theme="record-1-1"
+@native_value_68 semantic-goal.info concept="value-field" property="membership" theme="member"
+@native_value_69 semantic-goal.info concept="value-field" property="evidence" theme="record-1-1-class"
+@native_value_70 semantic-goal.info concept="value-item" quantity=3 theme=$native_value_71
+@native_value_71 semantic-goal.info concept="value-record" quantity=3 theme=$native_value_72 theme=$native_value_73 theme=$native_value_74
+@native_value_72 semantic-goal.info concept="value-field" property="entity" theme="record-1-2"
+@native_value_73 semantic-goal.info concept="value-field" property="membership" theme="member"
+@native_value_74 semantic-goal.info concept="value-field" property="evidence" theme="record-1-2-class"
+@native_value_75 semantic-goal.info concept="value-item" quantity=4 theme=$native_value_76
+@native_value_76 semantic-goal.info concept="value-record" quantity=3 theme=$native_value_77 theme=$native_value_78 theme=$native_value_79
+@native_value_77 semantic-goal.info concept="value-field" property="entity" theme="record-1-3"
+@native_value_78 semantic-goal.info concept="value-field" property="membership" theme="member"
+@native_value_79 semantic-goal.info concept="value-field" property="evidence" theme="record-1-3-class"
+@native_value_80 semantic-goal.info concept="value-list" quantity=1 theme=$native_value_81
+@native_value_81 semantic-goal.info concept="value-item" quantity=1 theme=$native_value_82
+@native_value_82 semantic-goal.info concept="value-record" quantity=4 theme=$native_value_83 theme=$native_value_84 theme=$native_value_85 theme=$native_value_86
+@native_value_83 semantic-goal.info concept="value-field" property="id" theme="owner-1-class-ledger"
+@native_value_84 semantic-goal.info concept="value-field" property="url" theme="https://example.test/finite-archive/owner-1-class-ledger"
+@native_value_85 semantic-goal.info concept="value-field" property="source" theme="archive"
+@native_value_86 semantic-goal.info concept="value-field" property="sourceRevision" theme="r1"
+@native_value_87 semantic-goal.info concept="value-list" quantity=4 theme=$native_value_88 theme=$native_value_89 theme=$native_value_90 theme=$native_value_91
+@native_value_88 semantic-goal.info concept="value-item" quantity=1 theme="record-1-0"
+@native_value_89 semantic-goal.info concept="value-item" quantity=2 theme="record-1-1"
+@native_value_90 semantic-goal.info concept="value-item" quantity=3 theme="record-1-2"
+@native_value_91 semantic-goal.info concept="value-item" quantity=4 theme="record-1-3"
+@native_value_92 semantic-goal.info concept="value-list" quantity=4 theme=$native_value_93 theme=$native_value_98 theme=$native_value_103 theme=$native_value_108
+@native_value_93 semantic-goal.info concept="value-item" quantity=1 theme=$native_value_94
+@native_value_94 semantic-goal.info concept="value-record" quantity=3 theme=$native_value_95 theme=$native_value_96 theme=$native_value_97
+@native_value_95 semantic-goal.info concept="value-field" property="entity" theme="record-1-0"
+@native_value_96 semantic-goal.info concept="value-field" property="membership" theme="member"
+@native_value_97 semantic-goal.info concept="value-field" property="evidence" theme="record-1-0-class"
+@native_value_98 semantic-goal.info concept="value-item" quantity=2 theme=$native_value_99
+@native_value_99 semantic-goal.info concept="value-record" quantity=3 theme=$native_value_100 theme=$native_value_101 theme=$native_value_102
+@native_value_100 semantic-goal.info concept="value-field" property="entity" theme="record-1-1"
+@native_value_101 semantic-goal.info concept="value-field" property="membership" theme="member"
+@native_value_102 semantic-goal.info concept="value-field" property="evidence" theme="record-1-1-class"
+@native_value_103 semantic-goal.info concept="value-item" quantity=3 theme=$native_value_104
+@native_value_104 semantic-goal.info concept="value-record" quantity=3 theme=$native_value_105 theme=$native_value_106 theme=$native_value_107
+@native_value_105 semantic-goal.info concept="value-field" property="entity" theme="record-1-2"
+@native_value_106 semantic-goal.info concept="value-field" property="membership" theme="member"
+@native_value_107 semantic-goal.info concept="value-field" property="evidence" theme="record-1-2-class"
+@native_value_108 semantic-goal.info concept="value-item" quantity=4 theme=$native_value_109
+@native_value_109 semantic-goal.info concept="value-record" quantity=3 theme=$native_value_110 theme=$native_value_111 theme=$native_value_112
+@native_value_110 semantic-goal.info concept="value-field" property="entity" theme="record-1-3"
+@native_value_111 semantic-goal.info concept="value-field" property="membership" theme="member"
+@native_value_112 semantic-goal.info concept="value-field" property="evidence" theme="record-1-3-class"
+@native_value_113 semantic-goal.info concept="value-record" quantity=8 theme=$native_value_114 theme=$native_value_115 theme=$native_value_116 theme=$native_value_117 theme=$native_value_118 theme=$native_value_119 theme=$native_value_125 theme=$native_value_126
+@native_value_114 semantic-goal.info concept="value-field" property="source" theme="archive"
+@native_value_115 semantic-goal.info concept="value-field" property="revision" theme="r1"
+@native_value_116 semantic-goal.info concept="value-field" property="anchor" theme="owner-1"
+@native_value_117 semantic-goal.info concept="value-field" property="relation" theme="published"
+@native_value_118 semantic-goal.info concept="value-field" property="orientation" theme="forward"
+@native_value_119 semantic-goal.info concept="value-field" property="items" theme=$native_value_120
+@native_value_120 semantic-goal.info concept="value-list" quantity=4 theme=$native_value_121 theme=$native_value_122 theme=$native_value_123 theme=$native_value_124
+@native_value_121 semantic-goal.info concept="value-item" quantity=1 theme="record-1-0"
+@native_value_122 semantic-goal.info concept="value-item" quantity=2 theme="record-1-1"
+@native_value_123 semantic-goal.info concept="value-item" quantity=3 theme="record-1-2"
+@native_value_124 semantic-goal.info concept="value-item" quantity=4 theme="record-1-3"
+@native_value_125 semantic-goal.info concept="value-field" property="classKey" theme="report"
+@native_value_126 semantic-goal.info concept="value-field" property="decisions" theme=$native_value_127
+@native_value_127 semantic-goal.info concept="value-list" quantity=4 theme=$native_value_128 theme=$native_value_133 theme=$native_value_138 theme=$native_value_143
+@native_value_128 semantic-goal.info concept="value-item" quantity=1 theme=$native_value_129
+@native_value_129 semantic-goal.info concept="value-record" quantity=3 theme=$native_value_130 theme=$native_value_131 theme=$native_value_132
+@native_value_130 semantic-goal.info concept="value-field" property="entity" theme="record-1-0"
+@native_value_131 semantic-goal.info concept="value-field" property="membership" theme="member"
+@native_value_132 semantic-goal.info concept="value-field" property="evidence" theme="record-1-0-class"
+@native_value_133 semantic-goal.info concept="value-item" quantity=2 theme=$native_value_134
+@native_value_134 semantic-goal.info concept="value-record" quantity=3 theme=$native_value_135 theme=$native_value_136 theme=$native_value_137
+@native_value_135 semantic-goal.info concept="value-field" property="entity" theme="record-1-1"
+@native_value_136 semantic-goal.info concept="value-field" property="membership" theme="member"
+@native_value_137 semantic-goal.info concept="value-field" property="evidence" theme="record-1-1-class"
+@native_value_138 semantic-goal.info concept="value-item" quantity=3 theme=$native_value_139
+@native_value_139 semantic-goal.info concept="value-record" quantity=3 theme=$native_value_140 theme=$native_value_141 theme=$native_value_142
+@native_value_140 semantic-goal.info concept="value-field" property="entity" theme="record-1-2"
+@native_value_141 semantic-goal.info concept="value-field" property="membership" theme="member"
+@native_value_142 semantic-goal.info concept="value-field" property="evidence" theme="record-1-2-class"
+@native_value_143 semantic-goal.info concept="value-item" quantity=4 theme=$native_value_144
+@native_value_144 semantic-goal.info concept="value-record" quantity=3 theme=$native_value_145 theme=$native_value_146 theme=$native_value_147
+@native_value_145 semantic-goal.info concept="value-field" property="entity" theme="record-1-3"
+@native_value_146 semantic-goal.info concept="value-field" property="membership" theme="member"
+@native_value_147 semantic-goal.info concept="value-field" property="evidence" theme="record-1-3-class"
+@native_value_148 semantic-goal.info concept="value-record" quantity=2 theme=$native_value_149 theme=$native_value_155
+@native_value_149 semantic-goal.info concept="value-field" property="classMembers" theme=$native_value_150
+@native_value_150 semantic-goal.info concept="value-list" quantity=4 theme=$native_value_151 theme=$native_value_152 theme=$native_value_153 theme=$native_value_154
+@native_value_151 semantic-goal.info concept="value-item" quantity=1 theme="record-1-0"
+@native_value_152 semantic-goal.info concept="value-item" quantity=2 theme="record-1-1"
+@native_value_153 semantic-goal.info concept="value-item" quantity=3 theme="record-1-2"
+@native_value_154 semantic-goal.info concept="value-item" quantity=4 theme="record-1-3"
+@native_value_155 semantic-goal.info concept="value-field" property="classUnknown" theme=$native_value_156
+@native_value_156 semantic-goal.info concept="value-list" quantity=0
+@native_value_157 semantic-goal.info concept="value-list" quantity=0
+@native_value_158 semantic-goal.info concept="value-list" quantity=4 theme=$native_value_159 theme=$native_value_160 theme=$native_value_161 theme=$native_value_162
+@native_value_159 semantic-goal.info concept="value-item" quantity=1 theme="record-1-0"
+@native_value_160 semantic-goal.info concept="value-item" quantity=2 theme="record-1-1"
+@native_value_161 semantic-goal.info concept="value-item" quantity=3 theme="record-1-2"
+@native_value_162 semantic-goal.info concept="value-item" quantity=4 theme="record-1-3"
+@native_value_163 semantic-goal.info concept="value-list" quantity=4 theme=$native_value_164 theme=$native_value_165 theme=$native_value_166 theme=$native_value_167
+@native_value_164 semantic-goal.info concept="value-item" quantity=1 theme="record-1-0"
+@native_value_165 semantic-goal.info concept="value-item" quantity=2 theme="record-1-1"
+@native_value_166 semantic-goal.info concept="value-item" quantity=3 theme="record-1-2"
+@native_value_167 semantic-goal.info concept="value-item" quantity=4 theme="record-1-3"
+@native_value_168 semantic-goal.info concept="value-list" quantity=0
+@native_value_169 semantic-goal.info concept="value-record" quantity=7 theme=$native_value_170 theme=$native_value_171 theme=$native_value_172 theme=$native_value_173 theme=$native_value_174 theme=$native_value_175 theme=$native_value_181
+@native_value_170 semantic-goal.info concept="value-field" property="source" theme="archive"
+@native_value_171 semantic-goal.info concept="value-field" property="revision" theme="r1"
+@native_value_172 semantic-goal.info concept="value-field" property="anchor" theme="owner-1"
+@native_value_173 semantic-goal.info concept="value-field" property="relation" theme="published"
+@native_value_174 semantic-goal.info concept="value-field" property="orientation" theme="forward"
+@native_value_175 semantic-goal.info concept="value-field" property="items" theme=$native_value_176
+@native_value_176 semantic-goal.info concept="value-list" quantity=4 theme=$native_value_177 theme=$native_value_178 theme=$native_value_179 theme=$native_value_180
+@native_value_177 semantic-goal.info concept="value-item" quantity=1 theme="record-1-0"
+@native_value_178 semantic-goal.info concept="value-item" quantity=2 theme="record-1-1"
+@native_value_179 semantic-goal.info concept="value-item" quantity=3 theme="record-1-2"
+@native_value_180 semantic-goal.info concept="value-item" quantity=4 theme="record-1-3"
+@native_value_181 semantic-goal.info concept="value-field" property="dateField" theme="publication-date"
+@native_value_182 semantic-goal.info concept="value-record" quantity=1 theme=$native_value_183
+@native_value_183 semantic-goal.info concept="value-field" property="dates" theme=$native_value_184
+@native_value_184 semantic-goal.info concept="value-list" quantity=4 theme=$native_value_185 theme=$native_value_191 theme=$native_value_197 theme=$native_value_203
+@native_value_185 semantic-goal.info concept="value-item" quantity=1 theme=$native_value_186
+@native_value_186 semantic-goal.info concept="value-record" quantity=4 theme=$native_value_187 theme=$native_value_188 theme=$native_value_189 theme=$native_value_190
+@native_value_187 semantic-goal.info concept="value-field" property="entity" theme="record-1-0"
+@native_value_188 semantic-goal.info concept="value-field" property="value" theme="2016-02-03"
+@native_value_189 semantic-goal.info concept="value-field" property="precision" theme="day"
+@native_value_190 semantic-goal.info concept="value-field" property="evidence" theme="record-1-0-date"
+@native_value_191 semantic-goal.info concept="value-item" quantity=2 theme=$native_value_192
+@native_value_192 semantic-goal.info concept="value-record" quantity=4 theme=$native_value_193 theme=$native_value_194 theme=$native_value_195 theme=$native_value_196
+@native_value_193 semantic-goal.info concept="value-field" property="entity" theme="record-1-1"
+@native_value_194 semantic-goal.info concept="value-field" property="value" theme="2015-03-03"
+@native_value_195 semantic-goal.info concept="value-field" property="precision" theme="day"
+@native_value_196 semantic-goal.info concept="value-field" property="evidence" theme="record-1-1-date"
+@native_value_197 semantic-goal.info concept="value-item" quantity=3 theme=$native_value_198
+@native_value_198 semantic-goal.info concept="value-record" quantity=4 theme=$native_value_199 theme=$native_value_200 theme=$native_value_201 theme=$native_value_202
+@native_value_199 semantic-goal.info concept="value-field" property="entity" theme="record-1-2"
+@native_value_200 semantic-goal.info concept="value-field" property="value" theme="2028-04-03"
+@native_value_201 semantic-goal.info concept="value-field" property="precision" theme="day"
+@native_value_202 semantic-goal.info concept="value-field" property="evidence" theme="record-1-2-date"
+@native_value_203 semantic-goal.info concept="value-item" quantity=4 theme=$native_value_204
+@native_value_204 semantic-goal.info concept="value-record" quantity=4 theme=$native_value_205 theme=$native_value_206 theme=$native_value_207 theme=$native_value_208
+@native_value_205 semantic-goal.info concept="value-field" property="entity" theme="record-1-3"
+@native_value_206 semantic-goal.info concept="value-field" property="value" theme="2027-05-03"
+@native_value_207 semantic-goal.info concept="value-field" property="precision" theme="day"
+@native_value_208 semantic-goal.info concept="value-field" property="evidence" theme="record-1-3-date"
+@native_value_209 semantic-goal.info concept="value-list" quantity=1 theme=$native_value_210
+@native_value_210 semantic-goal.info concept="value-item" quantity=1 theme=$native_value_211
+@native_value_211 semantic-goal.info concept="value-record" quantity=4 theme=$native_value_212 theme=$native_value_213 theme=$native_value_214 theme=$native_value_215
+@native_value_212 semantic-goal.info concept="value-field" property="id" theme="owner-1-date-ledger"
+@native_value_213 semantic-goal.info concept="value-field" property="url" theme="https://example.test/finite-archive/owner-1-date-ledger"
+@native_value_214 semantic-goal.info concept="value-field" property="source" theme="archive"
+@native_value_215 semantic-goal.info concept="value-field" property="sourceRevision" theme="r1"
+@native_value_216 semantic-goal.info concept="value-list" quantity=4 theme=$native_value_217 theme=$native_value_218 theme=$native_value_219 theme=$native_value_220
+@native_value_217 semantic-goal.info concept="value-item" quantity=1 theme="record-1-0"
+@native_value_218 semantic-goal.info concept="value-item" quantity=2 theme="record-1-1"
+@native_value_219 semantic-goal.info concept="value-item" quantity=3 theme="record-1-2"
+@native_value_220 semantic-goal.info concept="value-item" quantity=4 theme="record-1-3"
+@native_value_221 semantic-goal.info concept="value-list" quantity=4 theme=$native_value_222 theme=$native_value_228 theme=$native_value_234 theme=$native_value_240
+@native_value_222 semantic-goal.info concept="value-item" quantity=1 theme=$native_value_223
+@native_value_223 semantic-goal.info concept="value-record" quantity=4 theme=$native_value_224 theme=$native_value_225 theme=$native_value_226 theme=$native_value_227
+@native_value_224 semantic-goal.info concept="value-field" property="entity" theme="record-1-0"
+@native_value_225 semantic-goal.info concept="value-field" property="value" theme="2016-02-03"
+@native_value_226 semantic-goal.info concept="value-field" property="precision" theme="day"
+@native_value_227 semantic-goal.info concept="value-field" property="evidence" theme="record-1-0-date"
+@native_value_228 semantic-goal.info concept="value-item" quantity=2 theme=$native_value_229
+@native_value_229 semantic-goal.info concept="value-record" quantity=4 theme=$native_value_230 theme=$native_value_231 theme=$native_value_232 theme=$native_value_233
+@native_value_230 semantic-goal.info concept="value-field" property="entity" theme="record-1-1"
+@native_value_231 semantic-goal.info concept="value-field" property="value" theme="2015-03-03"
+@native_value_232 semantic-goal.info concept="value-field" property="precision" theme="day"
+@native_value_233 semantic-goal.info concept="value-field" property="evidence" theme="record-1-1-date"
+@native_value_234 semantic-goal.info concept="value-item" quantity=3 theme=$native_value_235
+@native_value_235 semantic-goal.info concept="value-record" quantity=4 theme=$native_value_236 theme=$native_value_237 theme=$native_value_238 theme=$native_value_239
+@native_value_236 semantic-goal.info concept="value-field" property="entity" theme="record-1-2"
+@native_value_237 semantic-goal.info concept="value-field" property="value" theme="2028-04-03"
+@native_value_238 semantic-goal.info concept="value-field" property="precision" theme="day"
+@native_value_239 semantic-goal.info concept="value-field" property="evidence" theme="record-1-2-date"
+@native_value_240 semantic-goal.info concept="value-item" quantity=4 theme=$native_value_241
+@native_value_241 semantic-goal.info concept="value-record" quantity=4 theme=$native_value_242 theme=$native_value_243 theme=$native_value_244 theme=$native_value_245
+@native_value_242 semantic-goal.info concept="value-field" property="entity" theme="record-1-3"
+@native_value_243 semantic-goal.info concept="value-field" property="value" theme="2027-05-03"
+@native_value_244 semantic-goal.info concept="value-field" property="precision" theme="day"
+@native_value_245 semantic-goal.info concept="value-field" property="evidence" theme="record-1-3-date"
+@native_value_246 semantic-goal.info concept="value-record" quantity=10 theme=$native_value_247 theme=$native_value_248 theme=$native_value_249 theme=$native_value_250 theme=$native_value_251 theme=$native_value_252 theme=$native_value_258 theme=$native_value_259 theme=$native_value_260 theme=$native_value_261
+@native_value_247 semantic-goal.info concept="value-field" property="source" theme="archive"
+@native_value_248 semantic-goal.info concept="value-field" property="revision" theme="r1"
+@native_value_249 semantic-goal.info concept="value-field" property="anchor" theme="owner-1"
+@native_value_250 semantic-goal.info concept="value-field" property="relation" theme="published"
+@native_value_251 semantic-goal.info concept="value-field" property="orientation" theme="forward"
+@native_value_252 semantic-goal.info concept="value-field" property="items" theme=$native_value_253
+@native_value_253 semantic-goal.info concept="value-list" quantity=4 theme=$native_value_254 theme=$native_value_255 theme=$native_value_256 theme=$native_value_257
+@native_value_254 semantic-goal.info concept="value-item" quantity=1 theme="record-1-0"
+@native_value_255 semantic-goal.info concept="value-item" quantity=2 theme="record-1-1"
+@native_value_256 semantic-goal.info concept="value-item" quantity=3 theme="record-1-2"
+@native_value_257 semantic-goal.info concept="value-item" quantity=4 theme="record-1-3"
+@native_value_258 semantic-goal.info concept="value-field" property="dateField" theme="publication-date"
+@native_value_259 semantic-goal.info concept="value-field" property="comparison" theme="after"
+@native_value_260 semantic-goal.info concept="value-field" property="bound" theme="2020-01-01"
+@native_value_261 semantic-goal.info concept="value-field" property="dates" theme=$native_value_262
+@native_value_262 semantic-goal.info concept="value-list" quantity=4 theme=$native_value_263 theme=$native_value_269 theme=$native_value_275 theme=$native_value_281
+@native_value_263 semantic-goal.info concept="value-item" quantity=1 theme=$native_value_264
+@native_value_264 semantic-goal.info concept="value-record" quantity=4 theme=$native_value_265 theme=$native_value_266 theme=$native_value_267 theme=$native_value_268
+@native_value_265 semantic-goal.info concept="value-field" property="entity" theme="record-1-0"
+@native_value_266 semantic-goal.info concept="value-field" property="value" theme="2016-02-03"
+@native_value_267 semantic-goal.info concept="value-field" property="precision" theme="day"
+@native_value_268 semantic-goal.info concept="value-field" property="evidence" theme="record-1-0-date"
+@native_value_269 semantic-goal.info concept="value-item" quantity=2 theme=$native_value_270
+@native_value_270 semantic-goal.info concept="value-record" quantity=4 theme=$native_value_271 theme=$native_value_272 theme=$native_value_273 theme=$native_value_274
+@native_value_271 semantic-goal.info concept="value-field" property="entity" theme="record-1-1"
+@native_value_272 semantic-goal.info concept="value-field" property="value" theme="2015-03-03"
+@native_value_273 semantic-goal.info concept="value-field" property="precision" theme="day"
+@native_value_274 semantic-goal.info concept="value-field" property="evidence" theme="record-1-1-date"
+@native_value_275 semantic-goal.info concept="value-item" quantity=3 theme=$native_value_276
+@native_value_276 semantic-goal.info concept="value-record" quantity=4 theme=$native_value_277 theme=$native_value_278 theme=$native_value_279 theme=$native_value_280
+@native_value_277 semantic-goal.info concept="value-field" property="entity" theme="record-1-2"
+@native_value_278 semantic-goal.info concept="value-field" property="value" theme="2028-04-03"
+@native_value_279 semantic-goal.info concept="value-field" property="precision" theme="day"
+@native_value_280 semantic-goal.info concept="value-field" property="evidence" theme="record-1-2-date"
+@native_value_281 semantic-goal.info concept="value-item" quantity=4 theme=$native_value_282
+@native_value_282 semantic-goal.info concept="value-record" quantity=4 theme=$native_value_283 theme=$native_value_284 theme=$native_value_285 theme=$native_value_286
+@native_value_283 semantic-goal.info concept="value-field" property="entity" theme="record-1-3"
+@native_value_284 semantic-goal.info concept="value-field" property="value" theme="2027-05-03"
+@native_value_285 semantic-goal.info concept="value-field" property="precision" theme="day"
+@native_value_286 semantic-goal.info concept="value-field" property="evidence" theme="record-1-3-date"
+@native_value_287 semantic-goal.info concept="value-record" quantity=2 theme=$native_value_288 theme=$native_value_292
+@native_value_288 semantic-goal.info concept="value-field" property="timeMembers" theme=$native_value_289
+@native_value_289 semantic-goal.info concept="value-list" quantity=2 theme=$native_value_290 theme=$native_value_291
+@native_value_290 semantic-goal.info concept="value-item" quantity=1 theme="record-1-2"
+@native_value_291 semantic-goal.info concept="value-item" quantity=2 theme="record-1-3"
+@native_value_292 semantic-goal.info concept="value-field" property="timeUnknown" theme=$native_value_293
+@native_value_293 semantic-goal.info concept="value-list" quantity=0
+@native_value_294 semantic-goal.info concept="value-list" quantity=0
+@native_value_295 semantic-goal.info concept="value-list" quantity=4 theme=$native_value_296 theme=$native_value_297 theme=$native_value_298 theme=$native_value_299
+@native_value_296 semantic-goal.info concept="value-item" quantity=1 theme="record-1-0"
+@native_value_297 semantic-goal.info concept="value-item" quantity=2 theme="record-1-1"
+@native_value_298 semantic-goal.info concept="value-item" quantity=3 theme="record-1-2"
+@native_value_299 semantic-goal.info concept="value-item" quantity=4 theme="record-1-3"
+@native_value_300 semantic-goal.info concept="value-list" quantity=2 theme=$native_value_301 theme=$native_value_302
+@native_value_301 semantic-goal.info concept="value-item" quantity=1 theme="record-1-2"
+@native_value_302 semantic-goal.info concept="value-item" quantity=2 theme="record-1-3"
+@native_value_303 semantic-goal.info concept="value-list" quantity=0
+@native_value_304 semantic-goal.info concept="value-list" quantity=4 theme=$native_value_305 theme=$native_value_311 theme=$native_value_317 theme=$native_value_323
+@native_value_305 semantic-goal.info concept="value-item" quantity=1 theme=$native_value_306
+@native_value_306 semantic-goal.info concept="value-record" quantity=4 theme=$native_value_307 theme=$native_value_308 theme=$native_value_309 theme=$native_value_310
+@native_value_307 semantic-goal.info concept="value-field" property="entity" theme="record-1-0"
+@native_value_308 semantic-goal.info concept="value-field" property="value" theme="2016-02-03"
+@native_value_309 semantic-goal.info concept="value-field" property="precision" theme="day"
+@native_value_310 semantic-goal.info concept="value-field" property="evidence" theme="record-1-0-date"
+@native_value_311 semantic-goal.info concept="value-item" quantity=2 theme=$native_value_312
+@native_value_312 semantic-goal.info concept="value-record" quantity=4 theme=$native_value_313 theme=$native_value_314 theme=$native_value_315 theme=$native_value_316
+@native_value_313 semantic-goal.info concept="value-field" property="entity" theme="record-1-1"
+@native_value_314 semantic-goal.info concept="value-field" property="value" theme="2015-03-03"
+@native_value_315 semantic-goal.info concept="value-field" property="precision" theme="day"
+@native_value_316 semantic-goal.info concept="value-field" property="evidence" theme="record-1-1-date"
+@native_value_317 semantic-goal.info concept="value-item" quantity=3 theme=$native_value_318
+@native_value_318 semantic-goal.info concept="value-record" quantity=4 theme=$native_value_319 theme=$native_value_320 theme=$native_value_321 theme=$native_value_322
+@native_value_319 semantic-goal.info concept="value-field" property="entity" theme="record-1-2"
+@native_value_320 semantic-goal.info concept="value-field" property="value" theme="2028-04-03"
+@native_value_321 semantic-goal.info concept="value-field" property="precision" theme="day"
+@native_value_322 semantic-goal.info concept="value-field" property="evidence" theme="record-1-2-date"
+@native_value_323 semantic-goal.info concept="value-item" quantity=4 theme=$native_value_324
+@native_value_324 semantic-goal.info concept="value-record" quantity=4 theme=$native_value_325 theme=$native_value_326 theme=$native_value_327 theme=$native_value_328
+@native_value_325 semantic-goal.info concept="value-field" property="entity" theme="record-1-3"
+@native_value_326 semantic-goal.info concept="value-field" property="value" theme="2027-05-03"
+@native_value_327 semantic-goal.info concept="value-field" property="precision" theme="day"
+@native_value_328 semantic-goal.info concept="value-field" property="evidence" theme="record-1-3-date"
+@native_value_329 semantic-goal.info concept="value-record" quantity=15 theme=$native_value_330 theme=$native_value_331 theme=$native_value_332 theme=$native_value_333 theme=$native_value_334 theme=$native_value_335 theme=$native_value_341 theme=$native_value_342 theme=$native_value_343 theme=$native_value_344 theme=$native_value_345 theme=$native_value_351 theme=$native_value_353 theme=$native_value_357 theme=$native_value_359
+@native_value_330 semantic-goal.info concept="value-field" property="source" theme="archive"
+@native_value_331 semantic-goal.info concept="value-field" property="revision" theme="r1"
+@native_value_332 semantic-goal.info concept="value-field" property="anchor" theme="owner-1"
+@native_value_333 semantic-goal.info concept="value-field" property="relation" theme="published"
+@native_value_334 semantic-goal.info concept="value-field" property="orientation" theme="forward"
+@native_value_335 semantic-goal.info concept="value-field" property="items" theme=$native_value_336
+@native_value_336 semantic-goal.info concept="value-list" quantity=4 theme=$native_value_337 theme=$native_value_338 theme=$native_value_339 theme=$native_value_340
+@native_value_337 semantic-goal.info concept="value-item" quantity=1 theme="record-1-0"
+@native_value_338 semantic-goal.info concept="value-item" quantity=2 theme="record-1-1"
+@native_value_339 semantic-goal.info concept="value-item" quantity=3 theme="record-1-2"
+@native_value_340 semantic-goal.info concept="value-item" quantity=4 theme="record-1-3"
+@native_value_341 semantic-goal.info concept="value-field" property="classKey" theme="report"
+@native_value_342 semantic-goal.info concept="value-field" property="dateField" theme="publication-date"
+@native_value_343 semantic-goal.info concept="value-field" property="comparison" theme="after"
+@native_value_344 semantic-goal.info concept="value-field" property="bound" theme="2020-01-01"
+@native_value_345 semantic-goal.info concept="value-field" property="classMembers" theme=$native_value_346
+@native_value_346 semantic-goal.info concept="value-list" quantity=4 theme=$native_value_347 theme=$native_value_348 theme=$native_value_349 theme=$native_value_350
+@native_value_347 semantic-goal.info concept="value-item" quantity=1 theme="record-1-0"
+@native_value_348 semantic-goal.info concept="value-item" quantity=2 theme="record-1-1"
+@native_value_349 semantic-goal.info concept="value-item" quantity=3 theme="record-1-2"
+@native_value_350 semantic-goal.info concept="value-item" quantity=4 theme="record-1-3"
+@native_value_351 semantic-goal.info concept="value-field" property="classUnknown" theme=$native_value_352
+@native_value_352 semantic-goal.info concept="value-list" quantity=0
+@native_value_353 semantic-goal.info concept="value-field" property="timeMembers" theme=$native_value_354
+@native_value_354 semantic-goal.info concept="value-list" quantity=2 theme=$native_value_355 theme=$native_value_356
+@native_value_355 semantic-goal.info concept="value-item" quantity=1 theme="record-1-2"
+@native_value_356 semantic-goal.info concept="value-item" quantity=2 theme="record-1-3"
+@native_value_357 semantic-goal.info concept="value-field" property="timeUnknown" theme=$native_value_358
+@native_value_358 semantic-goal.info concept="value-list" quantity=0
+@native_value_359 semantic-goal.info concept="value-field" property="dates" theme=$native_value_360
+@native_value_360 semantic-goal.info concept="value-list" quantity=4 theme=$native_value_361 theme=$native_value_367 theme=$native_value_373 theme=$native_value_379
+@native_value_361 semantic-goal.info concept="value-item" quantity=1 theme=$native_value_362
+@native_value_362 semantic-goal.info concept="value-record" quantity=4 theme=$native_value_363 theme=$native_value_364 theme=$native_value_365 theme=$native_value_366
+@native_value_363 semantic-goal.info concept="value-field" property="entity" theme="record-1-0"
+@native_value_364 semantic-goal.info concept="value-field" property="value" theme="2016-02-03"
+@native_value_365 semantic-goal.info concept="value-field" property="precision" theme="day"
+@native_value_366 semantic-goal.info concept="value-field" property="evidence" theme="record-1-0-date"
+@native_value_367 semantic-goal.info concept="value-item" quantity=2 theme=$native_value_368
+@native_value_368 semantic-goal.info concept="value-record" quantity=4 theme=$native_value_369 theme=$native_value_370 theme=$native_value_371 theme=$native_value_372
+@native_value_369 semantic-goal.info concept="value-field" property="entity" theme="record-1-1"
+@native_value_370 semantic-goal.info concept="value-field" property="value" theme="2015-03-03"
+@native_value_371 semantic-goal.info concept="value-field" property="precision" theme="day"
+@native_value_372 semantic-goal.info concept="value-field" property="evidence" theme="record-1-1-date"
+@native_value_373 semantic-goal.info concept="value-item" quantity=3 theme=$native_value_374
+@native_value_374 semantic-goal.info concept="value-record" quantity=4 theme=$native_value_375 theme=$native_value_376 theme=$native_value_377 theme=$native_value_378
+@native_value_375 semantic-goal.info concept="value-field" property="entity" theme="record-1-2"
+@native_value_376 semantic-goal.info concept="value-field" property="value" theme="2028-04-03"
+@native_value_377 semantic-goal.info concept="value-field" property="precision" theme="day"
+@native_value_378 semantic-goal.info concept="value-field" property="evidence" theme="record-1-2-date"
+@native_value_379 semantic-goal.info concept="value-item" quantity=4 theme=$native_value_380
+@native_value_380 semantic-goal.info concept="value-record" quantity=4 theme=$native_value_381 theme=$native_value_382 theme=$native_value_383 theme=$native_value_384
+@native_value_381 semantic-goal.info concept="value-field" property="entity" theme="record-1-3"
+@native_value_382 semantic-goal.info concept="value-field" property="value" theme="2027-05-03"
+@native_value_383 semantic-goal.info concept="value-field" property="precision" theme="day"
+@native_value_384 semantic-goal.info concept="value-field" property="evidence" theme="record-1-3-date"
+@native_value_385 semantic-goal.info concept="value-record" quantity=2 theme=$native_value_386 theme=$native_value_390
+@native_value_386 semantic-goal.info concept="value-field" property="qualified" theme=$native_value_387
+@native_value_387 semantic-goal.info concept="value-list" quantity=2 theme=$native_value_388 theme=$native_value_389
+@native_value_388 semantic-goal.info concept="value-item" quantity=1 theme="record-1-2"
+@native_value_389 semantic-goal.info concept="value-item" quantity=2 theme="record-1-3"
+@native_value_390 semantic-goal.info concept="value-field" property="pending" theme=$native_value_391
+@native_value_391 semantic-goal.info concept="value-list" quantity=0
+@native_value_392 semantic-goal.info concept="value-list" quantity=0
+@native_value_393 semantic-goal.info concept="value-list" quantity=4 theme=$native_value_394 theme=$native_value_395 theme=$native_value_396 theme=$native_value_397
+@native_value_394 semantic-goal.info concept="value-item" quantity=1 theme="record-1-0"
+@native_value_395 semantic-goal.info concept="value-item" quantity=2 theme="record-1-1"
+@native_value_396 semantic-goal.info concept="value-item" quantity=3 theme="record-1-2"
+@native_value_397 semantic-goal.info concept="value-item" quantity=4 theme="record-1-3"
+@native_value_398 semantic-goal.info concept="value-list" quantity=2 theme=$native_value_399 theme=$native_value_400
+@native_value_399 semantic-goal.info concept="value-item" quantity=1 theme="record-1-2"
+@native_value_400 semantic-goal.info concept="value-item" quantity=2 theme="record-1-3"
+@native_value_401 semantic-goal.info concept="value-list" quantity=0
+@native_value_402 semantic-goal.info concept="value-list" quantity=4 theme=$native_value_403 theme=$native_value_409 theme=$native_value_415 theme=$native_value_421
+@native_value_403 semantic-goal.info concept="value-item" quantity=1 theme=$native_value_404
+@native_value_404 semantic-goal.info concept="value-record" quantity=4 theme=$native_value_405 theme=$native_value_406 theme=$native_value_407 theme=$native_value_408
+@native_value_405 semantic-goal.info concept="value-field" property="entity" theme="record-1-0"
+@native_value_406 semantic-goal.info concept="value-field" property="value" theme="2016-02-03"
+@native_value_407 semantic-goal.info concept="value-field" property="precision" theme="day"
+@native_value_408 semantic-goal.info concept="value-field" property="evidence" theme="record-1-0-date"
+@native_value_409 semantic-goal.info concept="value-item" quantity=2 theme=$native_value_410
+@native_value_410 semantic-goal.info concept="value-record" quantity=4 theme=$native_value_411 theme=$native_value_412 theme=$native_value_413 theme=$native_value_414
+@native_value_411 semantic-goal.info concept="value-field" property="entity" theme="record-1-1"
+@native_value_412 semantic-goal.info concept="value-field" property="value" theme="2015-03-03"
+@native_value_413 semantic-goal.info concept="value-field" property="precision" theme="day"
+@native_value_414 semantic-goal.info concept="value-field" property="evidence" theme="record-1-1-date"
+@native_value_415 semantic-goal.info concept="value-item" quantity=3 theme=$native_value_416
+@native_value_416 semantic-goal.info concept="value-record" quantity=4 theme=$native_value_417 theme=$native_value_418 theme=$native_value_419 theme=$native_value_420
+@native_value_417 semantic-goal.info concept="value-field" property="entity" theme="record-1-2"
+@native_value_418 semantic-goal.info concept="value-field" property="value" theme="2028-04-03"
+@native_value_419 semantic-goal.info concept="value-field" property="precision" theme="day"
+@native_value_420 semantic-goal.info concept="value-field" property="evidence" theme="record-1-2-date"
+@native_value_421 semantic-goal.info concept="value-item" quantity=4 theme=$native_value_422
+@native_value_422 semantic-goal.info concept="value-record" quantity=4 theme=$native_value_423 theme=$native_value_424 theme=$native_value_425 theme=$native_value_426
+@native_value_423 semantic-goal.info concept="value-field" property="entity" theme="record-1-3"
+@native_value_424 semantic-goal.info concept="value-field" property="value" theme="2027-05-03"
+@native_value_425 semantic-goal.info concept="value-field" property="precision" theme="day"
+@native_value_426 semantic-goal.info concept="value-field" property="evidence" theme="record-1-3-date"
+@native_value_427 semantic-goal.info concept="value-record" quantity=14 theme=$native_value_428 theme=$native_value_429 theme=$native_value_430 theme=$native_value_431 theme=$native_value_432 theme=$native_value_433 theme=$native_value_439 theme=$native_value_440 theme=$native_value_441 theme=$native_value_442 theme=$native_value_443 theme=$native_value_447 theme=$native_value_449 theme=$native_value_475
+@native_value_428 semantic-goal.info concept="value-field" property="source" theme="archive"
+@native_value_429 semantic-goal.info concept="value-field" property="revision" theme="r1"
+@native_value_430 semantic-goal.info concept="value-field" property="anchor" theme="owner-1"
+@native_value_431 semantic-goal.info concept="value-field" property="relation" theme="published"
+@native_value_432 semantic-goal.info concept="value-field" property="orientation" theme="forward"
+@native_value_433 semantic-goal.info concept="value-field" property="items" theme=$native_value_434
+@native_value_434 semantic-goal.info concept="value-list" quantity=4 theme=$native_value_435 theme=$native_value_436 theme=$native_value_437 theme=$native_value_438
+@native_value_435 semantic-goal.info concept="value-item" quantity=1 theme="record-1-0"
+@native_value_436 semantic-goal.info concept="value-item" quantity=2 theme="record-1-1"
+@native_value_437 semantic-goal.info concept="value-item" quantity=3 theme="record-1-2"
+@native_value_438 semantic-goal.info concept="value-item" quantity=4 theme="record-1-3"
+@native_value_439 semantic-goal.info concept="value-field" property="classKey" theme="report"
+@native_value_440 semantic-goal.info concept="value-field" property="dateField" theme="publication-date"
+@native_value_441 semantic-goal.info concept="value-field" property="comparison" theme="after"
+@native_value_442 semantic-goal.info concept="value-field" property="bound" theme="2020-01-01"
+@native_value_443 semantic-goal.info concept="value-field" property="qualified" theme=$native_value_444
+@native_value_444 semantic-goal.info concept="value-list" quantity=2 theme=$native_value_445 theme=$native_value_446
+@native_value_445 semantic-goal.info concept="value-item" quantity=1 theme="record-1-2"
+@native_value_446 semantic-goal.info concept="value-item" quantity=2 theme="record-1-3"
+@native_value_447 semantic-goal.info concept="value-field" property="pending" theme=$native_value_448
+@native_value_448 semantic-goal.info concept="value-list" quantity=0
+@native_value_449 semantic-goal.info concept="value-field" property="dates" theme=$native_value_450
+@native_value_450 semantic-goal.info concept="value-list" quantity=4 theme=$native_value_451 theme=$native_value_457 theme=$native_value_463 theme=$native_value_469
+@native_value_451 semantic-goal.info concept="value-item" quantity=1 theme=$native_value_452
+@native_value_452 semantic-goal.info concept="value-record" quantity=4 theme=$native_value_453 theme=$native_value_454 theme=$native_value_455 theme=$native_value_456
+@native_value_453 semantic-goal.info concept="value-field" property="entity" theme="record-1-0"
+@native_value_454 semantic-goal.info concept="value-field" property="value" theme="2016-02-03"
+@native_value_455 semantic-goal.info concept="value-field" property="precision" theme="day"
+@native_value_456 semantic-goal.info concept="value-field" property="evidence" theme="record-1-0-date"
+@native_value_457 semantic-goal.info concept="value-item" quantity=2 theme=$native_value_458
+@native_value_458 semantic-goal.info concept="value-record" quantity=4 theme=$native_value_459 theme=$native_value_460 theme=$native_value_461 theme=$native_value_462
+@native_value_459 semantic-goal.info concept="value-field" property="entity" theme="record-1-1"
+@native_value_460 semantic-goal.info concept="value-field" property="value" theme="2015-03-03"
+@native_value_461 semantic-goal.info concept="value-field" property="precision" theme="day"
+@native_value_462 semantic-goal.info concept="value-field" property="evidence" theme="record-1-1-date"
+@native_value_463 semantic-goal.info concept="value-item" quantity=3 theme=$native_value_464
+@native_value_464 semantic-goal.info concept="value-record" quantity=4 theme=$native_value_465 theme=$native_value_466 theme=$native_value_467 theme=$native_value_468
+@native_value_465 semantic-goal.info concept="value-field" property="entity" theme="record-1-2"
+@native_value_466 semantic-goal.info concept="value-field" property="value" theme="2028-04-03"
+@native_value_467 semantic-goal.info concept="value-field" property="precision" theme="day"
+@native_value_468 semantic-goal.info concept="value-field" property="evidence" theme="record-1-2-date"
+@native_value_469 semantic-goal.info concept="value-item" quantity=4 theme=$native_value_470
+@native_value_470 semantic-goal.info concept="value-record" quantity=4 theme=$native_value_471 theme=$native_value_472 theme=$native_value_473 theme=$native_value_474
+@native_value_471 semantic-goal.info concept="value-field" property="entity" theme="record-1-3"
+@native_value_472 semantic-goal.info concept="value-field" property="value" theme="2027-05-03"
+@native_value_473 semantic-goal.info concept="value-field" property="precision" theme="day"
+@native_value_474 semantic-goal.info concept="value-field" property="evidence" theme="record-1-3-date"
+@native_value_475 semantic-goal.info concept="value-field" property="order" theme="max"
+@native_value_476 semantic-goal.info concept="value-record" quantity=4 theme=$native_value_477 theme=$native_value_480 theme=$native_value_481 theme=$native_value_483
+@native_value_477 semantic-goal.info concept="value-field" property="winners" theme=$native_value_478
+@native_value_478 semantic-goal.info concept="value-list" quantity=1 theme=$native_value_479
+@native_value_479 semantic-goal.info concept="value-item" quantity=1 theme="record-1-2"
+@native_value_480 semantic-goal.info concept="value-field" property="bestDate" theme="2028-04-03"
+@native_value_481 semantic-goal.info concept="value-field" property="unknown" theme=$native_value_482
+@native_value_482 semantic-goal.info concept="value-list" quantity=0
+@native_value_483 semantic-goal.info concept="value-field" property="decidable" theme=$native_value_484
+@native_value_484 semantic-goal.info concept="boolean" property="true"
+@native_value_485 semantic-goal.info concept="value-list" quantity=0
+@native_value_486 semantic-goal.info concept="value-list" quantity=4 theme=$native_value_487 theme=$native_value_488 theme=$native_value_489 theme=$native_value_490
+@native_value_487 semantic-goal.info concept="value-item" quantity=1 theme="record-1-0"
+@native_value_488 semantic-goal.info concept="value-item" quantity=2 theme="record-1-1"
+@native_value_489 semantic-goal.info concept="value-item" quantity=3 theme="record-1-2"
+@native_value_490 semantic-goal.info concept="value-item" quantity=4 theme="record-1-3"
+@native_value_491 semantic-goal.info concept="value-list" quantity=1 theme=$native_value_492
+@native_value_492 semantic-goal.info concept="value-item" quantity=1 theme="record-1-2"
+@native_value_493 semantic-goal.info concept="value-list" quantity=0
+@native_value_494 semantic-goal.info concept="value-record" quantity=19 theme=$native_value_495 theme=$native_value_496 theme=$native_value_497 theme=$native_value_499 theme=$native_value_500 theme=$native_value_501 theme=$native_value_502 theme=$native_value_503 theme=$native_value_504 theme=$native_value_505 theme=$native_value_506 theme=$native_value_507 theme=$native_value_513 theme=$native_value_517 theme=$native_value_519 theme=$native_value_545 theme=$native_value_548 theme=$native_value_549 theme=$native_value_551
+@native_value_495 semantic-goal.info concept="value-field" property="source" theme="archive"
+@native_value_496 semantic-goal.info concept="value-field" property="revision" theme="r1"
+@native_value_497 semantic-goal.info concept="value-field" property="label" theme=$native_value_498
+@native_value_498 semantic-goal.attachment concept="text" text="Linden Research 1"
+@native_value_499 semantic-goal.info concept="value-field" property="relation" theme="published"
+@native_value_500 semantic-goal.info concept="value-field" property="orientation" theme="forward"
+@native_value_501 semantic-goal.info concept="value-field" property="classKey" theme="report"
+@native_value_502 semantic-goal.info concept="value-field" property="dateField" theme="publication-date"
+@native_value_503 semantic-goal.info concept="value-field" property="comparison" theme="after"
+@native_value_504 semantic-goal.info concept="value-field" property="bound" theme="2020-01-01"
+@native_value_505 semantic-goal.info concept="value-field" property="order" theme="max"
+@native_value_506 semantic-goal.info concept="value-field" property="anchor" theme="owner-1"
+@native_value_507 semantic-goal.info concept="value-field" property="items" theme=$native_value_508
+@native_value_508 semantic-goal.info concept="value-list" quantity=4 theme=$native_value_509 theme=$native_value_510 theme=$native_value_511 theme=$native_value_512
+@native_value_509 semantic-goal.info concept="value-item" quantity=1 theme="record-1-0"
+@native_value_510 semantic-goal.info concept="value-item" quantity=2 theme="record-1-1"
+@native_value_511 semantic-goal.info concept="value-item" quantity=3 theme="record-1-2"
+@native_value_512 semantic-goal.info concept="value-item" quantity=4 theme="record-1-3"
+@native_value_513 semantic-goal.info concept="value-field" property="qualified" theme=$native_value_514
+@native_value_514 semantic-goal.info concept="value-list" quantity=2 theme=$native_value_515 theme=$native_value_516
+@native_value_515 semantic-goal.info concept="value-item" quantity=1 theme="record-1-2"
+@native_value_516 semantic-goal.info concept="value-item" quantity=2 theme="record-1-3"
+@native_value_517 semantic-goal.info concept="value-field" property="pending" theme=$native_value_518
+@native_value_518 semantic-goal.info concept="value-list" quantity=0
+@native_value_519 semantic-goal.info concept="value-field" property="dates" theme=$native_value_520
+@native_value_520 semantic-goal.info concept="value-list" quantity=4 theme=$native_value_521 theme=$native_value_527 theme=$native_value_533 theme=$native_value_539
+@native_value_521 semantic-goal.info concept="value-item" quantity=1 theme=$native_value_522
+@native_value_522 semantic-goal.info concept="value-record" quantity=4 theme=$native_value_523 theme=$native_value_524 theme=$native_value_525 theme=$native_value_526
+@native_value_523 semantic-goal.info concept="value-field" property="entity" theme="record-1-0"
+@native_value_524 semantic-goal.info concept="value-field" property="value" theme="2016-02-03"
+@native_value_525 semantic-goal.info concept="value-field" property="precision" theme="day"
+@native_value_526 semantic-goal.info concept="value-field" property="evidence" theme="record-1-0-date"
+@native_value_527 semantic-goal.info concept="value-item" quantity=2 theme=$native_value_528
+@native_value_528 semantic-goal.info concept="value-record" quantity=4 theme=$native_value_529 theme=$native_value_530 theme=$native_value_531 theme=$native_value_532
+@native_value_529 semantic-goal.info concept="value-field" property="entity" theme="record-1-1"
+@native_value_530 semantic-goal.info concept="value-field" property="value" theme="2015-03-03"
+@native_value_531 semantic-goal.info concept="value-field" property="precision" theme="day"
+@native_value_532 semantic-goal.info concept="value-field" property="evidence" theme="record-1-1-date"
+@native_value_533 semantic-goal.info concept="value-item" quantity=3 theme=$native_value_534
+@native_value_534 semantic-goal.info concept="value-record" quantity=4 theme=$native_value_535 theme=$native_value_536 theme=$native_value_537 theme=$native_value_538
+@native_value_535 semantic-goal.info concept="value-field" property="entity" theme="record-1-2"
+@native_value_536 semantic-goal.info concept="value-field" property="value" theme="2028-04-03"
+@native_value_537 semantic-goal.info concept="value-field" property="precision" theme="day"
+@native_value_538 semantic-goal.info concept="value-field" property="evidence" theme="record-1-2-date"
+@native_value_539 semantic-goal.info concept="value-item" quantity=4 theme=$native_value_540
+@native_value_540 semantic-goal.info concept="value-record" quantity=4 theme=$native_value_541 theme=$native_value_542 theme=$native_value_543 theme=$native_value_544
+@native_value_541 semantic-goal.info concept="value-field" property="entity" theme="record-1-3"
+@native_value_542 semantic-goal.info concept="value-field" property="value" theme="2027-05-03"
+@native_value_543 semantic-goal.info concept="value-field" property="precision" theme="day"
+@native_value_544 semantic-goal.info concept="value-field" property="evidence" theme="record-1-3-date"
+@native_value_545 semantic-goal.info concept="value-field" property="winners" theme=$native_value_546
+@native_value_546 semantic-goal.info concept="value-list" quantity=1 theme=$native_value_547
+@native_value_547 semantic-goal.info concept="value-item" quantity=1 theme="record-1-2"
+@native_value_548 semantic-goal.info concept="value-field" property="bestDate" theme="2028-04-03"
+@native_value_549 semantic-goal.info concept="value-field" property="unknown" theme=$native_value_550
+@native_value_550 semantic-goal.info concept="value-list" quantity=0
+@native_value_551 semantic-goal.info concept="value-field" property="decidable" theme=$native_value_552
+@native_value_552 semantic-goal.info concept="boolean" property="true"
+@native_value_553 semantic-goal.info concept="value-record" quantity=3 theme=$native_value_554 theme=$native_value_557 theme=$native_value_558
+@native_value_554 semantic-goal.info concept="value-field" property="winners" theme=$native_value_555
+@native_value_555 semantic-goal.info concept="value-list" quantity=1 theme=$native_value_556
+@native_value_556 semantic-goal.info concept="value-item" quantity=1 theme="record-1-2"
+@native_value_557 semantic-goal.info concept="value-field" property="bestDate" theme="2028-04-03"
+@native_value_558 semantic-goal.info concept="value-field" property="empty" theme=$native_value_559
+@native_value_559 semantic-goal.info concept="boolean" property="false"
+@native_value_560 semantic-goal.info concept="value-list" quantity=0
+@native_value_561 semantic-goal.info concept="value-list" quantity=1 theme=$native_value_562
+@native_value_562 semantic-goal.info concept="value-item" quantity=1 theme="record-1-2"

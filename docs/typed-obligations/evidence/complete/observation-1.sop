@@ -1,0 +1,36 @@
+@observation semantic-goal.info concept="tool-result" name="thinking_turn_1_attempt_1_operation_1" property="ok" agent="source1.identify" given=$fact_1 given=$fact_2
+@fact_1 semantic-goal.info concept="typed-fact" property="cognition-result" theme=$tool_value_1
+@fact_2 semantic-goal.info concept="typed-fact" property="qo-identity" theme=$tool_value_28
+@tool_value_1 semantic-goal.info concept="value-record" quantity=9 theme=$tool_value_2 theme=$tool_value_3 theme=$tool_value_9 theme=$tool_value_10 theme=$tool_value_12 theme=$tool_value_14 theme=$tool_value_15 theme=$tool_value_18 theme=$tool_value_26
+@tool_value_2 semantic-goal.info concept="value-field" property="tool" theme="source1.identify"
+@tool_value_3 semantic-goal.info concept="value-field" property="input" theme=$tool_value_4
+@tool_value_4 semantic-goal.info concept="value-record" quantity=3 theme=$tool_value_5 theme=$tool_value_6 theme=$tool_value_7
+@tool_value_5 semantic-goal.info concept="value-field" property="source" theme="archive"
+@tool_value_6 semantic-goal.info concept="value-field" property="revision" theme="r1"
+@tool_value_7 semantic-goal.info concept="value-field" property="label" theme=$tool_value_8
+@tool_value_8 semantic-goal.attachment concept="text" text="Linden Research 1"
+@tool_value_9 semantic-goal.info concept="value-field" property="status" theme="ok"
+@tool_value_10 semantic-goal.info concept="value-field" property="complete" theme=$tool_value_11
+@tool_value_11 semantic-goal.info concept="boolean" property="true"
+@tool_value_12 semantic-goal.info concept="value-field" property="usable" theme=$tool_value_13
+@tool_value_13 semantic-goal.info concept="boolean" property="true"
+@tool_value_14 semantic-goal.info concept="value-field" property="epistemic" theme="observed"
+@tool_value_15 semantic-goal.info concept="value-field" property="value" theme=$tool_value_16
+@tool_value_16 semantic-goal.info concept="value-record" quantity=1 theme=$tool_value_17
+@tool_value_17 semantic-goal.info concept="value-field" property="anchor" theme="owner-1"
+@tool_value_18 semantic-goal.info concept="value-field" property="evidence" theme=$tool_value_19
+@tool_value_19 semantic-goal.info concept="value-list" quantity=1 theme=$tool_value_20
+@tool_value_20 semantic-goal.info concept="value-item" quantity=1 theme=$tool_value_21
+@tool_value_21 semantic-goal.info concept="value-record" quantity=4 theme=$tool_value_22 theme=$tool_value_23 theme=$tool_value_24 theme=$tool_value_25
+@tool_value_22 semantic-goal.info concept="value-field" property="id" theme="owner-1"
+@tool_value_23 semantic-goal.info concept="value-field" property="url" theme="https://example.test/finite-archive/owner-1"
+@tool_value_24 semantic-goal.info concept="value-field" property="source" theme="archive"
+@tool_value_25 semantic-goal.info concept="value-field" property="sourceRevision" theme="r1"
+@tool_value_26 semantic-goal.info concept="value-field" property="summary" theme=$tool_value_27
+@tool_value_27 semantic-goal.attachment concept="text" text="The scoped obligation produced an observation."
+@tool_value_28 semantic-goal.info concept="value-record" quantity=4 theme=$tool_value_29 theme=$tool_value_30 theme=$tool_value_31 theme=$tool_value_33
+@tool_value_29 semantic-goal.info concept="value-field" property="source" theme="archive"
+@tool_value_30 semantic-goal.info concept="value-field" property="revision" theme="r1"
+@tool_value_31 semantic-goal.info concept="value-field" property="label" theme=$tool_value_32
+@tool_value_32 semantic-goal.attachment concept="text" text="Linden Research 1"
+@tool_value_33 semantic-goal.info concept="value-field" property="anchor" theme="owner-1"

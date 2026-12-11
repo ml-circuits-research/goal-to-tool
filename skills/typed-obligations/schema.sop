@@ -1,0 +1,18 @@
+@qo core.module name=qo version=1 exports=frame exports=class exports=order exports=temporal
+@qo.frame core.type of=qo.frame closed=true
+@qo.frame.predicate core.slot of=qo.frame key=predicate kind=string present=true
+@qo.frame.anchor_role core.slot of=qo.frame key=anchor_role kind=string present=true
+@qo.frame.answer_role core.slot of=qo.frame key=answer_role kind=string present=true
+@qo.frame.relation core.slot of=qo.frame key=relation kind=string present=true
+@qo.frame.orientation core.slot of=qo.frame key=orientation kind=string present=true
+@qo.frame.date_field core.slot of=qo.frame key=date_field kind=string present=true
+@qo.class core.type of=qo.class closed=true
+@qo.class.term core.slot of=qo.class key=term kind=string present=true
+@qo.class.class_key core.slot of=qo.class key=class_key kind=string present=true
+@qo.order core.type of=qo.order closed=true
+@qo.order.key core.slot of=qo.order key=key kind=string present=true
+@qo.order.term core.slot of=qo.order key=term kind=string present=true
+@qo.order.direction core.slot of=qo.order key=direction kind=string present=true
+@qo.temporal core.type of=qo.temporal closed=true
+@qo.temporal.relation core.slot of=qo.temporal key=relation kind=string present=true
+@qo.temporal.comparison core.slot of=qo.temporal key=comparison kind=string present=true

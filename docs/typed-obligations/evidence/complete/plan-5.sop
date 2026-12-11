@@ -1,0 +1,147 @@
+@plan_4 agent.plan execution="thinking_turn_1_attempt_1" revision=4 beliefRevision=5 complete=true cost=5 reason="achieve_task"
+@p4_call_1 agent.call plan=$plan_4 tool="source1.dates" contract="tool_source1_dates" ready=true selected=true operation="thinking_turn_1_attempt_1_operation_5"
+@p4_call_1_arg_source agent.argument call=$p4_call_1 name="source" value="archive"
+@p4_call_1_arg_revision agent.argument call=$p4_call_1 name="revision" value="r1"
+@p4_call_1_arg_anchor agent.argument call=$p4_call_1 name="anchor" value="owner-1"
+@p4_call_1_arg_relation agent.argument call=$p4_call_1 name="relation" value="published"
+@p4_call_1_arg_orientation agent.argument call=$p4_call_1 name="orientation" value="forward"
+@p4_call_1_arg_items agent.argument call=$p4_call_1 name="items" value=$p4_value_1
+@p4_call_1_arg_dateField agent.argument call=$p4_call_1 name="dateField" value="publication-date"
+@p4_call_1_output_epistemic agent.output call=$p4_call_1 name="epistemic" datatype="EpistemicStatus"
+@p4_call_1_output_value agent.output call=$p4_call_1 name="value" datatype="Record"
+@p4_call_1_output_evidence agent.output call=$p4_call_1 name="evidence" datatype="Records"
+@p4_call_1_output_summary agent.output call=$p4_call_1 name="summary" datatype="string"
+@p4_call_1_output_dates agent.output call=$p4_call_1 name="dates" datatype="QODates"
+@p4_call_1_output_input agent.output call=$p4_call_1 name="input" datatype="Input_source1_dates"
+@p4_call_2 agent.call plan=$plan_4 tool="reason.qo-filter-time" contract="tool_reason_qo_filter_time" ready=false selected=false
+@p4_call_2_arg_source agent.argument call=$p4_call_2 name="source" value="archive"
+@p4_call_2_arg_revision agent.argument call=$p4_call_2 name="revision" value="r1"
+@p4_call_2_arg_anchor agent.argument call=$p4_call_2 name="anchor" value="owner-1"
+@p4_call_2_arg_relation agent.argument call=$p4_call_2 name="relation" value="published"
+@p4_call_2_arg_orientation agent.argument call=$p4_call_2 name="orientation" value="forward"
+@p4_call_2_arg_items agent.argument call=$p4_call_2 name="items" value=$p4_value_6
+@p4_call_2_arg_dateField agent.argument call=$p4_call_2 name="dateField" value="publication-date"
+@p4_call_2_arg_comparison agent.argument call=$p4_call_2 name="comparison" value="after"
+@p4_call_2_arg_bound agent.argument call=$p4_call_2 name="bound" value="2020-01-01"
+@p4_call_2_arg_dates agent.argument call=$p4_call_2 name="dates" value=$p4_call_1_output_dates
+@p4_call_2_output_epistemic agent.output call=$p4_call_2 name="epistemic" datatype="EpistemicStatus"
+@p4_call_2_output_value agent.output call=$p4_call_2 name="value" datatype="Record"
+@p4_call_2_output_evidence agent.output call=$p4_call_2 name="evidence" datatype="Records"
+@p4_call_2_output_summary agent.output call=$p4_call_2 name="summary" datatype="string"
+@p4_call_2_output_timeMembers agent.output call=$p4_call_2 name="timeMembers" datatype="QOEntities"
+@p4_call_2_output_timeUnknown agent.output call=$p4_call_2 name="timeUnknown" datatype="QOEntities"
+@p4_call_2_output_input agent.output call=$p4_call_2 name="input" datatype="Input_reason_qo_filter_time"
+@p4_call_2_depends_0 agent.dependency before=$p4_call_1 after=$p4_call_2
+@p4_call_3 agent.call plan=$plan_4 tool="reason.qo-intersect" contract="tool_reason_qo_intersect" ready=false selected=false
+@p4_call_3_arg_source agent.argument call=$p4_call_3 name="source" value="archive"
+@p4_call_3_arg_revision agent.argument call=$p4_call_3 name="revision" value="r1"
+@p4_call_3_arg_anchor agent.argument call=$p4_call_3 name="anchor" value="owner-1"
+@p4_call_3_arg_relation agent.argument call=$p4_call_3 name="relation" value="published"
+@p4_call_3_arg_orientation agent.argument call=$p4_call_3 name="orientation" value="forward"
+@p4_call_3_arg_items agent.argument call=$p4_call_3 name="items" value=$p4_value_11
+@p4_call_3_arg_classKey agent.argument call=$p4_call_3 name="classKey" value="report"
+@p4_call_3_arg_dateField agent.argument call=$p4_call_3 name="dateField" value="publication-date"
+@p4_call_3_arg_comparison agent.argument call=$p4_call_3 name="comparison" value="after"
+@p4_call_3_arg_bound agent.argument call=$p4_call_3 name="bound" value="2020-01-01"
+@p4_call_3_arg_classMembers agent.argument call=$p4_call_3 name="classMembers" value=$p4_value_16
+@p4_call_3_arg_classUnknown agent.argument call=$p4_call_3 name="classUnknown" value=$p4_value_21
+@p4_call_3_arg_timeMembers agent.argument call=$p4_call_3 name="timeMembers" value=$p4_call_2_output_timeMembers
+@p4_call_3_arg_timeUnknown agent.argument call=$p4_call_3 name="timeUnknown" value=$p4_call_2_output_timeUnknown
+@p4_call_3_arg_dates agent.argument call=$p4_call_3 name="dates" value=$p4_call_1_output_dates
+@p4_call_3_output_epistemic agent.output call=$p4_call_3 name="epistemic" datatype="EpistemicStatus"
+@p4_call_3_output_value agent.output call=$p4_call_3 name="value" datatype="Record"
+@p4_call_3_output_evidence agent.output call=$p4_call_3 name="evidence" datatype="Records"
+@p4_call_3_output_summary agent.output call=$p4_call_3 name="summary" datatype="string"
+@p4_call_3_output_qualified agent.output call=$p4_call_3 name="qualified" datatype="QOEntities"
+@p4_call_3_output_pending agent.output call=$p4_call_3 name="pending" datatype="QOEntities"
+@p4_call_3_output_input agent.output call=$p4_call_3 name="input" datatype="Input_reason_qo_intersect"
+@p4_call_3_depends_0 agent.dependency before=$p4_call_2 after=$p4_call_3
+@p4_call_3_depends_1 agent.dependency before=$p4_call_1 after=$p4_call_3
+@p4_call_4 agent.call plan=$plan_4 tool="reason.qo-record-extremum" contract="tool_reason_qo_record_extremum" ready=false selected=false
+@p4_call_4_arg_source agent.argument call=$p4_call_4 name="source" value="archive"
+@p4_call_4_arg_revision agent.argument call=$p4_call_4 name="revision" value="r1"
+@p4_call_4_arg_anchor agent.argument call=$p4_call_4 name="anchor" value="owner-1"
+@p4_call_4_arg_relation agent.argument call=$p4_call_4 name="relation" value="published"
+@p4_call_4_arg_orientation agent.argument call=$p4_call_4 name="orientation" value="forward"
+@p4_call_4_arg_items agent.argument call=$p4_call_4 name="items" value=$p4_value_22
+@p4_call_4_arg_classKey agent.argument call=$p4_call_4 name="classKey" value="report"
+@p4_call_4_arg_dateField agent.argument call=$p4_call_4 name="dateField" value="publication-date"
+@p4_call_4_arg_comparison agent.argument call=$p4_call_4 name="comparison" value="after"
+@p4_call_4_arg_bound agent.argument call=$p4_call_4 name="bound" value="2020-01-01"
+@p4_call_4_arg_qualified agent.argument call=$p4_call_4 name="qualified" value=$p4_call_3_output_qualified
+@p4_call_4_arg_pending agent.argument call=$p4_call_4 name="pending" value=$p4_call_3_output_pending
+@p4_call_4_arg_dates agent.argument call=$p4_call_4 name="dates" value=$p4_call_1_output_dates
+@p4_call_4_arg_order agent.argument call=$p4_call_4 name="order" value="max"
+@p4_call_4_output_epistemic agent.output call=$p4_call_4 name="epistemic" datatype="EpistemicStatus"
+@p4_call_4_output_value agent.output call=$p4_call_4 name="value" datatype="Record"
+@p4_call_4_output_evidence agent.output call=$p4_call_4 name="evidence" datatype="Records"
+@p4_call_4_output_summary agent.output call=$p4_call_4 name="summary" datatype="string"
+@p4_call_4_output_winners agent.output call=$p4_call_4 name="winners" datatype="QOEntities"
+@p4_call_4_output_bestDate agent.output call=$p4_call_4 name="bestDate" datatype="string"
+@p4_call_4_output_unknown agent.output call=$p4_call_4 name="unknown" datatype="QOEntities"
+@p4_call_4_output_decidable agent.output call=$p4_call_4 name="decidable" datatype="boolean"
+@p4_call_4_output_input agent.output call=$p4_call_4 name="input" datatype="Input_reason_qo_record_extremum"
+@p4_call_4_depends_0 agent.dependency before=$p4_call_3 after=$p4_call_4
+@p4_call_4_depends_1 agent.dependency before=$p4_call_1 after=$p4_call_4
+@p4_call_5 agent.call plan=$plan_4 tool="reason.qo-verify-scope" contract="tool_reason_qo_verify_scope" ready=false selected=false
+@p4_call_5_arg_source agent.argument call=$p4_call_5 name="source" value="archive"
+@p4_call_5_arg_revision agent.argument call=$p4_call_5 name="revision" value="r1"
+@p4_call_5_arg_label agent.argument call=$p4_call_5 name="label" value="Linden Research 1"
+@p4_call_5_arg_relation agent.argument call=$p4_call_5 name="relation" value="published"
+@p4_call_5_arg_orientation agent.argument call=$p4_call_5 name="orientation" value="forward"
+@p4_call_5_arg_classKey agent.argument call=$p4_call_5 name="classKey" value="report"
+@p4_call_5_arg_dateField agent.argument call=$p4_call_5 name="dateField" value="publication-date"
+@p4_call_5_arg_comparison agent.argument call=$p4_call_5 name="comparison" value="after"
+@p4_call_5_arg_bound agent.argument call=$p4_call_5 name="bound" value="2020-01-01"
+@p4_call_5_arg_order agent.argument call=$p4_call_5 name="order" value="max"
+@p4_call_5_arg_anchor agent.argument call=$p4_call_5 name="anchor" value="owner-1"
+@p4_call_5_arg_items agent.argument call=$p4_call_5 name="items" value=$p4_value_27
+@p4_call_5_arg_qualified agent.argument call=$p4_call_5 name="qualified" value=$p4_call_3_output_qualified
+@p4_call_5_arg_pending agent.argument call=$p4_call_5 name="pending" value=$p4_call_3_output_pending
+@p4_call_5_arg_dates agent.argument call=$p4_call_5 name="dates" value=$p4_call_1_output_dates
+@p4_call_5_arg_winners agent.argument call=$p4_call_5 name="winners" value=$p4_call_4_output_winners
+@p4_call_5_arg_bestDate agent.argument call=$p4_call_5 name="bestDate" value=$p4_call_4_output_bestDate
+@p4_call_5_arg_unknown agent.argument call=$p4_call_5 name="unknown" value=$p4_call_4_output_unknown
+@p4_call_5_arg_decidable agent.argument call=$p4_call_5 name="decidable" value=$p4_call_4_output_decidable
+@p4_call_5_output_epistemic agent.output call=$p4_call_5 name="epistemic" datatype="EpistemicStatus"
+@p4_call_5_output_value agent.output call=$p4_call_5 name="value" datatype="Record"
+@p4_call_5_output_evidence agent.output call=$p4_call_5 name="evidence" datatype="Records"
+@p4_call_5_output_summary agent.output call=$p4_call_5 name="summary" datatype="string"
+@p4_call_5_output_selected agent.output call=$p4_call_5 name="selected" datatype="QOEntities"
+@p4_call_5_output_selectedDate agent.output call=$p4_call_5 name="selectedDate" datatype="string"
+@p4_call_5_output_empty agent.output call=$p4_call_5 name="empty" datatype="boolean"
+@p4_call_5_output_input agent.output call=$p4_call_5 name="input" datatype="Input_reason_qo_verify_scope"
+@p4_call_5_depends_0 agent.dependency before=$p4_call_3 after=$p4_call_5
+@p4_call_5_depends_1 agent.dependency before=$p4_call_4 after=$p4_call_5
+@p4_call_5_depends_2 agent.dependency before=$p4_call_1 after=$p4_call_5
+@p4_value_1 semantic-goal.info concept="value-list" quantity=4 theme=$p4_value_2 theme=$p4_value_3 theme=$p4_value_4 theme=$p4_value_5
+@p4_value_2 semantic-goal.info concept="value-item" quantity=1 theme="record-1-0"
+@p4_value_3 semantic-goal.info concept="value-item" quantity=2 theme="record-1-1"
+@p4_value_4 semantic-goal.info concept="value-item" quantity=3 theme="record-1-2"
+@p4_value_5 semantic-goal.info concept="value-item" quantity=4 theme="record-1-3"
+@p4_value_6 semantic-goal.info concept="value-list" quantity=4 theme=$p4_value_7 theme=$p4_value_8 theme=$p4_value_9 theme=$p4_value_10
+@p4_value_7 semantic-goal.info concept="value-item" quantity=1 theme="record-1-0"
+@p4_value_8 semantic-goal.info concept="value-item" quantity=2 theme="record-1-1"
+@p4_value_9 semantic-goal.info concept="value-item" quantity=3 theme="record-1-2"
+@p4_value_10 semantic-goal.info concept="value-item" quantity=4 theme="record-1-3"
+@p4_value_11 semantic-goal.info concept="value-list" quantity=4 theme=$p4_value_12 theme=$p4_value_13 theme=$p4_value_14 theme=$p4_value_15
+@p4_value_12 semantic-goal.info concept="value-item" quantity=1 theme="record-1-0"
+@p4_value_13 semantic-goal.info concept="value-item" quantity=2 theme="record-1-1"
+@p4_value_14 semantic-goal.info concept="value-item" quantity=3 theme="record-1-2"
+@p4_value_15 semantic-goal.info concept="value-item" quantity=4 theme="record-1-3"
+@p4_value_16 semantic-goal.info concept="value-list" quantity=4 theme=$p4_value_17 theme=$p4_value_18 theme=$p4_value_19 theme=$p4_value_20
+@p4_value_17 semantic-goal.info concept="value-item" quantity=1 theme="record-1-0"
+@p4_value_18 semantic-goal.info concept="value-item" quantity=2 theme="record-1-1"
+@p4_value_19 semantic-goal.info concept="value-item" quantity=3 theme="record-1-2"
+@p4_value_20 semantic-goal.info concept="value-item" quantity=4 theme="record-1-3"
+@p4_value_21 semantic-goal.info concept="value-list" quantity=0
+@p4_value_22 semantic-goal.info concept="value-list" quantity=4 theme=$p4_value_23 theme=$p4_value_24 theme=$p4_value_25 theme=$p4_value_26
+@p4_value_23 semantic-goal.info concept="value-item" quantity=1 theme="record-1-0"
+@p4_value_24 semantic-goal.info concept="value-item" quantity=2 theme="record-1-1"
+@p4_value_25 semantic-goal.info concept="value-item" quantity=3 theme="record-1-2"
+@p4_value_26 semantic-goal.info concept="value-item" quantity=4 theme="record-1-3"
+@p4_value_27 semantic-goal.info concept="value-list" quantity=4 theme=$p4_value_28 theme=$p4_value_29 theme=$p4_value_30 theme=$p4_value_31
+@p4_value_28 semantic-goal.info concept="value-item" quantity=1 theme="record-1-0"
+@p4_value_29 semantic-goal.info concept="value-item" quantity=2 theme="record-1-1"
+@p4_value_30 semantic-goal.info concept="value-item" quantity=3 theme="record-1-2"
+@p4_value_31 semantic-goal.info concept="value-item" quantity=4 theme="record-1-3"

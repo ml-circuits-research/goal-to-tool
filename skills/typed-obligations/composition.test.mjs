@@ -1,0 +1,141 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import test from 'node:test';
+import {createThinkingSession} from '../../lib/thinking-session.mjs';
+import {serializeNativeFacts} from '../../lib/native-facts.mjs';
+import {unboxData} from '../../lib/terms.mjs';
+import {compileTypedObligationCatalog,createTypedObligationStrategy} from './index.mjs';
+import {evaluateArchive,fixtureFamily,fixtureQuestion,makeArchive} from './fixtures.mjs';
+
+const load=name=>readFileSync(new URL(name+'.sop',import.meta.url),'utf8');
+function configure(archive,vocabularyText=load('vocabulary')){
+    return createTypedObligationStrategy({source:archive.source,revision:archive.revision,
+        vocabularyText,typesText:load('types'),goalsText:load('goals')});
+}
+async function run(archive,query={},options={}){
+    const strategy=configure(archive,options.vocabularyText);
+
+    const definitions=[...(options.providers??fixtureFamily(archive,options.provider??'generated')),
+        ...strategy.tools.filter(tool=>tool.name!==options.omit)];
+    if(options.reverse)definitions.reverse();
+    const compiled=compileTypedObligationCatalog(definitions,strategy);
+    if(options.noStatic)compiled.knowledgeText=compiled.knowledgeText.split('\n').filter(line=>!line.includes('concept="qo-source-capability"')).join('\n');
+    const session=createThinkingSession({definitions,compiled});
+    const original=options.original??fixtureQuestion(archive,query);
+    const projected=strategy.project(original);
+    assert.equal(projected.originalSemanticGoal,original);
+    assert.equal(projected.pending.length,0);
+    const response=await session.submit({requestText:projected.requestText,executionConstraints:{readOnly:true,...options.limits},
+        ...(options.context&&{domainContextText:serializeNativeFacts(options.context)}),signal:options.signal});
+    return {response,rendered:strategy.present(response,{catalog:session.registered.catalog}),output:response.result?.facts.find(fact=>fact.concept==='qo-verified-extremum')};
+}
+
+test('ordinary native search establishes the same scoped fact as the independent source scan',async()=>{
+    for(const [seed,comparison,order] of [[1,'after','max'],[2,'since','min'],[3,'before','max'],[4,'until','min']]){
+        const archive=makeArchive(9,{seed});
+        const {response,output}=await run(archive,{comparison,order},{provider:'independent-'+seed,reverse:seed%2===0});
+        assert.equal(response.status,'solved',response.cnlText);
+        const expected=evaluateArchive(archive,{comparison,order});
+        assert.deepEqual({winners:unboxData(output.winners),bestDate:output.bestDate,empty:output.empty},expected);
+        assert.equal(output.anchor,archive.anchor);
+        assert.ok(response.result.history.some(row=>row.active&&row.fact.concept==='qo-enumerated-set'&&
+            row.fact.source===archive.source&&row.fact.revision===archive.revision));
+    }
+});
+
+
+test('a read miss or partial scope can lead to a different complete provider in the same run',async()=>{
+    const archive=makeArchive(8);
+    for(const failure of ['missing','partial']){
+        const weak=fixtureFamily({...archive,enumerationComplete:failure!=='partial'},'weak',{cost:0,emptyRead:failure==='missing'});
+        const strong=fixtureFamily(archive,'replacement',{cost:1});
+        const alternativeWriter={...strong[0],name:'wrong.writer',kind:'write',cost:0,run:()=>assert.fail('Query invoked a writer')};
+        const {response,output,rendered}=await run(archive,{}, {providers:[alternativeWriter,weak[1],...strong]});
+        assert.equal(response.status,'solved',response.cnlText);
+        assert.deepEqual(unboxData(output.winners),evaluateArchive(archive).winners);
+        assert.ok(response.result.calls.some(call=>call.tool==='weak.enumerate'));
+        assert.ok(response.result.calls.some(call=>call.tool==='replacement.enumerate'));
+        assert.match(rendered?.presentation,/requested extremum/u);
+        assert.ok(!response.result.calls.some(call=>call.tool==='wrong.writer'));
+    }
+});
+
+test('unknown, incomplete, disabled, ambiguous, and unsupported scope do not create a verified result',async()=>{
+    const archive=makeArchive(6);
+    for(const source of [{...archive,enumerationComplete:false},{...archive,scopeVerified:false},
+        {...archive,items:archive.items.map((row,index)=>index===0?{...row,membership:'unknown',date:'2028-03-07'}:row)},
+        {...archive,items:archive.items.map((row,index)=>index===0?{...row,date:'2028',precision:'year'}:row)}]){
+        const {output}=await run(source);
+        assert.equal(output,undefined);
+    }
+    for(const options of [{noStatic:true},{omit:'reason.qo-filter-time'},{limits:{maxSteps:1}},{
+        context:['one','two'].map(anchor=>({concept:'qo-identity',anchor,source:archive.source,
+            revision:archive.revision,label:archive.label}))
+    }]){
+        const {response,output}=await run(archive,{},options);
+        assert.equal(output,undefined,response.cnlText);
+        assert.notEqual(response.status,'solved');
+    }
+});
+
+test('equal extrema, a verified empty scope and independently changed source observations',async()=>{
+    const initial=makeArchive(5);
+    const archive={...initial,items:initial.items.map(row=>({...row,membership:'member',date:'2022-03-14'}))};
+    for(const [variant,query] of [[archive,{}],[archive,{bound:'2022-03-14'}],
+        [{...archive,revision:'r2',items:archive.items.map((row,index)=>index===2?{...row,date:'2027-04-03'}:row)},{}]]){
+        const {output}=await run(variant,query);
+        assert.ok(output);
+        assert.deepEqual({winners:unboxData(output.winners),bestDate:output.bestDate,empty:output.empty},evaluateArchive(variant,query));
+    }
+});
+
+
+test('an already established matching source scope and collection bypass enumeration',async()=>{
+    const archive=makeArchive(8);
+    const scope={source:archive.source,revision:archive.revision,anchor:archive.anchor,relation:'published',orientation:'forward'};
+    const seed=[{concept:'qo-scope',...scope,scopeVerified:true},
+        {concept:'qo-enumerated-set',...scope,items:archive.items.map(row=>row.id),enumerationComplete:true}];
+    const reused=await run(archive,{}, {context:seed});
+    assert.equal(reused.response.status,'solved',reused.response.cnlText);
+    assert.deepEqual(unboxData(reused.output.winners),evaluateArchive(archive).winners);
+    assert.ok(!reused.response.result.calls.some(row=>row.tool.endsWith('.enumerate')));
+    const stale=await run(archive,{}, {context:seed.map(row=>({...row,revision:'older'}))});
+    assert.ok(stale.response.result.calls.some(row=>row.tool.endsWith('.enumerate')));
+});
+
+
+test('an independent provider can satisfy renamed multiword keys and inverse orientation',async()=>{
+    const archive=makeArchive(10,{seed:13,source:'regional catalog'});
+    const sourceShape={relation:'custodial transfer',orientation:'inverse',
+        classKey:'archived report',dateField:'receipt date'};
+    const vocabularyText=load('vocabulary')
+        .replace('predicate="publish"','predicate="deposit"')
+        .replace('anchor_role="agent" answer_role="theme"','anchor_role="theme" answer_role="agent"')
+        .replace('relation="published" orientation="forward" date_field="publication-date"',
+            'relation="custodial transfer" orientation="inverse" date_field="receipt date"')
+        .replace('class_key="report"','class_key="archived report"');
+    const original=fixtureQuestion(archive).replace('concept="publish" agent=', 'concept="deposit" theme=');
+    const providers=fixtureFamily(archive,'separate-registry',sourceShape);
+    const {response,output}=await run(archive,{}, {providers,vocabularyText,original});
+    assert.equal(response.status,'solved',response.cnlText);
+    assert.deepEqual(unboxData(output.winners),evaluateArchive(archive).winners);
+    assert.equal(output.relation,sourceShape.relation);
+    assert.equal(output.orientation,sourceShape.orientation);
+    assert.equal(output.classKey,sourceShape.classKey);
+    assert.equal(output.dateField,sourceShape.dateField);
+});
+
+test('cancellation and a mismatched supplied collection cannot produce an exact result',async()=>{
+    const archive=makeArchive(4,{enumerationComplete:false});
+    const cancelled=await run(archive,{}, {signal:AbortSignal.abort()});
+    assert.equal(cancelled.response.status,'cancelled');
+    assert.equal(cancelled.output,undefined);
+    assert.equal(cancelled.response.result.calls.length,0);
+    const scope={source:archive.source,revision:archive.revision,anchor:archive.anchor,relation:'published',orientation:'forward'};
+    const inconsistent=[
+        {concept:'qo-scope',...scope,scopeVerified:true},
+        {concept:'qo-enumerated-set',...scope,items:['foreign-record'],enumerationComplete:true}
+    ];
+    const mismatched=await run(archive,{}, {context:inconsistent});
+    assert.equal(mismatched.output,undefined);
+});

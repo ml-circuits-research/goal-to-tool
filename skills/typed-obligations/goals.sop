@@ -1,0 +1,6 @@
+@qo_identity_binding query.binding concept="qo-identity" role="anchor"
+@qo_identity_revision query.role concept="qo-identity" semantic="location" field="revision"
+@qo_identity_label query.role concept="qo-identity" semantic="topic" field="label"
+@qo_intent goal.intent concept="answer.typed-collection-extremum" description="Establish the temporal extremum of an explicitly constrained source collection."
+@qo_wanted kb.pattern concept="qo-verified-extremum" source=?source revision=?location label=?topic relation=?property orientation=?manner classKey=?theme dateField=?instrument comparison=?condition bound=?time order=?most anchor=?recipient
+@qo_want goal.want intent=$qo_intent pattern=$qo_wanted order=1

@@ -1,0 +1,666 @@
+@record type.spec name="Record" kind="record" closed=false
+@Records type.spec name="Records" kind="list" item="Record" minimum=0 maximum=100000
+@Strings type.spec name="Strings" kind="list" item="string" minimum=0 maximum=100000
+@Numbers type.spec name="Numbers" kind="list" item="number" minimum=0 maximum=100000
+@Integers type.spec name="Integers" kind="list" item="integer" minimum=0 maximum=100000
+@CognitionStatus type.spec name="CognitionStatus" kind="scalar" base="string"
+@CognitionStatus_0 type.enum of=$CognitionStatus value="ok"
+@CognitionStatus_1 type.enum of=$CognitionStatus value="partial"
+@CognitionStatus_2 type.enum of=$CognitionStatus value="invalid"
+@CognitionStatus_3 type.enum of=$CognitionStatus value="not-found"
+@EpistemicStatus type.spec name="EpistemicStatus" kind="scalar" base="string"
+@EpistemicStatus_0 type.enum of=$EpistemicStatus value="entailed"
+@EpistemicStatus_1 type.enum of=$EpistemicStatus value="hypothesis"
+@EpistemicStatus_2 type.enum of=$EpistemicStatus value="candidate"
+@EpistemicStatus_3 type.enum of=$EpistemicStatus value="observed"
+@EpistemicStatus_4 type.enum of=$EpistemicStatus value="summary"
+@result fact.spec concept="cognition-result" mode="receipt"
+@result_tool fact.slot fact=$result role="tool" datatype="string" required=true
+@result_input fact.slot fact=$result role="input" datatype="Record" required=true
+@result_status fact.slot fact=$result role="status" datatype="CognitionStatus" required=true
+@result_complete fact.slot fact=$result role="complete" datatype="boolean" required=true
+@result_usable fact.slot fact=$result role="usable" datatype="boolean" required=true
+@result_epistemic fact.slot fact=$result role="epistemic" datatype="EpistemicStatus" required=true
+@result_value fact.slot fact=$result role="value" datatype="Record" required=true
+@result_evidence fact.slot fact=$result role="evidence" datatype="Records" required=true
+@result_summary fact.slot fact=$result role="summary" datatype="string" required=true
+@result_query_name query.role concept="cognition-result" semantic="name" field="tool"
+@result_query_topic query.role concept="cognition-result" semantic="topic" field="input"
+@result_query_theme query.role concept="cognition-result" semantic="theme" field="value"
+@result_query_property query.role concept="cognition-result" semantic="property" field="status"
+@result_query_manner query.role concept="cognition-result" semantic="manner" field="summary"
+@result_binding query.binding concept="cognition-result" role="value"
+@capability fact.spec concept="cognitive-capability" mode="state"
+@capability_name fact.slot fact=$capability role="name" datatype="string" required=true
+@capability_family fact.slot fact=$capability role="family" datatype="string" required=true
+@capability_kind fact.slot fact=$capability role="kind" datatype="string" required=true
+@capability_description fact.slot fact=$capability role="description" datatype="string" required=true
+@capability_semantics fact.slot fact=$capability role="semantics" datatype="string" required=true
+@capability_limits fact.slot fact=$capability role="limits" datatype="string" required=true
+@capability_prerequisites fact.slot fact=$capability role="prerequisites" datatype="integer" required=true
+@capability_key fact.key fact=$capability role="name" order=1
+@capability_query_name query.role concept="cognitive-capability" semantic="name" field="name"
+@capability_query_topic query.role concept="cognitive-capability" semantic="topic" field="family"
+@capability_query_property query.role concept="cognitive-capability" semantic="property" field="kind"
+@capability_query_theme query.role concept="cognitive-capability" semantic="theme" field="description"
+@capability_binding query.binding concept="cognitive-capability" role="name"
+@workspace_version fact.spec concept="conversation-revision" mode="state"
+@workspace_version_scope fact.slot fact=$workspace_version role="scope" datatype="string" required=true
+@workspace_version_number fact.slot fact=$workspace_version role="revision" datatype="integer" required=true
+@workspace_version_key fact.key fact=$workspace_version role="scope" order=1
+@effect_qo_identity fact.spec concept="qo-identity" mode="state"
+@effect_qo_identity_source fact.slot fact=$effect_qo_identity role="source" datatype="string" required=true
+@effect_qo_identity_revision fact.slot fact=$effect_qo_identity role="revision" datatype="string" required=true
+@effect_qo_identity_label fact.slot fact=$effect_qo_identity role="label" datatype="string" required=true
+@effect_qo_identity_anchor fact.slot fact=$effect_qo_identity role="anchor" datatype="string" required=true
+@effect_qo_identity_key_0 fact.key fact=$effect_qo_identity role="source" order=1
+@effect_qo_identity_key_1 fact.key fact=$effect_qo_identity role="revision" order=2
+@effect_qo_identity_key_2 fact.key fact=$effect_qo_identity role="label" order=3
+@effect_qo_identity_key_3 fact.key fact=$effect_qo_identity role="anchor" order=4
+@effect_qo_source_capability fact.spec concept="qo-source-capability" mode="state"
+@effect_qo_source_capability_source fact.slot fact=$effect_qo_source_capability role="source" datatype="string" required=true
+@effect_qo_source_capability_revision fact.slot fact=$effect_qo_source_capability role="revision" datatype="string" required=true
+@effect_qo_source_capability_snapshot fact.slot fact=$effect_qo_source_capability role="snapshot" datatype="string" required=true
+@effect_qo_source_capability_key_0 fact.key fact=$effect_qo_source_capability role="source" order=1
+@effect_qo_source_capability_key_1 fact.key fact=$effect_qo_source_capability role="revision" order=2
+@effect_qo_source_capability_key_2 fact.key fact=$effect_qo_source_capability role="snapshot" order=3
+@effect_qo_enumerated_set fact.spec concept="qo-enumerated-set" mode="state"
+@effect_qo_enumerated_set_source fact.slot fact=$effect_qo_enumerated_set role="source" datatype="string" required=true
+@effect_qo_enumerated_set_revision fact.slot fact=$effect_qo_enumerated_set role="revision" datatype="string" required=true
+@effect_qo_enumerated_set_anchor fact.slot fact=$effect_qo_enumerated_set role="anchor" datatype="string" required=true
+@effect_qo_enumerated_set_relation fact.slot fact=$effect_qo_enumerated_set role="relation" datatype="string" required=true
+@effect_qo_enumerated_set_orientation fact.slot fact=$effect_qo_enumerated_set role="orientation" datatype="string" required=true
+@effect_qo_enumerated_set_items fact.slot fact=$effect_qo_enumerated_set role="items" datatype="QOEntities" required=true
+@effect_qo_enumerated_set_enumerationComplete fact.slot fact=$effect_qo_enumerated_set role="enumerationComplete" datatype="boolean" required=true
+@effect_qo_enumerated_set_key_0 fact.key fact=$effect_qo_enumerated_set role="source" order=1
+@effect_qo_enumerated_set_key_1 fact.key fact=$effect_qo_enumerated_set role="revision" order=2
+@effect_qo_enumerated_set_key_2 fact.key fact=$effect_qo_enumerated_set role="anchor" order=3
+@effect_qo_enumerated_set_key_3 fact.key fact=$effect_qo_enumerated_set role="relation" order=4
+@effect_qo_enumerated_set_key_4 fact.key fact=$effect_qo_enumerated_set role="orientation" order=5
+@effect_qo_scope fact.spec concept="qo-scope" mode="state"
+@effect_qo_scope_source fact.slot fact=$effect_qo_scope role="source" datatype="string" required=true
+@effect_qo_scope_revision fact.slot fact=$effect_qo_scope role="revision" datatype="string" required=true
+@effect_qo_scope_anchor fact.slot fact=$effect_qo_scope role="anchor" datatype="string" required=true
+@effect_qo_scope_relation fact.slot fact=$effect_qo_scope role="relation" datatype="string" required=true
+@effect_qo_scope_orientation fact.slot fact=$effect_qo_scope role="orientation" datatype="string" required=true
+@effect_qo_scope_scopeVerified fact.slot fact=$effect_qo_scope role="scopeVerified" datatype="boolean" required=true
+@effect_qo_scope_key_0 fact.key fact=$effect_qo_scope role="source" order=1
+@effect_qo_scope_key_1 fact.key fact=$effect_qo_scope role="revision" order=2
+@effect_qo_scope_key_2 fact.key fact=$effect_qo_scope role="anchor" order=3
+@effect_qo_scope_key_3 fact.key fact=$effect_qo_scope role="relation" order=4
+@effect_qo_scope_key_4 fact.key fact=$effect_qo_scope role="orientation" order=5
+@effect_qo_obstruction fact.spec concept="qo-obstruction" mode="receipt"
+@effect_qo_obstruction_source fact.slot fact=$effect_qo_obstruction role="source" datatype="string" required=true
+@effect_qo_obstruction_revision fact.slot fact=$effect_qo_obstruction role="revision" datatype="string" required=true
+@effect_qo_obstruction_anchor fact.slot fact=$effect_qo_obstruction role="anchor" datatype="string" required=true
+@effect_qo_obstruction_relation fact.slot fact=$effect_qo_obstruction role="relation" datatype="string" required=true
+@effect_qo_obstruction_orientation fact.slot fact=$effect_qo_obstruction role="orientation" datatype="string" required=true
+@effect_qo_obstruction_stage fact.slot fact=$effect_qo_obstruction role="stage" datatype="string" required=true
+@effect_qo_obstruction_reason fact.slot fact=$effect_qo_obstruction role="reason" datatype="string" required=true
+@effect_qo_obstruction_detail fact.slot fact=$effect_qo_obstruction role="detail" datatype="string" required=true
+@effect_qo_obstruction_classKey fact.slot fact=$effect_qo_obstruction role="classKey" datatype="string" required=false
+@effect_qo_obstruction_dateField fact.slot fact=$effect_qo_obstruction role="dateField" datatype="string" required=false
+@effect_qo_obstruction_comparison fact.slot fact=$effect_qo_obstruction role="comparison" datatype="string" required=false
+@effect_qo_obstruction_bound fact.slot fact=$effect_qo_obstruction role="bound" datatype="string" required=false
+@effect_qo_obstruction_order fact.slot fact=$effect_qo_obstruction role="order" datatype="string" required=false
+@effect_qo_class_evidence fact.spec concept="qo-class-evidence" mode="receipt"
+@effect_qo_class_evidence_source fact.slot fact=$effect_qo_class_evidence role="source" datatype="string" required=true
+@effect_qo_class_evidence_revision fact.slot fact=$effect_qo_class_evidence role="revision" datatype="string" required=true
+@effect_qo_class_evidence_anchor fact.slot fact=$effect_qo_class_evidence role="anchor" datatype="string" required=true
+@effect_qo_class_evidence_relation fact.slot fact=$effect_qo_class_evidence role="relation" datatype="string" required=true
+@effect_qo_class_evidence_orientation fact.slot fact=$effect_qo_class_evidence role="orientation" datatype="string" required=true
+@effect_qo_class_evidence_items fact.slot fact=$effect_qo_class_evidence role="items" datatype="QOEntities" required=true
+@effect_qo_class_evidence_classKey fact.slot fact=$effect_qo_class_evidence role="classKey" datatype="string" required=true
+@effect_qo_class_evidence_decisions fact.slot fact=$effect_qo_class_evidence role="decisions" datatype="QOClassDecisions" required=true
+@effect_qo_date_evidence fact.spec concept="qo-date-evidence" mode="receipt"
+@effect_qo_date_evidence_source fact.slot fact=$effect_qo_date_evidence role="source" datatype="string" required=true
+@effect_qo_date_evidence_revision fact.slot fact=$effect_qo_date_evidence role="revision" datatype="string" required=true
+@effect_qo_date_evidence_anchor fact.slot fact=$effect_qo_date_evidence role="anchor" datatype="string" required=true
+@effect_qo_date_evidence_relation fact.slot fact=$effect_qo_date_evidence role="relation" datatype="string" required=true
+@effect_qo_date_evidence_orientation fact.slot fact=$effect_qo_date_evidence role="orientation" datatype="string" required=true
+@effect_qo_date_evidence_items fact.slot fact=$effect_qo_date_evidence role="items" datatype="QOEntities" required=true
+@effect_qo_date_evidence_dateField fact.slot fact=$effect_qo_date_evidence role="dateField" datatype="string" required=true
+@effect_qo_date_evidence_dates fact.slot fact=$effect_qo_date_evidence role="dates" datatype="QODates" required=true
+@effect_qo_class_set fact.spec concept="qo-class-set" mode="receipt"
+@effect_qo_class_set_source fact.slot fact=$effect_qo_class_set role="source" datatype="string" required=true
+@effect_qo_class_set_revision fact.slot fact=$effect_qo_class_set role="revision" datatype="string" required=true
+@effect_qo_class_set_anchor fact.slot fact=$effect_qo_class_set role="anchor" datatype="string" required=true
+@effect_qo_class_set_relation fact.slot fact=$effect_qo_class_set role="relation" datatype="string" required=true
+@effect_qo_class_set_orientation fact.slot fact=$effect_qo_class_set role="orientation" datatype="string" required=true
+@effect_qo_class_set_items fact.slot fact=$effect_qo_class_set role="items" datatype="QOEntities" required=true
+@effect_qo_class_set_classKey fact.slot fact=$effect_qo_class_set role="classKey" datatype="string" required=true
+@effect_qo_class_set_classMembers fact.slot fact=$effect_qo_class_set role="classMembers" datatype="QOEntities" required=true
+@effect_qo_class_set_classUnknown fact.slot fact=$effect_qo_class_set role="classUnknown" datatype="QOEntities" required=true
+@effect_qo_temporal_set fact.spec concept="qo-temporal-set" mode="receipt"
+@effect_qo_temporal_set_source fact.slot fact=$effect_qo_temporal_set role="source" datatype="string" required=true
+@effect_qo_temporal_set_revision fact.slot fact=$effect_qo_temporal_set role="revision" datatype="string" required=true
+@effect_qo_temporal_set_anchor fact.slot fact=$effect_qo_temporal_set role="anchor" datatype="string" required=true
+@effect_qo_temporal_set_relation fact.slot fact=$effect_qo_temporal_set role="relation" datatype="string" required=true
+@effect_qo_temporal_set_orientation fact.slot fact=$effect_qo_temporal_set role="orientation" datatype="string" required=true
+@effect_qo_temporal_set_items fact.slot fact=$effect_qo_temporal_set role="items" datatype="QOEntities" required=true
+@effect_qo_temporal_set_dateField fact.slot fact=$effect_qo_temporal_set role="dateField" datatype="string" required=true
+@effect_qo_temporal_set_comparison fact.slot fact=$effect_qo_temporal_set role="comparison" datatype="string" required=true
+@effect_qo_temporal_set_bound fact.slot fact=$effect_qo_temporal_set role="bound" datatype="string" required=true
+@effect_qo_temporal_set_timeMembers fact.slot fact=$effect_qo_temporal_set role="timeMembers" datatype="QOEntities" required=true
+@effect_qo_temporal_set_timeUnknown fact.slot fact=$effect_qo_temporal_set role="timeUnknown" datatype="QOEntities" required=true
+@effect_qo_temporal_set_dates fact.slot fact=$effect_qo_temporal_set role="dates" datatype="QODates" required=true
+@effect_qo_qualified_set fact.spec concept="qo-qualified-set" mode="receipt"
+@effect_qo_qualified_set_source fact.slot fact=$effect_qo_qualified_set role="source" datatype="string" required=true
+@effect_qo_qualified_set_revision fact.slot fact=$effect_qo_qualified_set role="revision" datatype="string" required=true
+@effect_qo_qualified_set_anchor fact.slot fact=$effect_qo_qualified_set role="anchor" datatype="string" required=true
+@effect_qo_qualified_set_relation fact.slot fact=$effect_qo_qualified_set role="relation" datatype="string" required=true
+@effect_qo_qualified_set_orientation fact.slot fact=$effect_qo_qualified_set role="orientation" datatype="string" required=true
+@effect_qo_qualified_set_items fact.slot fact=$effect_qo_qualified_set role="items" datatype="QOEntities" required=true
+@effect_qo_qualified_set_classKey fact.slot fact=$effect_qo_qualified_set role="classKey" datatype="string" required=true
+@effect_qo_qualified_set_dateField fact.slot fact=$effect_qo_qualified_set role="dateField" datatype="string" required=true
+@effect_qo_qualified_set_comparison fact.slot fact=$effect_qo_qualified_set role="comparison" datatype="string" required=true
+@effect_qo_qualified_set_bound fact.slot fact=$effect_qo_qualified_set role="bound" datatype="string" required=true
+@effect_qo_qualified_set_qualified fact.slot fact=$effect_qo_qualified_set role="qualified" datatype="QOEntities" required=true
+@effect_qo_qualified_set_pending fact.slot fact=$effect_qo_qualified_set role="pending" datatype="QOEntities" required=true
+@effect_qo_qualified_set_dates fact.slot fact=$effect_qo_qualified_set role="dates" datatype="QODates" required=true
+@effect_qo_recorded_extremum fact.spec concept="qo-recorded-extremum" mode="receipt"
+@effect_qo_recorded_extremum_source fact.slot fact=$effect_qo_recorded_extremum role="source" datatype="string" required=true
+@effect_qo_recorded_extremum_revision fact.slot fact=$effect_qo_recorded_extremum role="revision" datatype="string" required=true
+@effect_qo_recorded_extremum_anchor fact.slot fact=$effect_qo_recorded_extremum role="anchor" datatype="string" required=true
+@effect_qo_recorded_extremum_relation fact.slot fact=$effect_qo_recorded_extremum role="relation" datatype="string" required=true
+@effect_qo_recorded_extremum_orientation fact.slot fact=$effect_qo_recorded_extremum role="orientation" datatype="string" required=true
+@effect_qo_recorded_extremum_items fact.slot fact=$effect_qo_recorded_extremum role="items" datatype="QOEntities" required=true
+@effect_qo_recorded_extremum_classKey fact.slot fact=$effect_qo_recorded_extremum role="classKey" datatype="string" required=true
+@effect_qo_recorded_extremum_dateField fact.slot fact=$effect_qo_recorded_extremum role="dateField" datatype="string" required=true
+@effect_qo_recorded_extremum_comparison fact.slot fact=$effect_qo_recorded_extremum role="comparison" datatype="string" required=true
+@effect_qo_recorded_extremum_bound fact.slot fact=$effect_qo_recorded_extremum role="bound" datatype="string" required=true
+@effect_qo_recorded_extremum_order fact.slot fact=$effect_qo_recorded_extremum role="order" datatype="string" required=true
+@effect_qo_recorded_extremum_winners fact.slot fact=$effect_qo_recorded_extremum role="winners" datatype="QOEntities" required=true
+@effect_qo_recorded_extremum_bestDate fact.slot fact=$effect_qo_recorded_extremum role="bestDate" datatype="string" required=true
+@effect_qo_recorded_extremum_unknown fact.slot fact=$effect_qo_recorded_extremum role="unknown" datatype="QOEntities" required=true
+@effect_qo_recorded_extremum_decidable fact.slot fact=$effect_qo_recorded_extremum role="decidable" datatype="boolean" required=true
+@effect_qo_verified_extremum fact.spec concept="qo-verified-extremum" mode="receipt"
+@effect_qo_verified_extremum_source fact.slot fact=$effect_qo_verified_extremum role="source" datatype="string" required=true
+@effect_qo_verified_extremum_revision fact.slot fact=$effect_qo_verified_extremum role="revision" datatype="string" required=true
+@effect_qo_verified_extremum_label fact.slot fact=$effect_qo_verified_extremum role="label" datatype="string" required=true
+@effect_qo_verified_extremum_relation fact.slot fact=$effect_qo_verified_extremum role="relation" datatype="string" required=true
+@effect_qo_verified_extremum_orientation fact.slot fact=$effect_qo_verified_extremum role="orientation" datatype="string" required=true
+@effect_qo_verified_extremum_classKey fact.slot fact=$effect_qo_verified_extremum role="classKey" datatype="string" required=true
+@effect_qo_verified_extremum_dateField fact.slot fact=$effect_qo_verified_extremum role="dateField" datatype="string" required=true
+@effect_qo_verified_extremum_comparison fact.slot fact=$effect_qo_verified_extremum role="comparison" datatype="string" required=true
+@effect_qo_verified_extremum_bound fact.slot fact=$effect_qo_verified_extremum role="bound" datatype="string" required=true
+@effect_qo_verified_extremum_order fact.slot fact=$effect_qo_verified_extremum role="order" datatype="string" required=true
+@effect_qo_verified_extremum_anchor fact.slot fact=$effect_qo_verified_extremum role="anchor" datatype="string" required=true
+@effect_qo_verified_extremum_winners fact.slot fact=$effect_qo_verified_extremum role="winners" datatype="QOEntities" required=true
+@effect_qo_verified_extremum_bestDate fact.slot fact=$effect_qo_verified_extremum role="bestDate" datatype="string" required=true
+@effect_qo_verified_extremum_empty fact.slot fact=$effect_qo_verified_extremum role="empty" datatype="boolean" required=true
+@tool_source1_identify_input_type type.spec name="Input_source1_identify" kind="record" closed=false
+@tool_source1_identify_field_source type.field of=$tool_source1_identify_input_type name="source" datatype="string" required=true
+@tool_source1_identify_field_revision type.field of=$tool_source1_identify_input_type name="revision" datatype="string" required=true
+@tool_source1_identify_field_label type.field of=$tool_source1_identify_input_type name="label" datatype="string" required=true
+@tool_source1_identify tool.spec name="source1.identify" handler="source1.identify" kind="read" cost=1 retries=0 idempotent=true description="Resolve one explicit label in the pinned source."
+@tool_source1_identify_parameter_source tool.param tool=$tool_source1_identify name="source" variable=?source datatype="string" required=true
+@tool_source1_identify_parameter_revision tool.param tool=$tool_source1_identify name="revision" variable=?revision datatype="string" required=true
+@tool_source1_identify_parameter_label tool.param tool=$tool_source1_identify name="label" variable=?label datatype="string" required=true
+@tool_source1_identify_parameter_need_0 kb.pattern concept="qo-source-capability" snapshot="[\"archive\",\"r1\"]" source=?source revision=?revision
+@tool_source1_identify_parameter_need_0_uses tool.need tool=$tool_source1_identify order=1 pattern=$tool_source1_identify_parameter_need_0
+@tool_source1_identify_output_epistemic tool.output tool=$tool_source1_identify name="epistemic" variable=?epistemic datatype="EpistemicStatus"
+@tool_source1_identify_output_value tool.output tool=$tool_source1_identify name="value" variable=?value datatype="Record"
+@tool_source1_identify_output_evidence tool.output tool=$tool_source1_identify name="evidence" variable=?evidence datatype="Records"
+@tool_source1_identify_output_summary tool.output tool=$tool_source1_identify name="summary" variable=?summary datatype="string"
+@tool_source1_identify_native_output_anchor tool.output tool=$tool_source1_identify name="anchor" variable=?anchor datatype="string"
+@tool_source1_identify_output_input tool.output tool=$tool_source1_identify name="input" variable=?input datatype="Input_source1_identify"
+@tool_source1_identify_result_ok kb.pattern concept="cognition-result" tool="source1.identify" input=?input epistemic=?epistemic value=?value evidence=?evidence summary=?summary status="ok" complete=true usable=true
+@tool_source1_identify_outcome_ok tool.outcome tool=$tool_source1_identify name="ok" action="continue" applied="none"
+@tool_source1_identify_observe_ok tool.observe outcome=$tool_source1_identify_outcome_ok pattern=$tool_source1_identify_result_ok required=true
+@tool_source1_identify_effect_ok_0 kb.pattern concept="qo-identity" source=?source revision=?revision label=?label anchor=?anchor
+@tool_source1_identify_effect_ok_0_observe tool.observe outcome=$tool_source1_identify_outcome_ok pattern=$tool_source1_identify_effect_ok_0 required=true
+@tool_source1_identify_effect_ok_0_provide tool.provide tool=$tool_source1_identify pattern=$tool_source1_identify_effect_ok_0
+@tool_source1_identify_result_partial kb.pattern concept="cognition-result" tool="source1.identify" input=?input epistemic=?epistemic value=?value evidence=?evidence summary=?summary status="partial" complete=false usable=true
+@tool_source1_identify_outcome_partial tool.outcome tool=$tool_source1_identify name="partial" action="continue" applied="none"
+@tool_source1_identify_observe_partial tool.observe outcome=$tool_source1_identify_outcome_partial pattern=$tool_source1_identify_result_partial required=true
+@tool_source1_identify_result_invalid kb.pattern concept="cognition-result" tool="source1.identify" input=?input epistemic=?epistemic value=?value evidence=?evidence summary=?summary status="invalid" complete=false usable=false
+@tool_source1_identify_outcome_invalid tool.outcome tool=$tool_source1_identify name="invalid" action="stop" applied="none"
+@tool_source1_identify_observe_invalid tool.observe outcome=$tool_source1_identify_outcome_invalid pattern=$tool_source1_identify_result_invalid required=true
+@tool_source1_identify_result_not_found kb.pattern concept="cognition-result" tool="source1.identify" input=?input epistemic=?epistemic value=?value evidence=?evidence summary=?summary status="not-found" complete=false usable=false
+@tool_source1_identify_outcome_not_found tool.outcome tool=$tool_source1_identify name="not-found" action="continue" applied="none"
+@tool_source1_identify_observe_not_found tool.observe outcome=$tool_source1_identify_outcome_not_found pattern=$tool_source1_identify_result_not_found required=true
+@tool_source1_enumerate_input_type type.spec name="Input_source1_enumerate" kind="record" closed=false
+@tool_source1_enumerate_field_source type.field of=$tool_source1_enumerate_input_type name="source" datatype="string" required=true
+@tool_source1_enumerate_field_revision type.field of=$tool_source1_enumerate_input_type name="revision" datatype="string" required=true
+@tool_source1_enumerate_field_anchor type.field of=$tool_source1_enumerate_input_type name="anchor" datatype="string" required=true
+@tool_source1_enumerate_field_relation type.field of=$tool_source1_enumerate_input_type name="relation" datatype="string" required=true
+@tool_source1_enumerate_field_orientation type.field of=$tool_source1_enumerate_input_type name="orientation" datatype="string" required=true
+@tool_source1_enumerate tool.spec name="source1.enumerate" handler="source1.enumerate" kind="read" cost=1 retries=0 idempotent=true description="Enumerate the scoped relation at the pinned source revision."
+@tool_source1_enumerate_parameter_source tool.param tool=$tool_source1_enumerate name="source" variable=?source datatype="string" required=true
+@tool_source1_enumerate_parameter_revision tool.param tool=$tool_source1_enumerate name="revision" variable=?revision datatype="string" required=true
+@tool_source1_enumerate_parameter_anchor tool.param tool=$tool_source1_enumerate name="anchor" variable=?anchor datatype="string" required=true
+@tool_source1_enumerate_parameter_relation tool.param tool=$tool_source1_enumerate name="relation" variable=?relation datatype="string" required=true
+@tool_source1_enumerate_parameter_orientation tool.param tool=$tool_source1_enumerate name="orientation" variable=?orientation datatype="string" required=true
+@tool_source1_enumerate_parameter_need_0 kb.pattern concept="qo-source-capability" snapshot="[\"archive\",\"r1\"]" source=?source revision=?revision
+@tool_source1_enumerate_parameter_need_0_uses tool.need tool=$tool_source1_enumerate order=1 pattern=$tool_source1_enumerate_parameter_need_0
+@tool_source1_enumerate_output_epistemic tool.output tool=$tool_source1_enumerate name="epistemic" variable=?epistemic datatype="EpistemicStatus"
+@tool_source1_enumerate_output_value tool.output tool=$tool_source1_enumerate name="value" variable=?value datatype="Record"
+@tool_source1_enumerate_output_evidence tool.output tool=$tool_source1_enumerate name="evidence" variable=?evidence datatype="Records"
+@tool_source1_enumerate_output_summary tool.output tool=$tool_source1_enumerate name="summary" variable=?summary datatype="string"
+@tool_source1_enumerate_native_output_items tool.output tool=$tool_source1_enumerate name="items" variable=?items datatype="QOEntities"
+@tool_source1_enumerate_native_output_enumerationComplete tool.output tool=$tool_source1_enumerate name="enumerationComplete" variable=?enumerationComplete datatype="boolean"
+@tool_source1_enumerate_native_output_scopeVerified tool.output tool=$tool_source1_enumerate name="scopeVerified" variable=?scopeVerified datatype="boolean"
+@tool_source1_enumerate_output_input tool.output tool=$tool_source1_enumerate name="input" variable=?input datatype="Input_source1_enumerate"
+@tool_source1_enumerate_result_ok kb.pattern concept="cognition-result" tool="source1.enumerate" input=?input epistemic=?epistemic value=?value evidence=?evidence summary=?summary status="ok" complete=true usable=true
+@tool_source1_enumerate_outcome_ok tool.outcome tool=$tool_source1_enumerate name="ok" action="continue" applied="none"
+@tool_source1_enumerate_observe_ok tool.observe outcome=$tool_source1_enumerate_outcome_ok pattern=$tool_source1_enumerate_result_ok required=true
+@tool_source1_enumerate_effect_ok_0 kb.pattern concept="qo-enumerated-set" source=?source revision=?revision anchor=?anchor relation=?relation orientation=?orientation items=?items enumerationComplete=?enumerationComplete
+@tool_source1_enumerate_effect_ok_0_observe tool.observe outcome=$tool_source1_enumerate_outcome_ok pattern=$tool_source1_enumerate_effect_ok_0 required=true
+@tool_source1_enumerate_effect_ok_0_provide tool.provide tool=$tool_source1_enumerate pattern=$tool_source1_enumerate_effect_ok_0
+@tool_source1_enumerate_effect_ok_1 kb.pattern concept="qo-scope" source=?source revision=?revision anchor=?anchor relation=?relation orientation=?orientation scopeVerified=?scopeVerified
+@tool_source1_enumerate_effect_ok_1_observe tool.observe outcome=$tool_source1_enumerate_outcome_ok pattern=$tool_source1_enumerate_effect_ok_1 required=true
+@tool_source1_enumerate_effect_ok_1_provide tool.provide tool=$tool_source1_enumerate pattern=$tool_source1_enumerate_effect_ok_1
+@tool_source1_enumerate_result_partial kb.pattern concept="cognition-result" tool="source1.enumerate" input=?input epistemic=?epistemic value=?value evidence=?evidence summary=?summary status="partial" complete=false usable=true
+@tool_source1_enumerate_outcome_partial tool.outcome tool=$tool_source1_enumerate name="partial" action="continue" applied="none"
+@tool_source1_enumerate_observe_partial tool.observe outcome=$tool_source1_enumerate_outcome_partial pattern=$tool_source1_enumerate_result_partial required=true
+@tool_source1_enumerate_effect_partial_0 kb.pattern concept="qo-enumerated-set" source=?source revision=?revision anchor=?anchor relation=?relation orientation=?orientation items=?items enumerationComplete=?enumerationComplete
+@tool_source1_enumerate_effect_partial_0_observe tool.observe outcome=$tool_source1_enumerate_outcome_partial pattern=$tool_source1_enumerate_effect_partial_0 required=true
+@tool_source1_enumerate_effect_partial_1 kb.pattern concept="qo-scope" source=?source revision=?revision anchor=?anchor relation=?relation orientation=?orientation scopeVerified=?scopeVerified
+@tool_source1_enumerate_effect_partial_1_observe tool.observe outcome=$tool_source1_enumerate_outcome_partial pattern=$tool_source1_enumerate_effect_partial_1 required=true
+@tool_source1_enumerate_effect_partial_2 kb.pattern concept="qo-obstruction"
+@tool_source1_enumerate_effect_partial_2_observe tool.observe outcome=$tool_source1_enumerate_outcome_partial pattern=$tool_source1_enumerate_effect_partial_2 required=true
+@tool_source1_enumerate_result_invalid kb.pattern concept="cognition-result" tool="source1.enumerate" input=?input epistemic=?epistemic value=?value evidence=?evidence summary=?summary status="invalid" complete=false usable=false
+@tool_source1_enumerate_outcome_invalid tool.outcome tool=$tool_source1_enumerate name="invalid" action="stop" applied="none"
+@tool_source1_enumerate_observe_invalid tool.observe outcome=$tool_source1_enumerate_outcome_invalid pattern=$tool_source1_enumerate_result_invalid required=true
+@tool_source1_enumerate_result_not_found kb.pattern concept="cognition-result" tool="source1.enumerate" input=?input epistemic=?epistemic value=?value evidence=?evidence summary=?summary status="not-found" complete=false usable=false
+@tool_source1_enumerate_outcome_not_found tool.outcome tool=$tool_source1_enumerate name="not-found" action="continue" applied="none"
+@tool_source1_enumerate_observe_not_found tool.observe outcome=$tool_source1_enumerate_outcome_not_found pattern=$tool_source1_enumerate_result_not_found required=true
+@tool_source1_classes_input_type type.spec name="Input_source1_classes" kind="record" closed=false
+@tool_source1_classes_field_source type.field of=$tool_source1_classes_input_type name="source" datatype="string" required=true
+@tool_source1_classes_field_revision type.field of=$tool_source1_classes_input_type name="revision" datatype="string" required=true
+@tool_source1_classes_field_anchor type.field of=$tool_source1_classes_input_type name="anchor" datatype="string" required=true
+@tool_source1_classes_field_relation type.field of=$tool_source1_classes_input_type name="relation" datatype="string" required=true
+@tool_source1_classes_field_orientation type.field of=$tool_source1_classes_input_type name="orientation" datatype="string" required=true
+@tool_source1_classes_field_items type.field of=$tool_source1_classes_input_type name="items" datatype="QOEntities" required=true
+@tool_source1_classes_field_classKey type.field of=$tool_source1_classes_input_type name="classKey" datatype="string" required=true
+@tool_source1_classes tool.spec name="source1.classes" handler="source1.classes" kind="read" cost=1 retries=0 idempotent=true description="Read declared class evidence for the given collection."
+@tool_source1_classes_parameter_source tool.param tool=$tool_source1_classes name="source" variable=?source datatype="string" required=true
+@tool_source1_classes_parameter_revision tool.param tool=$tool_source1_classes name="revision" variable=?revision datatype="string" required=true
+@tool_source1_classes_parameter_anchor tool.param tool=$tool_source1_classes name="anchor" variable=?anchor datatype="string" required=true
+@tool_source1_classes_parameter_relation tool.param tool=$tool_source1_classes name="relation" variable=?relation datatype="string" required=true
+@tool_source1_classes_parameter_orientation tool.param tool=$tool_source1_classes name="orientation" variable=?orientation datatype="string" required=true
+@tool_source1_classes_parameter_items tool.param tool=$tool_source1_classes name="items" variable=?items datatype="QOEntities" required=true
+@tool_source1_classes_parameter_classKey tool.param tool=$tool_source1_classes name="classKey" variable=?classKey datatype="string" required=true
+@tool_source1_classes_parameter_need_0 kb.pattern concept="qo-source-capability" snapshot="[\"archive\",\"r1\"]" source=?source revision=?revision
+@tool_source1_classes_parameter_need_0_uses tool.need tool=$tool_source1_classes order=1 pattern=$tool_source1_classes_parameter_need_0
+@tool_source1_classes_parameter_need_1 kb.pattern concept="qo-enumerated-set" source=?source revision=?revision anchor=?anchor relation=?relation orientation=?orientation items=?items
+@tool_source1_classes_parameter_need_1_uses tool.need tool=$tool_source1_classes order=2 pattern=$tool_source1_classes_parameter_need_1
+@tool_source1_classes_output_epistemic tool.output tool=$tool_source1_classes name="epistemic" variable=?epistemic datatype="EpistemicStatus"
+@tool_source1_classes_output_value tool.output tool=$tool_source1_classes name="value" variable=?value datatype="Record"
+@tool_source1_classes_output_evidence tool.output tool=$tool_source1_classes name="evidence" variable=?evidence datatype="Records"
+@tool_source1_classes_output_summary tool.output tool=$tool_source1_classes name="summary" variable=?summary datatype="string"
+@tool_source1_classes_native_output_decisions tool.output tool=$tool_source1_classes name="decisions" variable=?decisions datatype="QOClassDecisions"
+@tool_source1_classes_output_input tool.output tool=$tool_source1_classes name="input" variable=?input datatype="Input_source1_classes"
+@tool_source1_classes_result_ok kb.pattern concept="cognition-result" tool="source1.classes" input=?input epistemic=?epistemic value=?value evidence=?evidence summary=?summary status="ok" complete=true usable=true
+@tool_source1_classes_outcome_ok tool.outcome tool=$tool_source1_classes name="ok" action="continue" applied="none"
+@tool_source1_classes_observe_ok tool.observe outcome=$tool_source1_classes_outcome_ok pattern=$tool_source1_classes_result_ok required=true
+@tool_source1_classes_effect_ok_0 kb.pattern concept="qo-class-evidence" source=?source revision=?revision anchor=?anchor relation=?relation orientation=?orientation items=?items classKey=?classKey decisions=?decisions
+@tool_source1_classes_effect_ok_0_observe tool.observe outcome=$tool_source1_classes_outcome_ok pattern=$tool_source1_classes_effect_ok_0 required=true
+@tool_source1_classes_effect_ok_0_provide tool.provide tool=$tool_source1_classes pattern=$tool_source1_classes_effect_ok_0
+@tool_source1_classes_result_partial kb.pattern concept="cognition-result" tool="source1.classes" input=?input epistemic=?epistemic value=?value evidence=?evidence summary=?summary status="partial" complete=false usable=true
+@tool_source1_classes_outcome_partial tool.outcome tool=$tool_source1_classes name="partial" action="continue" applied="none"
+@tool_source1_classes_observe_partial tool.observe outcome=$tool_source1_classes_outcome_partial pattern=$tool_source1_classes_result_partial required=true
+@tool_source1_classes_effect_partial_1 kb.pattern concept="qo-obstruction"
+@tool_source1_classes_effect_partial_1_observe tool.observe outcome=$tool_source1_classes_outcome_partial pattern=$tool_source1_classes_effect_partial_1 required=true
+@tool_source1_classes_result_invalid kb.pattern concept="cognition-result" tool="source1.classes" input=?input epistemic=?epistemic value=?value evidence=?evidence summary=?summary status="invalid" complete=false usable=false
+@tool_source1_classes_outcome_invalid tool.outcome tool=$tool_source1_classes name="invalid" action="stop" applied="none"
+@tool_source1_classes_observe_invalid tool.observe outcome=$tool_source1_classes_outcome_invalid pattern=$tool_source1_classes_result_invalid required=true
+@tool_source1_classes_result_not_found kb.pattern concept="cognition-result" tool="source1.classes" input=?input epistemic=?epistemic value=?value evidence=?evidence summary=?summary status="not-found" complete=false usable=false
+@tool_source1_classes_outcome_not_found tool.outcome tool=$tool_source1_classes name="not-found" action="continue" applied="none"
+@tool_source1_classes_observe_not_found tool.observe outcome=$tool_source1_classes_outcome_not_found pattern=$tool_source1_classes_result_not_found required=true
+@tool_source1_dates_input_type type.spec name="Input_source1_dates" kind="record" closed=false
+@tool_source1_dates_field_source type.field of=$tool_source1_dates_input_type name="source" datatype="string" required=true
+@tool_source1_dates_field_revision type.field of=$tool_source1_dates_input_type name="revision" datatype="string" required=true
+@tool_source1_dates_field_anchor type.field of=$tool_source1_dates_input_type name="anchor" datatype="string" required=true
+@tool_source1_dates_field_relation type.field of=$tool_source1_dates_input_type name="relation" datatype="string" required=true
+@tool_source1_dates_field_orientation type.field of=$tool_source1_dates_input_type name="orientation" datatype="string" required=true
+@tool_source1_dates_field_items type.field of=$tool_source1_dates_input_type name="items" datatype="QOEntities" required=true
+@tool_source1_dates_field_dateField type.field of=$tool_source1_dates_input_type name="dateField" datatype="string" required=true
+@tool_source1_dates tool.spec name="source1.dates" handler="source1.dates" kind="read" cost=1 retries=0 idempotent=true description="Read recorded dates for the given collection and date dimension."
+@tool_source1_dates_parameter_source tool.param tool=$tool_source1_dates name="source" variable=?source datatype="string" required=true
+@tool_source1_dates_parameter_revision tool.param tool=$tool_source1_dates name="revision" variable=?revision datatype="string" required=true
+@tool_source1_dates_parameter_anchor tool.param tool=$tool_source1_dates name="anchor" variable=?anchor datatype="string" required=true
+@tool_source1_dates_parameter_relation tool.param tool=$tool_source1_dates name="relation" variable=?relation datatype="string" required=true
+@tool_source1_dates_parameter_orientation tool.param tool=$tool_source1_dates name="orientation" variable=?orientation datatype="string" required=true
+@tool_source1_dates_parameter_items tool.param tool=$tool_source1_dates name="items" variable=?items datatype="QOEntities" required=true
+@tool_source1_dates_parameter_dateField tool.param tool=$tool_source1_dates name="dateField" variable=?dateField datatype="string" required=true
+@tool_source1_dates_parameter_need_0 kb.pattern concept="qo-source-capability" snapshot="[\"archive\",\"r1\"]" source=?source revision=?revision
+@tool_source1_dates_parameter_need_0_uses tool.need tool=$tool_source1_dates order=1 pattern=$tool_source1_dates_parameter_need_0
+@tool_source1_dates_parameter_need_1 kb.pattern concept="qo-enumerated-set" source=?source revision=?revision anchor=?anchor relation=?relation orientation=?orientation items=?items
+@tool_source1_dates_parameter_need_1_uses tool.need tool=$tool_source1_dates order=2 pattern=$tool_source1_dates_parameter_need_1
+@tool_source1_dates_output_epistemic tool.output tool=$tool_source1_dates name="epistemic" variable=?epistemic datatype="EpistemicStatus"
+@tool_source1_dates_output_value tool.output tool=$tool_source1_dates name="value" variable=?value datatype="Record"
+@tool_source1_dates_output_evidence tool.output tool=$tool_source1_dates name="evidence" variable=?evidence datatype="Records"
+@tool_source1_dates_output_summary tool.output tool=$tool_source1_dates name="summary" variable=?summary datatype="string"
+@tool_source1_dates_native_output_dates tool.output tool=$tool_source1_dates name="dates" variable=?dates datatype="QODates"
+@tool_source1_dates_output_input tool.output tool=$tool_source1_dates name="input" variable=?input datatype="Input_source1_dates"
+@tool_source1_dates_result_ok kb.pattern concept="cognition-result" tool="source1.dates" input=?input epistemic=?epistemic value=?value evidence=?evidence summary=?summary status="ok" complete=true usable=true
+@tool_source1_dates_outcome_ok tool.outcome tool=$tool_source1_dates name="ok" action="continue" applied="none"
+@tool_source1_dates_observe_ok tool.observe outcome=$tool_source1_dates_outcome_ok pattern=$tool_source1_dates_result_ok required=true
+@tool_source1_dates_effect_ok_0 kb.pattern concept="qo-date-evidence" source=?source revision=?revision anchor=?anchor relation=?relation orientation=?orientation items=?items dateField=?dateField dates=?dates
+@tool_source1_dates_effect_ok_0_observe tool.observe outcome=$tool_source1_dates_outcome_ok pattern=$tool_source1_dates_effect_ok_0 required=true
+@tool_source1_dates_effect_ok_0_provide tool.provide tool=$tool_source1_dates pattern=$tool_source1_dates_effect_ok_0
+@tool_source1_dates_result_partial kb.pattern concept="cognition-result" tool="source1.dates" input=?input epistemic=?epistemic value=?value evidence=?evidence summary=?summary status="partial" complete=false usable=true
+@tool_source1_dates_outcome_partial tool.outcome tool=$tool_source1_dates name="partial" action="continue" applied="none"
+@tool_source1_dates_observe_partial tool.observe outcome=$tool_source1_dates_outcome_partial pattern=$tool_source1_dates_result_partial required=true
+@tool_source1_dates_effect_partial_1 kb.pattern concept="qo-obstruction"
+@tool_source1_dates_effect_partial_1_observe tool.observe outcome=$tool_source1_dates_outcome_partial pattern=$tool_source1_dates_effect_partial_1 required=true
+@tool_source1_dates_result_invalid kb.pattern concept="cognition-result" tool="source1.dates" input=?input epistemic=?epistemic value=?value evidence=?evidence summary=?summary status="invalid" complete=false usable=false
+@tool_source1_dates_outcome_invalid tool.outcome tool=$tool_source1_dates name="invalid" action="stop" applied="none"
+@tool_source1_dates_observe_invalid tool.observe outcome=$tool_source1_dates_outcome_invalid pattern=$tool_source1_dates_result_invalid required=true
+@tool_source1_dates_result_not_found kb.pattern concept="cognition-result" tool="source1.dates" input=?input epistemic=?epistemic value=?value evidence=?evidence summary=?summary status="not-found" complete=false usable=false
+@tool_source1_dates_outcome_not_found tool.outcome tool=$tool_source1_dates name="not-found" action="continue" applied="none"
+@tool_source1_dates_observe_not_found tool.observe outcome=$tool_source1_dates_outcome_not_found pattern=$tool_source1_dates_result_not_found required=true
+@tool_reason_qo_filter_class_input_type type.spec name="Input_reason_qo_filter_class" kind="record" closed=false
+@tool_reason_qo_filter_class_field_source type.field of=$tool_reason_qo_filter_class_input_type name="source" datatype="string" required=true
+@tool_reason_qo_filter_class_field_revision type.field of=$tool_reason_qo_filter_class_input_type name="revision" datatype="string" required=true
+@tool_reason_qo_filter_class_field_anchor type.field of=$tool_reason_qo_filter_class_input_type name="anchor" datatype="string" required=true
+@tool_reason_qo_filter_class_field_relation type.field of=$tool_reason_qo_filter_class_input_type name="relation" datatype="string" required=true
+@tool_reason_qo_filter_class_field_orientation type.field of=$tool_reason_qo_filter_class_input_type name="orientation" datatype="string" required=true
+@tool_reason_qo_filter_class_field_items type.field of=$tool_reason_qo_filter_class_input_type name="items" datatype="QOEntities" required=true
+@tool_reason_qo_filter_class_field_classKey type.field of=$tool_reason_qo_filter_class_input_type name="classKey" datatype="string" required=true
+@tool_reason_qo_filter_class_field_decisions type.field of=$tool_reason_qo_filter_class_input_type name="decisions" datatype="QOClassDecisions" required=true
+@tool_reason_qo_filter_class tool.spec name="reason.qo-filter-class" handler="reason.qo-filter-class" kind="pure" cost=1 retries=0 idempotent=true description="Partition collection members by observed class evidence."
+@tool_reason_qo_filter_class_parameter_source tool.param tool=$tool_reason_qo_filter_class name="source" variable=?source datatype="string" required=true
+@tool_reason_qo_filter_class_parameter_revision tool.param tool=$tool_reason_qo_filter_class name="revision" variable=?revision datatype="string" required=true
+@tool_reason_qo_filter_class_parameter_anchor tool.param tool=$tool_reason_qo_filter_class name="anchor" variable=?anchor datatype="string" required=true
+@tool_reason_qo_filter_class_parameter_relation tool.param tool=$tool_reason_qo_filter_class name="relation" variable=?relation datatype="string" required=true
+@tool_reason_qo_filter_class_parameter_orientation tool.param tool=$tool_reason_qo_filter_class name="orientation" variable=?orientation datatype="string" required=true
+@tool_reason_qo_filter_class_parameter_items tool.param tool=$tool_reason_qo_filter_class name="items" variable=?items datatype="QOEntities" required=true
+@tool_reason_qo_filter_class_parameter_classKey tool.param tool=$tool_reason_qo_filter_class name="classKey" variable=?classKey datatype="string" required=true
+@tool_reason_qo_filter_class_parameter_decisions tool.param tool=$tool_reason_qo_filter_class name="decisions" variable=?decisions datatype="QOClassDecisions" required=true
+@tool_reason_qo_filter_class_parameter_need_0 kb.pattern concept="qo-class-evidence" source=?source revision=?revision anchor=?anchor relation=?relation orientation=?orientation items=?items classKey=?classKey decisions=?decisions
+@tool_reason_qo_filter_class_parameter_need_0_uses tool.need tool=$tool_reason_qo_filter_class order=1 pattern=$tool_reason_qo_filter_class_parameter_need_0
+@tool_reason_qo_filter_class_output_epistemic tool.output tool=$tool_reason_qo_filter_class name="epistemic" variable=?epistemic datatype="EpistemicStatus"
+@tool_reason_qo_filter_class_output_value tool.output tool=$tool_reason_qo_filter_class name="value" variable=?value datatype="Record"
+@tool_reason_qo_filter_class_output_evidence tool.output tool=$tool_reason_qo_filter_class name="evidence" variable=?evidence datatype="Records"
+@tool_reason_qo_filter_class_output_summary tool.output tool=$tool_reason_qo_filter_class name="summary" variable=?summary datatype="string"
+@tool_reason_qo_filter_class_native_output_classMembers tool.output tool=$tool_reason_qo_filter_class name="classMembers" variable=?classMembers datatype="QOEntities"
+@tool_reason_qo_filter_class_native_output_classUnknown tool.output tool=$tool_reason_qo_filter_class name="classUnknown" variable=?classUnknown datatype="QOEntities"
+@tool_reason_qo_filter_class_output_input tool.output tool=$tool_reason_qo_filter_class name="input" variable=?input datatype="Input_reason_qo_filter_class"
+@tool_reason_qo_filter_class_result_ok kb.pattern concept="cognition-result" tool="reason.qo-filter-class" input=?input epistemic=?epistemic value=?value evidence=?evidence summary=?summary status="ok" complete=true usable=true
+@tool_reason_qo_filter_class_outcome_ok tool.outcome tool=$tool_reason_qo_filter_class name="ok" action="continue" applied="none"
+@tool_reason_qo_filter_class_observe_ok tool.observe outcome=$tool_reason_qo_filter_class_outcome_ok pattern=$tool_reason_qo_filter_class_result_ok required=true
+@tool_reason_qo_filter_class_effect_ok_0 kb.pattern concept="qo-class-set" source=?source revision=?revision anchor=?anchor relation=?relation orientation=?orientation items=?items classKey=?classKey classMembers=?classMembers classUnknown=?classUnknown
+@tool_reason_qo_filter_class_effect_ok_0_observe tool.observe outcome=$tool_reason_qo_filter_class_outcome_ok pattern=$tool_reason_qo_filter_class_effect_ok_0 required=true
+@tool_reason_qo_filter_class_effect_ok_0_provide tool.provide tool=$tool_reason_qo_filter_class pattern=$tool_reason_qo_filter_class_effect_ok_0
+@tool_reason_qo_filter_class_result_partial kb.pattern concept="cognition-result" tool="reason.qo-filter-class" input=?input epistemic=?epistemic value=?value evidence=?evidence summary=?summary status="partial" complete=false usable=true
+@tool_reason_qo_filter_class_outcome_partial tool.outcome tool=$tool_reason_qo_filter_class name="partial" action="continue" applied="none"
+@tool_reason_qo_filter_class_observe_partial tool.observe outcome=$tool_reason_qo_filter_class_outcome_partial pattern=$tool_reason_qo_filter_class_result_partial required=true
+@tool_reason_qo_filter_class_effect_partial_1 kb.pattern concept="qo-obstruction"
+@tool_reason_qo_filter_class_effect_partial_1_observe tool.observe outcome=$tool_reason_qo_filter_class_outcome_partial pattern=$tool_reason_qo_filter_class_effect_partial_1 required=true
+@tool_reason_qo_filter_class_result_invalid kb.pattern concept="cognition-result" tool="reason.qo-filter-class" input=?input epistemic=?epistemic value=?value evidence=?evidence summary=?summary status="invalid" complete=false usable=false
+@tool_reason_qo_filter_class_outcome_invalid tool.outcome tool=$tool_reason_qo_filter_class name="invalid" action="stop" applied="none"
+@tool_reason_qo_filter_class_observe_invalid tool.observe outcome=$tool_reason_qo_filter_class_outcome_invalid pattern=$tool_reason_qo_filter_class_result_invalid required=true
+@tool_reason_qo_filter_class_result_not_found kb.pattern concept="cognition-result" tool="reason.qo-filter-class" input=?input epistemic=?epistemic value=?value evidence=?evidence summary=?summary status="not-found" complete=false usable=false
+@tool_reason_qo_filter_class_outcome_not_found tool.outcome tool=$tool_reason_qo_filter_class name="not-found" action="stop" applied="none"
+@tool_reason_qo_filter_class_observe_not_found tool.observe outcome=$tool_reason_qo_filter_class_outcome_not_found pattern=$tool_reason_qo_filter_class_result_not_found required=true
+@tool_reason_qo_filter_time_input_type type.spec name="Input_reason_qo_filter_time" kind="record" closed=false
+@tool_reason_qo_filter_time_field_source type.field of=$tool_reason_qo_filter_time_input_type name="source" datatype="string" required=true
+@tool_reason_qo_filter_time_field_revision type.field of=$tool_reason_qo_filter_time_input_type name="revision" datatype="string" required=true
+@tool_reason_qo_filter_time_field_anchor type.field of=$tool_reason_qo_filter_time_input_type name="anchor" datatype="string" required=true
+@tool_reason_qo_filter_time_field_relation type.field of=$tool_reason_qo_filter_time_input_type name="relation" datatype="string" required=true
+@tool_reason_qo_filter_time_field_orientation type.field of=$tool_reason_qo_filter_time_input_type name="orientation" datatype="string" required=true
+@tool_reason_qo_filter_time_field_items type.field of=$tool_reason_qo_filter_time_input_type name="items" datatype="QOEntities" required=true
+@tool_reason_qo_filter_time_field_dateField type.field of=$tool_reason_qo_filter_time_input_type name="dateField" datatype="string" required=true
+@tool_reason_qo_filter_time_field_comparison type.field of=$tool_reason_qo_filter_time_input_type name="comparison" datatype="string" required=true
+@tool_reason_qo_filter_time_field_bound type.field of=$tool_reason_qo_filter_time_input_type name="bound" datatype="string" required=true
+@tool_reason_qo_filter_time_field_dates type.field of=$tool_reason_qo_filter_time_input_type name="dates" datatype="QODates" required=true
+@tool_reason_qo_filter_time tool.spec name="reason.qo-filter-time" handler="reason.qo-filter-time" kind="pure" cost=1 retries=0 idempotent=true description="Partition collection members by exact calendar dates."
+@tool_reason_qo_filter_time_parameter_source tool.param tool=$tool_reason_qo_filter_time name="source" variable=?source datatype="string" required=true
+@tool_reason_qo_filter_time_parameter_revision tool.param tool=$tool_reason_qo_filter_time name="revision" variable=?revision datatype="string" required=true
+@tool_reason_qo_filter_time_parameter_anchor tool.param tool=$tool_reason_qo_filter_time name="anchor" variable=?anchor datatype="string" required=true
+@tool_reason_qo_filter_time_parameter_relation tool.param tool=$tool_reason_qo_filter_time name="relation" variable=?relation datatype="string" required=true
+@tool_reason_qo_filter_time_parameter_orientation tool.param tool=$tool_reason_qo_filter_time name="orientation" variable=?orientation datatype="string" required=true
+@tool_reason_qo_filter_time_parameter_items tool.param tool=$tool_reason_qo_filter_time name="items" variable=?items datatype="QOEntities" required=true
+@tool_reason_qo_filter_time_parameter_dateField tool.param tool=$tool_reason_qo_filter_time name="dateField" variable=?dateField datatype="string" required=true
+@tool_reason_qo_filter_time_parameter_comparison tool.param tool=$tool_reason_qo_filter_time name="comparison" variable=?comparison datatype="string" required=true
+@tool_reason_qo_filter_time_parameter_bound tool.param tool=$tool_reason_qo_filter_time name="bound" variable=?bound datatype="string" required=true
+@tool_reason_qo_filter_time_parameter_dates tool.param tool=$tool_reason_qo_filter_time name="dates" variable=?dates datatype="QODates" required=true
+@tool_reason_qo_filter_time_parameter_need_0 kb.pattern concept="qo-date-evidence" source=?source revision=?revision anchor=?anchor relation=?relation orientation=?orientation items=?items dateField=?dateField dates=?dates
+@tool_reason_qo_filter_time_parameter_need_0_uses tool.need tool=$tool_reason_qo_filter_time order=1 pattern=$tool_reason_qo_filter_time_parameter_need_0
+@tool_reason_qo_filter_time_output_epistemic tool.output tool=$tool_reason_qo_filter_time name="epistemic" variable=?epistemic datatype="EpistemicStatus"
+@tool_reason_qo_filter_time_output_value tool.output tool=$tool_reason_qo_filter_time name="value" variable=?value datatype="Record"
+@tool_reason_qo_filter_time_output_evidence tool.output tool=$tool_reason_qo_filter_time name="evidence" variable=?evidence datatype="Records"
+@tool_reason_qo_filter_time_output_summary tool.output tool=$tool_reason_qo_filter_time name="summary" variable=?summary datatype="string"
+@tool_reason_qo_filter_time_native_output_timeMembers tool.output tool=$tool_reason_qo_filter_time name="timeMembers" variable=?timeMembers datatype="QOEntities"
+@tool_reason_qo_filter_time_native_output_timeUnknown tool.output tool=$tool_reason_qo_filter_time name="timeUnknown" variable=?timeUnknown datatype="QOEntities"
+@tool_reason_qo_filter_time_output_input tool.output tool=$tool_reason_qo_filter_time name="input" variable=?input datatype="Input_reason_qo_filter_time"
+@tool_reason_qo_filter_time_result_ok kb.pattern concept="cognition-result" tool="reason.qo-filter-time" input=?input epistemic=?epistemic value=?value evidence=?evidence summary=?summary status="ok" complete=true usable=true
+@tool_reason_qo_filter_time_outcome_ok tool.outcome tool=$tool_reason_qo_filter_time name="ok" action="continue" applied="none"
+@tool_reason_qo_filter_time_observe_ok tool.observe outcome=$tool_reason_qo_filter_time_outcome_ok pattern=$tool_reason_qo_filter_time_result_ok required=true
+@tool_reason_qo_filter_time_effect_ok_0 kb.pattern concept="qo-temporal-set" source=?source revision=?revision anchor=?anchor relation=?relation orientation=?orientation items=?items dateField=?dateField comparison=?comparison bound=?bound dates=?dates timeMembers=?timeMembers timeUnknown=?timeUnknown
+@tool_reason_qo_filter_time_effect_ok_0_observe tool.observe outcome=$tool_reason_qo_filter_time_outcome_ok pattern=$tool_reason_qo_filter_time_effect_ok_0 required=true
+@tool_reason_qo_filter_time_effect_ok_0_provide tool.provide tool=$tool_reason_qo_filter_time pattern=$tool_reason_qo_filter_time_effect_ok_0
+@tool_reason_qo_filter_time_result_partial kb.pattern concept="cognition-result" tool="reason.qo-filter-time" input=?input epistemic=?epistemic value=?value evidence=?evidence summary=?summary status="partial" complete=false usable=true
+@tool_reason_qo_filter_time_outcome_partial tool.outcome tool=$tool_reason_qo_filter_time name="partial" action="continue" applied="none"
+@tool_reason_qo_filter_time_observe_partial tool.observe outcome=$tool_reason_qo_filter_time_outcome_partial pattern=$tool_reason_qo_filter_time_result_partial required=true
+@tool_reason_qo_filter_time_effect_partial_1 kb.pattern concept="qo-obstruction"
+@tool_reason_qo_filter_time_effect_partial_1_observe tool.observe outcome=$tool_reason_qo_filter_time_outcome_partial pattern=$tool_reason_qo_filter_time_effect_partial_1 required=true
+@tool_reason_qo_filter_time_result_invalid kb.pattern concept="cognition-result" tool="reason.qo-filter-time" input=?input epistemic=?epistemic value=?value evidence=?evidence summary=?summary status="invalid" complete=false usable=false
+@tool_reason_qo_filter_time_outcome_invalid tool.outcome tool=$tool_reason_qo_filter_time name="invalid" action="stop" applied="none"
+@tool_reason_qo_filter_time_observe_invalid tool.observe outcome=$tool_reason_qo_filter_time_outcome_invalid pattern=$tool_reason_qo_filter_time_result_invalid required=true
+@tool_reason_qo_filter_time_result_not_found kb.pattern concept="cognition-result" tool="reason.qo-filter-time" input=?input epistemic=?epistemic value=?value evidence=?evidence summary=?summary status="not-found" complete=false usable=false
+@tool_reason_qo_filter_time_outcome_not_found tool.outcome tool=$tool_reason_qo_filter_time name="not-found" action="stop" applied="none"
+@tool_reason_qo_filter_time_observe_not_found tool.observe outcome=$tool_reason_qo_filter_time_outcome_not_found pattern=$tool_reason_qo_filter_time_result_not_found required=true
+@tool_reason_qo_intersect_input_type type.spec name="Input_reason_qo_intersect" kind="record" closed=false
+@tool_reason_qo_intersect_field_source type.field of=$tool_reason_qo_intersect_input_type name="source" datatype="string" required=true
+@tool_reason_qo_intersect_field_revision type.field of=$tool_reason_qo_intersect_input_type name="revision" datatype="string" required=true
+@tool_reason_qo_intersect_field_anchor type.field of=$tool_reason_qo_intersect_input_type name="anchor" datatype="string" required=true
+@tool_reason_qo_intersect_field_relation type.field of=$tool_reason_qo_intersect_input_type name="relation" datatype="string" required=true
+@tool_reason_qo_intersect_field_orientation type.field of=$tool_reason_qo_intersect_input_type name="orientation" datatype="string" required=true
+@tool_reason_qo_intersect_field_items type.field of=$tool_reason_qo_intersect_input_type name="items" datatype="QOEntities" required=true
+@tool_reason_qo_intersect_field_classKey type.field of=$tool_reason_qo_intersect_input_type name="classKey" datatype="string" required=true
+@tool_reason_qo_intersect_field_dateField type.field of=$tool_reason_qo_intersect_input_type name="dateField" datatype="string" required=true
+@tool_reason_qo_intersect_field_comparison type.field of=$tool_reason_qo_intersect_input_type name="comparison" datatype="string" required=true
+@tool_reason_qo_intersect_field_bound type.field of=$tool_reason_qo_intersect_input_type name="bound" datatype="string" required=true
+@tool_reason_qo_intersect_field_classMembers type.field of=$tool_reason_qo_intersect_input_type name="classMembers" datatype="QOEntities" required=true
+@tool_reason_qo_intersect_field_classUnknown type.field of=$tool_reason_qo_intersect_input_type name="classUnknown" datatype="QOEntities" required=true
+@tool_reason_qo_intersect_field_timeMembers type.field of=$tool_reason_qo_intersect_input_type name="timeMembers" datatype="QOEntities" required=true
+@tool_reason_qo_intersect_field_timeUnknown type.field of=$tool_reason_qo_intersect_input_type name="timeUnknown" datatype="QOEntities" required=true
+@tool_reason_qo_intersect_field_dates type.field of=$tool_reason_qo_intersect_input_type name="dates" datatype="QODates" required=true
+@tool_reason_qo_intersect tool.spec name="reason.qo-intersect" handler="reason.qo-intersect" kind="pure" cost=1 retries=0 idempotent=true description="Join class and time partitions on the same scoped collection."
+@tool_reason_qo_intersect_parameter_source tool.param tool=$tool_reason_qo_intersect name="source" variable=?source datatype="string" required=true
+@tool_reason_qo_intersect_parameter_revision tool.param tool=$tool_reason_qo_intersect name="revision" variable=?revision datatype="string" required=true
+@tool_reason_qo_intersect_parameter_anchor tool.param tool=$tool_reason_qo_intersect name="anchor" variable=?anchor datatype="string" required=true
+@tool_reason_qo_intersect_parameter_relation tool.param tool=$tool_reason_qo_intersect name="relation" variable=?relation datatype="string" required=true
+@tool_reason_qo_intersect_parameter_orientation tool.param tool=$tool_reason_qo_intersect name="orientation" variable=?orientation datatype="string" required=true
+@tool_reason_qo_intersect_parameter_items tool.param tool=$tool_reason_qo_intersect name="items" variable=?items datatype="QOEntities" required=true
+@tool_reason_qo_intersect_parameter_classKey tool.param tool=$tool_reason_qo_intersect name="classKey" variable=?classKey datatype="string" required=true
+@tool_reason_qo_intersect_parameter_dateField tool.param tool=$tool_reason_qo_intersect name="dateField" variable=?dateField datatype="string" required=true
+@tool_reason_qo_intersect_parameter_comparison tool.param tool=$tool_reason_qo_intersect name="comparison" variable=?comparison datatype="string" required=true
+@tool_reason_qo_intersect_parameter_bound tool.param tool=$tool_reason_qo_intersect name="bound" variable=?bound datatype="string" required=true
+@tool_reason_qo_intersect_parameter_classMembers tool.param tool=$tool_reason_qo_intersect name="classMembers" variable=?classMembers datatype="QOEntities" required=true
+@tool_reason_qo_intersect_parameter_classUnknown tool.param tool=$tool_reason_qo_intersect name="classUnknown" variable=?classUnknown datatype="QOEntities" required=true
+@tool_reason_qo_intersect_parameter_timeMembers tool.param tool=$tool_reason_qo_intersect name="timeMembers" variable=?timeMembers datatype="QOEntities" required=true
+@tool_reason_qo_intersect_parameter_timeUnknown tool.param tool=$tool_reason_qo_intersect name="timeUnknown" variable=?timeUnknown datatype="QOEntities" required=true
+@tool_reason_qo_intersect_parameter_dates tool.param tool=$tool_reason_qo_intersect name="dates" variable=?dates datatype="QODates" required=true
+@tool_reason_qo_intersect_parameter_need_0 kb.pattern concept="qo-class-set" source=?source revision=?revision anchor=?anchor relation=?relation orientation=?orientation items=?items classKey=?classKey classMembers=?classMembers classUnknown=?classUnknown
+@tool_reason_qo_intersect_parameter_need_0_uses tool.need tool=$tool_reason_qo_intersect order=1 pattern=$tool_reason_qo_intersect_parameter_need_0
+@tool_reason_qo_intersect_parameter_need_1 kb.pattern concept="qo-temporal-set" source=?source revision=?revision anchor=?anchor relation=?relation orientation=?orientation items=?items dateField=?dateField comparison=?comparison bound=?bound timeMembers=?timeMembers timeUnknown=?timeUnknown dates=?dates
+@tool_reason_qo_intersect_parameter_need_1_uses tool.need tool=$tool_reason_qo_intersect order=2 pattern=$tool_reason_qo_intersect_parameter_need_1
+@tool_reason_qo_intersect_output_epistemic tool.output tool=$tool_reason_qo_intersect name="epistemic" variable=?epistemic datatype="EpistemicStatus"
+@tool_reason_qo_intersect_output_value tool.output tool=$tool_reason_qo_intersect name="value" variable=?value datatype="Record"
+@tool_reason_qo_intersect_output_evidence tool.output tool=$tool_reason_qo_intersect name="evidence" variable=?evidence datatype="Records"
+@tool_reason_qo_intersect_output_summary tool.output tool=$tool_reason_qo_intersect name="summary" variable=?summary datatype="string"
+@tool_reason_qo_intersect_native_output_qualified tool.output tool=$tool_reason_qo_intersect name="qualified" variable=?qualified datatype="QOEntities"
+@tool_reason_qo_intersect_native_output_pending tool.output tool=$tool_reason_qo_intersect name="pending" variable=?pending datatype="QOEntities"
+@tool_reason_qo_intersect_output_input tool.output tool=$tool_reason_qo_intersect name="input" variable=?input datatype="Input_reason_qo_intersect"
+@tool_reason_qo_intersect_result_ok kb.pattern concept="cognition-result" tool="reason.qo-intersect" input=?input epistemic=?epistemic value=?value evidence=?evidence summary=?summary status="ok" complete=true usable=true
+@tool_reason_qo_intersect_outcome_ok tool.outcome tool=$tool_reason_qo_intersect name="ok" action="continue" applied="none"
+@tool_reason_qo_intersect_observe_ok tool.observe outcome=$tool_reason_qo_intersect_outcome_ok pattern=$tool_reason_qo_intersect_result_ok required=true
+@tool_reason_qo_intersect_effect_ok_0 kb.pattern concept="qo-qualified-set" source=?source revision=?revision anchor=?anchor relation=?relation orientation=?orientation items=?items classKey=?classKey dateField=?dateField comparison=?comparison bound=?bound dates=?dates qualified=?qualified pending=?pending
+@tool_reason_qo_intersect_effect_ok_0_observe tool.observe outcome=$tool_reason_qo_intersect_outcome_ok pattern=$tool_reason_qo_intersect_effect_ok_0 required=true
+@tool_reason_qo_intersect_effect_ok_0_provide tool.provide tool=$tool_reason_qo_intersect pattern=$tool_reason_qo_intersect_effect_ok_0
+@tool_reason_qo_intersect_result_partial kb.pattern concept="cognition-result" tool="reason.qo-intersect" input=?input epistemic=?epistemic value=?value evidence=?evidence summary=?summary status="partial" complete=false usable=true
+@tool_reason_qo_intersect_outcome_partial tool.outcome tool=$tool_reason_qo_intersect name="partial" action="continue" applied="none"
+@tool_reason_qo_intersect_observe_partial tool.observe outcome=$tool_reason_qo_intersect_outcome_partial pattern=$tool_reason_qo_intersect_result_partial required=true
+@tool_reason_qo_intersect_effect_partial_1 kb.pattern concept="qo-obstruction"
+@tool_reason_qo_intersect_effect_partial_1_observe tool.observe outcome=$tool_reason_qo_intersect_outcome_partial pattern=$tool_reason_qo_intersect_effect_partial_1 required=true
+@tool_reason_qo_intersect_result_invalid kb.pattern concept="cognition-result" tool="reason.qo-intersect" input=?input epistemic=?epistemic value=?value evidence=?evidence summary=?summary status="invalid" complete=false usable=false
+@tool_reason_qo_intersect_outcome_invalid tool.outcome tool=$tool_reason_qo_intersect name="invalid" action="stop" applied="none"
+@tool_reason_qo_intersect_observe_invalid tool.observe outcome=$tool_reason_qo_intersect_outcome_invalid pattern=$tool_reason_qo_intersect_result_invalid required=true
+@tool_reason_qo_intersect_result_not_found kb.pattern concept="cognition-result" tool="reason.qo-intersect" input=?input epistemic=?epistemic value=?value evidence=?evidence summary=?summary status="not-found" complete=false usable=false
+@tool_reason_qo_intersect_outcome_not_found tool.outcome tool=$tool_reason_qo_intersect name="not-found" action="stop" applied="none"
+@tool_reason_qo_intersect_observe_not_found tool.observe outcome=$tool_reason_qo_intersect_outcome_not_found pattern=$tool_reason_qo_intersect_result_not_found required=true
+@tool_reason_qo_record_extremum_input_type type.spec name="Input_reason_qo_record_extremum" kind="record" closed=false
+@tool_reason_qo_record_extremum_field_source type.field of=$tool_reason_qo_record_extremum_input_type name="source" datatype="string" required=true
+@tool_reason_qo_record_extremum_field_revision type.field of=$tool_reason_qo_record_extremum_input_type name="revision" datatype="string" required=true
+@tool_reason_qo_record_extremum_field_anchor type.field of=$tool_reason_qo_record_extremum_input_type name="anchor" datatype="string" required=true
+@tool_reason_qo_record_extremum_field_relation type.field of=$tool_reason_qo_record_extremum_input_type name="relation" datatype="string" required=true
+@tool_reason_qo_record_extremum_field_orientation type.field of=$tool_reason_qo_record_extremum_input_type name="orientation" datatype="string" required=true
+@tool_reason_qo_record_extremum_field_items type.field of=$tool_reason_qo_record_extremum_input_type name="items" datatype="QOEntities" required=true
+@tool_reason_qo_record_extremum_field_classKey type.field of=$tool_reason_qo_record_extremum_input_type name="classKey" datatype="string" required=true
+@tool_reason_qo_record_extremum_field_dateField type.field of=$tool_reason_qo_record_extremum_input_type name="dateField" datatype="string" required=true
+@tool_reason_qo_record_extremum_field_comparison type.field of=$tool_reason_qo_record_extremum_input_type name="comparison" datatype="string" required=true
+@tool_reason_qo_record_extremum_field_bound type.field of=$tool_reason_qo_record_extremum_input_type name="bound" datatype="string" required=true
+@tool_reason_qo_record_extremum_field_qualified type.field of=$tool_reason_qo_record_extremum_input_type name="qualified" datatype="QOEntities" required=true
+@tool_reason_qo_record_extremum_field_pending type.field of=$tool_reason_qo_record_extremum_input_type name="pending" datatype="QOEntities" required=true
+@tool_reason_qo_record_extremum_field_dates type.field of=$tool_reason_qo_record_extremum_input_type name="dates" datatype="QODates" required=true
+@tool_reason_qo_record_extremum_field_order type.field of=$tool_reason_qo_record_extremum_input_type name="order" datatype="string" required=true
+@tool_reason_qo_record_extremum tool.spec name="reason.qo-record-extremum" handler="reason.qo-record-extremum" kind="pure" cost=1 retries=0 idempotent=true description="Compute the recorded temporal extremum including ties and uncertainty."
+@tool_reason_qo_record_extremum_parameter_source tool.param tool=$tool_reason_qo_record_extremum name="source" variable=?source datatype="string" required=true
+@tool_reason_qo_record_extremum_parameter_revision tool.param tool=$tool_reason_qo_record_extremum name="revision" variable=?revision datatype="string" required=true
+@tool_reason_qo_record_extremum_parameter_anchor tool.param tool=$tool_reason_qo_record_extremum name="anchor" variable=?anchor datatype="string" required=true
+@tool_reason_qo_record_extremum_parameter_relation tool.param tool=$tool_reason_qo_record_extremum name="relation" variable=?relation datatype="string" required=true
+@tool_reason_qo_record_extremum_parameter_orientation tool.param tool=$tool_reason_qo_record_extremum name="orientation" variable=?orientation datatype="string" required=true
+@tool_reason_qo_record_extremum_parameter_items tool.param tool=$tool_reason_qo_record_extremum name="items" variable=?items datatype="QOEntities" required=true
+@tool_reason_qo_record_extremum_parameter_classKey tool.param tool=$tool_reason_qo_record_extremum name="classKey" variable=?classKey datatype="string" required=true
+@tool_reason_qo_record_extremum_parameter_dateField tool.param tool=$tool_reason_qo_record_extremum name="dateField" variable=?dateField datatype="string" required=true
+@tool_reason_qo_record_extremum_parameter_comparison tool.param tool=$tool_reason_qo_record_extremum name="comparison" variable=?comparison datatype="string" required=true
+@tool_reason_qo_record_extremum_parameter_bound tool.param tool=$tool_reason_qo_record_extremum name="bound" variable=?bound datatype="string" required=true
+@tool_reason_qo_record_extremum_parameter_qualified tool.param tool=$tool_reason_qo_record_extremum name="qualified" variable=?qualified datatype="QOEntities" required=true
+@tool_reason_qo_record_extremum_parameter_pending tool.param tool=$tool_reason_qo_record_extremum name="pending" variable=?pending datatype="QOEntities" required=true
+@tool_reason_qo_record_extremum_parameter_dates tool.param tool=$tool_reason_qo_record_extremum name="dates" variable=?dates datatype="QODates" required=true
+@tool_reason_qo_record_extremum_parameter_order tool.param tool=$tool_reason_qo_record_extremum name="order" variable=?order datatype="string" required=true
+@tool_reason_qo_record_extremum_parameter_need_0 kb.pattern concept="qo-qualified-set" source=?source revision=?revision anchor=?anchor relation=?relation orientation=?orientation items=?items classKey=?classKey dateField=?dateField comparison=?comparison bound=?bound qualified=?qualified pending=?pending dates=?dates
+@tool_reason_qo_record_extremum_parameter_need_0_uses tool.need tool=$tool_reason_qo_record_extremum order=1 pattern=$tool_reason_qo_record_extremum_parameter_need_0
+@tool_reason_qo_record_extremum_output_epistemic tool.output tool=$tool_reason_qo_record_extremum name="epistemic" variable=?epistemic datatype="EpistemicStatus"
+@tool_reason_qo_record_extremum_output_value tool.output tool=$tool_reason_qo_record_extremum name="value" variable=?value datatype="Record"
+@tool_reason_qo_record_extremum_output_evidence tool.output tool=$tool_reason_qo_record_extremum name="evidence" variable=?evidence datatype="Records"
+@tool_reason_qo_record_extremum_output_summary tool.output tool=$tool_reason_qo_record_extremum name="summary" variable=?summary datatype="string"
+@tool_reason_qo_record_extremum_native_output_winners tool.output tool=$tool_reason_qo_record_extremum name="winners" variable=?winners datatype="QOEntities"
+@tool_reason_qo_record_extremum_native_output_bestDate tool.output tool=$tool_reason_qo_record_extremum name="bestDate" variable=?bestDate datatype="string"
+@tool_reason_qo_record_extremum_native_output_unknown tool.output tool=$tool_reason_qo_record_extremum name="unknown" variable=?unknown datatype="QOEntities"
+@tool_reason_qo_record_extremum_native_output_decidable tool.output tool=$tool_reason_qo_record_extremum name="decidable" variable=?decidable datatype="boolean"
+@tool_reason_qo_record_extremum_output_input tool.output tool=$tool_reason_qo_record_extremum name="input" variable=?input datatype="Input_reason_qo_record_extremum"
+@tool_reason_qo_record_extremum_result_ok kb.pattern concept="cognition-result" tool="reason.qo-record-extremum" input=?input epistemic=?epistemic value=?value evidence=?evidence summary=?summary status="ok" complete=true usable=true
+@tool_reason_qo_record_extremum_outcome_ok tool.outcome tool=$tool_reason_qo_record_extremum name="ok" action="continue" applied="none"
+@tool_reason_qo_record_extremum_observe_ok tool.observe outcome=$tool_reason_qo_record_extremum_outcome_ok pattern=$tool_reason_qo_record_extremum_result_ok required=true
+@tool_reason_qo_record_extremum_effect_ok_0 kb.pattern concept="qo-recorded-extremum" source=?source revision=?revision anchor=?anchor relation=?relation orientation=?orientation items=?items classKey=?classKey dateField=?dateField comparison=?comparison bound=?bound order=?order winners=?winners bestDate=?bestDate unknown=?unknown decidable=?decidable
+@tool_reason_qo_record_extremum_effect_ok_0_observe tool.observe outcome=$tool_reason_qo_record_extremum_outcome_ok pattern=$tool_reason_qo_record_extremum_effect_ok_0 required=true
+@tool_reason_qo_record_extremum_effect_ok_0_provide tool.provide tool=$tool_reason_qo_record_extremum pattern=$tool_reason_qo_record_extremum_effect_ok_0
+@tool_reason_qo_record_extremum_result_partial kb.pattern concept="cognition-result" tool="reason.qo-record-extremum" input=?input epistemic=?epistemic value=?value evidence=?evidence summary=?summary status="partial" complete=false usable=true
+@tool_reason_qo_record_extremum_outcome_partial tool.outcome tool=$tool_reason_qo_record_extremum name="partial" action="continue" applied="none"
+@tool_reason_qo_record_extremum_observe_partial tool.observe outcome=$tool_reason_qo_record_extremum_outcome_partial pattern=$tool_reason_qo_record_extremum_result_partial required=true
+@tool_reason_qo_record_extremum_effect_partial_1 kb.pattern concept="qo-obstruction"
+@tool_reason_qo_record_extremum_effect_partial_1_observe tool.observe outcome=$tool_reason_qo_record_extremum_outcome_partial pattern=$tool_reason_qo_record_extremum_effect_partial_1 required=true
+@tool_reason_qo_record_extremum_result_invalid kb.pattern concept="cognition-result" tool="reason.qo-record-extremum" input=?input epistemic=?epistemic value=?value evidence=?evidence summary=?summary status="invalid" complete=false usable=false
+@tool_reason_qo_record_extremum_outcome_invalid tool.outcome tool=$tool_reason_qo_record_extremum name="invalid" action="stop" applied="none"
+@tool_reason_qo_record_extremum_observe_invalid tool.observe outcome=$tool_reason_qo_record_extremum_outcome_invalid pattern=$tool_reason_qo_record_extremum_result_invalid required=true
+@tool_reason_qo_record_extremum_result_not_found kb.pattern concept="cognition-result" tool="reason.qo-record-extremum" input=?input epistemic=?epistemic value=?value evidence=?evidence summary=?summary status="not-found" complete=false usable=false
+@tool_reason_qo_record_extremum_outcome_not_found tool.outcome tool=$tool_reason_qo_record_extremum name="not-found" action="stop" applied="none"
+@tool_reason_qo_record_extremum_observe_not_found tool.observe outcome=$tool_reason_qo_record_extremum_outcome_not_found pattern=$tool_reason_qo_record_extremum_result_not_found required=true
+@tool_reason_qo_verify_scope_input_type type.spec name="Input_reason_qo_verify_scope" kind="record" closed=false
+@tool_reason_qo_verify_scope_field_source type.field of=$tool_reason_qo_verify_scope_input_type name="source" datatype="string" required=true
+@tool_reason_qo_verify_scope_field_revision type.field of=$tool_reason_qo_verify_scope_input_type name="revision" datatype="string" required=true
+@tool_reason_qo_verify_scope_field_label type.field of=$tool_reason_qo_verify_scope_input_type name="label" datatype="string" required=true
+@tool_reason_qo_verify_scope_field_relation type.field of=$tool_reason_qo_verify_scope_input_type name="relation" datatype="string" required=true
+@tool_reason_qo_verify_scope_field_orientation type.field of=$tool_reason_qo_verify_scope_input_type name="orientation" datatype="string" required=true
+@tool_reason_qo_verify_scope_field_classKey type.field of=$tool_reason_qo_verify_scope_input_type name="classKey" datatype="string" required=true
+@tool_reason_qo_verify_scope_field_dateField type.field of=$tool_reason_qo_verify_scope_input_type name="dateField" datatype="string" required=true
+@tool_reason_qo_verify_scope_field_comparison type.field of=$tool_reason_qo_verify_scope_input_type name="comparison" datatype="string" required=true
+@tool_reason_qo_verify_scope_field_bound type.field of=$tool_reason_qo_verify_scope_input_type name="bound" datatype="string" required=true
+@tool_reason_qo_verify_scope_field_order type.field of=$tool_reason_qo_verify_scope_input_type name="order" datatype="string" required=true
+@tool_reason_qo_verify_scope_field_anchor type.field of=$tool_reason_qo_verify_scope_input_type name="anchor" datatype="string" required=true
+@tool_reason_qo_verify_scope_field_items type.field of=$tool_reason_qo_verify_scope_input_type name="items" datatype="QOEntities" required=true
+@tool_reason_qo_verify_scope_field_qualified type.field of=$tool_reason_qo_verify_scope_input_type name="qualified" datatype="QOEntities" required=true
+@tool_reason_qo_verify_scope_field_pending type.field of=$tool_reason_qo_verify_scope_input_type name="pending" datatype="QOEntities" required=true
+@tool_reason_qo_verify_scope_field_dates type.field of=$tool_reason_qo_verify_scope_input_type name="dates" datatype="QODates" required=true
+@tool_reason_qo_verify_scope_field_winners type.field of=$tool_reason_qo_verify_scope_input_type name="winners" datatype="QOEntities" required=true
+@tool_reason_qo_verify_scope_field_bestDate type.field of=$tool_reason_qo_verify_scope_input_type name="bestDate" datatype="string" required=true
+@tool_reason_qo_verify_scope_field_unknown type.field of=$tool_reason_qo_verify_scope_input_type name="unknown" datatype="QOEntities" required=true
+@tool_reason_qo_verify_scope_field_decidable type.field of=$tool_reason_qo_verify_scope_input_type name="decidable" datatype="boolean" required=true
+@tool_reason_qo_verify_scope tool.spec name="reason.qo-verify-scope" handler="reason.qo-verify-scope" kind="pure" cost=1 retries=0 idempotent=true description="Verify the complete scoped temporal extremum."
+@tool_reason_qo_verify_scope_parameter_source tool.param tool=$tool_reason_qo_verify_scope name="source" variable=?source datatype="string" required=true
+@tool_reason_qo_verify_scope_parameter_revision tool.param tool=$tool_reason_qo_verify_scope name="revision" variable=?revision datatype="string" required=true
+@tool_reason_qo_verify_scope_parameter_label tool.param tool=$tool_reason_qo_verify_scope name="label" variable=?label datatype="string" required=true
+@tool_reason_qo_verify_scope_parameter_relation tool.param tool=$tool_reason_qo_verify_scope name="relation" variable=?relation datatype="string" required=true
+@tool_reason_qo_verify_scope_parameter_orientation tool.param tool=$tool_reason_qo_verify_scope name="orientation" variable=?orientation datatype="string" required=true
+@tool_reason_qo_verify_scope_parameter_classKey tool.param tool=$tool_reason_qo_verify_scope name="classKey" variable=?classKey datatype="string" required=true
+@tool_reason_qo_verify_scope_parameter_dateField tool.param tool=$tool_reason_qo_verify_scope name="dateField" variable=?dateField datatype="string" required=true
+@tool_reason_qo_verify_scope_parameter_comparison tool.param tool=$tool_reason_qo_verify_scope name="comparison" variable=?comparison datatype="string" required=true
+@tool_reason_qo_verify_scope_parameter_bound tool.param tool=$tool_reason_qo_verify_scope name="bound" variable=?bound datatype="string" required=true
+@tool_reason_qo_verify_scope_parameter_order tool.param tool=$tool_reason_qo_verify_scope name="order" variable=?order datatype="string" required=true
+@tool_reason_qo_verify_scope_parameter_anchor tool.param tool=$tool_reason_qo_verify_scope name="anchor" variable=?anchor datatype="string" required=true
+@tool_reason_qo_verify_scope_parameter_items tool.param tool=$tool_reason_qo_verify_scope name="items" variable=?items datatype="QOEntities" required=true
+@tool_reason_qo_verify_scope_parameter_qualified tool.param tool=$tool_reason_qo_verify_scope name="qualified" variable=?qualified datatype="QOEntities" required=true
+@tool_reason_qo_verify_scope_parameter_pending tool.param tool=$tool_reason_qo_verify_scope name="pending" variable=?pending datatype="QOEntities" required=true
+@tool_reason_qo_verify_scope_parameter_dates tool.param tool=$tool_reason_qo_verify_scope name="dates" variable=?dates datatype="QODates" required=true
+@tool_reason_qo_verify_scope_parameter_winners tool.param tool=$tool_reason_qo_verify_scope name="winners" variable=?winners datatype="QOEntities" required=true
+@tool_reason_qo_verify_scope_parameter_bestDate tool.param tool=$tool_reason_qo_verify_scope name="bestDate" variable=?bestDate datatype="string" required=true
+@tool_reason_qo_verify_scope_parameter_unknown tool.param tool=$tool_reason_qo_verify_scope name="unknown" variable=?unknown datatype="QOEntities" required=true
+@tool_reason_qo_verify_scope_parameter_decidable tool.param tool=$tool_reason_qo_verify_scope name="decidable" variable=?decidable datatype="boolean" required=true
+@tool_reason_qo_verify_scope_parameter_need_0 kb.pattern concept="qo-identity" source=?source revision=?revision label=?label anchor=?anchor
+@tool_reason_qo_verify_scope_parameter_need_0_uses tool.need tool=$tool_reason_qo_verify_scope order=1 pattern=$tool_reason_qo_verify_scope_parameter_need_0
+@tool_reason_qo_verify_scope_parameter_need_1 kb.pattern concept="qo-enumerated-set" enumerationComplete=true source=?source revision=?revision anchor=?anchor relation=?relation orientation=?orientation items=?items
+@tool_reason_qo_verify_scope_parameter_need_1_uses tool.need tool=$tool_reason_qo_verify_scope order=2 pattern=$tool_reason_qo_verify_scope_parameter_need_1
+@tool_reason_qo_verify_scope_parameter_need_2 kb.pattern concept="qo-scope" scopeVerified=true source=?source revision=?revision anchor=?anchor relation=?relation orientation=?orientation
+@tool_reason_qo_verify_scope_parameter_need_2_uses tool.need tool=$tool_reason_qo_verify_scope order=3 pattern=$tool_reason_qo_verify_scope_parameter_need_2
+@tool_reason_qo_verify_scope_parameter_need_3 kb.pattern concept="qo-qualified-set" source=?source revision=?revision anchor=?anchor relation=?relation orientation=?orientation items=?items classKey=?classKey dateField=?dateField comparison=?comparison bound=?bound qualified=?qualified pending=?pending dates=?dates
+@tool_reason_qo_verify_scope_parameter_need_3_uses tool.need tool=$tool_reason_qo_verify_scope order=4 pattern=$tool_reason_qo_verify_scope_parameter_need_3
+@tool_reason_qo_verify_scope_parameter_need_4 kb.pattern concept="qo-recorded-extremum" source=?source revision=?revision anchor=?anchor relation=?relation orientation=?orientation items=?items classKey=?classKey dateField=?dateField comparison=?comparison bound=?bound order=?order winners=?winners bestDate=?bestDate unknown=?unknown decidable=?decidable
+@tool_reason_qo_verify_scope_parameter_need_4_uses tool.need tool=$tool_reason_qo_verify_scope order=5 pattern=$tool_reason_qo_verify_scope_parameter_need_4
+@tool_reason_qo_verify_scope_output_epistemic tool.output tool=$tool_reason_qo_verify_scope name="epistemic" variable=?epistemic datatype="EpistemicStatus"
+@tool_reason_qo_verify_scope_output_value tool.output tool=$tool_reason_qo_verify_scope name="value" variable=?value datatype="Record"
+@tool_reason_qo_verify_scope_output_evidence tool.output tool=$tool_reason_qo_verify_scope name="evidence" variable=?evidence datatype="Records"
+@tool_reason_qo_verify_scope_output_summary tool.output tool=$tool_reason_qo_verify_scope name="summary" variable=?summary datatype="string"
+@tool_reason_qo_verify_scope_native_output_selected tool.output tool=$tool_reason_qo_verify_scope name="selected" variable=?selected datatype="QOEntities"
+@tool_reason_qo_verify_scope_native_output_selectedDate tool.output tool=$tool_reason_qo_verify_scope name="selectedDate" variable=?selectedDate datatype="string"
+@tool_reason_qo_verify_scope_native_output_empty tool.output tool=$tool_reason_qo_verify_scope name="empty" variable=?empty datatype="boolean"
+@tool_reason_qo_verify_scope_output_input tool.output tool=$tool_reason_qo_verify_scope name="input" variable=?input datatype="Input_reason_qo_verify_scope"
+@tool_reason_qo_verify_scope_result_ok kb.pattern concept="cognition-result" tool="reason.qo-verify-scope" input=?input epistemic=?epistemic value=?value evidence=?evidence summary=?summary status="ok" complete=true usable=true
+@tool_reason_qo_verify_scope_outcome_ok tool.outcome tool=$tool_reason_qo_verify_scope name="ok" action="continue" applied="none"
+@tool_reason_qo_verify_scope_observe_ok tool.observe outcome=$tool_reason_qo_verify_scope_outcome_ok pattern=$tool_reason_qo_verify_scope_result_ok required=true
+@tool_reason_qo_verify_scope_effect_ok_0 kb.pattern concept="qo-verified-extremum" source=?source revision=?revision label=?label relation=?relation orientation=?orientation classKey=?classKey dateField=?dateField comparison=?comparison bound=?bound order=?order anchor=?anchor winners=?selected bestDate=?selectedDate empty=?empty
+@tool_reason_qo_verify_scope_effect_ok_0_observe tool.observe outcome=$tool_reason_qo_verify_scope_outcome_ok pattern=$tool_reason_qo_verify_scope_effect_ok_0 required=true
+@tool_reason_qo_verify_scope_effect_ok_0_provide tool.provide tool=$tool_reason_qo_verify_scope pattern=$tool_reason_qo_verify_scope_effect_ok_0
+@tool_reason_qo_verify_scope_result_partial kb.pattern concept="cognition-result" tool="reason.qo-verify-scope" input=?input epistemic=?epistemic value=?value evidence=?evidence summary=?summary status="partial" complete=false usable=true
+@tool_reason_qo_verify_scope_outcome_partial tool.outcome tool=$tool_reason_qo_verify_scope name="partial" action="continue" applied="none"
+@tool_reason_qo_verify_scope_observe_partial tool.observe outcome=$tool_reason_qo_verify_scope_outcome_partial pattern=$tool_reason_qo_verify_scope_result_partial required=true
+@tool_reason_qo_verify_scope_effect_partial_1 kb.pattern concept="qo-obstruction"
+@tool_reason_qo_verify_scope_effect_partial_1_observe tool.observe outcome=$tool_reason_qo_verify_scope_outcome_partial pattern=$tool_reason_qo_verify_scope_effect_partial_1 required=true
+@tool_reason_qo_verify_scope_result_invalid kb.pattern concept="cognition-result" tool="reason.qo-verify-scope" input=?input epistemic=?epistemic value=?value evidence=?evidence summary=?summary status="invalid" complete=false usable=false
+@tool_reason_qo_verify_scope_outcome_invalid tool.outcome tool=$tool_reason_qo_verify_scope name="invalid" action="stop" applied="none"
+@tool_reason_qo_verify_scope_observe_invalid tool.observe outcome=$tool_reason_qo_verify_scope_outcome_invalid pattern=$tool_reason_qo_verify_scope_result_invalid required=true
+@tool_reason_qo_verify_scope_result_not_found kb.pattern concept="cognition-result" tool="reason.qo-verify-scope" input=?input epistemic=?epistemic value=?value evidence=?evidence summary=?summary status="not-found" complete=false usable=false
+@tool_reason_qo_verify_scope_outcome_not_found tool.outcome tool=$tool_reason_qo_verify_scope name="not-found" action="stop" applied="none"
+@tool_reason_qo_verify_scope_observe_not_found tool.observe outcome=$tool_reason_qo_verify_scope_outcome_not_found pattern=$tool_reason_qo_verify_scope_result_not_found required=true
+@qo_membership type.spec name="QOMembership" kind="scalar" base="string"
+@qo_membership_member type.enum of=$qo_membership value="member"
+@qo_membership_excluded type.enum of=$qo_membership value="excluded"
+@qo_membership_unknown type.enum of=$qo_membership value="unknown"
+@qo_precision type.spec name="QOPrecision" kind="scalar" base="string"
+@qo_precision_day type.enum of=$qo_precision value="day"
+@qo_precision_year type.enum of=$qo_precision value="year"
+@qo_precision_unknown type.enum of=$qo_precision value="unknown"
+@qo_entities type.spec name="QOEntities" kind="list" item="string" minimum=0 maximum=256
+@qo_decision type.spec name="QOClassDecision" kind="record" closed=true
+@qo_decision_entity type.field of=$qo_decision name="entity" datatype="string" required=true
+@qo_decision_membership type.field of=$qo_decision name="membership" datatype="QOMembership" required=true
+@qo_decision_evidence type.field of=$qo_decision name="evidence" datatype="string" required=true
+@qo_decisions type.spec name="QOClassDecisions" kind="list" item="QOClassDecision" minimum=0 maximum=256
+@qo_date type.spec name="QODate" kind="record" closed=true
+@qo_date_entity type.field of=$qo_date name="entity" datatype="string" required=true
+@qo_date_value type.field of=$qo_date name="value" datatype="string" required=true
+@qo_date_precision type.field of=$qo_date name="precision" datatype="QOPrecision" required=true
+@qo_date_evidence type.field of=$qo_date name="evidence" datatype="string" required=true
+@qo_dates type.spec name="QODates" kind="list" item="QODate" minimum=0 maximum=256
+
+@qo_identity_binding query.binding concept="qo-identity" role="anchor"
+@qo_identity_revision query.role concept="qo-identity" semantic="location" field="revision"
+@qo_identity_label query.role concept="qo-identity" semantic="topic" field="label"
+@qo_intent goal.intent concept="answer.typed-collection-extremum" description="Establish the temporal extremum of an explicitly constrained source collection."
+@qo_wanted kb.pattern concept="qo-verified-extremum" source=?source revision=?location label=?topic relation=?property orientation=?manner classKey=?theme dateField=?instrument comparison=?condition bound=?time order=?most anchor=?recipient
+@qo_want goal.want intent=$qo_intent pattern=$qo_wanted order=1

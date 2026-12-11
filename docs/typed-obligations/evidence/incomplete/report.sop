@@ -1,0 +1,1 @@
+@report agent.report execution="thinking_turn_1_attempt_1" status="budget" steps=5 plans=5 observations=5 beliefRevision=6 detail="Planning search exhausted its budget"

@@ -1,0 +1,4 @@
+@answer semantic-goal.query concept="report" property=$event most="late"
+@event semantic-goal.info concept="publish" agent=$owner time=$window
+@owner semantic-goal.query name="Linden" name="Research" name="1"
+@window semantic-goal.info concept="date" relation=after theme="2020-01-01"

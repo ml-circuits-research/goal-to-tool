@@ -1,0 +1,112 @@
+@observation semantic-goal.info concept="tool-result" name="thinking_turn_1_attempt_1_operation_6" property="ok" agent="reason.qo-filter-time" given=$fact_1 given=$fact_2
+@fact_1 semantic-goal.info concept="typed-fact" property="cognition-result" theme=$tool_value_1
+@fact_2 semantic-goal.info concept="typed-fact" property="qo-temporal-set" theme=$tool_value_63
+@tool_value_1 semantic-goal.info concept="value-record" quantity=9 theme=$tool_value_2 theme=$tool_value_3 theme=$tool_value_45 theme=$tool_value_46 theme=$tool_value_48 theme=$tool_value_50 theme=$tool_value_51 theme=$tool_value_59 theme=$tool_value_61
+@tool_value_2 semantic-goal.info concept="value-field" property="tool" theme="reason.qo-filter-time"
+@tool_value_3 semantic-goal.info concept="value-field" property="input" theme=$tool_value_4
+@tool_value_4 semantic-goal.info concept="value-record" quantity=10 theme=$tool_value_5 theme=$tool_value_6 theme=$tool_value_7 theme=$tool_value_8 theme=$tool_value_9 theme=$tool_value_10 theme=$tool_value_16 theme=$tool_value_17 theme=$tool_value_18 theme=$tool_value_19
+@tool_value_5 semantic-goal.info concept="value-field" property="source" theme="archive"
+@tool_value_6 semantic-goal.info concept="value-field" property="revision" theme="r1"
+@tool_value_7 semantic-goal.info concept="value-field" property="anchor" theme="owner-1"
+@tool_value_8 semantic-goal.info concept="value-field" property="relation" theme="published"
+@tool_value_9 semantic-goal.info concept="value-field" property="orientation" theme="forward"
+@tool_value_10 semantic-goal.info concept="value-field" property="items" theme=$tool_value_11
+@tool_value_11 semantic-goal.info concept="value-list" quantity=4 theme=$tool_value_12 theme=$tool_value_13 theme=$tool_value_14 theme=$tool_value_15
+@tool_value_12 semantic-goal.info concept="value-item" quantity=1 theme="record-1-0"
+@tool_value_13 semantic-goal.info concept="value-item" quantity=2 theme="record-1-1"
+@tool_value_14 semantic-goal.info concept="value-item" quantity=3 theme="record-1-2"
+@tool_value_15 semantic-goal.info concept="value-item" quantity=4 theme="record-1-3"
+@tool_value_16 semantic-goal.info concept="value-field" property="dateField" theme="publication-date"
+@tool_value_17 semantic-goal.info concept="value-field" property="comparison" theme="after"
+@tool_value_18 semantic-goal.info concept="value-field" property="bound" theme="2020-01-01"
+@tool_value_19 semantic-goal.info concept="value-field" property="dates" theme=$tool_value_20
+@tool_value_20 semantic-goal.info concept="value-list" quantity=4 theme=$tool_value_21 theme=$tool_value_27 theme=$tool_value_33 theme=$tool_value_39
+@tool_value_21 semantic-goal.info concept="value-item" quantity=1 theme=$tool_value_22
+@tool_value_22 semantic-goal.info concept="value-record" quantity=4 theme=$tool_value_23 theme=$tool_value_24 theme=$tool_value_25 theme=$tool_value_26
+@tool_value_23 semantic-goal.info concept="value-field" property="entity" theme="record-1-0"
+@tool_value_24 semantic-goal.info concept="value-field" property="value" theme="2016-02-03"
+@tool_value_25 semantic-goal.info concept="value-field" property="precision" theme="day"
+@tool_value_26 semantic-goal.info concept="value-field" property="evidence" theme="record-1-0-date"
+@tool_value_27 semantic-goal.info concept="value-item" quantity=2 theme=$tool_value_28
+@tool_value_28 semantic-goal.info concept="value-record" quantity=4 theme=$tool_value_29 theme=$tool_value_30 theme=$tool_value_31 theme=$tool_value_32
+@tool_value_29 semantic-goal.info concept="value-field" property="entity" theme="record-1-1"
+@tool_value_30 semantic-goal.info concept="value-field" property="value" theme="2015-03-03"
+@tool_value_31 semantic-goal.info concept="value-field" property="precision" theme="day"
+@tool_value_32 semantic-goal.info concept="value-field" property="evidence" theme="record-1-1-date"
+@tool_value_33 semantic-goal.info concept="value-item" quantity=3 theme=$tool_value_34
+@tool_value_34 semantic-goal.info concept="value-record" quantity=4 theme=$tool_value_35 theme=$tool_value_36 theme=$tool_value_37 theme=$tool_value_38
+@tool_value_35 semantic-goal.info concept="value-field" property="entity" theme="record-1-2"
+@tool_value_36 semantic-goal.info concept="value-field" property="value" theme="2028-04-03"
+@tool_value_37 semantic-goal.info concept="value-field" property="precision" theme="day"
+@tool_value_38 semantic-goal.info concept="value-field" property="evidence" theme="record-1-2-date"
+@tool_value_39 semantic-goal.info concept="value-item" quantity=4 theme=$tool_value_40
+@tool_value_40 semantic-goal.info concept="value-record" quantity=4 theme=$tool_value_41 theme=$tool_value_42 theme=$tool_value_43 theme=$tool_value_44
+@tool_value_41 semantic-goal.info concept="value-field" property="entity" theme="record-1-3"
+@tool_value_42 semantic-goal.info concept="value-field" property="value" theme="2027-05-03"
+@tool_value_43 semantic-goal.info concept="value-field" property="precision" theme="day"
+@tool_value_44 semantic-goal.info concept="value-field" property="evidence" theme="record-1-3-date"
+@tool_value_45 semantic-goal.info concept="value-field" property="status" theme="ok"
+@tool_value_46 semantic-goal.info concept="value-field" property="complete" theme=$tool_value_47
+@tool_value_47 semantic-goal.info concept="boolean" property="true"
+@tool_value_48 semantic-goal.info concept="value-field" property="usable" theme=$tool_value_49
+@tool_value_49 semantic-goal.info concept="boolean" property="true"
+@tool_value_50 semantic-goal.info concept="value-field" property="epistemic" theme="entailed"
+@tool_value_51 semantic-goal.info concept="value-field" property="value" theme=$tool_value_52
+@tool_value_52 semantic-goal.info concept="value-record" quantity=2 theme=$tool_value_53 theme=$tool_value_57
+@tool_value_53 semantic-goal.info concept="value-field" property="timeMembers" theme=$tool_value_54
+@tool_value_54 semantic-goal.info concept="value-list" quantity=2 theme=$tool_value_55 theme=$tool_value_56
+@tool_value_55 semantic-goal.info concept="value-item" quantity=1 theme="record-1-2"
+@tool_value_56 semantic-goal.info concept="value-item" quantity=2 theme="record-1-3"
+@tool_value_57 semantic-goal.info concept="value-field" property="timeUnknown" theme=$tool_value_58
+@tool_value_58 semantic-goal.info concept="value-list" quantity=0
+@tool_value_59 semantic-goal.info concept="value-field" property="evidence" theme=$tool_value_60
+@tool_value_60 semantic-goal.info concept="value-list" quantity=0
+@tool_value_61 semantic-goal.info concept="value-field" property="summary" theme=$tool_value_62
+@tool_value_62 semantic-goal.attachment concept="text" text="The scoped obligation produced an observation."
+@tool_value_63 semantic-goal.info concept="value-record" quantity=12 theme=$tool_value_64 theme=$tool_value_65 theme=$tool_value_66 theme=$tool_value_67 theme=$tool_value_68 theme=$tool_value_69 theme=$tool_value_75 theme=$tool_value_76 theme=$tool_value_77 theme=$tool_value_78 theme=$tool_value_82 theme=$tool_value_84
+@tool_value_64 semantic-goal.info concept="value-field" property="source" theme="archive"
+@tool_value_65 semantic-goal.info concept="value-field" property="revision" theme="r1"
+@tool_value_66 semantic-goal.info concept="value-field" property="anchor" theme="owner-1"
+@tool_value_67 semantic-goal.info concept="value-field" property="relation" theme="published"
+@tool_value_68 semantic-goal.info concept="value-field" property="orientation" theme="forward"
+@tool_value_69 semantic-goal.info concept="value-field" property="items" theme=$tool_value_70
+@tool_value_70 semantic-goal.info concept="value-list" quantity=4 theme=$tool_value_71 theme=$tool_value_72 theme=$tool_value_73 theme=$tool_value_74
+@tool_value_71 semantic-goal.info concept="value-item" quantity=1 theme="record-1-0"
+@tool_value_72 semantic-goal.info concept="value-item" quantity=2 theme="record-1-1"
+@tool_value_73 semantic-goal.info concept="value-item" quantity=3 theme="record-1-2"
+@tool_value_74 semantic-goal.info concept="value-item" quantity=4 theme="record-1-3"
+@tool_value_75 semantic-goal.info concept="value-field" property="dateField" theme="publication-date"
+@tool_value_76 semantic-goal.info concept="value-field" property="comparison" theme="after"
+@tool_value_77 semantic-goal.info concept="value-field" property="bound" theme="2020-01-01"
+@tool_value_78 semantic-goal.info concept="value-field" property="timeMembers" theme=$tool_value_79
+@tool_value_79 semantic-goal.info concept="value-list" quantity=2 theme=$tool_value_80 theme=$tool_value_81
+@tool_value_80 semantic-goal.info concept="value-item" quantity=1 theme="record-1-2"
+@tool_value_81 semantic-goal.info concept="value-item" quantity=2 theme="record-1-3"
+@tool_value_82 semantic-goal.info concept="value-field" property="timeUnknown" theme=$tool_value_83
+@tool_value_83 semantic-goal.info concept="value-list" quantity=0
+@tool_value_84 semantic-goal.info concept="value-field" property="dates" theme=$tool_value_85
+@tool_value_85 semantic-goal.info concept="value-list" quantity=4 theme=$tool_value_86 theme=$tool_value_92 theme=$tool_value_98 theme=$tool_value_104
+@tool_value_86 semantic-goal.info concept="value-item" quantity=1 theme=$tool_value_87
+@tool_value_87 semantic-goal.info concept="value-record" quantity=4 theme=$tool_value_88 theme=$tool_value_89 theme=$tool_value_90 theme=$tool_value_91
+@tool_value_88 semantic-goal.info concept="value-field" property="entity" theme="record-1-0"
+@tool_value_89 semantic-goal.info concept="value-field" property="value" theme="2016-02-03"
+@tool_value_90 semantic-goal.info concept="value-field" property="precision" theme="day"
+@tool_value_91 semantic-goal.info concept="value-field" property="evidence" theme="record-1-0-date"
+@tool_value_92 semantic-goal.info concept="value-item" quantity=2 theme=$tool_value_93
+@tool_value_93 semantic-goal.info concept="value-record" quantity=4 theme=$tool_value_94 theme=$tool_value_95 theme=$tool_value_96 theme=$tool_value_97
+@tool_value_94 semantic-goal.info concept="value-field" property="entity" theme="record-1-1"
+@tool_value_95 semantic-goal.info concept="value-field" property="value" theme="2015-03-03"
+@tool_value_96 semantic-goal.info concept="value-field" property="precision" theme="day"
+@tool_value_97 semantic-goal.info concept="value-field" property="evidence" theme="record-1-1-date"
+@tool_value_98 semantic-goal.info concept="value-item" quantity=3 theme=$tool_value_99
+@tool_value_99 semantic-goal.info concept="value-record" quantity=4 theme=$tool_value_100 theme=$tool_value_101 theme=$tool_value_102 theme=$tool_value_103
+@tool_value_100 semantic-goal.info concept="value-field" property="entity" theme="record-1-2"
+@tool_value_101 semantic-goal.info concept="value-field" property="value" theme="2028-04-03"
+@tool_value_102 semantic-goal.info concept="value-field" property="precision" theme="day"
+@tool_value_103 semantic-goal.info concept="value-field" property="evidence" theme="record-1-2-date"
+@tool_value_104 semantic-goal.info concept="value-item" quantity=4 theme=$tool_value_105
+@tool_value_105 semantic-goal.info concept="value-record" quantity=4 theme=$tool_value_106 theme=$tool_value_107 theme=$tool_value_108 theme=$tool_value_109
+@tool_value_106 semantic-goal.info concept="value-field" property="entity" theme="record-1-3"
+@tool_value_107 semantic-goal.info concept="value-field" property="value" theme="2027-05-03"
+@tool_value_108 semantic-goal.info concept="value-field" property="precision" theme="day"
+@tool_value_109 semantic-goal.info concept="value-field" property="evidence" theme="record-1-3-date"

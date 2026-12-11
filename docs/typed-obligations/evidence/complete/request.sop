@@ -1,0 +1,4 @@
+@request semantic-goal.task concept="answer.typed-collection-extremum" property="published" most="max" agent=assistant theme="report" recipient=$anchor location="r1" time="2020-01-01" source="archive" instrument="publication-date" manner="forward" condition="after" topic=$obligation_1 given=$partial
+@anchor semantic-goal.query concept="qo-identity" location="r1" source="archive" topic=$obligation_1
+@partial semantic-goal.preference concept="planning" property="partial-frontier" theme="required"
+@obligation_1 semantic-goal.attachment concept="text" text="Linden Research 1"

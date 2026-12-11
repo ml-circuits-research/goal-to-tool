@@ -1,0 +1,139 @@
+@report semantic-goal.info concept="typed-obligation-projection" theme=$report_value_1
+@report_value_1 semantic-goal.info concept="value-record" quantity=6 theme=$report_value_2 theme=$report_value_4 theme=$report_value_120 theme=$report_value_122 theme=$report_value_124 theme=$report_value_137
+@report_value_2 semantic-goal.info concept="value-field" property="originalSemanticGoal" theme=$report_value_3
+@report_value_3 semantic-goal.attachment concept="text" text="@answer semantic-goal.query concept=\"report\" property=$event most=\"late\"\n@event semantic-goal.info concept=\"publish\" agent=$owner time=$window\n@owner semantic-goal.query name=\"Linden\" name=\"Research\" name=\"1\"\n@window semantic-goal.info concept=\"date\" relation=after theme=\"2020-01-01\""
+@report_value_4 semantic-goal.info concept="value-field" property="consumed" theme=$report_value_5
+@report_value_5 semantic-goal.info concept="value-list" quantity=12 theme=$report_value_6 theme=$report_value_15 theme=$report_value_26 theme=$report_value_35 theme=$report_value_44 theme=$report_value_55 theme=$report_value_66 theme=$report_value_75 theme=$report_value_84 theme=$report_value_93 theme=$report_value_102 theme=$report_value_111
+@report_value_6 semantic-goal.info concept="value-item" quantity=1 theme=$report_value_7
+@report_value_7 semantic-goal.info concept="value-record" quantity=6 theme=$report_value_8 theme=$report_value_9 theme=$report_value_10 theme=$report_value_11 theme=$report_value_12 theme=$report_value_13
+@report_value_8 semantic-goal.info concept="value-field" property="wire" theme="answer"
+@report_value_9 semantic-goal.info concept="value-field" property="index" theme=0
+@report_value_10 semantic-goal.info concept="value-field" property="role" theme="concept"
+@report_value_11 semantic-goal.info concept="value-field" property="kind" theme="string"
+@report_value_12 semantic-goal.info concept="value-field" property="value" theme="report"
+@report_value_13 semantic-goal.info concept="value-field" property="used" theme=$report_value_14
+@report_value_14 semantic-goal.info concept="boolean" property="true"
+@report_value_15 semantic-goal.info concept="value-item" quantity=2 theme=$report_value_16
+@report_value_16 semantic-goal.info concept="value-record" quantity=6 theme=$report_value_17 theme=$report_value_18 theme=$report_value_19 theme=$report_value_20 theme=$report_value_21 theme=$report_value_24
+@report_value_17 semantic-goal.info concept="value-field" property="wire" theme="answer"
+@report_value_18 semantic-goal.info concept="value-field" property="index" theme=1
+@report_value_19 semantic-goal.info concept="value-field" property="role" theme="property"
+@report_value_20 semantic-goal.info concept="value-field" property="kind" theme="ref"
+@report_value_21 semantic-goal.info concept="value-field" property="value" theme=$report_value_22
+@report_value_22 semantic-goal.info concept="value-record" quantity=1 theme=$report_value_23
+@report_value_23 semantic-goal.info concept="value-field" property="$ref" theme="event"
+@report_value_24 semantic-goal.info concept="value-field" property="used" theme=$report_value_25
+@report_value_25 semantic-goal.info concept="boolean" property="true"
+@report_value_26 semantic-goal.info concept="value-item" quantity=3 theme=$report_value_27
+@report_value_27 semantic-goal.info concept="value-record" quantity=6 theme=$report_value_28 theme=$report_value_29 theme=$report_value_30 theme=$report_value_31 theme=$report_value_32 theme=$report_value_33
+@report_value_28 semantic-goal.info concept="value-field" property="wire" theme="answer"
+@report_value_29 semantic-goal.info concept="value-field" property="index" theme=2
+@report_value_30 semantic-goal.info concept="value-field" property="role" theme="most"
+@report_value_31 semantic-goal.info concept="value-field" property="kind" theme="string"
+@report_value_32 semantic-goal.info concept="value-field" property="value" theme="late"
+@report_value_33 semantic-goal.info concept="value-field" property="used" theme=$report_value_34
+@report_value_34 semantic-goal.info concept="boolean" property="true"
+@report_value_35 semantic-goal.info concept="value-item" quantity=4 theme=$report_value_36
+@report_value_36 semantic-goal.info concept="value-record" quantity=6 theme=$report_value_37 theme=$report_value_38 theme=$report_value_39 theme=$report_value_40 theme=$report_value_41 theme=$report_value_42
+@report_value_37 semantic-goal.info concept="value-field" property="wire" theme="event"
+@report_value_38 semantic-goal.info concept="value-field" property="index" theme=0
+@report_value_39 semantic-goal.info concept="value-field" property="role" theme="concept"
+@report_value_40 semantic-goal.info concept="value-field" property="kind" theme="string"
+@report_value_41 semantic-goal.info concept="value-field" property="value" theme="publish"
+@report_value_42 semantic-goal.info concept="value-field" property="used" theme=$report_value_43
+@report_value_43 semantic-goal.info concept="boolean" property="true"
+@report_value_44 semantic-goal.info concept="value-item" quantity=5 theme=$report_value_45
+@report_value_45 semantic-goal.info concept="value-record" quantity=6 theme=$report_value_46 theme=$report_value_47 theme=$report_value_48 theme=$report_value_49 theme=$report_value_50 theme=$report_value_53
+@report_value_46 semantic-goal.info concept="value-field" property="wire" theme="event"
+@report_value_47 semantic-goal.info concept="value-field" property="index" theme=1
+@report_value_48 semantic-goal.info concept="value-field" property="role" theme="agent"
+@report_value_49 semantic-goal.info concept="value-field" property="kind" theme="ref"
+@report_value_50 semantic-goal.info concept="value-field" property="value" theme=$report_value_51
+@report_value_51 semantic-goal.info concept="value-record" quantity=1 theme=$report_value_52
+@report_value_52 semantic-goal.info concept="value-field" property="$ref" theme="owner"
+@report_value_53 semantic-goal.info concept="value-field" property="used" theme=$report_value_54
+@report_value_54 semantic-goal.info concept="boolean" property="true"
+@report_value_55 semantic-goal.info concept="value-item" quantity=6 theme=$report_value_56
+@report_value_56 semantic-goal.info concept="value-record" quantity=6 theme=$report_value_57 theme=$report_value_58 theme=$report_value_59 theme=$report_value_60 theme=$report_value_61 theme=$report_value_64
+@report_value_57 semantic-goal.info concept="value-field" property="wire" theme="event"
+@report_value_58 semantic-goal.info concept="value-field" property="index" theme=2
+@report_value_59 semantic-goal.info concept="value-field" property="role" theme="time"
+@report_value_60 semantic-goal.info concept="value-field" property="kind" theme="ref"
+@report_value_61 semantic-goal.info concept="value-field" property="value" theme=$report_value_62
+@report_value_62 semantic-goal.info concept="value-record" quantity=1 theme=$report_value_63
+@report_value_63 semantic-goal.info concept="value-field" property="$ref" theme="window"
+@report_value_64 semantic-goal.info concept="value-field" property="used" theme=$report_value_65
+@report_value_65 semantic-goal.info concept="boolean" property="true"
+@report_value_66 semantic-goal.info concept="value-item" quantity=7 theme=$report_value_67
+@report_value_67 semantic-goal.info concept="value-record" quantity=6 theme=$report_value_68 theme=$report_value_69 theme=$report_value_70 theme=$report_value_71 theme=$report_value_72 theme=$report_value_73
+@report_value_68 semantic-goal.info concept="value-field" property="wire" theme="owner"
+@report_value_69 semantic-goal.info concept="value-field" property="index" theme=0
+@report_value_70 semantic-goal.info concept="value-field" property="role" theme="name"
+@report_value_71 semantic-goal.info concept="value-field" property="kind" theme="string"
+@report_value_72 semantic-goal.info concept="value-field" property="value" theme="Linden"
+@report_value_73 semantic-goal.info concept="value-field" property="used" theme=$report_value_74
+@report_value_74 semantic-goal.info concept="boolean" property="true"
+@report_value_75 semantic-goal.info concept="value-item" quantity=8 theme=$report_value_76
+@report_value_76 semantic-goal.info concept="value-record" quantity=6 theme=$report_value_77 theme=$report_value_78 theme=$report_value_79 theme=$report_value_80 theme=$report_value_81 theme=$report_value_82
+@report_value_77 semantic-goal.info concept="value-field" property="wire" theme="owner"
+@report_value_78 semantic-goal.info concept="value-field" property="index" theme=1
+@report_value_79 semantic-goal.info concept="value-field" property="role" theme="name"
+@report_value_80 semantic-goal.info concept="value-field" property="kind" theme="string"
+@report_value_81 semantic-goal.info concept="value-field" property="value" theme="Research"
+@report_value_82 semantic-goal.info concept="value-field" property="used" theme=$report_value_83
+@report_value_83 semantic-goal.info concept="boolean" property="true"
+@report_value_84 semantic-goal.info concept="value-item" quantity=9 theme=$report_value_85
+@report_value_85 semantic-goal.info concept="value-record" quantity=6 theme=$report_value_86 theme=$report_value_87 theme=$report_value_88 theme=$report_value_89 theme=$report_value_90 theme=$report_value_91
+@report_value_86 semantic-goal.info concept="value-field" property="wire" theme="owner"
+@report_value_87 semantic-goal.info concept="value-field" property="index" theme=2
+@report_value_88 semantic-goal.info concept="value-field" property="role" theme="name"
+@report_value_89 semantic-goal.info concept="value-field" property="kind" theme="string"
+@report_value_90 semantic-goal.info concept="value-field" property="value" theme="1"
+@report_value_91 semantic-goal.info concept="value-field" property="used" theme=$report_value_92
+@report_value_92 semantic-goal.info concept="boolean" property="true"
+@report_value_93 semantic-goal.info concept="value-item" quantity=10 theme=$report_value_94
+@report_value_94 semantic-goal.info concept="value-record" quantity=6 theme=$report_value_95 theme=$report_value_96 theme=$report_value_97 theme=$report_value_98 theme=$report_value_99 theme=$report_value_100
+@report_value_95 semantic-goal.info concept="value-field" property="wire" theme="window"
+@report_value_96 semantic-goal.info concept="value-field" property="index" theme=0
+@report_value_97 semantic-goal.info concept="value-field" property="role" theme="concept"
+@report_value_98 semantic-goal.info concept="value-field" property="kind" theme="string"
+@report_value_99 semantic-goal.info concept="value-field" property="value" theme="date"
+@report_value_100 semantic-goal.info concept="value-field" property="used" theme=$report_value_101
+@report_value_101 semantic-goal.info concept="boolean" property="true"
+@report_value_102 semantic-goal.info concept="value-item" quantity=11 theme=$report_value_103
+@report_value_103 semantic-goal.info concept="value-record" quantity=6 theme=$report_value_104 theme=$report_value_105 theme=$report_value_106 theme=$report_value_107 theme=$report_value_108 theme=$report_value_109
+@report_value_104 semantic-goal.info concept="value-field" property="wire" theme="window"
+@report_value_105 semantic-goal.info concept="value-field" property="index" theme=1
+@report_value_106 semantic-goal.info concept="value-field" property="role" theme="relation"
+@report_value_107 semantic-goal.info concept="value-field" property="kind" theme="atom"
+@report_value_108 semantic-goal.info concept="value-field" property="value" theme="after"
+@report_value_109 semantic-goal.info concept="value-field" property="used" theme=$report_value_110
+@report_value_110 semantic-goal.info concept="boolean" property="true"
+@report_value_111 semantic-goal.info concept="value-item" quantity=12 theme=$report_value_112
+@report_value_112 semantic-goal.info concept="value-record" quantity=6 theme=$report_value_113 theme=$report_value_114 theme=$report_value_115 theme=$report_value_116 theme=$report_value_117 theme=$report_value_118
+@report_value_113 semantic-goal.info concept="value-field" property="wire" theme="window"
+@report_value_114 semantic-goal.info concept="value-field" property="index" theme=2
+@report_value_115 semantic-goal.info concept="value-field" property="role" theme="theme"
+@report_value_116 semantic-goal.info concept="value-field" property="kind" theme="string"
+@report_value_117 semantic-goal.info concept="value-field" property="value" theme="2020-01-01"
+@report_value_118 semantic-goal.info concept="value-field" property="used" theme=$report_value_119
+@report_value_119 semantic-goal.info concept="boolean" property="true"
+@report_value_120 semantic-goal.info concept="value-field" property="pending" theme=$report_value_121
+@report_value_121 semantic-goal.info concept="value-list" quantity=0
+@report_value_122 semantic-goal.info concept="value-field" property="diagnostics" theme=$report_value_123
+@report_value_123 semantic-goal.info concept="value-list" quantity=0
+@report_value_124 semantic-goal.info concept="value-field" property="obligation" theme=$report_value_125
+@report_value_125 semantic-goal.info concept="value-record" quantity=10 theme=$report_value_126 theme=$report_value_127 theme=$report_value_128 theme=$report_value_130 theme=$report_value_131 theme=$report_value_132 theme=$report_value_133 theme=$report_value_134 theme=$report_value_135 theme=$report_value_136
+@report_value_126 semantic-goal.info concept="value-field" property="source" theme="archive"
+@report_value_127 semantic-goal.info concept="value-field" property="revision" theme="r1"
+@report_value_128 semantic-goal.info concept="value-field" property="label" theme=$report_value_129
+@report_value_129 semantic-goal.attachment concept="text" text="Linden Research 1"
+@report_value_130 semantic-goal.info concept="value-field" property="relation" theme="published"
+@report_value_131 semantic-goal.info concept="value-field" property="orientation" theme="forward"
+@report_value_132 semantic-goal.info concept="value-field" property="classKey" theme="report"
+@report_value_133 semantic-goal.info concept="value-field" property="dateField" theme="publication-date"
+@report_value_134 semantic-goal.info concept="value-field" property="comparison" theme="after"
+@report_value_135 semantic-goal.info concept="value-field" property="bound" theme="2020-01-01"
+@report_value_136 semantic-goal.info concept="value-field" property="order" theme="max"
+@report_value_137 semantic-goal.info concept="value-field" property="requestText" theme=$report_value_138
+@report_value_138 semantic-goal.attachment concept="text" text="@request semantic-goal.task concept=\"answer.typed-collection-extremum\" property=\"published\" most=\"max\" agent=assistant theme=\"report\" recipient=$anchor location=\"r1\" time=\"2020-01-01\" source=\"archive\" instrument=\"publication-date\" manner=\"forward\" condition=\"after\" topic=$obligation_1 given=$partial\n@anchor semantic-goal.query concept=\"qo-identity\" location=\"r1\" source=\"archive\" topic=$obligation_1\n@partial semantic-goal.preference concept=\"planning\" property=\"partial-frontier\" theme=\"required\"\n@obligation_1 semantic-goal.attachment concept=\"text\" text=\"Linden Research 1\"\n"

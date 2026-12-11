@@ -1,0 +1,8 @@
+@report semantic-goal.info concept="independent-evaluation" theme=$report_value_1
+@report_value_1 semantic-goal.info concept="value-record" quantity=3 theme=$report_value_2 theme=$report_value_5 theme=$report_value_6
+@report_value_2 semantic-goal.info concept="value-field" property="winners" theme=$report_value_3
+@report_value_3 semantic-goal.info concept="value-list" quantity=1 theme=$report_value_4
+@report_value_4 semantic-goal.info concept="value-item" quantity=1 theme="record-1-2"
+@report_value_5 semantic-goal.info concept="value-field" property="bestDate" theme="2028-04-03"
+@report_value_6 semantic-goal.info concept="value-field" property="empty" theme=$report_value_7
+@report_value_7 semantic-goal.info concept="boolean" property="false"

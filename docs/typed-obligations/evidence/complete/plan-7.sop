@@ -1,0 +1,179 @@
+@plan_6 agent.plan execution="thinking_turn_1_attempt_1" revision=6 beliefRevision=7 complete=true cost=3 reason="achieve_task"
+@p6_call_1 agent.call plan=$plan_6 tool="reason.qo-intersect" contract="tool_reason_qo_intersect" ready=true selected=true operation="thinking_turn_1_attempt_1_operation_7"
+@p6_call_1_arg_source agent.argument call=$p6_call_1 name="source" value="archive"
+@p6_call_1_arg_revision agent.argument call=$p6_call_1 name="revision" value="r1"
+@p6_call_1_arg_anchor agent.argument call=$p6_call_1 name="anchor" value="owner-1"
+@p6_call_1_arg_relation agent.argument call=$p6_call_1 name="relation" value="published"
+@p6_call_1_arg_orientation agent.argument call=$p6_call_1 name="orientation" value="forward"
+@p6_call_1_arg_items agent.argument call=$p6_call_1 name="items" value=$p6_value_1
+@p6_call_1_arg_classKey agent.argument call=$p6_call_1 name="classKey" value="report"
+@p6_call_1_arg_dateField agent.argument call=$p6_call_1 name="dateField" value="publication-date"
+@p6_call_1_arg_comparison agent.argument call=$p6_call_1 name="comparison" value="after"
+@p6_call_1_arg_bound agent.argument call=$p6_call_1 name="bound" value="2020-01-01"
+@p6_call_1_arg_classMembers agent.argument call=$p6_call_1 name="classMembers" value=$p6_value_6
+@p6_call_1_arg_classUnknown agent.argument call=$p6_call_1 name="classUnknown" value=$p6_value_11
+@p6_call_1_arg_timeMembers agent.argument call=$p6_call_1 name="timeMembers" value=$p6_value_12
+@p6_call_1_arg_timeUnknown agent.argument call=$p6_call_1 name="timeUnknown" value=$p6_value_15
+@p6_call_1_arg_dates agent.argument call=$p6_call_1 name="dates" value=$p6_value_16
+@p6_call_1_output_epistemic agent.output call=$p6_call_1 name="epistemic" datatype="EpistemicStatus"
+@p6_call_1_output_value agent.output call=$p6_call_1 name="value" datatype="Record"
+@p6_call_1_output_evidence agent.output call=$p6_call_1 name="evidence" datatype="Records"
+@p6_call_1_output_summary agent.output call=$p6_call_1 name="summary" datatype="string"
+@p6_call_1_output_qualified agent.output call=$p6_call_1 name="qualified" datatype="QOEntities"
+@p6_call_1_output_pending agent.output call=$p6_call_1 name="pending" datatype="QOEntities"
+@p6_call_1_output_input agent.output call=$p6_call_1 name="input" datatype="Input_reason_qo_intersect"
+@p6_call_2 agent.call plan=$plan_6 tool="reason.qo-record-extremum" contract="tool_reason_qo_record_extremum" ready=false selected=false
+@p6_call_2_arg_source agent.argument call=$p6_call_2 name="source" value="archive"
+@p6_call_2_arg_revision agent.argument call=$p6_call_2 name="revision" value="r1"
+@p6_call_2_arg_anchor agent.argument call=$p6_call_2 name="anchor" value="owner-1"
+@p6_call_2_arg_relation agent.argument call=$p6_call_2 name="relation" value="published"
+@p6_call_2_arg_orientation agent.argument call=$p6_call_2 name="orientation" value="forward"
+@p6_call_2_arg_items agent.argument call=$p6_call_2 name="items" value=$p6_value_41
+@p6_call_2_arg_classKey agent.argument call=$p6_call_2 name="classKey" value="report"
+@p6_call_2_arg_dateField agent.argument call=$p6_call_2 name="dateField" value="publication-date"
+@p6_call_2_arg_comparison agent.argument call=$p6_call_2 name="comparison" value="after"
+@p6_call_2_arg_bound agent.argument call=$p6_call_2 name="bound" value="2020-01-01"
+@p6_call_2_arg_qualified agent.argument call=$p6_call_2 name="qualified" value=$p6_call_1_output_qualified
+@p6_call_2_arg_pending agent.argument call=$p6_call_2 name="pending" value=$p6_call_1_output_pending
+@p6_call_2_arg_dates agent.argument call=$p6_call_2 name="dates" value=$p6_value_46
+@p6_call_2_arg_order agent.argument call=$p6_call_2 name="order" value="max"
+@p6_call_2_output_epistemic agent.output call=$p6_call_2 name="epistemic" datatype="EpistemicStatus"
+@p6_call_2_output_value agent.output call=$p6_call_2 name="value" datatype="Record"
+@p6_call_2_output_evidence agent.output call=$p6_call_2 name="evidence" datatype="Records"
+@p6_call_2_output_summary agent.output call=$p6_call_2 name="summary" datatype="string"
+@p6_call_2_output_winners agent.output call=$p6_call_2 name="winners" datatype="QOEntities"
+@p6_call_2_output_bestDate agent.output call=$p6_call_2 name="bestDate" datatype="string"
+@p6_call_2_output_unknown agent.output call=$p6_call_2 name="unknown" datatype="QOEntities"
+@p6_call_2_output_decidable agent.output call=$p6_call_2 name="decidable" datatype="boolean"
+@p6_call_2_output_input agent.output call=$p6_call_2 name="input" datatype="Input_reason_qo_record_extremum"
+@p6_call_2_depends_0 agent.dependency before=$p6_call_1 after=$p6_call_2
+@p6_call_3 agent.call plan=$plan_6 tool="reason.qo-verify-scope" contract="tool_reason_qo_verify_scope" ready=false selected=false
+@p6_call_3_arg_source agent.argument call=$p6_call_3 name="source" value="archive"
+@p6_call_3_arg_revision agent.argument call=$p6_call_3 name="revision" value="r1"
+@p6_call_3_arg_label agent.argument call=$p6_call_3 name="label" value="Linden Research 1"
+@p6_call_3_arg_relation agent.argument call=$p6_call_3 name="relation" value="published"
+@p6_call_3_arg_orientation agent.argument call=$p6_call_3 name="orientation" value="forward"
+@p6_call_3_arg_classKey agent.argument call=$p6_call_3 name="classKey" value="report"
+@p6_call_3_arg_dateField agent.argument call=$p6_call_3 name="dateField" value="publication-date"
+@p6_call_3_arg_comparison agent.argument call=$p6_call_3 name="comparison" value="after"
+@p6_call_3_arg_bound agent.argument call=$p6_call_3 name="bound" value="2020-01-01"
+@p6_call_3_arg_order agent.argument call=$p6_call_3 name="order" value="max"
+@p6_call_3_arg_anchor agent.argument call=$p6_call_3 name="anchor" value="owner-1"
+@p6_call_3_arg_items agent.argument call=$p6_call_3 name="items" value=$p6_value_71
+@p6_call_3_arg_qualified agent.argument call=$p6_call_3 name="qualified" value=$p6_call_1_output_qualified
+@p6_call_3_arg_pending agent.argument call=$p6_call_3 name="pending" value=$p6_call_1_output_pending
+@p6_call_3_arg_dates agent.argument call=$p6_call_3 name="dates" value=$p6_value_76
+@p6_call_3_arg_winners agent.argument call=$p6_call_3 name="winners" value=$p6_call_2_output_winners
+@p6_call_3_arg_bestDate agent.argument call=$p6_call_3 name="bestDate" value=$p6_call_2_output_bestDate
+@p6_call_3_arg_unknown agent.argument call=$p6_call_3 name="unknown" value=$p6_call_2_output_unknown
+@p6_call_3_arg_decidable agent.argument call=$p6_call_3 name="decidable" value=$p6_call_2_output_decidable
+@p6_call_3_output_epistemic agent.output call=$p6_call_3 name="epistemic" datatype="EpistemicStatus"
+@p6_call_3_output_value agent.output call=$p6_call_3 name="value" datatype="Record"
+@p6_call_3_output_evidence agent.output call=$p6_call_3 name="evidence" datatype="Records"
+@p6_call_3_output_summary agent.output call=$p6_call_3 name="summary" datatype="string"
+@p6_call_3_output_selected agent.output call=$p6_call_3 name="selected" datatype="QOEntities"
+@p6_call_3_output_selectedDate agent.output call=$p6_call_3 name="selectedDate" datatype="string"
+@p6_call_3_output_empty agent.output call=$p6_call_3 name="empty" datatype="boolean"
+@p6_call_3_output_input agent.output call=$p6_call_3 name="input" datatype="Input_reason_qo_verify_scope"
+@p6_call_3_depends_0 agent.dependency before=$p6_call_1 after=$p6_call_3
+@p6_call_3_depends_1 agent.dependency before=$p6_call_2 after=$p6_call_3
+@p6_value_1 semantic-goal.info concept="value-list" quantity=4 theme=$p6_value_2 theme=$p6_value_3 theme=$p6_value_4 theme=$p6_value_5
+@p6_value_2 semantic-goal.info concept="value-item" quantity=1 theme="record-1-0"
+@p6_value_3 semantic-goal.info concept="value-item" quantity=2 theme="record-1-1"
+@p6_value_4 semantic-goal.info concept="value-item" quantity=3 theme="record-1-2"
+@p6_value_5 semantic-goal.info concept="value-item" quantity=4 theme="record-1-3"
+@p6_value_6 semantic-goal.info concept="value-list" quantity=4 theme=$p6_value_7 theme=$p6_value_8 theme=$p6_value_9 theme=$p6_value_10
+@p6_value_7 semantic-goal.info concept="value-item" quantity=1 theme="record-1-0"
+@p6_value_8 semantic-goal.info concept="value-item" quantity=2 theme="record-1-1"
+@p6_value_9 semantic-goal.info concept="value-item" quantity=3 theme="record-1-2"
+@p6_value_10 semantic-goal.info concept="value-item" quantity=4 theme="record-1-3"
+@p6_value_11 semantic-goal.info concept="value-list" quantity=0
+@p6_value_12 semantic-goal.info concept="value-list" quantity=2 theme=$p6_value_13 theme=$p6_value_14
+@p6_value_13 semantic-goal.info concept="value-item" quantity=1 theme="record-1-2"
+@p6_value_14 semantic-goal.info concept="value-item" quantity=2 theme="record-1-3"
+@p6_value_15 semantic-goal.info concept="value-list" quantity=0
+@p6_value_16 semantic-goal.info concept="value-list" quantity=4 theme=$p6_value_17 theme=$p6_value_23 theme=$p6_value_29 theme=$p6_value_35
+@p6_value_17 semantic-goal.info concept="value-item" quantity=1 theme=$p6_value_18
+@p6_value_18 semantic-goal.info concept="value-record" quantity=4 theme=$p6_value_19 theme=$p6_value_20 theme=$p6_value_21 theme=$p6_value_22
+@p6_value_19 semantic-goal.info concept="value-field" property="entity" theme="record-1-0"
+@p6_value_20 semantic-goal.info concept="value-field" property="value" theme="2016-02-03"
+@p6_value_21 semantic-goal.info concept="value-field" property="precision" theme="day"
+@p6_value_22 semantic-goal.info concept="value-field" property="evidence" theme="record-1-0-date"
+@p6_value_23 semantic-goal.info concept="value-item" quantity=2 theme=$p6_value_24
+@p6_value_24 semantic-goal.info concept="value-record" quantity=4 theme=$p6_value_25 theme=$p6_value_26 theme=$p6_value_27 theme=$p6_value_28
+@p6_value_25 semantic-goal.info concept="value-field" property="entity" theme="record-1-1"
+@p6_value_26 semantic-goal.info concept="value-field" property="value" theme="2015-03-03"
+@p6_value_27 semantic-goal.info concept="value-field" property="precision" theme="day"
+@p6_value_28 semantic-goal.info concept="value-field" property="evidence" theme="record-1-1-date"
+@p6_value_29 semantic-goal.info concept="value-item" quantity=3 theme=$p6_value_30
+@p6_value_30 semantic-goal.info concept="value-record" quantity=4 theme=$p6_value_31 theme=$p6_value_32 theme=$p6_value_33 theme=$p6_value_34
+@p6_value_31 semantic-goal.info concept="value-field" property="entity" theme="record-1-2"
+@p6_value_32 semantic-goal.info concept="value-field" property="value" theme="2028-04-03"
+@p6_value_33 semantic-goal.info concept="value-field" property="precision" theme="day"
+@p6_value_34 semantic-goal.info concept="value-field" property="evidence" theme="record-1-2-date"
+@p6_value_35 semantic-goal.info concept="value-item" quantity=4 theme=$p6_value_36
+@p6_value_36 semantic-goal.info concept="value-record" quantity=4 theme=$p6_value_37 theme=$p6_value_38 theme=$p6_value_39 theme=$p6_value_40
+@p6_value_37 semantic-goal.info concept="value-field" property="entity" theme="record-1-3"
+@p6_value_38 semantic-goal.info concept="value-field" property="value" theme="2027-05-03"
+@p6_value_39 semantic-goal.info concept="value-field" property="precision" theme="day"
+@p6_value_40 semantic-goal.info concept="value-field" property="evidence" theme="record-1-3-date"
+@p6_value_41 semantic-goal.info concept="value-list" quantity=4 theme=$p6_value_42 theme=$p6_value_43 theme=$p6_value_44 theme=$p6_value_45
+@p6_value_42 semantic-goal.info concept="value-item" quantity=1 theme="record-1-0"
+@p6_value_43 semantic-goal.info concept="value-item" quantity=2 theme="record-1-1"
+@p6_value_44 semantic-goal.info concept="value-item" quantity=3 theme="record-1-2"
+@p6_value_45 semantic-goal.info concept="value-item" quantity=4 theme="record-1-3"
+@p6_value_46 semantic-goal.info concept="value-list" quantity=4 theme=$p6_value_47 theme=$p6_value_53 theme=$p6_value_59 theme=$p6_value_65
+@p6_value_47 semantic-goal.info concept="value-item" quantity=1 theme=$p6_value_48
+@p6_value_48 semantic-goal.info concept="value-record" quantity=4 theme=$p6_value_49 theme=$p6_value_50 theme=$p6_value_51 theme=$p6_value_52
+@p6_value_49 semantic-goal.info concept="value-field" property="entity" theme="record-1-0"
+@p6_value_50 semantic-goal.info concept="value-field" property="value" theme="2016-02-03"
+@p6_value_51 semantic-goal.info concept="value-field" property="precision" theme="day"
+@p6_value_52 semantic-goal.info concept="value-field" property="evidence" theme="record-1-0-date"
+@p6_value_53 semantic-goal.info concept="value-item" quantity=2 theme=$p6_value_54
+@p6_value_54 semantic-goal.info concept="value-record" quantity=4 theme=$p6_value_55 theme=$p6_value_56 theme=$p6_value_57 theme=$p6_value_58
+@p6_value_55 semantic-goal.info concept="value-field" property="entity" theme="record-1-1"
+@p6_value_56 semantic-goal.info concept="value-field" property="value" theme="2015-03-03"
+@p6_value_57 semantic-goal.info concept="value-field" property="precision" theme="day"
+@p6_value_58 semantic-goal.info concept="value-field" property="evidence" theme="record-1-1-date"
+@p6_value_59 semantic-goal.info concept="value-item" quantity=3 theme=$p6_value_60
+@p6_value_60 semantic-goal.info concept="value-record" quantity=4 theme=$p6_value_61 theme=$p6_value_62 theme=$p6_value_63 theme=$p6_value_64
+@p6_value_61 semantic-goal.info concept="value-field" property="entity" theme="record-1-2"
+@p6_value_62 semantic-goal.info concept="value-field" property="value" theme="2028-04-03"
+@p6_value_63 semantic-goal.info concept="value-field" property="precision" theme="day"
+@p6_value_64 semantic-goal.info concept="value-field" property="evidence" theme="record-1-2-date"
+@p6_value_65 semantic-goal.info concept="value-item" quantity=4 theme=$p6_value_66
+@p6_value_66 semantic-goal.info concept="value-record" quantity=4 theme=$p6_value_67 theme=$p6_value_68 theme=$p6_value_69 theme=$p6_value_70
+@p6_value_67 semantic-goal.info concept="value-field" property="entity" theme="record-1-3"
+@p6_value_68 semantic-goal.info concept="value-field" property="value" theme="2027-05-03"
+@p6_value_69 semantic-goal.info concept="value-field" property="precision" theme="day"
+@p6_value_70 semantic-goal.info concept="value-field" property="evidence" theme="record-1-3-date"
+@p6_value_71 semantic-goal.info concept="value-list" quantity=4 theme=$p6_value_72 theme=$p6_value_73 theme=$p6_value_74 theme=$p6_value_75
+@p6_value_72 semantic-goal.info concept="value-item" quantity=1 theme="record-1-0"
+@p6_value_73 semantic-goal.info concept="value-item" quantity=2 theme="record-1-1"
+@p6_value_74 semantic-goal.info concept="value-item" quantity=3 theme="record-1-2"
+@p6_value_75 semantic-goal.info concept="value-item" quantity=4 theme="record-1-3"
+@p6_value_76 semantic-goal.info concept="value-list" quantity=4 theme=$p6_value_77 theme=$p6_value_83 theme=$p6_value_89 theme=$p6_value_95
+@p6_value_77 semantic-goal.info concept="value-item" quantity=1 theme=$p6_value_78
+@p6_value_78 semantic-goal.info concept="value-record" quantity=4 theme=$p6_value_79 theme=$p6_value_80 theme=$p6_value_81 theme=$p6_value_82
+@p6_value_79 semantic-goal.info concept="value-field" property="entity" theme="record-1-0"
+@p6_value_80 semantic-goal.info concept="value-field" property="value" theme="2016-02-03"
+@p6_value_81 semantic-goal.info concept="value-field" property="precision" theme="day"
+@p6_value_82 semantic-goal.info concept="value-field" property="evidence" theme="record-1-0-date"
+@p6_value_83 semantic-goal.info concept="value-item" quantity=2 theme=$p6_value_84
+@p6_value_84 semantic-goal.info concept="value-record" quantity=4 theme=$p6_value_85 theme=$p6_value_86 theme=$p6_value_87 theme=$p6_value_88
+@p6_value_85 semantic-goal.info concept="value-field" property="entity" theme="record-1-1"
+@p6_value_86 semantic-goal.info concept="value-field" property="value" theme="2015-03-03"
+@p6_value_87 semantic-goal.info concept="value-field" property="precision" theme="day"
+@p6_value_88 semantic-goal.info concept="value-field" property="evidence" theme="record-1-1-date"
+@p6_value_89 semantic-goal.info concept="value-item" quantity=3 theme=$p6_value_90
+@p6_value_90 semantic-goal.info concept="value-record" quantity=4 theme=$p6_value_91 theme=$p6_value_92 theme=$p6_value_93 theme=$p6_value_94
+@p6_value_91 semantic-goal.info concept="value-field" property="entity" theme="record-1-2"
+@p6_value_92 semantic-goal.info concept="value-field" property="value" theme="2028-04-03"
+@p6_value_93 semantic-goal.info concept="value-field" property="precision" theme="day"
+@p6_value_94 semantic-goal.info concept="value-field" property="evidence" theme="record-1-2-date"
+@p6_value_95 semantic-goal.info concept="value-item" quantity=4 theme=$p6_value_96
+@p6_value_96 semantic-goal.info concept="value-record" quantity=4 theme=$p6_value_97 theme=$p6_value_98 theme=$p6_value_99 theme=$p6_value_100
+@p6_value_97 semantic-goal.info concept="value-field" property="entity" theme="record-1-3"
+@p6_value_98 semantic-goal.info concept="value-field" property="value" theme="2027-05-03"
+@p6_value_99 semantic-goal.info concept="value-field" property="precision" theme="day"
+@p6_value_100 semantic-goal.info concept="value-field" property="evidence" theme="record-1-3-date"

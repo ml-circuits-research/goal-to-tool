@@ -1,0 +1,8 @@
+@published qo.frame predicate="publish" anchor_role="agent" answer_role="theme" relation="published" orientation="forward" date_field="publication-date"
+@report qo.class term="report" class_key="report"
+@latest qo.order key="most" term="late" direction="max"
+@earliest qo.order key="least" term="late" direction="min"
+@after qo.temporal relation="after" comparison="after"
+@since qo.temporal relation="since" comparison="since"
+@before qo.temporal relation="before" comparison="before"
+@until qo.temporal relation="until" comparison="until"

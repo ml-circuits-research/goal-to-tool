@@ -1,0 +1,524 @@
+@pattern_1 agent.pattern concept="cognitive-capability" name="source1.identify" family="typed-obligations" kind="read" description="Resolve one explicit label in the pinned source." semantics="Resolve one explicit label in the pinned source." limits="Finite input; bounded computation." prerequisites=1 polarity="positive"
+@known_fact_1 agent.fact name="fact_1" active=true mode="state" revision=1 pattern=$pattern_1 source="context"
+@pattern_2 agent.pattern concept="qo-source-capability" source="archive" revision="r1" snapshot="[\"archive\",\"r1\"]" polarity="positive"
+@known_fact_2 agent.fact name="fact_2" active=true mode="state" revision=1 pattern=$pattern_2 source="context"
+@pattern_3 agent.pattern concept="cognitive-capability" name="source1.enumerate" family="typed-obligations" kind="read" description="Enumerate the scoped relation at the pinned source revision." semantics="Enumerate the scoped relation at the pinned source revision." limits="Finite input; bounded computation." prerequisites=1 polarity="positive"
+@known_fact_3 agent.fact name="fact_3" active=true mode="state" revision=1 pattern=$pattern_3 source="context"
+@pattern_4 agent.pattern concept="cognitive-capability" name="source1.classes" family="typed-obligations" kind="read" description="Read declared class evidence for the given collection." semantics="Read declared class evidence for the given collection." limits="Finite input; bounded computation." prerequisites=2 polarity="positive"
+@known_fact_4 agent.fact name="fact_4" active=true mode="state" revision=1 pattern=$pattern_4 source="context"
+@pattern_5 agent.pattern concept="cognitive-capability" name="source1.dates" family="typed-obligations" kind="read" description="Read recorded dates for the given collection and date dimension." semantics="Read recorded dates for the given collection and date dimension." limits="Finite input; bounded computation." prerequisites=2 polarity="positive"
+@known_fact_5 agent.fact name="fact_5" active=true mode="state" revision=1 pattern=$pattern_5 source="context"
+@pattern_6 agent.pattern concept="cognitive-capability" name="reason.qo-filter-class" family="typed-obligations" kind="pure" description="Partition collection members by observed class evidence." semantics="Partition collection members by observed class evidence." limits="Finite input; bounded computation." prerequisites=1 polarity="positive"
+@known_fact_6 agent.fact name="fact_6" active=true mode="state" revision=1 pattern=$pattern_6 source="context"
+@pattern_7 agent.pattern concept="cognitive-capability" name="reason.qo-filter-time" family="typed-obligations" kind="pure" description="Partition collection members by exact calendar dates." semantics="Partition collection members by exact calendar dates." limits="Finite input; bounded computation." prerequisites=1 polarity="positive"
+@known_fact_7 agent.fact name="fact_7" active=true mode="state" revision=1 pattern=$pattern_7 source="context"
+@pattern_8 agent.pattern concept="cognitive-capability" name="reason.qo-intersect" family="typed-obligations" kind="pure" description="Join class and time partitions on the same scoped collection." semantics="Join class and time partitions on the same scoped collection." limits="Finite input; bounded computation." prerequisites=2 polarity="positive"
+@known_fact_8 agent.fact name="fact_8" active=true mode="state" revision=1 pattern=$pattern_8 source="context"
+@pattern_9 agent.pattern concept="cognitive-capability" name="reason.qo-record-extremum" family="typed-obligations" kind="pure" description="Compute the recorded temporal extremum including ties and uncertainty." semantics="Compute the recorded temporal extremum including ties and uncertainty." limits="Finite input; bounded computation." prerequisites=1 polarity="positive"
+@known_fact_9 agent.fact name="fact_9" active=true mode="state" revision=1 pattern=$pattern_9 source="context"
+@pattern_10 agent.pattern concept="cognitive-capability" name="reason.qo-verify-scope" family="typed-obligations" kind="pure" description="Verify the complete scoped temporal extremum." semantics="Verify the complete scoped temporal extremum." limits="Finite input; bounded computation." prerequisites=5 polarity="positive"
+@known_fact_10 agent.fact name="fact_10" active=true mode="state" revision=1 pattern=$pattern_10 source="context"
+@pattern_11 agent.pattern concept="conversation-revision" scope="main" revision=0 polarity="positive"
+@known_fact_11 agent.fact name="fact_11" active=true mode="state" revision=1 pattern=$pattern_11 source="context"
+@pattern_12 agent.pattern tool="source1.identify" input=$progress_value_1 status="ok" complete=true usable=true epistemic="observed" value=$progress_value_6 evidence=$progress_value_8 summary="The scoped obligation produced an observation." concept="cognition-result" polarity="positive"
+@known_fact_12 agent.fact name="fact_12" active=true mode="receipt" revision=2 pattern=$pattern_12 observedAt=1796975696368 source="source1.identify"
+@pattern_13 agent.pattern source="archive" revision="r1" label="Linden Research 1" anchor="owner-1" concept="qo-identity" polarity="positive"
+@known_fact_13 agent.fact name="fact_13" active=true mode="state" revision=2 pattern=$pattern_13 observedAt=1796975696368 source="source1.identify"
+@pattern_14 agent.pattern tool="source1.enumerate" input=$progress_value_15 status="partial" complete=false usable=true epistemic="summary" value=$progress_value_21 evidence=$progress_value_26 summary="The source returned recorded members with unresolved scope." concept="cognition-result" polarity="positive"
+@known_fact_14 agent.fact name="fact_14" active=true mode="receipt" revision=3 pattern=$pattern_14 observedAt=1796975696374 source="source1.enumerate"
+@pattern_15 agent.pattern source="archive" revision="r1" anchor="owner-1" relation="published" orientation="forward" items=$progress_value_33 enumerationComplete=false concept="qo-enumerated-set" polarity="positive"
+@known_fact_15 agent.fact name="fact_15" active=true mode="state" revision=3 pattern=$pattern_15 observedAt=1796975696374 source="source1.enumerate"
+@pattern_16 agent.pattern source="archive" revision="r1" anchor="owner-1" relation="published" orientation="forward" scopeVerified=true concept="qo-scope" polarity="positive"
+@known_fact_16 agent.fact name="fact_16" active=true mode="state" revision=3 pattern=$pattern_16 observedAt=1796975696374 source="source1.enumerate"
+@pattern_17 agent.pattern source="archive" revision="r1" anchor="owner-1" relation="published" orientation="forward" stage="enumerate" reason="incomplete-source-scope" detail="The source returned recorded members with unresolved scope." concept="qo-obstruction" polarity="positive"
+@known_fact_17 agent.fact name="fact_17" active=true mode="receipt" revision=3 pattern=$pattern_17 observedAt=1796975696374 source="source1.enumerate"
+@pattern_18 agent.pattern tool="source1.classes" input=$progress_value_38 status="ok" complete=true usable=true epistemic="observed" value=$progress_value_51 evidence=$progress_value_74 summary="The scoped obligation produced an observation." concept="cognition-result" polarity="positive"
+@known_fact_18 agent.fact name="fact_18" active=true mode="receipt" revision=4 pattern=$pattern_18 observedAt=1796975696408 source="source1.classes"
+@pattern_19 agent.pattern source="archive" revision="r1" anchor="owner-1" relation="published" orientation="forward" items=$progress_value_81 classKey="report" decisions=$progress_value_86 concept="qo-class-evidence" polarity="positive"
+@known_fact_19 agent.fact name="fact_19" active=true mode="receipt" revision=4 pattern=$pattern_19 observedAt=1796975696408 source="source1.classes"
+@pattern_20 agent.pattern tool="reason.qo-filter-class" input=$progress_value_107 status="ok" complete=true usable=true epistemic="entailed" value=$progress_value_142 evidence=$progress_value_151 summary="The scoped obligation produced an observation." concept="cognition-result" polarity="positive"
+@known_fact_20 agent.fact name="fact_20" active=true mode="receipt" revision=5 pattern=$pattern_20 observedAt=1796975696471 source="reason.qo-filter-class"
+@pattern_21 agent.pattern source="archive" revision="r1" anchor="owner-1" relation="published" orientation="forward" items=$progress_value_152 classKey="report" classMembers=$progress_value_157 classUnknown=$progress_value_162 concept="qo-class-set" polarity="positive"
+@known_fact_21 agent.fact name="fact_21" active=true mode="receipt" revision=5 pattern=$pattern_21 observedAt=1796975696471 source="reason.qo-filter-class"
+@pattern_22 agent.pattern tool="source1.dates" input=$progress_value_163 status="ok" complete=true usable=true epistemic="observed" value=$progress_value_176 evidence=$progress_value_203 summary="The scoped obligation produced an observation." concept="cognition-result" polarity="positive"
+@known_fact_22 agent.fact name="fact_22" active=true mode="receipt" revision=6 pattern=$pattern_22 observedAt=1796975696561 source="source1.dates"
+@pattern_23 agent.pattern source="archive" revision="r1" anchor="owner-1" relation="published" orientation="forward" items=$progress_value_210 dateField="publication-date" dates=$progress_value_215 concept="qo-date-evidence" polarity="positive"
+@known_fact_23 agent.fact name="fact_23" active=true mode="receipt" revision=6 pattern=$pattern_23 observedAt=1796975696561 source="source1.dates"
+@pattern_25 agent.pattern concept="qo-identity" polarity="positive" revision="r1" source="archive" label="Linden Research 1" anchor=?v_1
+@assessment_24 agent.assessment iteration=0 beliefRevision=1 root="request" concept="answer.typed-collection-extremum" status="pending" reason="resolve_query" goal=$pattern_25
+@obligation_26 agent.obligation assessment=$assessment_24 source="request" kind="task" concept="answer.typed-collection-extremum" state="unbound"
+@pattern_29 agent.pattern concept="qo-identity" polarity="positive" revision="r1" source="archive" label="Linden Research 1" anchor=?v_1
+@obligation_27 agent.obligation assessment=$assessment_24 source="anchor" kind="query" concept="qo-identity" state="missing" parent=$obligation_26 relation="recipient" pattern=$pattern_29 candidates=0
+@obligation_28 agent.obligation assessment=$assessment_24 source="request.want_1" kind="want" concept="qo-verified-extremum" state="unbound" parent=$obligation_26 relation="want"
+@pattern_31 agent.pattern concept="qo-identity" polarity="positive" revision="r1" source="archive" label="Linden Research 1" anchor=?v_2
+@proof_30 agent.proof assessment=$assessment_24 kind="tool" pattern=$pattern_31 provider="tool_source1_identify" call="p0_call_1" selected=true cost=1
+@pattern_33 agent.pattern concept="qo-source-capability" snapshot="[\"archive\",\"r1\"]" source="archive" revision="r1" polarity="positive"
+@proof_32 agent.proof assessment=$assessment_24 kind="fact" pattern=$pattern_33 parent=$proof_30
+@support_34 agent.support node=$proof_32 fact=$known_fact_2
+@pattern_36 agent.pattern concept="qo-verified-extremum" source="archive" revision="r1" label="Linden Research 1" relation="published" orientation="forward" classKey="report" dateField="publication-date" comparison="after" bound="2020-01-01" order="max" anchor="owner-1" polarity="positive"
+@assessment_35 agent.assessment iteration=1 beliefRevision=2 root="request" concept="answer.typed-collection-extremum" status="pending" reason="achieve_task" goal=$pattern_36
+@obligation_37 agent.obligation assessment=$assessment_35 source="request" kind="task" concept="answer.typed-collection-extremum" state="missing"
+@pattern_40 agent.pattern concept="qo-identity" polarity="positive" revision="r1" source="archive" label="Linden Research 1"
+@obligation_38 agent.obligation assessment=$assessment_35 source="anchor" kind="query" concept="qo-identity" state="bound" parent=$obligation_37 relation="recipient" pattern=$pattern_40 value="owner-1" candidates=1
+@support_41 agent.support node=$obligation_38 fact=$known_fact_13
+@pattern_42 agent.pattern concept="qo-verified-extremum" source="archive" revision="r1" label="Linden Research 1" relation="published" orientation="forward" classKey="report" dateField="publication-date" comparison="after" bound="2020-01-01" order="max" anchor="owner-1" polarity="positive"
+@obligation_39 agent.obligation assessment=$assessment_35 source="request.want_1" kind="want" concept="qo-verified-extremum" state="missing" parent=$obligation_37 relation="want" pattern=$pattern_42
+@pattern_44 agent.pattern concept="qo-verified-extremum" source="archive" revision="r1" label="Linden Research 1" relation="published" orientation="forward" classKey="report" dateField="publication-date" comparison="after" bound="2020-01-01" order="max" anchor="owner-1" polarity="positive"
+@proof_43 agent.proof assessment=$assessment_35 kind="tool" pattern=$pattern_44 provider="tool_reason_qo_verify_scope" call="p1_call_8" selected=false cost=1
+@pattern_46 agent.pattern concept="qo-identity" source="archive" revision="r1" label="Linden Research 1" anchor="owner-1" polarity="positive"
+@proof_45 agent.proof assessment=$assessment_35 kind="fact" pattern=$pattern_46 parent=$proof_43
+@support_47 agent.support node=$proof_45 fact=$known_fact_13
+@pattern_49 agent.pattern concept="qo-enumerated-set" enumerationComplete=true source="archive" revision="r1" anchor="owner-1" relation="published" orientation="forward" items=?v_3 polarity="positive"
+@proof_48 agent.proof assessment=$assessment_35 kind="tool" pattern=$pattern_49 parent=$proof_43 provider="tool_source1_enumerate" call="p1_call_1" selected=true cost=1
+@pattern_51 agent.pattern concept="qo-source-capability" snapshot="[\"archive\",\"r1\"]" source="archive" revision="r1" polarity="positive"
+@proof_50 agent.proof assessment=$assessment_35 kind="fact" pattern=$pattern_51 parent=$proof_48
+@support_52 agent.support node=$proof_50 fact=$known_fact_2
+@pattern_54 agent.pattern concept="qo-scope" scopeVerified=true source="archive" revision="r1" anchor="owner-1" relation="published" orientation="forward" polarity="positive"
+@proof_53 agent.proof assessment=$assessment_35 kind="tool" pattern=$pattern_54 parent=$proof_43 provider="tool_source1_enumerate" call="p1_call_1" selected=true cost=1
+@pattern_56 agent.pattern concept="qo-source-capability" snapshot="[\"archive\",\"r1\"]" source="archive" revision="r1" polarity="positive"
+@proof_55 agent.proof assessment=$assessment_35 kind="fact" pattern=$pattern_56 parent=$proof_53
+@support_57 agent.support node=$proof_55 fact=$known_fact_2
+@pattern_59 agent.pattern concept="qo-qualified-set" source="archive" revision="r1" anchor="owner-1" relation="published" orientation="forward" items=?v_3 classKey="report" dateField="publication-date" comparison="after" bound="2020-01-01" qualified=?v_4 pending=?v_5 dates=?v_6 polarity="positive"
+@proof_58 agent.proof assessment=$assessment_35 kind="tool" pattern=$pattern_59 parent=$proof_43 provider="tool_reason_qo_intersect" call="p1_call_6" selected=false cost=1
+@pattern_61 agent.pattern concept="qo-class-set" source="archive" revision="r1" anchor="owner-1" relation="published" orientation="forward" items=?v_3 classKey="report" classMembers=?v_7 classUnknown=?v_8 polarity="positive"
+@proof_60 agent.proof assessment=$assessment_35 kind="tool" pattern=$pattern_61 parent=$proof_58 provider="tool_reason_qo_filter_class" call="p1_call_3" selected=false cost=1
+@pattern_63 agent.pattern concept="qo-class-evidence" source="archive" revision="r1" anchor="owner-1" relation="published" orientation="forward" items=?v_3 classKey="report" decisions=?v_9 polarity="positive"
+@proof_62 agent.proof assessment=$assessment_35 kind="tool" pattern=$pattern_63 parent=$proof_60 provider="tool_source1_classes" call="p1_call_2" selected=false cost=1
+@pattern_65 agent.pattern concept="qo-source-capability" snapshot="[\"archive\",\"r1\"]" source="archive" revision="r1" polarity="positive"
+@proof_64 agent.proof assessment=$assessment_35 kind="fact" pattern=$pattern_65 parent=$proof_62
+@support_66 agent.support node=$proof_64 fact=$known_fact_2
+@pattern_68 agent.pattern concept="qo-enumerated-set" source="archive" revision="r1" anchor="owner-1" relation="published" orientation="forward" items=?v_3 polarity="positive"
+@proof_67 agent.proof assessment=$assessment_35 kind="tool" pattern=$pattern_68 parent=$proof_62 provider="tool_source1_enumerate" call="p1_call_1" selected=true cost=1
+@pattern_70 agent.pattern concept="qo-source-capability" snapshot="[\"archive\",\"r1\"]" source="archive" revision="r1" polarity="positive"
+@proof_69 agent.proof assessment=$assessment_35 kind="fact" pattern=$pattern_70 parent=$proof_67
+@support_71 agent.support node=$proof_69 fact=$known_fact_2
+@pattern_73 agent.pattern concept="qo-temporal-set" source="archive" revision="r1" anchor="owner-1" relation="published" orientation="forward" items=?v_3 dateField="publication-date" comparison="after" bound="2020-01-01" timeMembers=?v_10 timeUnknown=?v_11 dates=?v_6 polarity="positive"
+@proof_72 agent.proof assessment=$assessment_35 kind="tool" pattern=$pattern_73 parent=$proof_58 provider="tool_reason_qo_filter_time" call="p1_call_5" selected=false cost=1
+@pattern_75 agent.pattern concept="qo-date-evidence" source="archive" revision="r1" anchor="owner-1" relation="published" orientation="forward" items=?v_3 dateField="publication-date" dates=?v_6 polarity="positive"
+@proof_74 agent.proof assessment=$assessment_35 kind="tool" pattern=$pattern_75 parent=$proof_72 provider="tool_source1_dates" call="p1_call_4" selected=false cost=1
+@pattern_77 agent.pattern concept="qo-source-capability" snapshot="[\"archive\",\"r1\"]" source="archive" revision="r1" polarity="positive"
+@proof_76 agent.proof assessment=$assessment_35 kind="fact" pattern=$pattern_77 parent=$proof_74
+@support_78 agent.support node=$proof_76 fact=$known_fact_2
+@pattern_80 agent.pattern concept="qo-enumerated-set" source="archive" revision="r1" anchor="owner-1" relation="published" orientation="forward" items=?v_3 polarity="positive"
+@proof_79 agent.proof assessment=$assessment_35 kind="tool" pattern=$pattern_80 parent=$proof_74 provider="tool_source1_enumerate" call="p1_call_1" selected=true cost=1
+@pattern_82 agent.pattern concept="qo-source-capability" snapshot="[\"archive\",\"r1\"]" source="archive" revision="r1" polarity="positive"
+@proof_81 agent.proof assessment=$assessment_35 kind="fact" pattern=$pattern_82 parent=$proof_79
+@support_83 agent.support node=$proof_81 fact=$known_fact_2
+@pattern_85 agent.pattern concept="qo-recorded-extremum" source="archive" revision="r1" anchor="owner-1" relation="published" orientation="forward" items=?v_3 classKey="report" dateField="publication-date" comparison="after" bound="2020-01-01" order="max" winners=?v_12 bestDate=?v_13 unknown=?v_14 decidable=?v_15 polarity="positive"
+@proof_84 agent.proof assessment=$assessment_35 kind="tool" pattern=$pattern_85 parent=$proof_43 provider="tool_reason_qo_record_extremum" call="p1_call_7" selected=false cost=1
+@pattern_87 agent.pattern concept="qo-qualified-set" source="archive" revision="r1" anchor="owner-1" relation="published" orientation="forward" items=?v_3 classKey="report" dateField="publication-date" comparison="after" bound="2020-01-01" qualified=?v_16 pending=?v_17 dates=?v_18 polarity="positive"
+@proof_86 agent.proof assessment=$assessment_35 kind="tool" pattern=$pattern_87 parent=$proof_84 provider="tool_reason_qo_intersect" call="p1_call_6" selected=false cost=1
+@pattern_89 agent.pattern concept="qo-class-set" source="archive" revision="r1" anchor="owner-1" relation="published" orientation="forward" items=?v_3 classKey="report" classMembers=?v_19 classUnknown=?v_20 polarity="positive"
+@proof_88 agent.proof assessment=$assessment_35 kind="tool" pattern=$pattern_89 parent=$proof_86 provider="tool_reason_qo_filter_class" call="p1_call_3" selected=false cost=1
+@pattern_91 agent.pattern concept="qo-class-evidence" source="archive" revision="r1" anchor="owner-1" relation="published" orientation="forward" items=?v_3 classKey="report" decisions=?v_21 polarity="positive"
+@proof_90 agent.proof assessment=$assessment_35 kind="tool" pattern=$pattern_91 parent=$proof_88 provider="tool_source1_classes" call="p1_call_2" selected=false cost=1
+@pattern_93 agent.pattern concept="qo-source-capability" snapshot="[\"archive\",\"r1\"]" source="archive" revision="r1" polarity="positive"
+@proof_92 agent.proof assessment=$assessment_35 kind="fact" pattern=$pattern_93 parent=$proof_90
+@support_94 agent.support node=$proof_92 fact=$known_fact_2
+@pattern_96 agent.pattern concept="qo-enumerated-set" source="archive" revision="r1" anchor="owner-1" relation="published" orientation="forward" items=?v_3 polarity="positive"
+@proof_95 agent.proof assessment=$assessment_35 kind="tool" pattern=$pattern_96 parent=$proof_90 provider="tool_source1_enumerate" call="p1_call_1" selected=true cost=1
+@pattern_98 agent.pattern concept="qo-source-capability" snapshot="[\"archive\",\"r1\"]" source="archive" revision="r1" polarity="positive"
+@proof_97 agent.proof assessment=$assessment_35 kind="fact" pattern=$pattern_98 parent=$proof_95
+@support_99 agent.support node=$proof_97 fact=$known_fact_2
+@pattern_101 agent.pattern concept="qo-temporal-set" source="archive" revision="r1" anchor="owner-1" relation="published" orientation="forward" items=?v_3 dateField="publication-date" comparison="after" bound="2020-01-01" timeMembers=?v_22 timeUnknown=?v_23 dates=?v_18 polarity="positive"
+@proof_100 agent.proof assessment=$assessment_35 kind="tool" pattern=$pattern_101 parent=$proof_86 provider="tool_reason_qo_filter_time" call="p1_call_5" selected=false cost=1
+@pattern_103 agent.pattern concept="qo-date-evidence" source="archive" revision="r1" anchor="owner-1" relation="published" orientation="forward" items=?v_3 dateField="publication-date" dates=?v_18 polarity="positive"
+@proof_102 agent.proof assessment=$assessment_35 kind="tool" pattern=$pattern_103 parent=$proof_100 provider="tool_source1_dates" call="p1_call_4" selected=false cost=1
+@pattern_105 agent.pattern concept="qo-source-capability" snapshot="[\"archive\",\"r1\"]" source="archive" revision="r1" polarity="positive"
+@proof_104 agent.proof assessment=$assessment_35 kind="fact" pattern=$pattern_105 parent=$proof_102
+@support_106 agent.support node=$proof_104 fact=$known_fact_2
+@pattern_108 agent.pattern concept="qo-enumerated-set" source="archive" revision="r1" anchor="owner-1" relation="published" orientation="forward" items=?v_3 polarity="positive"
+@proof_107 agent.proof assessment=$assessment_35 kind="tool" pattern=$pattern_108 parent=$proof_102 provider="tool_source1_enumerate" call="p1_call_1" selected=true cost=1
+@pattern_110 agent.pattern concept="qo-source-capability" snapshot="[\"archive\",\"r1\"]" source="archive" revision="r1" polarity="positive"
+@proof_109 agent.proof assessment=$assessment_35 kind="fact" pattern=$pattern_110 parent=$proof_107
+@support_111 agent.support node=$proof_109 fact=$known_fact_2
+@pattern_113 agent.pattern concept="qo-verified-extremum" source="archive" revision="r1" label="Linden Research 1" relation="published" orientation="forward" classKey="report" dateField="publication-date" comparison="after" bound="2020-01-01" order="max" anchor="owner-1" polarity="positive"
+@assessment_112 agent.assessment iteration=2 beliefRevision=3 root="request" concept="answer.typed-collection-extremum" status="pending" reason="achieve_task" goal=$pattern_113
+@obligation_114 agent.obligation assessment=$assessment_112 source="request" kind="task" concept="answer.typed-collection-extremum" state="missing"
+@pattern_117 agent.pattern concept="qo-identity" polarity="positive" revision="r1" source="archive" label="Linden Research 1"
+@obligation_115 agent.obligation assessment=$assessment_112 source="anchor" kind="query" concept="qo-identity" state="bound" parent=$obligation_114 relation="recipient" pattern=$pattern_117 value="owner-1" candidates=1
+@support_118 agent.support node=$obligation_115 fact=$known_fact_13
+@pattern_119 agent.pattern concept="qo-verified-extremum" source="archive" revision="r1" label="Linden Research 1" relation="published" orientation="forward" classKey="report" dateField="publication-date" comparison="after" bound="2020-01-01" order="max" anchor="owner-1" polarity="positive"
+@obligation_116 agent.obligation assessment=$assessment_112 source="request.want_1" kind="want" concept="qo-verified-extremum" state="missing" parent=$obligation_114 relation="want" pattern=$pattern_119
+@pattern_121 agent.pattern concept="qo-class-evidence" source="archive" revision="r1" anchor="owner-1" relation="published" orientation="forward" items=$progress_value_240 classKey="report" decisions=?v_24 polarity="positive"
+@proof_120 agent.proof assessment=$assessment_112 kind="tool" pattern=$pattern_121 provider="tool_source1_classes" call="p2_call_1" selected=true cost=1
+@pattern_123 agent.pattern concept="qo-source-capability" snapshot="[\"archive\",\"r1\"]" source="archive" revision="r1" polarity="positive"
+@proof_122 agent.proof assessment=$assessment_112 kind="fact" pattern=$pattern_123 parent=$proof_120
+@support_124 agent.support node=$proof_122 fact=$known_fact_2
+@pattern_126 agent.pattern concept="qo-enumerated-set" source="archive" revision="r1" anchor="owner-1" relation="published" orientation="forward" items=$progress_value_245 polarity="positive"
+@proof_125 agent.proof assessment=$assessment_112 kind="fact" pattern=$pattern_126 parent=$proof_120
+@support_127 agent.support node=$proof_125 fact=$known_fact_15
+@pattern_129 agent.pattern concept="qo-verified-extremum" source="archive" revision="r1" label="Linden Research 1" relation="published" orientation="forward" classKey="report" dateField="publication-date" comparison="after" bound="2020-01-01" order="max" anchor="owner-1" polarity="positive"
+@assessment_128 agent.assessment iteration=3 beliefRevision=4 root="request" concept="answer.typed-collection-extremum" status="pending" reason="achieve_task" goal=$pattern_129
+@obligation_130 agent.obligation assessment=$assessment_128 source="request" kind="task" concept="answer.typed-collection-extremum" state="missing"
+@pattern_133 agent.pattern concept="qo-identity" polarity="positive" revision="r1" source="archive" label="Linden Research 1"
+@obligation_131 agent.obligation assessment=$assessment_128 source="anchor" kind="query" concept="qo-identity" state="bound" parent=$obligation_130 relation="recipient" pattern=$pattern_133 value="owner-1" candidates=1
+@support_134 agent.support node=$obligation_131 fact=$known_fact_13
+@pattern_135 agent.pattern concept="qo-verified-extremum" source="archive" revision="r1" label="Linden Research 1" relation="published" orientation="forward" classKey="report" dateField="publication-date" comparison="after" bound="2020-01-01" order="max" anchor="owner-1" polarity="positive"
+@obligation_132 agent.obligation assessment=$assessment_128 source="request.want_1" kind="want" concept="qo-verified-extremum" state="missing" parent=$obligation_130 relation="want" pattern=$pattern_135
+@pattern_137 agent.pattern concept="qo-class-set" source="archive" revision="r1" anchor="owner-1" relation="published" orientation="forward" items=$progress_value_250 classKey="report" classMembers=?v_25 classUnknown=?v_26 polarity="positive"
+@proof_136 agent.proof assessment=$assessment_128 kind="tool" pattern=$pattern_137 provider="tool_reason_qo_filter_class" call="p3_call_1" selected=true cost=1
+@pattern_139 agent.pattern concept="qo-class-evidence" source="archive" revision="r1" anchor="owner-1" relation="published" orientation="forward" items=$progress_value_255 classKey="report" decisions=$progress_value_260 polarity="positive"
+@proof_138 agent.proof assessment=$assessment_128 kind="fact" pattern=$pattern_139 parent=$proof_136
+@support_140 agent.support node=$proof_138 fact=$known_fact_19
+@pattern_142 agent.pattern concept="qo-verified-extremum" source="archive" revision="r1" label="Linden Research 1" relation="published" orientation="forward" classKey="report" dateField="publication-date" comparison="after" bound="2020-01-01" order="max" anchor="owner-1" polarity="positive"
+@assessment_141 agent.assessment iteration=4 beliefRevision=5 root="request" concept="answer.typed-collection-extremum" status="pending" reason="achieve_task" goal=$pattern_142
+@obligation_143 agent.obligation assessment=$assessment_141 source="request" kind="task" concept="answer.typed-collection-extremum" state="missing"
+@pattern_146 agent.pattern concept="qo-identity" polarity="positive" revision="r1" source="archive" label="Linden Research 1"
+@obligation_144 agent.obligation assessment=$assessment_141 source="anchor" kind="query" concept="qo-identity" state="bound" parent=$obligation_143 relation="recipient" pattern=$pattern_146 value="owner-1" candidates=1
+@support_147 agent.support node=$obligation_144 fact=$known_fact_13
+@pattern_148 agent.pattern concept="qo-verified-extremum" source="archive" revision="r1" label="Linden Research 1" relation="published" orientation="forward" classKey="report" dateField="publication-date" comparison="after" bound="2020-01-01" order="max" anchor="owner-1" polarity="positive"
+@obligation_145 agent.obligation assessment=$assessment_141 source="request.want_1" kind="want" concept="qo-verified-extremum" state="missing" parent=$obligation_143 relation="want" pattern=$pattern_148
+@pattern_150 agent.pattern concept="qo-date-evidence" source="archive" revision="r1" anchor="owner-1" relation="published" orientation="forward" items=$progress_value_281 dateField="publication-date" dates=?v_27 polarity="positive"
+@proof_149 agent.proof assessment=$assessment_141 kind="tool" pattern=$pattern_150 provider="tool_source1_dates" call="p4_call_1" selected=true cost=1
+@pattern_152 agent.pattern concept="qo-source-capability" snapshot="[\"archive\",\"r1\"]" source="archive" revision="r1" polarity="positive"
+@proof_151 agent.proof assessment=$assessment_141 kind="fact" pattern=$pattern_152 parent=$proof_149
+@support_153 agent.support node=$proof_151 fact=$known_fact_2
+@pattern_155 agent.pattern concept="qo-enumerated-set" source="archive" revision="r1" anchor="owner-1" relation="published" orientation="forward" items=$progress_value_286 polarity="positive"
+@proof_154 agent.proof assessment=$assessment_141 kind="fact" pattern=$pattern_155 parent=$proof_149
+@support_156 agent.support node=$proof_154 fact=$known_fact_15
+@pattern_158 agent.pattern concept="qo-verified-extremum" source="archive" revision="r1" label="Linden Research 1" relation="published" orientation="forward" classKey="report" dateField="publication-date" comparison="after" bound="2020-01-01" order="max" anchor="owner-1" polarity="positive"
+@assessment_157 agent.assessment iteration=5 beliefRevision=6 root="request" concept="answer.typed-collection-extremum" status="pending" reason="achieve_task" goal=$pattern_158
+@obligation_159 agent.obligation assessment=$assessment_157 source="request" kind="task" concept="answer.typed-collection-extremum" state="missing"
+@pattern_162 agent.pattern concept="qo-identity" polarity="positive" revision="r1" source="archive" label="Linden Research 1"
+@obligation_160 agent.obligation assessment=$assessment_157 source="anchor" kind="query" concept="qo-identity" state="bound" parent=$obligation_159 relation="recipient" pattern=$pattern_162 value="owner-1" candidates=1
+@support_163 agent.support node=$obligation_160 fact=$known_fact_13
+@pattern_164 agent.pattern concept="qo-verified-extremum" source="archive" revision="r1" label="Linden Research 1" relation="published" orientation="forward" classKey="report" dateField="publication-date" comparison="after" bound="2020-01-01" order="max" anchor="owner-1" polarity="positive"
+@obligation_161 agent.obligation assessment=$assessment_157 source="request.want_1" kind="want" concept="qo-verified-extremum" state="missing" parent=$obligation_159 relation="want" pattern=$pattern_164
+@change_165 agent.change iteration=0 kind="confirmed" fact=$known_fact_1
+@change_166 agent.change iteration=0 kind="confirmed" fact=$known_fact_2
+@change_167 agent.change iteration=0 kind="confirmed" fact=$known_fact_3
+@change_168 agent.change iteration=0 kind="confirmed" fact=$known_fact_4
+@change_169 agent.change iteration=0 kind="confirmed" fact=$known_fact_5
+@change_170 agent.change iteration=0 kind="confirmed" fact=$known_fact_6
+@change_171 agent.change iteration=0 kind="confirmed" fact=$known_fact_7
+@change_172 agent.change iteration=0 kind="confirmed" fact=$known_fact_8
+@change_173 agent.change iteration=0 kind="confirmed" fact=$known_fact_9
+@change_174 agent.change iteration=0 kind="confirmed" fact=$known_fact_10
+@change_175 agent.change iteration=0 kind="confirmed" fact=$known_fact_11
+@evidence_176 agent.evidence fact=$known_fact_1 revision=1 iteration=0 source="context"
+@evidence_177 agent.evidence fact=$known_fact_2 revision=1 iteration=0 source="context"
+@evidence_178 agent.evidence fact=$known_fact_3 revision=1 iteration=0 source="context"
+@evidence_179 agent.evidence fact=$known_fact_4 revision=1 iteration=0 source="context"
+@evidence_180 agent.evidence fact=$known_fact_5 revision=1 iteration=0 source="context"
+@evidence_181 agent.evidence fact=$known_fact_6 revision=1 iteration=0 source="context"
+@evidence_182 agent.evidence fact=$known_fact_7 revision=1 iteration=0 source="context"
+@evidence_183 agent.evidence fact=$known_fact_8 revision=1 iteration=0 source="context"
+@evidence_184 agent.evidence fact=$known_fact_9 revision=1 iteration=0 source="context"
+@evidence_185 agent.evidence fact=$known_fact_10 revision=1 iteration=0 source="context"
+@evidence_186 agent.evidence fact=$known_fact_11 revision=1 iteration=0 source="context"
+@change_187 agent.change iteration=0 kind="confirmed" fact=$known_fact_12
+@change_188 agent.change iteration=0 kind="confirmed" fact=$known_fact_13
+@evidence_189 agent.evidence fact=$known_fact_12 revision=2 iteration=0 source="source1.identify" observedAt=1796975696368
+@evidence_190 agent.evidence fact=$known_fact_13 revision=2 iteration=0 source="source1.identify" observedAt=1796975696368
+@change_191 agent.change iteration=1 kind="confirmed" fact=$known_fact_14
+@change_192 agent.change iteration=1 kind="confirmed" fact=$known_fact_15
+@change_193 agent.change iteration=1 kind="confirmed" fact=$known_fact_16
+@change_194 agent.change iteration=1 kind="confirmed" fact=$known_fact_17
+@evidence_195 agent.evidence fact=$known_fact_14 revision=3 iteration=1 source="source1.enumerate" observedAt=1796975696374
+@evidence_196 agent.evidence fact=$known_fact_15 revision=3 iteration=1 source="source1.enumerate" observedAt=1796975696374
+@evidence_197 agent.evidence fact=$known_fact_16 revision=3 iteration=1 source="source1.enumerate" observedAt=1796975696374
+@evidence_198 agent.evidence fact=$known_fact_17 revision=3 iteration=1 source="source1.enumerate" observedAt=1796975696374
+@change_199 agent.change iteration=2 kind="confirmed" fact=$known_fact_18
+@change_200 agent.change iteration=2 kind="confirmed" fact=$known_fact_19
+@evidence_201 agent.evidence fact=$known_fact_18 revision=4 iteration=2 source="source1.classes" observedAt=1796975696408
+@evidence_202 agent.evidence fact=$known_fact_19 revision=4 iteration=2 source="source1.classes" observedAt=1796975696408
+@change_203 agent.change iteration=3 kind="confirmed" fact=$known_fact_20
+@change_204 agent.change iteration=3 kind="confirmed" fact=$known_fact_21
+@evidence_205 agent.evidence fact=$known_fact_20 revision=5 iteration=3 source="reason.qo-filter-class" observedAt=1796975696471
+@evidence_206 agent.evidence fact=$known_fact_21 revision=5 iteration=3 source="reason.qo-filter-class" observedAt=1796975696471
+@change_207 agent.change iteration=4 kind="confirmed" fact=$known_fact_22
+@change_208 agent.change iteration=4 kind="confirmed" fact=$known_fact_23
+@evidence_209 agent.evidence fact=$known_fact_22 revision=6 iteration=4 source="source1.dates" observedAt=1796975696561
+@evidence_210 agent.evidence fact=$known_fact_23 revision=6 iteration=4 source="source1.dates" observedAt=1796975696561
+@completion agent.completion execution="thinking_turn_1_attempt_1" status="budget" detail="Planning search exhausted its budget"
+@progress_value_1 semantic-goal.info concept="value-record" quantity=3 theme=$progress_value_2 theme=$progress_value_3 theme=$progress_value_4
+@progress_value_2 semantic-goal.info concept="value-field" property="source" theme="archive"
+@progress_value_3 semantic-goal.info concept="value-field" property="revision" theme="r1"
+@progress_value_4 semantic-goal.info concept="value-field" property="label" theme=$progress_value_5
+@progress_value_5 semantic-goal.attachment concept="text" text="Linden Research 1"
+@progress_value_6 semantic-goal.info concept="value-record" quantity=1 theme=$progress_value_7
+@progress_value_7 semantic-goal.info concept="value-field" property="anchor" theme="owner-1"
+@progress_value_8 semantic-goal.info concept="value-list" quantity=1 theme=$progress_value_9
+@progress_value_9 semantic-goal.info concept="value-item" quantity=1 theme=$progress_value_10
+@progress_value_10 semantic-goal.info concept="value-record" quantity=4 theme=$progress_value_11 theme=$progress_value_12 theme=$progress_value_13 theme=$progress_value_14
+@progress_value_11 semantic-goal.info concept="value-field" property="id" theme="owner-1"
+@progress_value_12 semantic-goal.info concept="value-field" property="url" theme="https://example.test/finite-archive/owner-1"
+@progress_value_13 semantic-goal.info concept="value-field" property="source" theme="archive"
+@progress_value_14 semantic-goal.info concept="value-field" property="sourceRevision" theme="r1"
+@progress_value_15 semantic-goal.info concept="value-record" quantity=5 theme=$progress_value_16 theme=$progress_value_17 theme=$progress_value_18 theme=$progress_value_19 theme=$progress_value_20
+@progress_value_16 semantic-goal.info concept="value-field" property="source" theme="archive"
+@progress_value_17 semantic-goal.info concept="value-field" property="revision" theme="r1"
+@progress_value_18 semantic-goal.info concept="value-field" property="anchor" theme="owner-1"
+@progress_value_19 semantic-goal.info concept="value-field" property="relation" theme="published"
+@progress_value_20 semantic-goal.info concept="value-field" property="orientation" theme="forward"
+@progress_value_21 semantic-goal.info concept="value-record" quantity=3 theme=$progress_value_22 theme=$progress_value_23 theme=$progress_value_24
+@progress_value_22 semantic-goal.info concept="value-field" property="stage" theme="enumerate"
+@progress_value_23 semantic-goal.info concept="value-field" property="reason" theme="incomplete-source-scope"
+@progress_value_24 semantic-goal.info concept="value-field" property="detail" theme=$progress_value_25
+@progress_value_25 semantic-goal.attachment concept="text" text="The source returned recorded members with unresolved scope."
+@progress_value_26 semantic-goal.info concept="value-list" quantity=1 theme=$progress_value_27
+@progress_value_27 semantic-goal.info concept="value-item" quantity=1 theme=$progress_value_28
+@progress_value_28 semantic-goal.info concept="value-record" quantity=4 theme=$progress_value_29 theme=$progress_value_30 theme=$progress_value_31 theme=$progress_value_32
+@progress_value_29 semantic-goal.info concept="value-field" property="id" theme="owner-1-collection"
+@progress_value_30 semantic-goal.info concept="value-field" property="url" theme="https://example.test/finite-archive/owner-1-collection"
+@progress_value_31 semantic-goal.info concept="value-field" property="source" theme="archive"
+@progress_value_32 semantic-goal.info concept="value-field" property="sourceRevision" theme="r1"
+@progress_value_33 semantic-goal.info concept="value-list" quantity=4 theme=$progress_value_34 theme=$progress_value_35 theme=$progress_value_36 theme=$progress_value_37
+@progress_value_34 semantic-goal.info concept="value-item" quantity=1 theme="record-1-0"
+@progress_value_35 semantic-goal.info concept="value-item" quantity=2 theme="record-1-1"
+@progress_value_36 semantic-goal.info concept="value-item" quantity=3 theme="record-1-2"
+@progress_value_37 semantic-goal.info concept="value-item" quantity=4 theme="record-1-3"
+@progress_value_38 semantic-goal.info concept="value-record" quantity=7 theme=$progress_value_39 theme=$progress_value_40 theme=$progress_value_41 theme=$progress_value_42 theme=$progress_value_43 theme=$progress_value_44 theme=$progress_value_50
+@progress_value_39 semantic-goal.info concept="value-field" property="source" theme="archive"
+@progress_value_40 semantic-goal.info concept="value-field" property="revision" theme="r1"
+@progress_value_41 semantic-goal.info concept="value-field" property="anchor" theme="owner-1"
+@progress_value_42 semantic-goal.info concept="value-field" property="relation" theme="published"
+@progress_value_43 semantic-goal.info concept="value-field" property="orientation" theme="forward"
+@progress_value_44 semantic-goal.info concept="value-field" property="items" theme=$progress_value_45
+@progress_value_45 semantic-goal.info concept="value-list" quantity=4 theme=$progress_value_46 theme=$progress_value_47 theme=$progress_value_48 theme=$progress_value_49
+@progress_value_46 semantic-goal.info concept="value-item" quantity=1 theme="record-1-0"
+@progress_value_47 semantic-goal.info concept="value-item" quantity=2 theme="record-1-1"
+@progress_value_48 semantic-goal.info concept="value-item" quantity=3 theme="record-1-2"
+@progress_value_49 semantic-goal.info concept="value-item" quantity=4 theme="record-1-3"
+@progress_value_50 semantic-goal.info concept="value-field" property="classKey" theme="report"
+@progress_value_51 semantic-goal.info concept="value-record" quantity=1 theme=$progress_value_52
+@progress_value_52 semantic-goal.info concept="value-field" property="decisions" theme=$progress_value_53
+@progress_value_53 semantic-goal.info concept="value-list" quantity=4 theme=$progress_value_54 theme=$progress_value_59 theme=$progress_value_64 theme=$progress_value_69
+@progress_value_54 semantic-goal.info concept="value-item" quantity=1 theme=$progress_value_55
+@progress_value_55 semantic-goal.info concept="value-record" quantity=3 theme=$progress_value_56 theme=$progress_value_57 theme=$progress_value_58
+@progress_value_56 semantic-goal.info concept="value-field" property="entity" theme="record-1-0"
+@progress_value_57 semantic-goal.info concept="value-field" property="membership" theme="member"
+@progress_value_58 semantic-goal.info concept="value-field" property="evidence" theme="record-1-0-class"
+@progress_value_59 semantic-goal.info concept="value-item" quantity=2 theme=$progress_value_60
+@progress_value_60 semantic-goal.info concept="value-record" quantity=3 theme=$progress_value_61 theme=$progress_value_62 theme=$progress_value_63
+@progress_value_61 semantic-goal.info concept="value-field" property="entity" theme="record-1-1"
+@progress_value_62 semantic-goal.info concept="value-field" property="membership" theme="member"
+@progress_value_63 semantic-goal.info concept="value-field" property="evidence" theme="record-1-1-class"
+@progress_value_64 semantic-goal.info concept="value-item" quantity=3 theme=$progress_value_65
+@progress_value_65 semantic-goal.info concept="value-record" quantity=3 theme=$progress_value_66 theme=$progress_value_67 theme=$progress_value_68
+@progress_value_66 semantic-goal.info concept="value-field" property="entity" theme="record-1-2"
+@progress_value_67 semantic-goal.info concept="value-field" property="membership" theme="member"
+@progress_value_68 semantic-goal.info concept="value-field" property="evidence" theme="record-1-2-class"
+@progress_value_69 semantic-goal.info concept="value-item" quantity=4 theme=$progress_value_70
+@progress_value_70 semantic-goal.info concept="value-record" quantity=3 theme=$progress_value_71 theme=$progress_value_72 theme=$progress_value_73
+@progress_value_71 semantic-goal.info concept="value-field" property="entity" theme="record-1-3"
+@progress_value_72 semantic-goal.info concept="value-field" property="membership" theme="member"
+@progress_value_73 semantic-goal.info concept="value-field" property="evidence" theme="record-1-3-class"
+@progress_value_74 semantic-goal.info concept="value-list" quantity=1 theme=$progress_value_75
+@progress_value_75 semantic-goal.info concept="value-item" quantity=1 theme=$progress_value_76
+@progress_value_76 semantic-goal.info concept="value-record" quantity=4 theme=$progress_value_77 theme=$progress_value_78 theme=$progress_value_79 theme=$progress_value_80
+@progress_value_77 semantic-goal.info concept="value-field" property="id" theme="owner-1-class-ledger"
+@progress_value_78 semantic-goal.info concept="value-field" property="url" theme="https://example.test/finite-archive/owner-1-class-ledger"
+@progress_value_79 semantic-goal.info concept="value-field" property="source" theme="archive"
+@progress_value_80 semantic-goal.info concept="value-field" property="sourceRevision" theme="r1"
+@progress_value_81 semantic-goal.info concept="value-list" quantity=4 theme=$progress_value_82 theme=$progress_value_83 theme=$progress_value_84 theme=$progress_value_85
+@progress_value_82 semantic-goal.info concept="value-item" quantity=1 theme="record-1-0"
+@progress_value_83 semantic-goal.info concept="value-item" quantity=2 theme="record-1-1"
+@progress_value_84 semantic-goal.info concept="value-item" quantity=3 theme="record-1-2"
+@progress_value_85 semantic-goal.info concept="value-item" quantity=4 theme="record-1-3"
+@progress_value_86 semantic-goal.info concept="value-list" quantity=4 theme=$progress_value_87 theme=$progress_value_92 theme=$progress_value_97 theme=$progress_value_102
+@progress_value_87 semantic-goal.info concept="value-item" quantity=1 theme=$progress_value_88
+@progress_value_88 semantic-goal.info concept="value-record" quantity=3 theme=$progress_value_89 theme=$progress_value_90 theme=$progress_value_91
+@progress_value_89 semantic-goal.info concept="value-field" property="entity" theme="record-1-0"
+@progress_value_90 semantic-goal.info concept="value-field" property="membership" theme="member"
+@progress_value_91 semantic-goal.info concept="value-field" property="evidence" theme="record-1-0-class"
+@progress_value_92 semantic-goal.info concept="value-item" quantity=2 theme=$progress_value_93
+@progress_value_93 semantic-goal.info concept="value-record" quantity=3 theme=$progress_value_94 theme=$progress_value_95 theme=$progress_value_96
+@progress_value_94 semantic-goal.info concept="value-field" property="entity" theme="record-1-1"
+@progress_value_95 semantic-goal.info concept="value-field" property="membership" theme="member"
+@progress_value_96 semantic-goal.info concept="value-field" property="evidence" theme="record-1-1-class"
+@progress_value_97 semantic-goal.info concept="value-item" quantity=3 theme=$progress_value_98
+@progress_value_98 semantic-goal.info concept="value-record" quantity=3 theme=$progress_value_99 theme=$progress_value_100 theme=$progress_value_101
+@progress_value_99 semantic-goal.info concept="value-field" property="entity" theme="record-1-2"
+@progress_value_100 semantic-goal.info concept="value-field" property="membership" theme="member"
+@progress_value_101 semantic-goal.info concept="value-field" property="evidence" theme="record-1-2-class"
+@progress_value_102 semantic-goal.info concept="value-item" quantity=4 theme=$progress_value_103
+@progress_value_103 semantic-goal.info concept="value-record" quantity=3 theme=$progress_value_104 theme=$progress_value_105 theme=$progress_value_106
+@progress_value_104 semantic-goal.info concept="value-field" property="entity" theme="record-1-3"
+@progress_value_105 semantic-goal.info concept="value-field" property="membership" theme="member"
+@progress_value_106 semantic-goal.info concept="value-field" property="evidence" theme="record-1-3-class"
+@progress_value_107 semantic-goal.info concept="value-record" quantity=8 theme=$progress_value_108 theme=$progress_value_109 theme=$progress_value_110 theme=$progress_value_111 theme=$progress_value_112 theme=$progress_value_113 theme=$progress_value_119 theme=$progress_value_120
+@progress_value_108 semantic-goal.info concept="value-field" property="source" theme="archive"
+@progress_value_109 semantic-goal.info concept="value-field" property="revision" theme="r1"
+@progress_value_110 semantic-goal.info concept="value-field" property="anchor" theme="owner-1"
+@progress_value_111 semantic-goal.info concept="value-field" property="relation" theme="published"
+@progress_value_112 semantic-goal.info concept="value-field" property="orientation" theme="forward"
+@progress_value_113 semantic-goal.info concept="value-field" property="items" theme=$progress_value_114
+@progress_value_114 semantic-goal.info concept="value-list" quantity=4 theme=$progress_value_115 theme=$progress_value_116 theme=$progress_value_117 theme=$progress_value_118
+@progress_value_115 semantic-goal.info concept="value-item" quantity=1 theme="record-1-0"
+@progress_value_116 semantic-goal.info concept="value-item" quantity=2 theme="record-1-1"
+@progress_value_117 semantic-goal.info concept="value-item" quantity=3 theme="record-1-2"
+@progress_value_118 semantic-goal.info concept="value-item" quantity=4 theme="record-1-3"
+@progress_value_119 semantic-goal.info concept="value-field" property="classKey" theme="report"
+@progress_value_120 semantic-goal.info concept="value-field" property="decisions" theme=$progress_value_121
+@progress_value_121 semantic-goal.info concept="value-list" quantity=4 theme=$progress_value_122 theme=$progress_value_127 theme=$progress_value_132 theme=$progress_value_137
+@progress_value_122 semantic-goal.info concept="value-item" quantity=1 theme=$progress_value_123
+@progress_value_123 semantic-goal.info concept="value-record" quantity=3 theme=$progress_value_124 theme=$progress_value_125 theme=$progress_value_126
+@progress_value_124 semantic-goal.info concept="value-field" property="entity" theme="record-1-0"
+@progress_value_125 semantic-goal.info concept="value-field" property="membership" theme="member"
+@progress_value_126 semantic-goal.info concept="value-field" property="evidence" theme="record-1-0-class"
+@progress_value_127 semantic-goal.info concept="value-item" quantity=2 theme=$progress_value_128
+@progress_value_128 semantic-goal.info concept="value-record" quantity=3 theme=$progress_value_129 theme=$progress_value_130 theme=$progress_value_131
+@progress_value_129 semantic-goal.info concept="value-field" property="entity" theme="record-1-1"
+@progress_value_130 semantic-goal.info concept="value-field" property="membership" theme="member"
+@progress_value_131 semantic-goal.info concept="value-field" property="evidence" theme="record-1-1-class"
+@progress_value_132 semantic-goal.info concept="value-item" quantity=3 theme=$progress_value_133
+@progress_value_133 semantic-goal.info concept="value-record" quantity=3 theme=$progress_value_134 theme=$progress_value_135 theme=$progress_value_136
+@progress_value_134 semantic-goal.info concept="value-field" property="entity" theme="record-1-2"
+@progress_value_135 semantic-goal.info concept="value-field" property="membership" theme="member"
+@progress_value_136 semantic-goal.info concept="value-field" property="evidence" theme="record-1-2-class"
+@progress_value_137 semantic-goal.info concept="value-item" quantity=4 theme=$progress_value_138
+@progress_value_138 semantic-goal.info concept="value-record" quantity=3 theme=$progress_value_139 theme=$progress_value_140 theme=$progress_value_141
+@progress_value_139 semantic-goal.info concept="value-field" property="entity" theme="record-1-3"
+@progress_value_140 semantic-goal.info concept="value-field" property="membership" theme="member"
+@progress_value_141 semantic-goal.info concept="value-field" property="evidence" theme="record-1-3-class"
+@progress_value_142 semantic-goal.info concept="value-record" quantity=2 theme=$progress_value_143 theme=$progress_value_149
+@progress_value_143 semantic-goal.info concept="value-field" property="classMembers" theme=$progress_value_144
+@progress_value_144 semantic-goal.info concept="value-list" quantity=4 theme=$progress_value_145 theme=$progress_value_146 theme=$progress_value_147 theme=$progress_value_148
+@progress_value_145 semantic-goal.info concept="value-item" quantity=1 theme="record-1-0"
+@progress_value_146 semantic-goal.info concept="value-item" quantity=2 theme="record-1-1"
+@progress_value_147 semantic-goal.info concept="value-item" quantity=3 theme="record-1-2"
+@progress_value_148 semantic-goal.info concept="value-item" quantity=4 theme="record-1-3"
+@progress_value_149 semantic-goal.info concept="value-field" property="classUnknown" theme=$progress_value_150
+@progress_value_150 semantic-goal.info concept="value-list" quantity=0
+@progress_value_151 semantic-goal.info concept="value-list" quantity=0
+@progress_value_152 semantic-goal.info concept="value-list" quantity=4 theme=$progress_value_153 theme=$progress_value_154 theme=$progress_value_155 theme=$progress_value_156
+@progress_value_153 semantic-goal.info concept="value-item" quantity=1 theme="record-1-0"
+@progress_value_154 semantic-goal.info concept="value-item" quantity=2 theme="record-1-1"
+@progress_value_155 semantic-goal.info concept="value-item" quantity=3 theme="record-1-2"
+@progress_value_156 semantic-goal.info concept="value-item" quantity=4 theme="record-1-3"
+@progress_value_157 semantic-goal.info concept="value-list" quantity=4 theme=$progress_value_158 theme=$progress_value_159 theme=$progress_value_160 theme=$progress_value_161
+@progress_value_158 semantic-goal.info concept="value-item" quantity=1 theme="record-1-0"
+@progress_value_159 semantic-goal.info concept="value-item" quantity=2 theme="record-1-1"
+@progress_value_160 semantic-goal.info concept="value-item" quantity=3 theme="record-1-2"
+@progress_value_161 semantic-goal.info concept="value-item" quantity=4 theme="record-1-3"
+@progress_value_162 semantic-goal.info concept="value-list" quantity=0
+@progress_value_163 semantic-goal.info concept="value-record" quantity=7 theme=$progress_value_164 theme=$progress_value_165 theme=$progress_value_166 theme=$progress_value_167 theme=$progress_value_168 theme=$progress_value_169 theme=$progress_value_175
+@progress_value_164 semantic-goal.info concept="value-field" property="source" theme="archive"
+@progress_value_165 semantic-goal.info concept="value-field" property="revision" theme="r1"
+@progress_value_166 semantic-goal.info concept="value-field" property="anchor" theme="owner-1"
+@progress_value_167 semantic-goal.info concept="value-field" property="relation" theme="published"
+@progress_value_168 semantic-goal.info concept="value-field" property="orientation" theme="forward"
+@progress_value_169 semantic-goal.info concept="value-field" property="items" theme=$progress_value_170
+@progress_value_170 semantic-goal.info concept="value-list" quantity=4 theme=$progress_value_171 theme=$progress_value_172 theme=$progress_value_173 theme=$progress_value_174
+@progress_value_171 semantic-goal.info concept="value-item" quantity=1 theme="record-1-0"
+@progress_value_172 semantic-goal.info concept="value-item" quantity=2 theme="record-1-1"
+@progress_value_173 semantic-goal.info concept="value-item" quantity=3 theme="record-1-2"
+@progress_value_174 semantic-goal.info concept="value-item" quantity=4 theme="record-1-3"
+@progress_value_175 semantic-goal.info concept="value-field" property="dateField" theme="publication-date"
+@progress_value_176 semantic-goal.info concept="value-record" quantity=1 theme=$progress_value_177
+@progress_value_177 semantic-goal.info concept="value-field" property="dates" theme=$progress_value_178
+@progress_value_178 semantic-goal.info concept="value-list" quantity=4 theme=$progress_value_179 theme=$progress_value_185 theme=$progress_value_191 theme=$progress_value_197
+@progress_value_179 semantic-goal.info concept="value-item" quantity=1 theme=$progress_value_180
+@progress_value_180 semantic-goal.info concept="value-record" quantity=4 theme=$progress_value_181 theme=$progress_value_182 theme=$progress_value_183 theme=$progress_value_184
+@progress_value_181 semantic-goal.info concept="value-field" property="entity" theme="record-1-0"
+@progress_value_182 semantic-goal.info concept="value-field" property="value" theme="2016-02-03"
+@progress_value_183 semantic-goal.info concept="value-field" property="precision" theme="day"
+@progress_value_184 semantic-goal.info concept="value-field" property="evidence" theme="record-1-0-date"
+@progress_value_185 semantic-goal.info concept="value-item" quantity=2 theme=$progress_value_186
+@progress_value_186 semantic-goal.info concept="value-record" quantity=4 theme=$progress_value_187 theme=$progress_value_188 theme=$progress_value_189 theme=$progress_value_190
+@progress_value_187 semantic-goal.info concept="value-field" property="entity" theme="record-1-1"
+@progress_value_188 semantic-goal.info concept="value-field" property="value" theme="2015-03-03"
+@progress_value_189 semantic-goal.info concept="value-field" property="precision" theme="day"
+@progress_value_190 semantic-goal.info concept="value-field" property="evidence" theme="record-1-1-date"
+@progress_value_191 semantic-goal.info concept="value-item" quantity=3 theme=$progress_value_192
+@progress_value_192 semantic-goal.info concept="value-record" quantity=4 theme=$progress_value_193 theme=$progress_value_194 theme=$progress_value_195 theme=$progress_value_196
+@progress_value_193 semantic-goal.info concept="value-field" property="entity" theme="record-1-2"
+@progress_value_194 semantic-goal.info concept="value-field" property="value" theme="2028-04-03"
+@progress_value_195 semantic-goal.info concept="value-field" property="precision" theme="day"
+@progress_value_196 semantic-goal.info concept="value-field" property="evidence" theme="record-1-2-date"
+@progress_value_197 semantic-goal.info concept="value-item" quantity=4 theme=$progress_value_198
+@progress_value_198 semantic-goal.info concept="value-record" quantity=4 theme=$progress_value_199 theme=$progress_value_200 theme=$progress_value_201 theme=$progress_value_202
+@progress_value_199 semantic-goal.info concept="value-field" property="entity" theme="record-1-3"
+@progress_value_200 semantic-goal.info concept="value-field" property="value" theme="2027-05-03"
+@progress_value_201 semantic-goal.info concept="value-field" property="precision" theme="day"
+@progress_value_202 semantic-goal.info concept="value-field" property="evidence" theme="record-1-3-date"
+@progress_value_203 semantic-goal.info concept="value-list" quantity=1 theme=$progress_value_204
+@progress_value_204 semantic-goal.info concept="value-item" quantity=1 theme=$progress_value_205
+@progress_value_205 semantic-goal.info concept="value-record" quantity=4 theme=$progress_value_206 theme=$progress_value_207 theme=$progress_value_208 theme=$progress_value_209
+@progress_value_206 semantic-goal.info concept="value-field" property="id" theme="owner-1-date-ledger"
+@progress_value_207 semantic-goal.info concept="value-field" property="url" theme="https://example.test/finite-archive/owner-1-date-ledger"
+@progress_value_208 semantic-goal.info concept="value-field" property="source" theme="archive"
+@progress_value_209 semantic-goal.info concept="value-field" property="sourceRevision" theme="r1"
+@progress_value_210 semantic-goal.info concept="value-list" quantity=4 theme=$progress_value_211 theme=$progress_value_212 theme=$progress_value_213 theme=$progress_value_214
+@progress_value_211 semantic-goal.info concept="value-item" quantity=1 theme="record-1-0"
+@progress_value_212 semantic-goal.info concept="value-item" quantity=2 theme="record-1-1"
+@progress_value_213 semantic-goal.info concept="value-item" quantity=3 theme="record-1-2"
+@progress_value_214 semantic-goal.info concept="value-item" quantity=4 theme="record-1-3"
+@progress_value_215 semantic-goal.info concept="value-list" quantity=4 theme=$progress_value_216 theme=$progress_value_222 theme=$progress_value_228 theme=$progress_value_234
+@progress_value_216 semantic-goal.info concept="value-item" quantity=1 theme=$progress_value_217
+@progress_value_217 semantic-goal.info concept="value-record" quantity=4 theme=$progress_value_218 theme=$progress_value_219 theme=$progress_value_220 theme=$progress_value_221
+@progress_value_218 semantic-goal.info concept="value-field" property="entity" theme="record-1-0"
+@progress_value_219 semantic-goal.info concept="value-field" property="value" theme="2016-02-03"
+@progress_value_220 semantic-goal.info concept="value-field" property="precision" theme="day"
+@progress_value_221 semantic-goal.info concept="value-field" property="evidence" theme="record-1-0-date"
+@progress_value_222 semantic-goal.info concept="value-item" quantity=2 theme=$progress_value_223
+@progress_value_223 semantic-goal.info concept="value-record" quantity=4 theme=$progress_value_224 theme=$progress_value_225 theme=$progress_value_226 theme=$progress_value_227
+@progress_value_224 semantic-goal.info concept="value-field" property="entity" theme="record-1-1"
+@progress_value_225 semantic-goal.info concept="value-field" property="value" theme="2015-03-03"
+@progress_value_226 semantic-goal.info concept="value-field" property="precision" theme="day"
+@progress_value_227 semantic-goal.info concept="value-field" property="evidence" theme="record-1-1-date"
+@progress_value_228 semantic-goal.info concept="value-item" quantity=3 theme=$progress_value_229
+@progress_value_229 semantic-goal.info concept="value-record" quantity=4 theme=$progress_value_230 theme=$progress_value_231 theme=$progress_value_232 theme=$progress_value_233
+@progress_value_230 semantic-goal.info concept="value-field" property="entity" theme="record-1-2"
+@progress_value_231 semantic-goal.info concept="value-field" property="value" theme="2028-04-03"
+@progress_value_232 semantic-goal.info concept="value-field" property="precision" theme="day"
+@progress_value_233 semantic-goal.info concept="value-field" property="evidence" theme="record-1-2-date"
+@progress_value_234 semantic-goal.info concept="value-item" quantity=4 theme=$progress_value_235
+@progress_value_235 semantic-goal.info concept="value-record" quantity=4 theme=$progress_value_236 theme=$progress_value_237 theme=$progress_value_238 theme=$progress_value_239
+@progress_value_236 semantic-goal.info concept="value-field" property="entity" theme="record-1-3"
+@progress_value_237 semantic-goal.info concept="value-field" property="value" theme="2027-05-03"
+@progress_value_238 semantic-goal.info concept="value-field" property="precision" theme="day"
+@progress_value_239 semantic-goal.info concept="value-field" property="evidence" theme="record-1-3-date"
+@progress_value_240 semantic-goal.info concept="value-list" quantity=4 theme=$progress_value_241 theme=$progress_value_242 theme=$progress_value_243 theme=$progress_value_244
+@progress_value_241 semantic-goal.info concept="value-item" quantity=1 theme="record-1-0"
+@progress_value_242 semantic-goal.info concept="value-item" quantity=2 theme="record-1-1"
+@progress_value_243 semantic-goal.info concept="value-item" quantity=3 theme="record-1-2"
+@progress_value_244 semantic-goal.info concept="value-item" quantity=4 theme="record-1-3"
+@progress_value_245 semantic-goal.info concept="value-list" quantity=4 theme=$progress_value_246 theme=$progress_value_247 theme=$progress_value_248 theme=$progress_value_249
+@progress_value_246 semantic-goal.info concept="value-item" quantity=1 theme="record-1-0"
+@progress_value_247 semantic-goal.info concept="value-item" quantity=2 theme="record-1-1"
+@progress_value_248 semantic-goal.info concept="value-item" quantity=3 theme="record-1-2"
+@progress_value_249 semantic-goal.info concept="value-item" quantity=4 theme="record-1-3"
+@progress_value_250 semantic-goal.info concept="value-list" quantity=4 theme=$progress_value_251 theme=$progress_value_252 theme=$progress_value_253 theme=$progress_value_254
+@progress_value_251 semantic-goal.info concept="value-item" quantity=1 theme="record-1-0"
+@progress_value_252 semantic-goal.info concept="value-item" quantity=2 theme="record-1-1"
+@progress_value_253 semantic-goal.info concept="value-item" quantity=3 theme="record-1-2"
+@progress_value_254 semantic-goal.info concept="value-item" quantity=4 theme="record-1-3"
+@progress_value_255 semantic-goal.info concept="value-list" quantity=4 theme=$progress_value_256 theme=$progress_value_257 theme=$progress_value_258 theme=$progress_value_259
+@progress_value_256 semantic-goal.info concept="value-item" quantity=1 theme="record-1-0"
+@progress_value_257 semantic-goal.info concept="value-item" quantity=2 theme="record-1-1"
+@progress_value_258 semantic-goal.info concept="value-item" quantity=3 theme="record-1-2"
+@progress_value_259 semantic-goal.info concept="value-item" quantity=4 theme="record-1-3"
+@progress_value_260 semantic-goal.info concept="value-list" quantity=4 theme=$progress_value_261 theme=$progress_value_266 theme=$progress_value_271 theme=$progress_value_276
+@progress_value_261 semantic-goal.info concept="value-item" quantity=1 theme=$progress_value_262
+@progress_value_262 semantic-goal.info concept="value-record" quantity=3 theme=$progress_value_263 theme=$progress_value_264 theme=$progress_value_265
+@progress_value_263 semantic-goal.info concept="value-field" property="entity" theme="record-1-0"
+@progress_value_264 semantic-goal.info concept="value-field" property="membership" theme="member"
+@progress_value_265 semantic-goal.info concept="value-field" property="evidence" theme="record-1-0-class"
+@progress_value_266 semantic-goal.info concept="value-item" quantity=2 theme=$progress_value_267
+@progress_value_267 semantic-goal.info concept="value-record" quantity=3 theme=$progress_value_268 theme=$progress_value_269 theme=$progress_value_270
+@progress_value_268 semantic-goal.info concept="value-field" property="entity" theme="record-1-1"
+@progress_value_269 semantic-goal.info concept="value-field" property="membership" theme="member"
+@progress_value_270 semantic-goal.info concept="value-field" property="evidence" theme="record-1-1-class"
+@progress_value_271 semantic-goal.info concept="value-item" quantity=3 theme=$progress_value_272
+@progress_value_272 semantic-goal.info concept="value-record" quantity=3 theme=$progress_value_273 theme=$progress_value_274 theme=$progress_value_275
+@progress_value_273 semantic-goal.info concept="value-field" property="entity" theme="record-1-2"
+@progress_value_274 semantic-goal.info concept="value-field" property="membership" theme="member"
+@progress_value_275 semantic-goal.info concept="value-field" property="evidence" theme="record-1-2-class"
+@progress_value_276 semantic-goal.info concept="value-item" quantity=4 theme=$progress_value_277
+@progress_value_277 semantic-goal.info concept="value-record" quantity=3 theme=$progress_value_278 theme=$progress_value_279 theme=$progress_value_280
+@progress_value_278 semantic-goal.info concept="value-field" property="entity" theme="record-1-3"
+@progress_value_279 semantic-goal.info concept="value-field" property="membership" theme="member"
+@progress_value_280 semantic-goal.info concept="value-field" property="evidence" theme="record-1-3-class"
+@progress_value_281 semantic-goal.info concept="value-list" quantity=4 theme=$progress_value_282 theme=$progress_value_283 theme=$progress_value_284 theme=$progress_value_285
+@progress_value_282 semantic-goal.info concept="value-item" quantity=1 theme="record-1-0"
+@progress_value_283 semantic-goal.info concept="value-item" quantity=2 theme="record-1-1"
+@progress_value_284 semantic-goal.info concept="value-item" quantity=3 theme="record-1-2"
+@progress_value_285 semantic-goal.info concept="value-item" quantity=4 theme="record-1-3"
+@progress_value_286 semantic-goal.info concept="value-list" quantity=4 theme=$progress_value_287 theme=$progress_value_288 theme=$progress_value_289 theme=$progress_value_290
+@progress_value_287 semantic-goal.info concept="value-item" quantity=1 theme="record-1-0"
+@progress_value_288 semantic-goal.info concept="value-item" quantity=2 theme="record-1-1"
+@progress_value_289 semantic-goal.info concept="value-item" quantity=3 theme="record-1-2"
+@progress_value_290 semantic-goal.info concept="value-item" quantity=4 theme="record-1-3"

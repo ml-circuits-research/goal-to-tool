@@ -1,0 +1,20 @@
+@qo_membership type.spec name="QOMembership" kind="scalar" base="string"
+@qo_membership_member type.enum of=$qo_membership value="member"
+@qo_membership_excluded type.enum of=$qo_membership value="excluded"
+@qo_membership_unknown type.enum of=$qo_membership value="unknown"
+@qo_precision type.spec name="QOPrecision" kind="scalar" base="string"
+@qo_precision_day type.enum of=$qo_precision value="day"
+@qo_precision_year type.enum of=$qo_precision value="year"
+@qo_precision_unknown type.enum of=$qo_precision value="unknown"
+@qo_entities type.spec name="QOEntities" kind="list" item="string" minimum=0 maximum=256
+@qo_decision type.spec name="QOClassDecision" kind="record" closed=true
+@qo_decision_entity type.field of=$qo_decision name="entity" datatype="string" required=true
+@qo_decision_membership type.field of=$qo_decision name="membership" datatype="QOMembership" required=true
+@qo_decision_evidence type.field of=$qo_decision name="evidence" datatype="string" required=true
+@qo_decisions type.spec name="QOClassDecisions" kind="list" item="QOClassDecision" minimum=0 maximum=256
+@qo_date type.spec name="QODate" kind="record" closed=true
+@qo_date_entity type.field of=$qo_date name="entity" datatype="string" required=true
+@qo_date_value type.field of=$qo_date name="value" datatype="string" required=true
+@qo_date_precision type.field of=$qo_date name="precision" datatype="QOPrecision" required=true
+@qo_date_evidence type.field of=$qo_date name="evidence" datatype="string" required=true
+@qo_dates type.spec name="QODates" kind="list" item="QODate" minimum=0 maximum=256

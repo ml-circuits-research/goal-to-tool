@@ -1,0 +1,63 @@
+@observation semantic-goal.info concept="tool-result" name="thinking_turn_1_attempt_1_operation_2" property="ok" agent="source1.enumerate" given=$fact_1 given=$fact_2 given=$fact_3
+@fact_1 semantic-goal.info concept="typed-fact" property="cognition-result" theme=$tool_value_1
+@fact_2 semantic-goal.info concept="typed-fact" property="qo-enumerated-set" theme=$tool_value_38
+@fact_3 semantic-goal.info concept="typed-fact" property="qo-scope" theme=$tool_value_52
+@tool_value_1 semantic-goal.info concept="value-record" quantity=9 theme=$tool_value_2 theme=$tool_value_3 theme=$tool_value_10 theme=$tool_value_11 theme=$tool_value_13 theme=$tool_value_15 theme=$tool_value_16 theme=$tool_value_28 theme=$tool_value_36
+@tool_value_2 semantic-goal.info concept="value-field" property="tool" theme="source1.enumerate"
+@tool_value_3 semantic-goal.info concept="value-field" property="input" theme=$tool_value_4
+@tool_value_4 semantic-goal.info concept="value-record" quantity=5 theme=$tool_value_5 theme=$tool_value_6 theme=$tool_value_7 theme=$tool_value_8 theme=$tool_value_9
+@tool_value_5 semantic-goal.info concept="value-field" property="source" theme="archive"
+@tool_value_6 semantic-goal.info concept="value-field" property="revision" theme="r1"
+@tool_value_7 semantic-goal.info concept="value-field" property="anchor" theme="owner-1"
+@tool_value_8 semantic-goal.info concept="value-field" property="relation" theme="published"
+@tool_value_9 semantic-goal.info concept="value-field" property="orientation" theme="forward"
+@tool_value_10 semantic-goal.info concept="value-field" property="status" theme="ok"
+@tool_value_11 semantic-goal.info concept="value-field" property="complete" theme=$tool_value_12
+@tool_value_12 semantic-goal.info concept="boolean" property="true"
+@tool_value_13 semantic-goal.info concept="value-field" property="usable" theme=$tool_value_14
+@tool_value_14 semantic-goal.info concept="boolean" property="true"
+@tool_value_15 semantic-goal.info concept="value-field" property="epistemic" theme="observed"
+@tool_value_16 semantic-goal.info concept="value-field" property="value" theme=$tool_value_17
+@tool_value_17 semantic-goal.info concept="value-record" quantity=3 theme=$tool_value_18 theme=$tool_value_24 theme=$tool_value_26
+@tool_value_18 semantic-goal.info concept="value-field" property="items" theme=$tool_value_19
+@tool_value_19 semantic-goal.info concept="value-list" quantity=4 theme=$tool_value_20 theme=$tool_value_21 theme=$tool_value_22 theme=$tool_value_23
+@tool_value_20 semantic-goal.info concept="value-item" quantity=1 theme="record-1-0"
+@tool_value_21 semantic-goal.info concept="value-item" quantity=2 theme="record-1-1"
+@tool_value_22 semantic-goal.info concept="value-item" quantity=3 theme="record-1-2"
+@tool_value_23 semantic-goal.info concept="value-item" quantity=4 theme="record-1-3"
+@tool_value_24 semantic-goal.info concept="value-field" property="enumerationComplete" theme=$tool_value_25
+@tool_value_25 semantic-goal.info concept="boolean" property="true"
+@tool_value_26 semantic-goal.info concept="value-field" property="scopeVerified" theme=$tool_value_27
+@tool_value_27 semantic-goal.info concept="boolean" property="true"
+@tool_value_28 semantic-goal.info concept="value-field" property="evidence" theme=$tool_value_29
+@tool_value_29 semantic-goal.info concept="value-list" quantity=1 theme=$tool_value_30
+@tool_value_30 semantic-goal.info concept="value-item" quantity=1 theme=$tool_value_31
+@tool_value_31 semantic-goal.info concept="value-record" quantity=4 theme=$tool_value_32 theme=$tool_value_33 theme=$tool_value_34 theme=$tool_value_35
+@tool_value_32 semantic-goal.info concept="value-field" property="id" theme="owner-1-collection"
+@tool_value_33 semantic-goal.info concept="value-field" property="url" theme="https://example.test/finite-archive/owner-1-collection"
+@tool_value_34 semantic-goal.info concept="value-field" property="source" theme="archive"
+@tool_value_35 semantic-goal.info concept="value-field" property="sourceRevision" theme="r1"
+@tool_value_36 semantic-goal.info concept="value-field" property="summary" theme=$tool_value_37
+@tool_value_37 semantic-goal.attachment concept="text" text="The source established the bounded relation scope and complete enumeration."
+@tool_value_38 semantic-goal.info concept="value-record" quantity=7 theme=$tool_value_39 theme=$tool_value_40 theme=$tool_value_41 theme=$tool_value_42 theme=$tool_value_43 theme=$tool_value_44 theme=$tool_value_50
+@tool_value_39 semantic-goal.info concept="value-field" property="source" theme="archive"
+@tool_value_40 semantic-goal.info concept="value-field" property="revision" theme="r1"
+@tool_value_41 semantic-goal.info concept="value-field" property="anchor" theme="owner-1"
+@tool_value_42 semantic-goal.info concept="value-field" property="relation" theme="published"
+@tool_value_43 semantic-goal.info concept="value-field" property="orientation" theme="forward"
+@tool_value_44 semantic-goal.info concept="value-field" property="items" theme=$tool_value_45
+@tool_value_45 semantic-goal.info concept="value-list" quantity=4 theme=$tool_value_46 theme=$tool_value_47 theme=$tool_value_48 theme=$tool_value_49
+@tool_value_46 semantic-goal.info concept="value-item" quantity=1 theme="record-1-0"
+@tool_value_47 semantic-goal.info concept="value-item" quantity=2 theme="record-1-1"
+@tool_value_48 semantic-goal.info concept="value-item" quantity=3 theme="record-1-2"
+@tool_value_49 semantic-goal.info concept="value-item" quantity=4 theme="record-1-3"
+@tool_value_50 semantic-goal.info concept="value-field" property="enumerationComplete" theme=$tool_value_51
+@tool_value_51 semantic-goal.info concept="boolean" property="true"
+@tool_value_52 semantic-goal.info concept="value-record" quantity=6 theme=$tool_value_53 theme=$tool_value_54 theme=$tool_value_55 theme=$tool_value_56 theme=$tool_value_57 theme=$tool_value_58
+@tool_value_53 semantic-goal.info concept="value-field" property="source" theme="archive"
+@tool_value_54 semantic-goal.info concept="value-field" property="revision" theme="r1"
+@tool_value_55 semantic-goal.info concept="value-field" property="anchor" theme="owner-1"
+@tool_value_56 semantic-goal.info concept="value-field" property="relation" theme="published"
+@tool_value_57 semantic-goal.info concept="value-field" property="orientation" theme="forward"
+@tool_value_58 semantic-goal.info concept="value-field" property="scopeVerified" theme=$tool_value_59
+@tool_value_59 semantic-goal.info concept="boolean" property="true"

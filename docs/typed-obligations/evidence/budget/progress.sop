@@ -1,0 +1,134 @@
+@pattern_1 agent.pattern concept="cognitive-capability" name="source1.identify" family="typed-obligations" kind="read" description="Resolve one explicit label in the pinned source." semantics="Resolve one explicit label in the pinned source." limits="Finite input; bounded computation." prerequisites=1 polarity="positive"
+@known_fact_1 agent.fact name="fact_1" active=true mode="state" revision=1 pattern=$pattern_1 source="context"
+@pattern_2 agent.pattern concept="qo-source-capability" source="archive" revision="r1" snapshot="[\"archive\",\"r1\"]" polarity="positive"
+@known_fact_2 agent.fact name="fact_2" active=true mode="state" revision=1 pattern=$pattern_2 source="context"
+@pattern_3 agent.pattern concept="cognitive-capability" name="source1.enumerate" family="typed-obligations" kind="read" description="Enumerate the scoped relation at the pinned source revision." semantics="Enumerate the scoped relation at the pinned source revision." limits="Finite input; bounded computation." prerequisites=1 polarity="positive"
+@known_fact_3 agent.fact name="fact_3" active=true mode="state" revision=1 pattern=$pattern_3 source="context"
+@pattern_4 agent.pattern concept="cognitive-capability" name="source1.classes" family="typed-obligations" kind="read" description="Read declared class evidence for the given collection." semantics="Read declared class evidence for the given collection." limits="Finite input; bounded computation." prerequisites=2 polarity="positive"
+@known_fact_4 agent.fact name="fact_4" active=true mode="state" revision=1 pattern=$pattern_4 source="context"
+@pattern_5 agent.pattern concept="cognitive-capability" name="source1.dates" family="typed-obligations" kind="read" description="Read recorded dates for the given collection and date dimension." semantics="Read recorded dates for the given collection and date dimension." limits="Finite input; bounded computation." prerequisites=2 polarity="positive"
+@known_fact_5 agent.fact name="fact_5" active=true mode="state" revision=1 pattern=$pattern_5 source="context"
+@pattern_6 agent.pattern concept="cognitive-capability" name="source2.identify" family="typed-obligations" kind="read" description="Resolve one explicit label in the pinned source." semantics="Resolve one explicit label in the pinned source." limits="Finite input; bounded computation." prerequisites=1 polarity="positive"
+@known_fact_6 agent.fact name="fact_6" active=true mode="state" revision=1 pattern=$pattern_6 source="context"
+@pattern_7 agent.pattern concept="cognitive-capability" name="source2.enumerate" family="typed-obligations" kind="read" description="Enumerate the scoped relation at the pinned source revision." semantics="Enumerate the scoped relation at the pinned source revision." limits="Finite input; bounded computation." prerequisites=1 polarity="positive"
+@known_fact_7 agent.fact name="fact_7" active=true mode="state" revision=1 pattern=$pattern_7 source="context"
+@pattern_8 agent.pattern concept="cognitive-capability" name="source2.classes" family="typed-obligations" kind="read" description="Read declared class evidence for the given collection." semantics="Read declared class evidence for the given collection." limits="Finite input; bounded computation." prerequisites=2 polarity="positive"
+@known_fact_8 agent.fact name="fact_8" active=true mode="state" revision=1 pattern=$pattern_8 source="context"
+@pattern_9 agent.pattern concept="cognitive-capability" name="source2.dates" family="typed-obligations" kind="read" description="Read recorded dates for the given collection and date dimension." semantics="Read recorded dates for the given collection and date dimension." limits="Finite input; bounded computation." prerequisites=2 polarity="positive"
+@known_fact_9 agent.fact name="fact_9" active=true mode="state" revision=1 pattern=$pattern_9 source="context"
+@pattern_10 agent.pattern concept="cognitive-capability" name="source3.identify" family="typed-obligations" kind="read" description="Resolve one explicit label in the pinned source." semantics="Resolve one explicit label in the pinned source." limits="Finite input; bounded computation." prerequisites=1 polarity="positive"
+@known_fact_10 agent.fact name="fact_10" active=true mode="state" revision=1 pattern=$pattern_10 source="context"
+@pattern_11 agent.pattern concept="cognitive-capability" name="source3.enumerate" family="typed-obligations" kind="read" description="Enumerate the scoped relation at the pinned source revision." semantics="Enumerate the scoped relation at the pinned source revision." limits="Finite input; bounded computation." prerequisites=1 polarity="positive"
+@known_fact_11 agent.fact name="fact_11" active=true mode="state" revision=1 pattern=$pattern_11 source="context"
+@pattern_12 agent.pattern concept="cognitive-capability" name="source3.classes" family="typed-obligations" kind="read" description="Read declared class evidence for the given collection." semantics="Read declared class evidence for the given collection." limits="Finite input; bounded computation." prerequisites=2 polarity="positive"
+@known_fact_12 agent.fact name="fact_12" active=true mode="state" revision=1 pattern=$pattern_12 source="context"
+@pattern_13 agent.pattern concept="cognitive-capability" name="source3.dates" family="typed-obligations" kind="read" description="Read recorded dates for the given collection and date dimension." semantics="Read recorded dates for the given collection and date dimension." limits="Finite input; bounded computation." prerequisites=2 polarity="positive"
+@known_fact_13 agent.fact name="fact_13" active=true mode="state" revision=1 pattern=$pattern_13 source="context"
+@pattern_14 agent.pattern concept="cognitive-capability" name="source4.identify" family="typed-obligations" kind="read" description="Resolve one explicit label in the pinned source." semantics="Resolve one explicit label in the pinned source." limits="Finite input; bounded computation." prerequisites=1 polarity="positive"
+@known_fact_14 agent.fact name="fact_14" active=true mode="state" revision=1 pattern=$pattern_14 source="context"
+@pattern_15 agent.pattern concept="cognitive-capability" name="source4.enumerate" family="typed-obligations" kind="read" description="Enumerate the scoped relation at the pinned source revision." semantics="Enumerate the scoped relation at the pinned source revision." limits="Finite input; bounded computation." prerequisites=1 polarity="positive"
+@known_fact_15 agent.fact name="fact_15" active=true mode="state" revision=1 pattern=$pattern_15 source="context"
+@pattern_16 agent.pattern concept="cognitive-capability" name="source4.classes" family="typed-obligations" kind="read" description="Read declared class evidence for the given collection." semantics="Read declared class evidence for the given collection." limits="Finite input; bounded computation." prerequisites=2 polarity="positive"
+@known_fact_16 agent.fact name="fact_16" active=true mode="state" revision=1 pattern=$pattern_16 source="context"
+@pattern_17 agent.pattern concept="cognitive-capability" name="source4.dates" family="typed-obligations" kind="read" description="Read recorded dates for the given collection and date dimension." semantics="Read recorded dates for the given collection and date dimension." limits="Finite input; bounded computation." prerequisites=2 polarity="positive"
+@known_fact_17 agent.fact name="fact_17" active=true mode="state" revision=1 pattern=$pattern_17 source="context"
+@pattern_18 agent.pattern concept="cognitive-capability" name="reason.qo-filter-class" family="typed-obligations" kind="pure" description="Partition collection members by observed class evidence." semantics="Partition collection members by observed class evidence." limits="Finite input; bounded computation." prerequisites=1 polarity="positive"
+@known_fact_18 agent.fact name="fact_18" active=true mode="state" revision=1 pattern=$pattern_18 source="context"
+@pattern_19 agent.pattern concept="cognitive-capability" name="reason.qo-filter-time" family="typed-obligations" kind="pure" description="Partition collection members by exact calendar dates." semantics="Partition collection members by exact calendar dates." limits="Finite input; bounded computation." prerequisites=1 polarity="positive"
+@known_fact_19 agent.fact name="fact_19" active=true mode="state" revision=1 pattern=$pattern_19 source="context"
+@pattern_20 agent.pattern concept="cognitive-capability" name="reason.qo-intersect" family="typed-obligations" kind="pure" description="Join class and time partitions on the same scoped collection." semantics="Join class and time partitions on the same scoped collection." limits="Finite input; bounded computation." prerequisites=2 polarity="positive"
+@known_fact_20 agent.fact name="fact_20" active=true mode="state" revision=1 pattern=$pattern_20 source="context"
+@pattern_21 agent.pattern concept="cognitive-capability" name="reason.qo-record-extremum" family="typed-obligations" kind="pure" description="Compute the recorded temporal extremum including ties and uncertainty." semantics="Compute the recorded temporal extremum including ties and uncertainty." limits="Finite input; bounded computation." prerequisites=1 polarity="positive"
+@known_fact_21 agent.fact name="fact_21" active=true mode="state" revision=1 pattern=$pattern_21 source="context"
+@pattern_22 agent.pattern concept="cognitive-capability" name="reason.qo-verify-scope" family="typed-obligations" kind="pure" description="Verify the complete scoped temporal extremum." semantics="Verify the complete scoped temporal extremum." limits="Finite input; bounded computation." prerequisites=5 polarity="positive"
+@known_fact_22 agent.fact name="fact_22" active=true mode="state" revision=1 pattern=$pattern_22 source="context"
+@pattern_23 agent.pattern concept="conversation-revision" scope="main" revision=0 polarity="positive"
+@known_fact_23 agent.fact name="fact_23" active=true mode="state" revision=1 pattern=$pattern_23 source="context"
+@pattern_24 agent.pattern tool="source1.identify" input=$progress_value_1 status="ok" complete=true usable=true epistemic="observed" value=$progress_value_6 evidence=$progress_value_8 summary="The scoped obligation produced an observation." concept="cognition-result" polarity="positive"
+@known_fact_24 agent.fact name="fact_24" active=true mode="receipt" revision=2 pattern=$pattern_24 observedAt=1796975694499 source="source1.identify"
+@pattern_25 agent.pattern source="archive" revision="r1" label="Linden Research 1" anchor="owner-1" concept="qo-identity" polarity="positive"
+@known_fact_25 agent.fact name="fact_25" active=true mode="state" revision=2 pattern=$pattern_25 observedAt=1796975694499 source="source1.identify"
+@pattern_27 agent.pattern concept="qo-identity" polarity="positive" revision="r1" source="archive" label="Linden Research 1" anchor=?v_1
+@assessment_26 agent.assessment iteration=0 beliefRevision=1 root="request" concept="answer.typed-collection-extremum" status="pending" reason="resolve_query" goal=$pattern_27
+@obligation_28 agent.obligation assessment=$assessment_26 source="request" kind="task" concept="answer.typed-collection-extremum" state="unbound"
+@pattern_31 agent.pattern concept="qo-identity" polarity="positive" revision="r1" source="archive" label="Linden Research 1" anchor=?v_1
+@obligation_29 agent.obligation assessment=$assessment_26 source="anchor" kind="query" concept="qo-identity" state="missing" parent=$obligation_28 relation="recipient" pattern=$pattern_31 candidates=0
+@obligation_30 agent.obligation assessment=$assessment_26 source="request.want_1" kind="want" concept="qo-verified-extremum" state="unbound" parent=$obligation_28 relation="want"
+@pattern_33 agent.pattern concept="qo-identity" polarity="positive" revision="r1" source="archive" label="Linden Research 1" anchor=?v_2
+@proof_32 agent.proof assessment=$assessment_26 kind="tool" pattern=$pattern_33 provider="tool_source1_identify" call="p0_call_1" selected=true cost=1
+@pattern_35 agent.pattern concept="qo-source-capability" snapshot="[\"archive\",\"r1\"]" source="archive" revision="r1" polarity="positive"
+@proof_34 agent.proof assessment=$assessment_26 kind="fact" pattern=$pattern_35 parent=$proof_32
+@support_36 agent.support node=$proof_34 fact=$known_fact_2
+@pattern_38 agent.pattern concept="qo-verified-extremum" source="archive" revision="r1" label="Linden Research 1" relation="published" orientation="forward" classKey="report" dateField="publication-date" comparison="after" bound="2020-01-01" order="max" anchor="owner-1" polarity="positive"
+@assessment_37 agent.assessment iteration=1 beliefRevision=2 root="request" concept="answer.typed-collection-extremum" status="pending" reason="achieve_task" goal=$pattern_38
+@obligation_39 agent.obligation assessment=$assessment_37 source="request" kind="task" concept="answer.typed-collection-extremum" state="missing"
+@pattern_42 agent.pattern concept="qo-identity" polarity="positive" revision="r1" source="archive" label="Linden Research 1"
+@obligation_40 agent.obligation assessment=$assessment_37 source="anchor" kind="query" concept="qo-identity" state="bound" parent=$obligation_39 relation="recipient" pattern=$pattern_42 value="owner-1" candidates=1
+@support_43 agent.support node=$obligation_40 fact=$known_fact_25
+@pattern_44 agent.pattern concept="qo-verified-extremum" source="archive" revision="r1" label="Linden Research 1" relation="published" orientation="forward" classKey="report" dateField="publication-date" comparison="after" bound="2020-01-01" order="max" anchor="owner-1" polarity="positive"
+@obligation_41 agent.obligation assessment=$assessment_37 source="request.want_1" kind="want" concept="qo-verified-extremum" state="missing" parent=$obligation_39 relation="want" pattern=$pattern_44
+@change_45 agent.change iteration=0 kind="confirmed" fact=$known_fact_1
+@change_46 agent.change iteration=0 kind="confirmed" fact=$known_fact_2
+@change_47 agent.change iteration=0 kind="confirmed" fact=$known_fact_3
+@change_48 agent.change iteration=0 kind="confirmed" fact=$known_fact_4
+@change_49 agent.change iteration=0 kind="confirmed" fact=$known_fact_5
+@change_50 agent.change iteration=0 kind="confirmed" fact=$known_fact_6
+@change_51 agent.change iteration=0 kind="confirmed" fact=$known_fact_7
+@change_52 agent.change iteration=0 kind="confirmed" fact=$known_fact_8
+@change_53 agent.change iteration=0 kind="confirmed" fact=$known_fact_9
+@change_54 agent.change iteration=0 kind="confirmed" fact=$known_fact_10
+@change_55 agent.change iteration=0 kind="confirmed" fact=$known_fact_11
+@change_56 agent.change iteration=0 kind="confirmed" fact=$known_fact_12
+@change_57 agent.change iteration=0 kind="confirmed" fact=$known_fact_13
+@change_58 agent.change iteration=0 kind="confirmed" fact=$known_fact_14
+@change_59 agent.change iteration=0 kind="confirmed" fact=$known_fact_15
+@change_60 agent.change iteration=0 kind="confirmed" fact=$known_fact_16
+@change_61 agent.change iteration=0 kind="confirmed" fact=$known_fact_17
+@change_62 agent.change iteration=0 kind="confirmed" fact=$known_fact_18
+@change_63 agent.change iteration=0 kind="confirmed" fact=$known_fact_19
+@change_64 agent.change iteration=0 kind="confirmed" fact=$known_fact_20
+@change_65 agent.change iteration=0 kind="confirmed" fact=$known_fact_21
+@change_66 agent.change iteration=0 kind="confirmed" fact=$known_fact_22
+@change_67 agent.change iteration=0 kind="confirmed" fact=$known_fact_23
+@evidence_68 agent.evidence fact=$known_fact_1 revision=1 iteration=0 source="context"
+@evidence_69 agent.evidence fact=$known_fact_2 revision=1 iteration=0 source="context"
+@evidence_70 agent.evidence fact=$known_fact_3 revision=1 iteration=0 source="context"
+@evidence_71 agent.evidence fact=$known_fact_4 revision=1 iteration=0 source="context"
+@evidence_72 agent.evidence fact=$known_fact_5 revision=1 iteration=0 source="context"
+@evidence_73 agent.evidence fact=$known_fact_6 revision=1 iteration=0 source="context"
+@evidence_74 agent.evidence fact=$known_fact_7 revision=1 iteration=0 source="context"
+@evidence_75 agent.evidence fact=$known_fact_8 revision=1 iteration=0 source="context"
+@evidence_76 agent.evidence fact=$known_fact_9 revision=1 iteration=0 source="context"
+@evidence_77 agent.evidence fact=$known_fact_10 revision=1 iteration=0 source="context"
+@evidence_78 agent.evidence fact=$known_fact_11 revision=1 iteration=0 source="context"
+@evidence_79 agent.evidence fact=$known_fact_12 revision=1 iteration=0 source="context"
+@evidence_80 agent.evidence fact=$known_fact_13 revision=1 iteration=0 source="context"
+@evidence_81 agent.evidence fact=$known_fact_14 revision=1 iteration=0 source="context"
+@evidence_82 agent.evidence fact=$known_fact_15 revision=1 iteration=0 source="context"
+@evidence_83 agent.evidence fact=$known_fact_16 revision=1 iteration=0 source="context"
+@evidence_84 agent.evidence fact=$known_fact_17 revision=1 iteration=0 source="context"
+@evidence_85 agent.evidence fact=$known_fact_18 revision=1 iteration=0 source="context"
+@evidence_86 agent.evidence fact=$known_fact_19 revision=1 iteration=0 source="context"
+@evidence_87 agent.evidence fact=$known_fact_20 revision=1 iteration=0 source="context"
+@evidence_88 agent.evidence fact=$known_fact_21 revision=1 iteration=0 source="context"
+@evidence_89 agent.evidence fact=$known_fact_22 revision=1 iteration=0 source="context"
+@evidence_90 agent.evidence fact=$known_fact_23 revision=1 iteration=0 source="context"
+@change_91 agent.change iteration=0 kind="confirmed" fact=$known_fact_24
+@change_92 agent.change iteration=0 kind="confirmed" fact=$known_fact_25
+@evidence_93 agent.evidence fact=$known_fact_24 revision=2 iteration=0 source="source1.identify" observedAt=1796975694499
+@evidence_94 agent.evidence fact=$known_fact_25 revision=2 iteration=0 source="source1.identify" observedAt=1796975694499
+@completion agent.completion execution="thinking_turn_1_attempt_1" status="budget" detail="Planning search exhausted its budget"
+@progress_value_1 semantic-goal.info concept="value-record" quantity=3 theme=$progress_value_2 theme=$progress_value_3 theme=$progress_value_4
+@progress_value_2 semantic-goal.info concept="value-field" property="source" theme="archive"
+@progress_value_3 semantic-goal.info concept="value-field" property="revision" theme="r1"
+@progress_value_4 semantic-goal.info concept="value-field" property="label" theme=$progress_value_5
+@progress_value_5 semantic-goal.attachment concept="text" text="Linden Research 1"
+@progress_value_6 semantic-goal.info concept="value-record" quantity=1 theme=$progress_value_7
+@progress_value_7 semantic-goal.info concept="value-field" property="anchor" theme="owner-1"
+@progress_value_8 semantic-goal.info concept="value-list" quantity=1 theme=$progress_value_9
+@progress_value_9 semantic-goal.info concept="value-item" quantity=1 theme=$progress_value_10
+@progress_value_10 semantic-goal.info concept="value-record" quantity=4 theme=$progress_value_11 theme=$progress_value_12 theme=$progress_value_13 theme=$progress_value_14
+@progress_value_11 semantic-goal.info concept="value-field" property="id" theme="owner-1"
+@progress_value_12 semantic-goal.info concept="value-field" property="url" theme="https://example.test/finite-archive/owner-1"
+@progress_value_13 semantic-goal.info concept="value-field" property="source" theme="archive"
+@progress_value_14 semantic-goal.info concept="value-field" property="sourceRevision" theme="r1"
