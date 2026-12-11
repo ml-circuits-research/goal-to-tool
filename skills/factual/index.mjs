@@ -1,15 +1,21 @@
 import {field, result} from '../../tools/default/reasoning-common.mjs';
 import {cognitiveRequest} from '../../tools/default/catalog.mjs';
-import {readUnqualifiedProperty} from '../property-goal/index.mjs';
+import {readPropertyGoal,readUnqualifiedProperty} from '../property-goal/index.mjs';
 
 const QUERY_LIMIT = 16;
 const unresolved = (status, summary, value = {}) => result(value, summary, {status, epistemic: 'summary'});
 
 export const readFactualQuery=readUnqualifiedProperty;
 
+function relatedProperty(sop){
+    const request=readPropertyGoal(sop);
+    return request?.operation==='property'&&request.obligations.length&&
+        request.obligations.every(row=>['whole','purpose','association'].includes(row.role))?request:null;
+}
+
 /** Compatibility projection for hosts explicitly selecting direct factual reads. */
 export function groundLegacyFactualQuery(sop) {
-    return readFactualQuery(sop) ? {
+    return (readFactualQuery(sop)??relatedProperty(sop)) ? {
         status:'grounded', tool:'knowledge.lookup-fact', skill:'entity-attribute',
         requestText:cognitiveRequest('knowledge.lookup-fact',{sop}),
     } : {status:'unmatched'};
@@ -31,7 +37,8 @@ async function records(store, pattern, signal, snapshot = null) {
 
 /** Fetch asserted entity attributes through the shared read-only, bounded fact-store interface. */
 export async function answerFactualQuery(sop, {store, signal, includeIdentity = false} = {}) {
-    const request = readFactualQuery(sop);
+    const related = relatedProperty(sop);
+    const request = readFactualQuery(sop) ?? related;
     if (!request) return unresolved('unsupported', 'This lookup needs a semantic query for one entity and one attribute.');
     if (typeof store?.query !== 'function') return unresolved('unavailable', 'The host has no factual knowledge store.');
     const entityPage = await records(store, {concept: 'world-entity-alias', alias: request.entity}, signal);
@@ -59,6 +66,10 @@ export async function answerFactualQuery(sop, {store, signal, includeIdentity = 
         id, source, observedAt: observedAt ?? null}));
     const shown = values.map(({value, unit}) => unit ? value + ' ' + unit : value).join(', ');
     const sources = [...new Set(values.map(({source}) => source))];
+    if(related) return result({entity:entity.label,attribute:attribute.attribute,values,pending:related.obligations},
+        'For '+entity.label+', '+sources.join(', ')+' lists '+shown+' under '+attribute.label+
+            '. The original relation or scope remains unresolved.',
+        {status:'partial',epistemic:'candidate',evidence:values.map(({id,source,observedAt})=>({id,source,observedAt}))});
     return result({entity: entity.label, ...(includeIdentity && {identity: entity.entity}), attribute: attribute.attribute, values},
         attribute.label + ' of ' + entity.label + ' is ' + shown + '. Source ' + sources.join(', ') + '.', {
             epistemic: 'observed',

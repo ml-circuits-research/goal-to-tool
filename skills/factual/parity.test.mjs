@@ -44,9 +44,10 @@ test('import the same packaged facts into Node and browser SQLite and answer hel
         const imported = await importKnowledgeZip(pkg, {store, expectedDigest: preview.digest, expectedSnapshot: preview.snapshot});
         assert.equal(imported.ok, true);
         assert.equal((await checkKnowledgePackage(pkg, {store})).ok, true);
-        for (const [sop, value, source] of cases) {
+        for (const [at, [sop, value, source]] of cases.entries()) {
             const answer = await answerFactualQuery(sop, {store});
-            assert.equal(answer.status, 'ok', sop);
+            assert.equal(answer.status, at===2||at===3?'partial':'ok', sop);
+            if(at===2||at===3)assert.equal(answer.epistemic,'candidate',sop);
             assert.equal(answer.value.values[0].value, value, sop);
             assert.equal(answer.evidence[0].source, source, sop);
             assert.equal(answer.evidence[0].observedAt, null, sop);

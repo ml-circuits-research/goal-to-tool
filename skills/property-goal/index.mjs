@@ -61,6 +61,11 @@ export function compilePropertyVocabulary(text){
         const alternate=modifiers.length===1?normalizeSurface(head+' '+modifiers[0]):rawField;
         if(!recordedText(rawField)||!normalize(rawField))return null;
         const obligations=[];
+        const {slots: rootSlots}=checked.wires.find(wire=>wire.id===checked.root);
+        for(const slot of rootSlots.filter(slot=>['whole','purpose'].includes(slot.key)))
+            obligations.push({role:slot.key,kind:slot.kind,value:slot.value});
+        if(mapping.operation==='property'&&mapping.predicate==='use')
+            obligations.push({role:'association',value:mapping.predicate});
         if(ownerConcept)obligations.push({role:words.length?'entity-class':'entity-nominal',value:ownerConcept});
         if(get('gender')!==undefined)obligations.push({role:'gender',value:get('gender')});
         if(!unresolved&&get('animacy')!==undefined)obligations.push({role:'animacy',value:get('animacy')});

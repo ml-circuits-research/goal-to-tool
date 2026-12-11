@@ -30,13 +30,15 @@ test('generated property graphs preserve named ownership, association, asked rol
         assert.equal(goal.attribute,field);
         assert.equal(goal.entity,(choice?name.join(' '):name[0]).toLowerCase());
         assert.equal(goal.requestedRole,'value');
-        assert.deepEqual(goal.obligations,[]);
+        const pending=role==='whole'||role==='purpose'?[role]:
+            role==='association'&&index%2===0?['association']:[];
+        assert.deepEqual(goal.obligations.map(row=>row.role),pending);
         assert.equal(goal.evidence.witness.length,ordinary.length);
-        assert.equal(projectNamedProperty(sop,{text:'Read the property.'}).intent,namedCatalogIntent);
-        report.unqualified++;
+        assert.equal(projectNamedProperty(sop,{text:'Read the property.'}).intent,pending.length?semanticPropertyIntent:namedCatalogIntent);
+        if(!pending.length)report.unqualified++;
         const expanded=[{...ordinary[0],time:1880,polarity:'negative'},...ordinary.slice(1)];
         const qualified=read(expanded);
-        assert.deepEqual(qualified.goal.obligations.map(row=>[row.role,row.value]),[['time',1880],['polarity','negative']]);
+        assert.deepEqual(qualified.goal.obligations.slice(pending.length).map(row=>[row.role,row.value]),[['time',1880],['polarity','negative']]);
         assert.equal(readUnqualifiedProperty(qualified.sop),null);
         assert.equal(projectNamedProperty(qualified.sop,{text:'Read the property.'}).intent,semanticPropertyIntent);
         report.pending++;
@@ -60,7 +62,7 @@ test('shared owner references and type scope remain explicit and unrelated node 
     const common=q('owner',{concept:'person',name:['Vesta','Vale'],animacy:'human',gender:'female'});
     const root=q('top',{concept:'height',possessor:ref('owner'),whole:ref('owner')});
     const {goal}=read([root,common]);
-    assert.deepEqual(goal.obligations,[{role:'entity-class',value:'person'},{role:'gender',value:'female'},{role:'animacy',value:'human'}]);
+    assert.deepEqual(goal.obligations,[{role:'whole',kind:'ref',value:ref('owner')},{role:'entity-class',value:'person'},{role:'gender',value:'female'},{role:'animacy',value:'human'}]);
     assert.deepEqual(goal.evidence.witness.map(row=>row.wire),['top','owner']);
     const duplicate={...common,id:ref('copy')};
     assert.equal(read([{...root,whole:ref('copy')},common,duplicate]).goal,null);
