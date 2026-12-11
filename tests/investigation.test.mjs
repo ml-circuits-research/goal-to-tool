@@ -90,6 +90,11 @@ test('blocked goal investigates declared candidate evidence and replans through 
         assert.equal(discovered.demand.name,name);
         assert.equal(discovered.cost,0.5);
         assert.ok(discovered.proof);
+        const [diagnostic] = response.result.diagnosis.investigations;
+        assert.equal(diagnostic.status, 'selected');
+        assert.deepEqual(diagnostic.obligation, discovered.obligation);
+        assert.deepEqual(diagnostic.demand, discovered.demand);
+        assert.deepEqual(diagnostic.proof, discovered.proof);
     }
 });
 

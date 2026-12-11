@@ -18,6 +18,21 @@
 @diagnostics_schema_diagnostic_issue_pattern slot schema=$diagnostics_schema_diagnostic_issue name="pattern" kind="ref" required=false order=9
 @diagnostics_schema_diagnostic_issue_category slot schema=$diagnostics_schema_diagnostic_issue name="category" kind="string" required=false order=10
 @diagnostics_schema_diagnostic_issue_operation slot schema=$diagnostics_schema_diagnostic_issue name="operation" kind="string" required=false order=11
+@diagnostics_schema_diagnostic_issue_scope slot schema=$diagnostics_schema_diagnostic_issue name="scope" kind="term" required=false order=12
+@diagnostics_schema_diagnostic_coverage schema name="diagnostic.coverage" closed=true
+@diagnostics_schema_diagnostic_coverage_goal slot schema=$diagnostics_schema_diagnostic_coverage name="goal" kind="ref" required=true order=1
+@diagnostics_schema_diagnostic_coverage_declarations slot schema=$diagnostics_schema_diagnostic_coverage name="declarations" kind="number" required=true order=2
+@diagnostics_schema_diagnostic_coverage_unavailable slot schema=$diagnostics_schema_diagnostic_coverage name="unavailable" kind="number" required=true order=3
+@diagnostics_schema_diagnostic_coverage_status slot schema=$diagnostics_schema_diagnostic_coverage name="status" kind="string" required=true order=4
+@diagnostics_schema_diagnostic_investigation-probe schema name="diagnostic.investigation-probe" closed=true
+@diagnostics_schema_diagnostic_investigation-probe_status slot schema=$diagnostics_schema_diagnostic_investigation-probe name="status" kind="string" required=true order=1
+@diagnostics_schema_diagnostic_investigation schema name="diagnostic.investigation" closed=true
+@diagnostics_schema_diagnostic_investigation_declaration slot schema=$diagnostics_schema_diagnostic_investigation name="declaration" kind="string" required=true order=1
+@diagnostics_schema_diagnostic_investigation_role slot schema=$diagnostics_schema_diagnostic_investigation name="role" kind="string" required=true order=2
+@diagnostics_schema_diagnostic_investigation_obligation slot schema=$diagnostics_schema_diagnostic_investigation name="obligation" kind="ref" required=true order=3
+@diagnostics_schema_diagnostic_investigation_demand slot schema=$diagnostics_schema_diagnostic_investigation name="demand" kind="ref" required=true order=4
+@diagnostics_schema_diagnostic_investigation_cost slot schema=$diagnostics_schema_diagnostic_investigation name="cost" kind="number" required=true order=5
+@diagnostics_schema_diagnostic_investigation_status slot schema=$diagnostics_schema_diagnostic_investigation name="status" kind="string" required=true order=6
 @diagnostics_schema_diagnostic_achievement schema name="diagnostic.achievement" closed=true
 @diagnostics_schema_diagnostic_achievement_source slot schema=$diagnostics_schema_diagnostic_achievement name="source" kind="string" required=true order=1
 @diagnostics_schema_diagnostic_achievement_state slot schema=$diagnostics_schema_diagnostic_achievement name="state" kind="string" required=true order=2
