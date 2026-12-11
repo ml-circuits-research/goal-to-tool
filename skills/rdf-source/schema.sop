@@ -1,0 +1,22 @@
+@rdf-source core.module name=rdf-source version=1 exports=release exports=component exports=measurement
+@rdf-source.release core.type of=rdf-source.release closed=true
+@rdf-source.release.name core.slot of=rdf-source.release key=name kind=string present=true
+@rdf-source.release.version core.slot of=rdf-source.release key=version kind=string present=true
+@rdf-source.release.coverage core.slot of=rdf-source.release key=coverage kind=string present=true
+@rdf-source.release.component core.slot of=rdf-source.release key=component kind=ref type=rdf-source.component many=true present=true
+@rdf-source.component core.type of=rdf-source.component closed=true
+@rdf-source.component.name core.slot of=rdf-source.component key=name kind=string present=true
+@rdf-source.component.directory core.slot of=rdf-source.component key=directory kind=string present=true
+@rdf-source.component.manifest_digest core.slot of=rdf-source.component key=manifest_digest kind=string present=true
+@rdf-source.measurement core.type of=rdf-source.measurement closed=true
+@rdf-source.measurement.name core.slot of=rdf-source.measurement key=name kind=string present=true
+@rdf-source.measurement.dimension core.slot of=rdf-source.measurement key=dimension kind=string present=true
+@rdf-source.measurement.basis core.slot of=rdf-source.measurement key=basis kind=string present=true
+@rdf-source.measurement.unit core.slot of=rdf-source.measurement key=unit kind=string present=true
+@rdf-source.measurement.predicate core.slot of=rdf-source.measurement key=predicate kind=string present=true
+@rdf-source.measurement.subject_type core.slot of=rdf-source.measurement key=subject_type kind=string present=true
+@rdf-source.measurement.projection core.slot of=rdf-source.measurement key=projection kind=string present=true
+@rdf-source.measurement.language core.slot of=rdf-source.measurement key=language kind=string many=true present=true
+@rdf-source.measurement.datatype core.slot of=rdf-source.measurement key=datatype kind=string many=true present=true
+@rdf-source.measurement.neutral core.slot of=rdf-source.measurement key=neutral kind=string many=true
+@rdf-source.measurement.neutral_type core.slot of=rdf-source.measurement key=neutral_type kind=string many=true
