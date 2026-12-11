@@ -56,7 +56,7 @@ const metrics=Object.fromEntries(protocol.arms.map(name=>{
         nativeMedianMs:median(runs.map(run=>run.elapsedMs)),compileMedianMs:median(arms.map(arm=>arm.compileMs))}];
 }));
 const sourceHashes=Object.fromEntries(await Promise.all([
-    './run.mjs','./cases.mjs','./projector.mjs','./run-native.mjs','../world.mjs','../native.mjs',
+    './run.mjs','./cases.mjs','./projector.mjs','./run-native.mjs','../fragment-reader.mjs','../learn.mjs','../world.mjs','../native.mjs',
     '../../../lib/engine.mjs','../../../lib/planner.mjs'
 ].map(async path=>[path,sha256(await read(path))])));
 const report={protocol,pins,sourceHashes,counts,metrics};

@@ -1,8 +1,8 @@
 import {loadCatalog} from '../../lib/contracts.mjs';
 import {semanticGoalSchema} from '../../lib/semantic-goal.mjs';
-import {parseSop,serializeCircuit,validateWires} from '../../lib/sop.mjs';
+import {serializeCircuit} from '../../lib/sop.mjs';
 import {stableKey} from '../../lib/terms.mjs';
-import {fragmentSchemas} from './schema.mjs';
+import {readFragmentArchive} from './fragment-reader.mjs';
 import {expected,lesson,protocol} from './cases.mjs';
 import {execute,nativeCompiler,readOriginal} from './native.mjs';
 import {inputConcept,install,internal,openConcept,ref,setType,worldFor} from './world.mjs';
@@ -184,70 +184,39 @@ export function writeLibrary(templates){
     return serializeCircuit(rows);
 }
 export function readLibrary(source,entries){
-    const {wires}=parseSop(source);
-    if(wires.length>2048)throw Error('Large fragment library');
-    const ids=new Map(wires.map(row=>[row.id.$ref,row]));
-    if(ids.size!==wires.length)throw Error('Duplicate fragment wire');
-    const get=(value,type)=>{
-        const row=ids.get(value?.$ref);
-        if(row?.type!==type)throw Error('Invalid fragment reference');
-        return row;
-    };
-    const issues=validateWires(wires,fragmentSchemas);
-    if(issues.length)throw Error(issues[0]);
-    for(const row of wires){
-        if(!row.type.startsWith('fragment.'))throw Error('Unexpected fragment wire');
-        if(row.type!=='fragment.pattern')get(row.owner,'fragment.pattern');
-    }
     const declarations=new Map(entries.map(entry=>[entry.effect,entry]));
-    const usedWires=new Set();
-    const templates=wires.filter(row=>row.type==='fragment.pattern').map(root=>{
-        if(root.wireType!=='semantic-goal.query'||!Number.isSafeInteger(root.checks)||root.checks<1)
-            throw Error('Invalid fragment provenance');
-        const owned=wires.filter(row=>row.owner?.$ref===root.id.$ref);
-        if(owned.length>40)throw Error('Exceeded fragment extent');
-        const slots=owned.filter(row=>row.type==='fragment.slot').map(({role,kind,literal})=>{
+    return readFragmentArchive(source,{maxOperations:protocol.maxProgramOperations}).map(({id,...template})=>{
+        const {shape,expression,output}=template;
+        for(const {role,kind,literal} of shape.slots){
             const structural=['concept','quantity','identity'].includes(role);
             const allowed=semanticGoalSchema.slots[role]?.kinds??[];
             if(!allowed.includes(kind)||(!kindType[kind]&&kind!=='atom')||structural!==(literal!==undefined)||
                 literal!==undefined&&(!literal.length||literal.length>120))
                 throw Error('Invalid capture type');
-            return {role,kind,...(literal!==undefined&&{literal})};
-        });
-        const slotsByRole=new Map(slots.map(slot=>[slot.role,slot]));
-        if(slotsByRole.size!==slots.length)throw Error('Duplicate capture');
-        owned.filter(row=>row.type==='fragment.slot').forEach(row=>usedWires.add(row.id.$ref));
-        const used=new Set();
-        function step(id,expected){
-            const row=get(id,'fragment.step'),decl=declarations.get(row.effect);
-            if(row.owner.$ref!==root.id.$ref||used.has(row.id.$ref)||used.size>=protocol.maxProgramOperations||
-                decl?.output!==expected)throw Error('Invalid fragment operation');
-            used.add(row.id.$ref);usedWires.add(row.id.$ref);
-            const ports=owned.filter(port=>port.type==='fragment.port'&&port.step?.$ref===row.id.$ref);
-            if(ports.length!==Object.keys(decl.inputs).length||new Set(ports.map(port=>port.name)).size!==ports.length)
-                throw Error('Invalid fragment port arity');
-            const args={};
-            for(const port of ports){
-                const type=decl.inputs[port.name];
-                if(!type||Boolean(port.from)===Boolean(port.capture))throw Error('Invalid fragment argument');
-                if(port.capture){
-                    const slot=slotsByRole.get(port.capture);
-                    if(!slot||slot.literal!==undefined||kindType[slot.kind]!==type)throw Error('Invalid captured value');
-                    args[port.name]={role:port.capture};
-                }else args[port.name]=step(port.from,type);
-                usedWires.add(port.id.$ref);
-            }
-            return op(row.effect,args);
         }
-        const expression=step(root.entry,root.output);
+        const slots=new Map(shape.slots.map(slot=>[slot.role,slot]));
+        function check(expr,expected){
+            if(expr.role){
+                const slot=slots.get(expr.role);
+                if(!slot||slot.literal!==undefined||kindType[slot.kind]!==expected)
+                    throw Error('Invalid captured value');
+                return;
+            }
+            const declaration=declarations.get(expr.effect);
+            if(declaration?.output!==expected)throw Error('Invalid fragment operation');
+            if(Object.keys(expr.args).length!==Object.keys(declaration.inputs).length)
+                throw Error('Invalid fragment port arity');
+            for(const [port,child] of Object.entries(expr.args)){
+                if(!Object.hasOwn(declaration.inputs,port))throw Error('Invalid fragment argument');
+                check(child,declaration.inputs[port]);
+            }
+        }
+        check(expression,output);
         const consumed=consumes(expression);
-        if(used.size<2||slots.some(slot=>slot.literal===undefined&&!consumed.has(slot.role)))
+        if(shape.slots.some(slot=>slot.literal===undefined&&!consumed.has(slot.role)))
             throw Error('Unconsumed fragment capture');
-        usedWires.add(root.id.$ref);
-        return {shape:{type:root.wireType,slots},expression,output:root.output,checks:root.checks};
+        return template;
     });
-    if(usedWires.size!==wires.length)throw Error('Orphan fragment wire');
-    return templates;
 }
 
 export function expansion(original,world,templates,entries){

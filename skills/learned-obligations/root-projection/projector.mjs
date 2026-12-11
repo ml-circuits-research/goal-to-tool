@@ -3,7 +3,7 @@ import {checkSemanticGoal,semanticGoalSchema} from '../../../lib/semantic-goal.m
 import {parseSop,serializeCircuit,validateWires} from '../../../lib/sop.mjs';
 import {isVar,stableKey} from '../../../lib/terms.mjs';
 import {emitSemantic} from '../../../lib/values.mjs';
-import {fragmentSchemas} from '../schema.mjs';
+import {readFragmentArchive} from '../fragment-reader.mjs';
 
 const scopeKeys=['source','revision','job'];
 const ref=$ref=>({$ref});
@@ -23,48 +23,33 @@ function checkedWires(text,schemas,prefix){
     return wires;
 }
 function readTemplates(learnedText,atomicText){
-    const learned=checkedWires(learnedText,fragmentSchemas,'fragment.');
-    const atomic=checkedWires(atomicText,atomicSchemas,'atomic.');
-    const templates=[];
-    for(const [rows,prefix] of [[learned,'fragment'],[atomic,'atomic']]){
-        const used=new Set();
-        for(const root of rows.filter(wire=>wire.type===prefix+'.pattern')){
-            const owned=rows.filter(row=>row.owner?.$ref===root.id.$ref);
-            const slots=owned.filter(row=>row.type===prefix+'.slot').map(({role,kind,literal,id,port})=>{
-                const slot=semanticGoalSchema.slots[role];
-                const kindAllowed=slot?.kinds.includes(kind)||kind==='atom'&&slot?.options.includes(literal);
-                if(!kindAllowed||literal!==undefined&&(typeof literal!=='string'||!literal||kind==='ref'))
-                    throw Error('Invalid declared semantic slot');
-                used.add(id.$ref);
-                return {role,kind,...(literal!==undefined&&{literal}),...(port&&{port})};
-            });
-            if(new Set(slots.map(slot=>slot.role)).size!==slots.length||!slots.some(slot=>slot.role==='concept'&&slot.literal))
-                throw Error('Invalid fragment slot ownership');
-            used.add(root.id.$ref);
-            const seen=new Set();
-            function tree(id){
-                const row=owned.find(candidate=>candidate.id.$ref===id&&candidate.type==='fragment.step');
-                if(!row||seen.has(id)||seen.size>=5)throw Error('Invalid learned expression');
-                seen.add(id);used.add(id);
-                const ports=owned.filter(candidate=>candidate.type==='fragment.port'&&candidate.step.$ref===id);
-                return {effect:row.effect,args:argumentsMap(ports.map(port=>{
-                    if(Boolean(port.capture)===Boolean(port.from))throw Error('Invalid learned argument');
-                    used.add(port.id.$ref);
-                    return [port.name,port.capture?{capture:port.capture}:tree(port.from.$ref)];
-                }))};
-            }
-            if(prefix==='fragment'&&(!Number.isSafeInteger(root.checks)||root.checks<1))throw Error('Missing fit witness count');
-            const expression=prefix==='atomic'?{effect:root.effect,args:argumentsMap(slots.flatMap(slot=>
-                slot.port?[[slot.port,{capture:slot.role}]]:[]))}:tree(root.entry.$ref);
-            if(prefix==='fragment'&&seen.size<2)throw Error('Expected connected learned method');
-            if(prefix==='atomic'&&slots.some(slot=>Boolean(slot.port)===Boolean(slot.literal)))
-                throw Error('Every atomic slot must be tested or bound');
-            templates.push({id:root.id.$ref,origin:prefix,type:root.wireType??root.wire_type,output:root.output,
-                slots:slots.map(({port,...slot})=>slot),expression});
+    const rows=checkedWires(atomicText,atomicSchemas,'atomic.');
+    const used=new Set();
+    const atoms=rows.filter(row=>row.type==='atomic.pattern').map(root=>{
+        used.add(root.id.$ref);
+        const slots=rows.filter(row=>row.owner?.$ref===root.id.$ref).map(({id,role,kind,literal,port})=>{
+            if(Boolean(port)===Boolean(literal))throw Error('Every atomic slot must be tested or bound');
+            used.add(id.$ref);
+            return {role,kind,...(literal!==undefined&&{literal}),...(port&&{port})};
+        });
+        return {id:root.id.$ref,origin:'atomic',type:root.wire_type,
+            expression:{effect:root.effect,args:argumentsMap(slots.flatMap(slot=>slot.port?
+                [[slot.port,{role:slot.role}]]:[]))},slots:slots.map(({port,...slot})=>slot)};
+    });
+    if(used.size!==rows.length)throw Error('Orphan atomic declaration');
+    const learned=readFragmentArchive(learnedText).map(({id,shape,expression,output})=>
+        ({id,origin:'fragment',type:shape.type,slots:shape.slots,expression,output}));
+    for(const {slots,type} of [...atoms,...learned]){
+        if(type!=='semantic-goal.query'||new Set(slots.map(slot=>slot.role)).size!==slots.length||
+            !slots.some(slot=>slot.role==='concept'&&slot.literal))throw Error('Invalid fragment slot ownership');
+        for(const {role,kind,literal} of slots){
+            const slot=semanticGoalSchema.slots[role];
+            const kindAllowed=slot?.kinds.includes(kind)||kind==='atom'&&slot?.options.includes(literal);
+            if(!kindAllowed||literal!==undefined&&(typeof literal!=='string'||!literal||kind==='ref'))
+                throw Error('Invalid declared semantic slot');
         }
-        if(used.size!==rows.length)throw Error('Orphan method declaration');
     }
-    return templates;
+    return [...atoms,...learned];
 }
 function argumentsMap(pairs){
     const result=Object.fromEntries(pairs);
@@ -111,13 +96,13 @@ function prepare(templates,catalog){
         const captures=new Map(),slots=new Map(template.slots.map(slot=>[slot.role,slot]));
         let available=true;
         function annotate(expr,expected){
-            if(expr.capture){
-                const slot=slots.get(expr.capture);
-                if(!slot||slot.literal!==undefined||captures.has(expr.capture)&&captures.get(expr.capture)!==expected.type||
+            if(expr.role){
+                const slot=slots.get(expr.role);
+                if(!slot||slot.literal!==undefined||captures.has(expr.role)&&captures.get(expr.role)!==expected.type||
                     Boolean(expected.need)!==(slot.kind==='ref')||
                     slot.kind==='string'&&expected.type!=='string'||slot.kind==='integer'&&expected.type!=='integer'||
                     slot.kind==='atom')throw Error('Invalid typed semantic capture');
-                captures.set(expr.capture,expected.type);
+                captures.set(expr.role,expected.type);
                 return {...expr,datatype:expected.type};
             }
             const signature=declared.get(expr.effect);
@@ -183,8 +168,8 @@ export function createFragmentProjector({learnedText='',atomicText,catalog,limit
             active.add(id);
             function instantiate(expr,depth){
                 if(depth>maxDepth||++work>maxWork)return fail(wire,'projection-budget',type);
-                if(expr.capture){
-                    const slot=slots.get(expr.capture);
+                if(expr.role){
+                    const slot=slots.get(expr.role);
                     return slot.kind==='ref'?visit(slot.value.$ref,expr.datatype,depth+1):slot.value;
                 }
                 const wanted={concept:expr.effect,source,revision,job:'query-'+ ++serial};
