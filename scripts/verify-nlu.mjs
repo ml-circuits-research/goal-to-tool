@@ -99,12 +99,13 @@ for(const filename of ['catalog-read/native-goals.sop','catalog-read/attested-go
     assert.deepEqual(parseSop(decodeInterchangeSop(catalogGoalWire,'catalog')).wires,parseSop(catalogGoals).wires);
 }
 
-const graphCompositionFiles=['compositional-query/roles.sop','compositional-query/identity-goals.sop','compositional-query/native-goals.sop','compositional-query/described-goals.sop',
+const {cardinalityTools}=await import('../skills/compositional-query/cardinality.mjs');
+const graphCompositionFiles=['compositional-query/roles.sop','compositional-query/identity-goals.sop','compositional-query/native-goals.sop','compositional-query/described-goals.sop','compositional-query/cardinality-goals.sop',
     'knowledge-graph/compositional-source.sop','knowledge-graph/compositional-contract.sop'];
-const [rolesText,identityText,nativeText,describedText,sourceText,contractText]=await Promise.all(graphCompositionFiles.map(file=>
+const [rolesText,identityText,nativeText,describedText,cardinalityText,sourceText,contractText]=await Promise.all(graphCompositionFiles.map(file=>
     readFile(new URL('../skills/'+file,import.meta.url),'utf8')));
 const composition=createGraphCompositionalStrategy({rolesText,sourceText,contractText});
-const compositionCatalog=[buildToolCatalog(composition.tools).catalogText,identityText,nativeText,describedText,composition.catalogText].join('\n');
+const compositionCatalog=[buildToolCatalog([...composition.tools,...cardinalityTools]).catalogText,identityText,nativeText,describedText,cardinalityText,composition.catalogText].join('\n');
 loadCatalog(compositionCatalog);
 const compositionWires=encodeInterchangeSop(compositionCatalog,'catalog');
 assert.deepEqual(checkCircuit(compositionWires,interchange.catalog),[],'compiled graph composition catalog');

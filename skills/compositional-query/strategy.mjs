@@ -1,7 +1,9 @@
 import {parseSop} from '../../lib/sop.mjs';
 import {matchRecord,stableKey,unboxData} from '../../lib/terms.mjs';
 import {acceptedReads} from './receipts.mjs';
-import {compileQueryRoles,composedEntityIntent,composedPropertyIntent,lowerCompositionalQuery,readCompositionalQuery} from './index.mjs';
+import {compileQueryRoles,composedEntityIntent,composedPropertyIntent,countedClassIntent,countedRelationIntent,
+    lowerCompositionalQuery,readCompositionalQuery} from './index.mjs';
+import {cardinalityTools,closedClassCount,closedCount,recordedClassCount,recordedCount,relationSet,classDecisions,scopeProof} from './cardinality.mjs';
 
 const candidate='composed-identity-candidates';
 const identity='composed-query-identity';
@@ -13,9 +15,66 @@ const describedVerified='verified-described-entity';
 const describedCandidates='composed-described-candidates';
 const describedChecked='composed-described-checked';
 
+function readCardinalityResult(response,{catalog,task,run}){
+    const filtered=task.concept===countedClassIntent;
+    const terminal=filtered?closedClassCount:closedCount;
+    const recorded=filtered?recordedClassCount:recordedCount;
+    const objective=run.assessments?.at(-1)?.objective;
+    const wanted=objective?.trace?.find(row=>row.kind==='want'&&row.parent==='task'&&row.concept===terminal)?.pattern;
+    const unverified={openGoal:true,presentation:'The observations did not verify the requested count.'};
+    if(!wanted)return response.status==='solved'?unverified:null;
+    const anchor={subject:wanted.subject,field:wanted.field,criteria:wanted.criteria};
+    if(filtered)anchor.classSelector=wanted.classSelector;
+    const receipts=acceptedReads(run,catalog,{kinds:['read','pure']});
+    function active(concept,pattern,out,epistemic){
+        return receipts.flatMap(({facts,receipt})=>facts.filter(fact=>fact.concept===concept&&matchRecord(pattern,fact)&&
+            receipt.complete&&receipt.status==='ok'&&receipt.epistemic===epistemic&&
+            stableKey(unboxData(fact[out]))===stableKey(receipt.value?.[out])&&
+            run.history.some(row=>row.source===receipt.tool&&row.active&&stableKey(row.fact)===stableKey(fact)))
+            .map(fact=>({fact,receipt}))).at(-1)?.receipt;
+    }
+    const {classSelector:_,...base}=anchor;
+    const rows=active(relationSet,base,'collection','observed');
+    const collection=rows?.value.collection;
+    const classProof=filtered?active(classDecisions,anchor,'decisions','observed'):null;
+    const sourceConfirmed=collection&&stableKey(rows.evidence)===stableKey(collection.evidence);
+    const countEvidence=sourceConfirmed&&(!filtered||classProof);
+    if(response.status==='solved'){
+        const verified=active(terminal,wanted,'verified','entailed');
+        const scope=active(scopeProof,base,'scope','observed');
+        if(verified&&scope&&countEvidence&&Number.isSafeInteger(verified.value.count)&&
+            verified.value.count===verified.value.verified.count&&
+            stableKey(scope.evidence)===stableKey(scope.value.scope.evidence)&&
+            stableKey(verified.evidence)===stableKey(verified.value.verified.citations))
+            return {observation:{...verified,value:verified.value.verified}};
+        return unverified;
+    }
+    if(!['blocked','budget','tool_stopped','needs_input'].includes(response.status))return null;
+    const criteria=unboxData(wanted.criteria);
+    const openRoles=[...new Set([...(criteria?.pending??[]),...(criteria?.criterion?.frameSlots??[]),
+        ...(criteria?.criterion?.count?.slots??[])].filter(slot=>slot.state!=='bound').map(slot=>slot.role))];
+    const unresolved='The full scope of the requested count remains open.'+(openRoles.length?
+        ' The recorded evidence does not establish '+new Intl.ListFormat('en').format(openRoles)+' for this count.':'');
+    const counted=active(recorded,anchor,'answer','entailed');
+    if(countEvidence&&counted&&counted.value.count===counted.value.answer.count&&stableKey(counted.evidence)===stableKey(counted.value.answer.citations)&&
+        (counted.value.count>0||counted.value.answer.complete)){
+        return {openGoal:true,presentation:counted.summary+' '+unresolved,
+            citations:counted.evidence};
+    }
+    if(!sourceConfirmed||!Array.isArray(collection.values))return null;
+    const labels=collection.values.slice(0,5).filter(value=>typeof value?.key==='string')
+        .map(value=>value.label??value.key);
+    if(!labels.length)return null;
+    return {openGoal:true,presentation:collection.source+' records related examples including '+
+        new Intl.ListFormat('en').format(labels)+'. '+unresolved,
+        citations:rows.evidence.slice(0,8).map(row=>({...row,candidateEvidence:true}))};
+}
+
 export function readCompositionalResult(response,{catalog}){
     const run=response?.result;
     const [task]=parseSop(response.effectiveRequestText??'').wires;
+    if(run?.history&&[countedRelationIntent,countedClassIntent].includes(task?.concept))
+        return readCardinalityResult(response,{catalog,task,run});
     const terminal=task?.concept===composedEntityIntent?describedVerified:task?.concept===composedPropertyIntent?verified:null;
     if(!terminal||!run?.history)return null;
     const objective=run.assessments?.at(-1)?.objective;
@@ -82,10 +141,10 @@ export function readCompositionalResult(response,{catalog}){
     return {openGoal:evidence.length>0,presentation:proven.join(' '),citations:evidence};
 }
 
-export function createCompositionalStrategy({rolesText,identityText,nativeText,describedText}){
+export function createCompositionalStrategy({rolesText,identityText,nativeText,describedText,cardinalityText}){
     const roles=compileQueryRoles(rolesText);
     return {
-        identityText,nativeText,describedText,present:readCompositionalResult,
+        identityText,nativeText,describedText,cardinalityText,tools:cardinalityText?cardinalityTools:[],present:readCompositionalResult,
         project(sop,{catalog}={}){
             const ir=readCompositionalQuery(sop,{roles});
             if(!ir)return null;
@@ -93,7 +152,8 @@ export function createCompositionalStrategy({rolesText,identityText,nativeText,d
             const anchor=ir.nodes.find(node=>node.id===root.anchor?.node);
             if(root.operation==='property'&&(!anchor||anchor.operation==='identity'&&!anchor.pending.length))
                 return null;
-            const intent=root.operation==='described'?composedEntityIntent:composedPropertyIntent;
+            const intent=root.operation==='cardinality'?(root.criterion.count.className?countedClassIntent:countedRelationIntent):
+                root.operation==='described'?composedEntityIntent:composedPropertyIntent;
             if(!catalog?.intents.has(intent))return null;
             const requestText=lowerCompositionalQuery(ir);
             return requestText?{status:'grounded',reference:true,intent,requestText,

@@ -1,0 +1,6 @@
+@relation_count goal.intent concept="answer.recorded-relation-cardinality" description="Count distinct members of the requested scoped relation."
+@relation_wanted kb.pattern concept="verified-relation-cardinality" subject=?topic field=?property criteria=?source
+@relation_answer goal.want intent=$relation_count pattern=$relation_wanted order=1
+@class_count goal.intent concept="answer.recorded-class-cardinality" description="Count distinct members of the requested scoped relation satisfying the class criterion."
+@class_wanted kb.pattern concept="verified-class-cardinality" subject=?topic field=?property criteria=?source classSelector=?theme
+@class_answer goal.want intent=$class_count pattern=$class_wanted order=1

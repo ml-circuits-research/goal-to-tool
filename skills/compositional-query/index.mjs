@@ -55,6 +55,30 @@ function bindFrame(clause,frames,describedId,{explicit=false}={}){
     return one(candidates);
 }
 
+function bindCountedFrame(clause,frames,graph){
+    const frame=frames.get(text(one(clause.slots.filter(slot=>slot.key==='concept'))));
+    if(!frame)return null;
+    const candidates=[];
+    for(const role of [frame.anchorRole,frame.answerRole]){
+        const slot=one(clause.slots.filter(value=>value.key===role));
+        const value=slot?.kind==='ref'&&graph.get(slot.value.$ref);
+        if(value?.type!=='semantic-goal.query')continue;
+        const quantity=one(value.slots.filter(entry=>entry.key==='quantity'));
+        if(quantity?.kind!=='atom'||quantity.value!=='asked')continue;
+        const head=one(value.slots.filter(entry=>entry.key==='concept'));
+        const className=text(head);
+        // An explicit class is a condition, while a fragment without a
+        // class may still ask for the cardinality of the frame's open role.
+        if(!className&&value.slots.some(entry=>entry.key==='concept'))continue;
+        const binding=bindFrame(clause,frames,value.id);
+        if(!binding||binding.answerRole!==role||binding.used.has(slot)===false)continue;
+        const slots=value.slots.map((entry,index)=>({role:entry.key,kind:entry.kind,value:entry.value,index,
+            state:entry===quantity||entry===head?'bound':'pending'}));
+        candidates.push({...binding,count:{node:value.id,slots,...(className&&{className})}});
+    }
+    return one(candidates);
+}
+
 /** Interpret a checked query graph without substituting entities or discarding constraints. */
 export function readCompositionalQuery(sop,{roles:program}={}){
     if(typeof sop!=='string'||sop.length>8192||!(program?.roles instanceof Map))return null;
@@ -76,14 +100,16 @@ export function readCompositionalQuery(sop,{roles:program}={}){
         const relationSlot=one(role('criterion').filter(slot=>slot.kind==='ref'));
         const linked=relationSlot&&graph.get(relationSlot.value.$ref);
         const relative=text(head)&&bindFrame(linked,frames,wire.id);
+        const counted=wire.type==='semantic-goal.query'&&bindCountedFrame(wire,frames,graph);
         const direct=wire.type==='semantic-goal.query'&&bindFrame(wire,frames,wire.id,{explicit:true});
-        const binding=relative&&direct?null:relative??direct;
+        const binding=[relative,direct,counted].filter(Boolean).length===1?(relative||direct||counted):null;
         if(wire.type==='semantic-goal.query'&&binding&&!owner&&!name.length){
             const parent=relative?linked:wire;
-            operation='described';
+            operation=counted?'cardinality':'described';
             selector=binding.predicate;
             anchor=binding.anchor;
-            criterion={node:parent.id,...(relative&&{className:head.value}),predicate:binding.predicate,
+            criterion={node:parent.id,...(relative&&{className:head.value}),...(counted&&{count:counted.count}),
+                predicate:binding.predicate,
                 anchorRole:binding.anchorRole,answerRole:binding.answerRole,frameSlots:parent.slots.map(slot=>({
                     role:slot.key,kind:slot.kind,value:slot.value,state:binding.used.has(slot)?'bound':'pending'}))};
             if(relative){
@@ -120,12 +146,14 @@ export function readCompositionalQuery(sop,{roles:program}={}){
 const ref=id=>({$ref:id});
 export const composedPropertyIntent='answer.composed-source-property';
 export const composedEntityIntent='answer.composed-entity-query';
+export const countedRelationIntent='answer.recorded-relation-cardinality';
+export const countedClassIntent='answer.recorded-class-cardinality';
 
 /** Lower reachable value-producing nodes to the native query binding protocol. */
 export function lowerCompositionalQuery(ir){
     const graph=new Map(ir?.nodes.map(node=>[node.id,node]));
     const root=graph.get(ir?.root);
-    if(!['property','described'].includes(root?.operation))return null;
+    if(!['property','described','cardinality'].includes(root?.operation))return null;
     const writer=createValueWriter('composed');
     const rows=[], visited=new Map(), visiting=new Set();
     const lower=(key,value)=>writer.lower(key,value);
@@ -160,8 +188,14 @@ export function lowerCompositionalQuery(ir){
     }
     const subject=bindAnchor(root.anchor,root);
     if(!subject)return null;
-    const requestText=emitSemantic([{id:ref('task'),type:'semantic-goal.task',concept:root.operation==='described'?composedEntityIntent:composedPropertyIntent,
-        agent:'assistant',topic:subject,property:lower('property',root.selector),source:lower('source',criteria(root))},
-    ...rows.reverse(),...writer.wires]);
+    const counting=root.operation==='cardinality';
+    const className=counting&&root.criterion.count.className;
+    const intent=counting?(className?countedClassIntent:countedRelationIntent):
+        root.operation==='described'?composedEntityIntent:composedPropertyIntent;
+    const requestText=emitSemantic([{id:ref('task'),type:'semantic-goal.task',concept:intent,
+        agent:'assistant',topic:subject,property:lower('property',root.selector),source:lower('source',criteria(root)),
+        ...(className&&{theme:lower('theme',className)}),...(counting&&{given:ref('partial_frontier')})},...rows.reverse(),...writer.wires,
+        ...(counting?[{id:ref('partial_frontier'),type:'semantic-goal.preference',concept:'planning',
+            property:'partial-frontier',theme:'required'}]:[])]);
     return checkSemanticGoal(requestText).ok?requestText:null;
 }

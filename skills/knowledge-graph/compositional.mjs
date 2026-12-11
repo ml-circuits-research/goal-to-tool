@@ -3,6 +3,7 @@ import {semanticTool} from '../../tools/default/semantic-tool.mjs';
 import {compileQueryRoles,readCompositionalQuery} from '../compositional-query/index.mjs';
 import {parseSop} from '../../lib/sop.mjs';
 import {stableKey} from '../../lib/terms.mjs';
+import {cardinalityValueKey,classDecisions,relationSet} from '../compositional-query/cardinality.mjs';
 import {graphNumber} from './format.mjs';
 
 const identityInput={criteria:'Record'};
@@ -22,10 +23,10 @@ const proper=(criteria,node)=>node&&criteria.selector===node.selector;
 const emitter=(concept,args,output,value,citations,context={})=>result({[output]:value},context.summary??'Read from the graph snapshot.',{
     epistemic:context.epistemic??'observed',evidence:citations,facts:[{concept,...args,[output]:value}],
 });
-function capability(name,concept,inputs,parameters,output,handler) {
+function capability(name,concept,inputs,parameters,output,handler,parameterNeeds=[]) {
     return semanticTool({name,description:'Read scoped evidence from the source graph.',kind:'read',family:'knowledge',
         parameterOnly:true,nativeParameters:true,continueOnMiss:true,inputFields:[],
-        parameters:Object.entries(inputs).map(([role,type])=>field(role,type)),outputs:[field(output,'Record')],
+        parameterNeeds,parameters:Object.entries(inputs).map(([role,type])=>field(role,type)),outputs:[field(output,'Record')],
         observedFacts:[{concept,required:true,parameters,outputs:{[output]:output},
             fields:{...Object.fromEntries(Object.keys(parameters).map(role=>[role,inputs[role]])),[output]:'Record'}}],run:handler});
 }
@@ -138,7 +139,7 @@ export function createGraphCompositionalStrategy({rolesText,sourceText,contractT
     const describedChecked='composed-described-checked';
     function verifyDescription({criteria,subject,field},hashes){
         const node=verifyCriteria(criteria),frame=frames.get(field);
-        if(node?.operation!=='described'||node.selector!==field||!frame||!hasIdentity(subject,hashes))return null;
+        if(!['described','cardinality'].includes(node?.operation)||node.selector!==field||!frame||!hasIdentity(subject,hashes))return null;
         const {anchorRole,answerRole}=node.criterion;
         if(anchorRole===frame.anchor_role&&answerRole===frame.answer_role)return {node,frame};
         if(anchorRole===frame.answer_role&&answerRole===frame.anchor_role)return {node,frame:{
@@ -170,10 +171,54 @@ export function createGraphCompositionalStrategy({rolesText,sourceText,contractT
     }
     const scopeParams={subject:'subject',field:'field',criteria:'criteria'};
     tools.push(
+        capability('graph.read-recorded-relation-set',relationSet,relationInput,scopeParams,'collection',
+            async (args,{graphStore,signal})=>{
+                const hashes=graphStore.snapshot.hashes;
+                const verified=verifyDescription(args,hashes);
+                if(verified?.node.operation!=='cardinality')return miss();
+                const {direction,property}=verified.frame;
+                const read=await graphStore.lookup({entity:args.subject.id,attribute:property,direction,limit:64},{signal});
+                const evidence=sourceEvidence(read,args.subject,hashes,direction);
+                if(!evidence||read.relation.id!==property)return miss();
+                const target=direction==='forward'?'object':'subject';
+                const values=read.values.map(row=>({type:'entity',key:row.id,label:row.aliases[0]??row.id,
+                    evidence:evidence.filter(citation=>citation[target]===row.id).map(citation=>citation.id)}));
+                const collection={source:'Wikidata5M',revision:hashes.graph,predicate:property,direction,
+                    complete:read.complete,values,evidence};
+                return emitter(relationSet,args,'collection',collection,evidence);
+            }),
+        capability('graph.check-recorded-collection-class',classDecisions,
+            {...relationInput,classSelector:'string',collection:'Record'},
+            {...scopeParams,classSelector:'classSelector'},'decisions',
+            async ({collection,...args},{graphStore,signal})=>{
+                const hashes=graphStore.snapshot.hashes;
+                const verified=verifyDescription(args,hashes);
+                if(verified?.node.operation!=='cardinality'||verified.node.criterion.count.className!==args.classSelector||
+                    collection?.source!=='Wikidata5M'||collection.revision!==hashes.graph||
+                    collection.predicate!==verified.frame.property||collection.direction!==verified.frame.direction||
+                    !Array.isArray(collection.values)||collection.values.length>64||collection.values.some(row=>
+                        row.type!=='entity'||!hasIdentity(key(hashes,row.key),hashes)))return miss();
+                const resolved=await graphStore.resolveEntity(args.classSelector,{signal});
+                if(resolved.status!=='ok')return miss();
+                const rows=[];
+                for(const row of collection.values){
+                    signal?.throwIfAborted();
+                    const read=await graphStore.lookup({entity:row.key,attribute:classification},{signal});
+                    const path=sourceEvidence(read,key(hashes,row.key),hashes)?.filter(citation=>
+                        citation.predicate===classification&&citation.object===resolved.record.id)??[];
+                    rows.push({key:cardinalityValueKey(row),status:path.length?'member':'unknown',
+                        evidence:path.length?[resolved.evidence,...path]:[]});
+                }
+                const evidence=[...new Map(rows.flatMap(row=>row.evidence).map(row=>[row.id,row])).values()];
+                const decisions={source:collection.source,revision:collection.revision,classSelector:args.classSelector,rows};
+                return emitter(classDecisions,args,'decisions',decisions,evidence);
+            },[{concept:relationSet,parameters:{...scopeParams,collection:'collection'}}]),
+    );
+    tools.push(
         capability('graph.collect-described-candidates',describedCandidates,relationInput,scopeParams,'candidates',
             async (args,{graphStore,signal})=>{
                 const verified=verifyDescription(args,graphStore.snapshot.hashes);
-                const evidence=verified&&await matching(args,verified.frame,graphStore,signal);
+                const evidence=verified?.node.operation==='described'&&await matching(args,verified.frame,graphStore,signal);
                 return evidence?emitter(describedCandidates,args,'candidates',evidence,evidence.citations,
                     {epistemic:'candidate'}):miss();
             }),
@@ -181,7 +226,7 @@ export function createGraphCompositionalStrategy({rolesText,sourceText,contractT
             async ({candidates,...args},{graphStore,signal})=>{
                 const hashes=graphStore.snapshot.hashes;
                 const verified=verifyDescription(args,hashes);
-                const reread=verified&&await matching(args,verified.frame,graphStore,signal);
+                const reread=verified?.node.operation==='described'&&await matching(args,verified.frame,graphStore,signal);
                 if(!reread||stableKey(reread)!==stableKey(candidates))return miss();
                 const checked=await checkClass(reread,verified.node.criterion.className,graphStore,signal);
                 return emitter(describedChecked,args,'checked',checked,checked.citations);
@@ -195,7 +240,7 @@ export function createGraphCompositionalStrategy({rolesText,sourceText,contractT
             async ({checked,...args},{graphStore,signal})=>{
                 const hashes=graphStore.snapshot.hashes;
                 const verified=verifyDescription(args,hashes);
-                if(!verified||verified.node.pending.length||
+                if(verified?.node.operation!=='described'||verified.node.pending.length||
                     verified.node.criterion.frameSlots.some(slot=>slot.state==='pending')||
                     checked.truncated||!checked.rows?.length||checked.rows.some(row=>verified.node.criterion.className&&!row.classVerified||!hasIdentity(row.identity,hashes))||
                     output==='identity'&&checked.rows.length!==1)return miss();
