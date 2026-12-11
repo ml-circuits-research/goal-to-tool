@@ -23,6 +23,21 @@ export function openGraphStore(path,{expectedGraph,expectedAliases}={}) {
             Q:db.prepare('SELECT 1 AS found WHERE EXISTS(SELECT 1 FROM alias INDEXED BY alias_display WHERE kind=\'Q\' AND owner=?) OR EXISTS(SELECT 1 FROM edge WHERE subject=?) OR EXISTS(SELECT 1 FROM edge WHERE object=?)'),
             P:db.prepare('SELECT 1 AS found WHERE EXISTS(SELECT 1 FROM alias INDEXED BY alias_display WHERE kind=\'P\' AND owner=?) OR EXISTS(SELECT 1 FROM edge WHERE predicate=?)')
         };
+        const declaredPredicates=db.prepare(`WITH RECURSIVE indexed(predicate) AS (
+            SELECT min(predicate) FROM edge
+            UNION ALL SELECT (SELECT min(edge.predicate) FROM edge WHERE edge.predicate>indexed.predicate)
+            FROM indexed WHERE indexed.predicate IS NOT NULL
+        ) SELECT predicate FROM indexed WHERE predicate IS NOT NULL LIMIT 5001`);
+        let capabilities;
+        function propertyCapabilities({signal}={}){
+            signal?.throwIfAborted();
+            if(!capabilities){
+                const rows=declaredPredicates.all();
+                if(rows.length>5000)throw RangeError('Graph predicate inventory exceeds source budget');
+                capabilities=Object.freeze(rows.map(row=>'P'+row.predicate));
+            }
+            return capabilities;
+        }
         function record(kind,owner) {
             const id=kind+owner;
             const alternatives=[...new Set(displayAliases.all(kind,owner).map(row=>row.text))];
@@ -112,7 +127,7 @@ export function openGraphStore(path,{expectedGraph,expectedAliases}={}) {
             return {status:complete?'ok':'partial',complete,entity:record('Q',id),relation:record('P',pid),
                 attribute:'P'+pid,schemaSlot:'P'+pid,direction,values,citations};
         }
-        return Object.freeze({lookup,resolveEntity,inspectEntityAliases,snapshot:Object.freeze(metadata),close:()=>db.close()});
+        return Object.freeze({lookup,resolveEntity,inspectEntityAliases,propertyCapabilities,snapshot:Object.freeze(metadata),close:()=>db.close()});
     } catch(error) {
         db.close();
         throw error;

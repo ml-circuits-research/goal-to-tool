@@ -1,0 +1,6 @@
+@hypothesis core.module name=hypothesis version=1 exports=graph-source
+@hypothesis.graph-source core.type of=hypothesis.graph-source closed=true
+@hypothesis.graph-source.claim_namespace core.slot of=hypothesis.graph-source key=claim_namespace kind=string present=true
+@hypothesis.graph-source.datatype core.slot of=hypothesis.graph-source key=datatype kind=string present=true
+@hypothesis.graph-source.direction core.slot of=hypothesis.graph-source key=direction kind=atom present=true many=true
+@hypothesis.graph-source.scope core.slot of=hypothesis.graph-source key=scope kind=string present=true

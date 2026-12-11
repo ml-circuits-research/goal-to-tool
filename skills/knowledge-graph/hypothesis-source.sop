@@ -1,0 +1,1 @@
+@source hypothesis.graph-source scope="wikidata5m" claim_namespace="http://www.wikidata.org/prop/direct/" datatype="http://wikiba.se/ontology#WikibaseItem" direction=forward direction=reverse

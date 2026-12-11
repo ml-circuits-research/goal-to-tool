@@ -111,6 +111,21 @@ const compositionWires=encodeInterchangeSop(compositionCatalog,'catalog');
 assert.deepEqual(checkCircuit(compositionWires,interchange.catalog),[],'compiled graph composition catalog');
 assert.deepEqual(parseSop(decodeInterchangeSop(compositionWires,'catalog')).wires,parseSop(compositionCatalog).wires);
 
+const [{createRelationHypothesisStrategy},{createGraphHypothesisBackend}]=await Promise.all([
+    import('../skills/property-hypotheses/strategy.mjs'),import('../skills/knowledge-graph/hypotheses.mjs'),
+]);
+const [hypothesisGoal,hypothesisSource,hypothesisSchema]=await Promise.all([
+    'property-hypotheses/goal.sop','knowledge-graph/hypothesis-source.sop','knowledge-graph/hypothesis-schema.sop',
+].map(file=>readFile(new URL('../skills/'+file,import.meta.url),'utf8')));
+assert.deepEqual(checkCircuit(hypothesisSource,loadSchema(hypothesisSchema)),[],'graph hypothesis source declaration');
+const hypothesisStrategy=createRelationHypothesisStrategy({catalogText:hypothesisGoal,openIndex:async()=>undefined,
+    backends:[createGraphHypothesisBackend({sourceText:hypothesisSource})]});
+const hypothesisCatalog=buildToolCatalog(hypothesisStrategy.tools).catalogText+'\n'+hypothesisStrategy.catalogText;
+loadCatalog(hypothesisCatalog);
+const hypothesisWire=encodeInterchangeSop(hypothesisCatalog,'catalog');
+assert.deepEqual(checkCircuit(hypothesisWire,interchange.catalog),[],'compiled hypothesis catalog');
+assert.deepEqual(parseSop(decodeInterchangeSop(hypothesisWire,'catalog')).wires,parseSop(hypothesisCatalog).wires);
+
 const nativeTypes = { ...nativeSchemas, ...packageSchemas };
 const carrier = new Set(['semantic-goal.info', 'semantic-goal.attachment']);
 const counts = { semanticGoal: 0, catalog: 0, knowledge: 0 };
