@@ -1,6 +1,4 @@
-import {unresolvedRelation} from '../property-hypotheses/meaning.mjs';
-import {normalizeKey} from '../factual/keys.mjs';
-import {readPropertyGoal,readRelatedPropertyScope} from '../property-goal/index.mjs';
+import {readNamedPropertyDemand} from './named-property-demand.mjs';
 import {createValueWriter,emitSemantic} from '../../lib/values.mjs';
 import {parseSop,serializeCircuit} from '../../lib/sop.mjs';
 import {cognitiveResult} from '../../tools/default/catalog.mjs';
@@ -45,20 +43,17 @@ export function namedCatalogRequest(input,{entity,attribute},target=namedCatalog
 /** Lower the same named-property goal for every installed source provider. */
 export function projectNamedProperty(sop,{text,syntax,relatedOnly=false,allowOpenRelations=false}={}) {
     if(typeof text!=='string'||text.length>600)return null;
-    const reading=readPropertyGoal(sop);
+    const projection=readNamedPropertyDemand(sop,{relatedOnly,allowOpenRelations});
+    if(!projection)return null;
     const input={sop,text,syntax:Array.isArray(syntax)?syntax.join('\n'):syntax??''};
-    const related=readRelatedPropertyScope(reading);
-    if(!reading||reading.alternativeAttribute&&!related){
-        const demand=allowOpenRelations&&unresolvedRelation(sop);
-        if(!demand)return null;
-        const projected={entity:normalizeKey(demand.subject),attribute:normalizeKey(demand.relation)};
-        if(!projected.entity||!projected.attribute)return null;
+    if(projection.kind==='open-relation'){
+        const {demand}=projection;
         return {status:'grounded',reference:true,intent:semanticPropertyIntent,
-            requestText:namedCatalogRequest(input,projected,semanticPropertyIntent),
+            requestText:namedCatalogRequest(input,projection,semanticPropertyIntent),
             evidence:{originalSemanticGoal:sop,semanticPattern:{anchorRole:demand.anchorRole,
                 requestedRole:demand.answerRole,obligations:demand.pending}}};
     }
-    if(relatedOnly&&!related)return null;
+    const {reading}=projection;
     const intent=requiresSemanticEffect(reading)?semanticPropertyIntent:namedCatalogIntent;
     const {evidence,requestedRole,obligations}=reading;
     return {status:'grounded',reference:true,intent,requestText:namedCatalogRequest(input,reading,intent),

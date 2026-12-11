@@ -172,3 +172,10 @@ A source can opt into recorded relation sets by supplying `compositionFramesPath
 the semantic relation and roles, recorded predicate and direction, and the source for that mapping.
 A source without those declarations does not advertise recorded relation sets. No RDF composition
 provider certifies world closure, supplies a class-filter decision, or binds a literal as an entity.
+
+The named-property goal can also carry an open event or participant request. An RDF property profile
+may explicitly reference a `rdf-source.composition-frame` with its `related_frame` slot. The relation
+and both original participant roles must match before the adapter reads the declared predicate in
+the indicated direction. Those reads return related evidence with the original circuit and its
+pending scope. They do not verify the requested participant, event time, class, or count. A label
+or SHACL path alone does not authorize this event mapping.

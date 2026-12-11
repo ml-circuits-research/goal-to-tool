@@ -602,3 +602,87 @@ e:n rdfs:label "Overflow"@en; <http://www.w3.org/ns/shacl#path> e:overflow .`
     assert.throws(()=>openPositiveRdfSource({directory,manifestSha256:contentHash(scoped),
         requiredComponents:['facts','taxonomy','meta']}),/census checksum/u);
 });
+
+test('the common semantic property demand preserves exact RDF evidence without closing an open relation',integration,async t=>{
+    const dir=await mkdtemp(join(tmpdir(),'rdf-open-property-'));
+    t.after(()=>rm(dir,{recursive:true,force:true}));
+    const descriptor=await release(dir,join(dir,'recorded'),{
+        facts:head+`e:scribe e:produced e:token, e:plaque; e:finish "matte" .
+e:plaque e:attributedCategory e:Inscription .`,
+        labels:head+'e:scribe rdfs:label "Ember Vale"@en .',
+        taxonomy:head+`e:finishShape rdfs:label "Finish"@en; <http://www.w3.org/ns/shacl#path> e:finish .
+e:surfaceShape rdfs:label "Surface Finish"@en; <http://www.w3.org/ns/shacl#path> e:finish .
+e:tokenShape rdfs:label "Engrave"@en; <http://www.w3.org/ns/shacl#path> e:produced .`,
+        meta:head+'<< e:scribe e:produced e:token >> e:scope "attributed" .'
+    });
+    const frame='@engraving rdf-source.composition-frame relation="engrave" anchor_role="agent" answer_role="theme" '+
+        'predicate="urn:example:rdf:produced" direction="forward" provenance="https://example.test/source-role-policy"\n';
+    const {loadSchema,checkCircuit}=await import(pathToFileURL(resolve(checker)).href);
+    function setup(configured){
+        const profile=propertyProfile('fixture.open-relation').trimEnd()+(configured?' related_frame=$engraving\n'+frame:'\n');
+        assert.deepEqual(checkCircuit(profile,loadSchema(semantics)),[]);
+        const source=createRdfPropertySource(profile,descriptor);
+        t.after(()=>source.close());
+        const tools=source.tools, built=buildToolCatalog(tools);
+        const goals=nativeGoal.split('\n').filter(line=>line.startsWith('@source_focus_named_')||
+            line.startsWith('@semantic_property_')).join('\n')+'\n';
+        const session=createThinkingSession({definitions:tools,compiled:{...built,catalogText:built.catalogText+goals}});
+        return {source,session};
+    }
+    const person='\n@named semantic-goal.query name="Ember" name="Vale"\n';
+    const direct='@q semantic-goal.query concept="engrave" tense=past agent=$named theme=asked'+person;
+    const counted='@q semantic-goal.query concept="engrave" tense=past agent=$named theme=$target time=1890'+person+
+        '@target semantic-goal.query concept="inscription" quantity=asked\n';
+    const reversed='@q semantic-goal.query concept="engrave" tense=past agent=asked theme=$named'+person;
+    const possessive='@q semantic-goal.query concept="finish" possessor=$named'+person;
+    const input=sop=>({sop,text:'Read the source record.',syntax:''});
+    async function execute(setup,sop){
+        const request=projectNamedProperty(sop,{...input(sop),allowOpenRelations:true});
+        assert.ok(request,sop);
+        assert.equal(request.evidence.originalSemanticGoal,sop);
+        const response=await setup.session.submitText(request.requestText);
+        return {request,response};
+    }
+    const unconfigured=setup(false);
+    const rejected=await execute(unconfigured,direct);
+    assert.notEqual(rejected.response.status,'solved');
+    const miss=rejected.response.result.facts.find(row=>row.concept==='cognition-result'&&row.tool==='fixture.open-relation');
+    assert.equal(unboxData(miss.value).reason,'rdf-unconfirmed-relation-mapping');
+    assert.ok(!rejected.response.result.facts.some(row=>row.concept==='sourced-rdf-values'));
+    const configured=setup(true);
+    const exact=await execute(configured,possessive);
+    assert.equal(exact.response.status,'solved');
+    assert.equal(unboxData(exact.response.result.facts.find(row=>row.concept==='verified-source-property').typedValues)[0].term[1],'matte');
+    const related='@q semantic-goal.query concept="finish" property="surface" purpose=$named'+person;
+    const relatedRun=await execute(configured,related);
+    assert.notEqual(relatedRun.response.status,'solved');
+    const relatedFact=relatedRun.response.result.facts.find(row=>row.concept==='sourced-rdf-values');
+    assert.equal(unboxData(relatedFact.typedValues)[0].term[1],'matte');
+    assert.ok(unboxData(relatedFact.scope).pending.some(row=>row.role==='purpose'));
+    for(const sop of [direct,counted]){
+        const run=await execute(configured,sop);
+        assert.equal(run.request.intent,'answer.semantic-source-property');
+        assert.notEqual(run.response.status,'solved');
+        assert.ok(!run.response.result.facts.some(row=>row.concept==='verified-semantic-property'));
+        const observed=run.response.result.facts.find(row=>row.concept==='sourced-rdf-values');
+        const scope=unboxData(observed.scope);
+        assert.equal(scope.interpretation.originalSemanticGoal,sop);
+        assert.ok(scope.pending.some(row=>row.role==='relation interpretation'));
+        assert.ok(scope.pending.some(row=>row.role==='tense'));
+        if(sop===counted)for(const role of ['requested class','requested count','time'])
+            assert.ok(scope.pending.some(row=>row.role===role),role);
+        const values=unboxData(observed.typedValues);
+        assert.deepEqual(values.map(row=>row.term[1]),[fixture+'token',fixture+'plaque']);
+        assert.equal(values[0].qualifiers[0].object[1],'attributed');
+        const visible=configured.source.present(run.response,{catalog:configured.session.registered.catalog});
+        assert.match(visible?.presentation??'',/requested value stays open/u);
+    }
+    const wrongRole=await execute(configured,reversed);
+    assert.notEqual(wrongRole.response.status,'solved');
+    assert.ok(!wrongRole.response.result.facts.some(row=>row.concept==='sourced-rdf-values'));
+    const wrong=await configured.session.submitText(namedCatalogRequest(input(direct),{entity:'ember vale',attribute:'finish'},
+        'answer.semantic-source-property'));
+    assert.notEqual(wrong.status,'solved');
+    const wrongBinding=wrong.result.facts.find(row=>row.concept==='cognition-result'&&row.tool==='fixture.open-relation');
+    assert.equal(unboxData(wrongBinding.value).reason,'rdf-property-scope');
+});

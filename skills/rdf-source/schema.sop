@@ -67,3 +67,4 @@
 @rdf-source.composition-frame.answer_role core.slot of=rdf-source.composition-frame key=answer_role kind=string present=true
 @rdf-source.composition-frame.direction core.slot of=rdf-source.composition-frame key=direction kind=string present=true
 @rdf-source.composition-frame.provenance core.slot of=rdf-source.composition-frame key=provenance kind=string present=true
+@rdf-source.property.related_frame core.slot of=rdf-source.property key=related_frame kind=ref type=rdf-source.composition-frame many=true

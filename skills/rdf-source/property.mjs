@@ -3,7 +3,7 @@ import {data as boxData,matchRecord,stableKey,unboxData} from '../../lib/terms.m
 import {parseSop} from '../../lib/sop.mjs';
 import {semanticTool} from '../../tools/default/semantic-tool.mjs';
 import {field,result} from '../../tools/default/reasoning-common.mjs';
-import {readPropertyGoal} from '../property-goal/index.mjs';
+import {readNamedPropertyDemand} from '../catalog-read/named-property-demand.mjs';
 import {propertyEffect,propertyObservation,requiresSemanticEffect,semanticPropertyEffect,verifiedProperty,verifiedSemanticProperty} from '../catalog-read/property-evidence.mjs';
 import {bindings,choiceEffects,reportRdfChoices,validateRdfChoice} from './property-choices.mjs';
 import {projectRecordedCivilYear} from './measurement.mjs';
@@ -19,6 +19,7 @@ const normalize=value=>safeText(value)?value.normalize('NFC').trim().toLowerCase
 const fieldMatch=(row,keys)=>Object.keys(row).every(key=>['id','type',...keys].includes(key));
 const requestFields=['sop','text','syntax'];
 const selectorFields=Object.values(bindings);
+const frameKey=({relation,anchorRole,answerRole})=>stableKey([normalize(relation),anchorRole,answerRole]);
 const sourceValues='sourced-rdf-values';
 const sourceEffect={concept:sourceValues,provide:false,outcomes:['partial','ok'],required:true,
     inputRole:'input',parameters:{field:'field',entity:'entity'},outputs:{typedValues:'typedValues'},
@@ -95,8 +96,10 @@ function proveScope(store,subject,requested,profile,signal){
     }
     return {requestedRole:requested.requestedRole,pending,proofs};
 }
-function sourceRead(store,requested,profile,signal,input,linked){
-    const relation=resolveRdfField(store,requested.rawField,profile,signal,input.rdfPredicate);
+function sourceRead(store,requested,profile,signal,input,linked,frame){
+    const relation=frame?{status:'ok',predicate:frame.predicate,declaration:frame.id.$ref,
+        evidence:[{id:frame.id.$ref+':'+frame.predicate,url:frame.provenance}]}:
+        resolveRdfField(store,requested.rawField,profile,signal,input.rdfPredicate);
     if(relation.status==='ambiguous')return reportRdfChoices({input,requested:requested.rawField,role:'property',store,...relation});
     if(relation.status!=='ok')return miss('rdf-field-'+relation.status);
     const resolved=linked?{status:'ok',identity:linked}:
@@ -113,11 +116,13 @@ function sourceRead(store,requested,profile,signal,input,linked){
         subjectIdentity=resolved.identity;
     }
     if(!subjectIdentity)return miss('rdf-subject-'+resolved.status);
-    const read=store.readPredicate(subjectIdentity,relation.predicate,{limit:16,signal});
-    const rows=read.rows?.filter(row=>relation.language===undefined||
-        row.object[0]==='literal'&&row.object[3]===relation.language)??[];
+    const reverse=frame?.direction==='reverse';
+    const read=reverse?store.readIncoming(subjectIdentity.iri,relation.predicate,{limit:16,signal}):
+        store.readPredicate(subjectIdentity,relation.predicate,{limit:16,signal});
+    const rows=(read.rows??[]).map(row=>({...row,term:reverse?row.subject:row.object}))
+        .filter(row=>relation.language===undefined||row.term[0]==='literal'&&row.term[3]===relation.language);
     if(!rows.length)return miss('rdf-source-property-'+read.status);
-    const typedValues=rows.map(row=>({term:row.object,citation:{...row.citation,recordId:subjectIdentity.iri},
+    const typedValues=rows.map(row=>({term:row.term,citation:{...row.citation,recordId:subjectIdentity.iri},
         qualifiers:row.qualifiers,qualifiersComplete:row.qualifiersComplete}));
     const citations=[...typedValues.map(row=>row.citation),...(linked?.citations??[])];
     const distinct=[...new Map(typedValues.map(value=>[JSON.stringify(value.term),value.term])).values()];
@@ -131,6 +136,7 @@ function sourceRead(store,requested,profile,signal,input,linked){
         ...(relation.declaration&&{fieldDeclaration:relation.declaration})};
     const predicateCovered=store.coversPredicate(relation.predicate);
     if(linked)Object.assign(scope,{...store.scopeEvidence,predicateCovered});
+    if(frame)Object.assign(scope,{direction:frame.direction,interpretation:requested.interpretation});
     const evidence={identity:subjectIdentity,predicate:relation.predicate,typedValues,
         enumerationComplete:read.complete&&predicateCovered,scope};
     const reasons=[];
@@ -165,22 +171,32 @@ export function readRdfPropertyProfile(profileText){
     const [policy,...fieldRows]=wires;
     const requiredComponents=sequence(policy?.component),ontology=sequence(policy?.ontology),languages=sequence(policy?.language);
     if(policy?.type!=='rdf-source.property'||
-        !fieldMatch(policy,['name','version','component','ontology','language','path','property_type','field'])||
+        !fieldMatch(policy,['name','version','component','ontology','language','path','property_type','field','related_frame'])||
         ![policy.name,policy.version].every(safeText)||!iri(policy.path)||!iri(policy.property_type)||
         !requiredComponents.length||requiredComponents.length>32||new Set(requiredComponents).size!==requiredComponents.length||
         !requiredComponents.every(safeText)||!ontology.length||!ontology.every(name=>requiredComponents.includes(name))||
         !languages.length||languages.length>8||languages.some(lang=>typeof lang!=='string'||lang.length>40||lang!==lang.toLowerCase())||
-        fieldRows.length!==sequence(policy.field).length)
+        fieldRows.length!==sequence(policy.field).length+sequence(policy.related_frame).length)
         throw Error('Invalid RDF property provider profile');
-    const fields=new Map();
+    const fields=new Map(),frames=new Map();
     for(const row of fieldRows){
+        if(row.type==='rdf-source.composition-frame'){
+            const key=frameKey({relation:row.relation,anchorRole:row.anchor_role,answerRole:row.answer_role});
+            if(!fieldMatch(row,['relation','anchor_role','answer_role','predicate','direction','provenance'])||
+                !sequence(policy.related_frame).some(ref=>ref.$ref===row.id.$ref)||!normalize(row.relation)||
+                !safeText(row.anchor_role)||!safeText(row.answer_role)||row.anchor_role===row.answer_role||
+                !iri(row.predicate)||!['forward','reverse'].includes(row.direction)||!/^https:\/\//u.test(row.provenance)||frames.has(key))
+                throw Error('Invalid RDF related evidence frame');
+            frames.set(key,row);
+            continue;
+        }
         if(row.type!=='rdf-source.field'||!fieldMatch(row,['alias','predicate','language'])||
             !sequence(policy.field).some(ref=>ref.$ref===row.id.$ref)||!normalize(row.alias)||!iri(row.predicate)||
             row.language!==undefined&&!languages.includes(row.language)||fields.has(normalize(row.alias)))
             throw Error('Invalid RDF property declaration');
         fields.set(normalize(row.alias),row);
     }
-    return {...policy,requiredComponents,ontology,languages,fields};
+    return {...policy,requiredComponents,ontology,languages,fields,frames};
 }
 
 
@@ -218,15 +234,26 @@ export function createRdfPropertySource(profileText,{directory,manifestSha256,id
         observedFacts:[{...propertyEffect,required:false,outputs:{typedValues:'typedValues'}},{...semanticPropertyEffect,outputs:{typedValues:'typedValues'}},sourceEffect,...choiceEffects,...constraint?.observedFacts??[]],
         run(input,{parameters,signal}){
             if(Object.keys(input).some(key=>!requestFields.includes(key)&&!selectorFields.includes(key)))return miss('rdf-source-scope');
-            const requested=readPropertyGoal(input.sop);
-            if(!requested||requested.alternativeAttribute||requested.entity!==parameters.entity||
-                requested.attribute!==parameters.field)return miss('rdf-property-scope');
+            const projection=readNamedPropertyDemand(input.sop,{allowOpenRelations:true});
+            if(!projection||projection.entity!==parameters.entity||projection.attribute!==parameters.field)
+                return miss('rdf-property-scope');
+            const {demand}=projection;
+            const frame=demand&&profile.frames.get(frameKey(demand));
+            if(demand&&!frame)return miss('rdf-unconfirmed-relation-mapping');
+            if(frame&&input.rdfPredicate!==undefined)return miss('rdf-property-scope');
+            const requested=projection.reading??{
+                rawEntity:demand.subject,rawField:demand.relation,operation:'open-relation',requestedRole:demand.answerRole,
+                interpretation:demand,
+                obligations:[...demand.pending,{role:'relation interpretation',value:demand.relation},
+                    ...(demand.answerClass?[{role:'requested class',value:demand.answerClass}]:[]),
+                    ...(demand.asked==='count'?[{role:'requested count',value:demand.answerRole}]:[])],
+            };
             let source;
             try{source=open();}catch{return miss('rdf-release-unavailable');}
             const linked=parameters.linkedSubject;
             if(bridge&&(!scopedLinkedIdentity(linked,parameters.entity,source)||input.rdfSubject!==undefined))
                 return miss('rdf-linked-identity-unverified');
-            const data=sourceRead(source,requested,profile,signal,input,bridge?linked:undefined);
+            const data=sourceRead(source,requested,profile,signal,input,bridge?linked:undefined,frame);
             if(data.status)return data;
             const scoped={concept:sourceValues,input,entity:parameters.entity,field:parameters.field,...data.evidence};
             if(data.partial)return result(data.value,data.summary,{status:'partial',epistemic:'summary',
