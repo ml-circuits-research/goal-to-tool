@@ -1,4 +1,4 @@
-@rdf-source core.module name=rdf-source version=1 exports=release exports=component exports=measurement exports=property exports=field
+@rdf-source core.module name=rdf-source version=1 exports=release exports=component exports=measurement exports=property exports=field exports=field-index exports=field-capability
 @rdf-source.release core.type of=rdf-source.release closed=true
 @rdf-source.release.name core.slot of=rdf-source.release key=name kind=string present=true
 @rdf-source.release.version core.slot of=rdf-source.release key=version kind=string present=true
@@ -33,3 +33,17 @@
 @rdf-source.field.alias core.slot of=rdf-source.field key=alias kind=string present=true
 @rdf-source.field.predicate core.slot of=rdf-source.field key=predicate kind=string present=true
 @rdf-source.field.language core.slot of=rdf-source.field key=language kind=string
+@rdf-source.field-index core.type of=rdf-source.field-index closed=true
+@rdf-source.field-index.profile core.slot of=rdf-source.field-index key=profile kind=string present=true
+@rdf-source.field-index.release_digest core.slot of=rdf-source.field-index key=release_digest kind=string present=true
+@rdf-source.field-index.coverage core.slot of=rdf-source.field-index key=coverage kind=string present=true
+@rdf-source.field-index.entries core.slot of=rdf-source.field-index key=entries kind=integer present=true
+@rdf-source.field-capability core.type of=rdf-source.field-capability closed=true
+@rdf-source.field-capability.field core.slot of=rdf-source.field-capability key=field kind=string present=true
+@rdf-source.field-capability.predicate core.slot of=rdf-source.field-capability key=predicate kind=string present=true
+@rdf-source.field-capability.range core.slot of=rdf-source.field-capability key=range kind=string present=true
+@rdf-source.field-capability.language core.slot of=rdf-source.field-capability key=language kind=string present=true
+@rdf-source.field-capability.attestation core.slot of=rdf-source.field-capability key=attestation kind=string present=true
+@rdf-source.field-capability.ordinal core.slot of=rdf-source.field-capability key=ordinal kind=integer present=true
+@rdf-source.field-capability.witness core.slot of=rdf-source.field-capability key=witness kind=string present=true
+@rdf-source.field-capability.range_witness core.slot of=rdf-source.field-capability key=range_witness kind=string present=true

@@ -271,7 +271,7 @@ export function createBoundInvoker(options) {
   const { compiled, targets } = prepared(options), catalog = options.catalog, limits = limitsOf(options.limits);
   const availability = Object.freeze(catalog.tools.map(tool => {
     const binding = compiled.byTool.get(tool.name), available = Boolean(binding && targets[binding.transport].has(binding.target));
-    return Object.freeze({ tool: tool.name, available, reason: !binding ? 'missing_binding' : !available ? 'missing_target' : 'registered' });
+    return Object.freeze({ tool: tool.name, available, reason: !binding ? 'missing_binding' : !available ? options.unavailableReasons?.get(tool.name)??'missing_target' : 'registered' });
   }));
   const invoke = async invocation => {
     throwIfAborted(invocation.signal);

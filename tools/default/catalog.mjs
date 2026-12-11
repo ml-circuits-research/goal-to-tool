@@ -96,22 +96,25 @@ export function buildToolCatalog(definitions){
    row(pattern+'_uses','tool.need',{tool:ref(id),order:deps.length+index+1,pattern:ref(pattern)});
   }
   const parameterNeeds=def.parameterNeeds??[];
-  if(parameterNeeds.length&&!parameterOnly)throw Error('Native parameter requirements need parameter-only tools '+def.name);
+  if(parameterNeeds.length&&!def.nativeParameters)throw Error('Native parameter requirements need typed ports '+def.name);
   for(const [index,need] of parameterNeeds.entries()){
    const roles=Object.entries(need.parameters??{});
+   const constants=Object.entries(need.constants??{});
    if(typeof need.concept!=='string'||!need.concept||!roles.length||roles.some(([role,name])=>
-     !def.parameters.some(port=>port.name===name)||role==='concept'||role==='polarity'))
+     !inputParameters.has(name)||role==='concept'||role==='polarity'||Object.hasOwn(need.constants??{},role))||
+     constants.some(([role,value])=>['id','type','concept','polarity'].includes(role)||
+       !['string','number','boolean'].includes(typeof value)))
     throw Error('Invalid native parameter requirement '+def.name);
    const pattern=id+'_parameter_need_'+index;
-   row(pattern,'kb.pattern',{concept:need.concept,...Object.fromEntries(roles.map(([role,name])=>[role,variable(name)]))});
-   row(pattern+'_uses','tool.need',{tool:ref(id),order:index+1,pattern:ref(pattern)});
+   row(pattern,'kb.pattern',{concept:need.concept,...need.constants,...Object.fromEntries(roles.map(([role,name])=>[role,variable(name)]))});
+   row(pattern+'_uses','tool.need',{tool:ref(id),order:deps.length+typedNeeds.length+index+1,pattern:ref(pattern)});
   }
   const direct=def.resultMode==='sop';
   const workspaceTool=def.family.startsWith('conversation-');
   if(workspaceTool&&kind==='read'){
    row(id+'_revision_local','tool.local',{tool:ref(id),variable:variable('workspace_revision'),datatype:'integer'});
    row(id+'_revision_need_pattern','kb.pattern',{concept:'conversation-revision',scope:'main',revision:variable('workspace_revision')});
-   row(id+'_revision_need','tool.need',{tool:ref(id),order:deps.length+typedNeeds.length+1,pattern:ref(id+'_revision_need_pattern')});
+   row(id+'_revision_need','tool.need',{tool:ref(id),order:deps.length+typedNeeds.length+parameterNeeds.length+1,pattern:ref(id+'_revision_need_pattern')});
   }
   if(workspaceTool&&kind==='write')row(id+'_revision_output','tool.output',{tool:ref(id),name:'workspaceRevision',variable:variable('workspace_revision'),datatype:'integer'});
   for(const [field,datatype]of Object.entries(outputFields))if(!['status','complete','usable'].includes(field))row(id+'_output_'+field,'tool.output',{tool:ref(id),name:field,variable:variable(field),datatype});
@@ -181,6 +184,12 @@ export function buildToolCatalog(definitions){
   if(!parameterOnly)interpretation.push({id:ref(id+'_cnl'),type:'cnl.intent',concept:def.name,verb:def.cnl??def.name.replaceAll(/[.-]/g,' ')},{id:ref(id+'_cnl_input'),type:'cnl.role',concept:def.name,role:'theme',label:'problem'},{id:ref(id+'_slot'),type:'interpretation.slot',concept:def.name,role:'theme',datatype:inputType,label:'structured problem data'});
   const fact={name:def.name,family:def.family,kind,description:def.description,semantics:String(def.semantics??def.description),limits:String(def.limits??'Finite input; bounded computation.'),prerequisites:deps.length+typedNeeds.length+parameterNeeds.length};
   knowledge.push({id:ref('capability_'+at),type:'kb.fact',concept:'cognitive-capability',...fact});
+  for(const [index,premise]of (def.catalogFacts??[]).entries()){
+   if(typeof premise.concept!=='string'||!def.observedFacts?.some(effect=>effect.concept===premise.concept&&effect.outcomes?.length===0&&effect.provide===false)||
+      Object.entries(premise).some(([role,value])=>['id','type'].includes(role)||!['string','number','boolean'].includes(typeof value)))
+    throw Error('Invalid static tool capability fact '+def.name);
+   knowledge.push({id:ref(id+'_static_fact_'+index),type:'kb.fact',...premise});
+  }
   manifest.push({id:ref('definition_'+at),type:'default.capability',...fact,inputType});
  }
  const catalogText=serializeCircuit(rows),bindingText=serializeCircuit(bindings);
@@ -189,7 +198,8 @@ export function buildToolCatalog(definitions){
 
 export function registerToolDefinitions(definitions,{compiled=buildToolCatalog(definitions),context={},onCall}={}){
  const catalog=loadCatalog(compiled.catalogText),functions=Object.create(null),calls=[];
- for(const def of definitions)functions[def.name]=async(params,operationId,signal)=>{
+ const unavailable=new Map(definitions.filter(def=>typeof def.unavailableReason==='string').map(def=>[def.name,def.unavailableReason]));
+ for(const def of definitions.filter(def=>!unavailable.has(def.name)))functions[def.name]=async(params,operationId,signal)=>{
   const evidence=Object.fromEntries([...(def.dependencies??[]),...(def.prerequisites??[])].map(dep=>[dep.as,structuredClone(params['evidence_'+dep.as])]));
   const input=def.parameterOnly===true?Object.fromEntries(def.parameters.map(({name})=>[name,params[name]])):params.input;
   const call={tool:def.name,input:structuredClone(input),operationId};calls.push(call);if(onCall)await onCall(structuredClone(call));
@@ -206,7 +216,7 @@ export function registerToolDefinitions(definitions,{compiled=buildToolCatalog(d
   if(!result||!['ok','partial','invalid','not-found'].includes(result.status)||result.complete!==(result.status==='ok')||!['entailed','hypothesis','candidate','observed','summary'].includes(result.epistemic)||!result.value||typeof result.value!=='object'||Array.isArray(result.value)||!Array.isArray(result.evidence)||typeof result.summary!=='string')throw Error('Tool '+def.name+' returned an invalid reasoning envelope');
   return {...result,usable:['ok','partial'].includes(result.status)};
  };
- const invoke=createBoundInvoker({catalog,bindingText:compiled.bindingText,functions});
+ const invoke=createBoundInvoker({catalog,bindingText:compiled.bindingText,functions,unavailableReasons:unavailable});
  return {catalog,invoke,calls,inspection:inspectToolBindings({catalog,bindingText:compiled.bindingText,functions}),...compiled,domainContextText:compiled.knowledgeText+workspaceRevisionText(context.workspace)};
 }
 

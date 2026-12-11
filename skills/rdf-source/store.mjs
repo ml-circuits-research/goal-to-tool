@@ -72,6 +72,27 @@ function openComponent(root,entry){
                 const attested=record({...labelOccurrence.get(row.ordinal),ordinal:row.ordinal});
                 return {iri:term[1],attestedLabel:attested.object,citation:attested.citation};
             });},
+            schemaEdges(predicate,object){
+                const keyId=dictionary.find(['iri',predicate]);
+                const value=object&&dictionary.find(['iri',object]);
+                if(keyId===undefined||object&&value===undefined)return [];
+                // Offline enumeration of an explicitly declared ontology component.
+                const filter=object?'predicate=? AND object=?':'predicate=?';
+                const rows=db.prepare('SELECT ordinal,subject,predicate,object FROM occurrence WHERE '+filter+' ORDER BY ordinal LIMIT 4097')
+                    .all(keyId,...(object?[value]:[]));
+                if(rows.length>4096)throw Error('Ontology declarations exceed the supported capability pack bound');
+                return rows.flatMap(row=>{
+                    const subject=dictionary.unpack(row.subject);
+                    return subject[0]==='iri'?[{subject:subject[1],...record(row)}]:[];
+                });
+            },
+            *schemaAliases(subjects,languages){
+                for(const row of db.prepare('SELECT l.language,o.ordinal,o.subject,o.predicate,o.object FROM label l JOIN occurrence o ON o.ordinal=l.ordinal').iterate()){
+                    if(!languages.has(row.language))continue;
+                    const subject=dictionary.unpack(row.subject);
+                    if(subject[0]==='iri'&&subjects.has(subject[1]))yield {subject:subject[1],...record(row)};
+                }
+            },
             edges(subject,predicate,limit){
                 const id=dictionary.find(subject);
                 const keyId=predicate&&dictionary.find(['iri',predicate]);
@@ -105,9 +126,10 @@ export function openRdfSource({directory,manifestSha256,requiredComponents=[]}){
     }catch(error){for(const part of parts)part.close();throw error;}
 
     const active={release:release.version,manifestSha256};
-    function edges(subject,predicate,limit,signal){
+    function edges(subject,predicate,limit,signal,components){
         const rows=[];
         for(const part of parts){
+            if(components&&!components.includes(part.name))continue;
             signal?.throwIfAborted();
             rows.push(...part.edges(subject,predicate,limit+1-rows.length));
             if(rows.length>limit)return {complete:false,rows:rows.slice(0,limit)};
@@ -118,8 +140,8 @@ export function openRdfSource({directory,manifestSha256,requiredComponents=[]}){
         return value?.release===active.release&&value.manifestSha256===active.manifestSha256&&iri(value.iri)?
             value.iri:null;
     }
-    function describedEdges(subject,predicate,limit,signal){
-        const {complete,rows}=edges(subject,predicate,limit,signal);
+    function describedEdges(subject,predicate,limit,signal,components){
+        const {complete,rows}=edges(subject,predicate,limit,signal,components);
         let sound=complete, quoteBudget=limit;
         const cached=new Map();
         const output=rows.map(row=>{
@@ -194,10 +216,36 @@ export function openRdfSource({directory,manifestSha256,requiredComponents=[]}){
             if(evidence.path===null)return {status:'unverified-type',identity:resolved,typeEvidence:evidence};
             return {status:'ok',identity:resolved,typeCitations:evidence.path.map(row=>row.citation),typeEvidence:evidence};
         },
-        readPredicate(resolved,predicate,{limit=32,signal}={}){
+        /** Inspect declared property metadata for an offline capability sidecar. */
+        *propertySchemaRows({components,languages,path,propertyType}){
+            const ontology=parts.filter(part=>components.includes(part.name));
+            const edges=ontology.flatMap(part=>[
+                ...part.schemaEdges(path),
+                ...part.schemaEdges(rdfType,propertyType)
+            ]);
+            const owners=new Map();
+            function add(iri,edge){
+                const list=owners.get(iri)??[];
+                list.push(edge);
+                owners.set(iri,list);
+            }
+            for(const edge of edges){
+                if(edge.object[0]!=='iri')continue;
+                const predicate=edge.predicate===path?edge.object[1]:edge.subject;
+                const proof={predicate,citation:edge.citation,shape:edge.subject};
+                add(edge.subject,proof);
+                if(predicate!==edge.subject)add(predicate,proof);
+            }
+            const usableLanguages=new Set(languages);
+            for(const part of ontology)for(const alias of part.schemaAliases(owners,usableLanguages))
+                for(const proof of owners.get(alias.subject))
+                    yield {alias,proof};
+        },
+        readPredicate(resolved,predicate,{limit=32,signal,components}={}){
             const subject=identity(resolved);
-            if(!subject||!iri(predicate)||!Number.isSafeInteger(limit)||limit<1||limit>128)return {status:'invalid'};
-            const {complete,rows}=describedEdges(['iri',subject],predicate,limit,signal);
+            if(!subject||!iri(predicate)||!Number.isSafeInteger(limit)||limit<1||limit>128||components!==undefined&&
+                (!Array.isArray(components)||!components.length||components.some(name=>!parts.some(part=>part.name===name))))return {status:'invalid'};
+            const {complete,rows}=describedEdges(['iri',subject],predicate,limit,signal,components);
             return {status:!complete?'truncated':rows.length?'ok':'not-found',complete,rows};
         }
     });

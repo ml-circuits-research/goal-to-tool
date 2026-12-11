@@ -7,6 +7,7 @@ import {field,result} from '../../tools/default/reasoning-common.mjs';
 import {readFactualQuery} from '../factual/index.mjs';
 import {propertyEffect,propertyObservation} from '../catalog-read/property-evidence.mjs';
 import {bindings,choiceEffects,reportRdfChoices,validateRdfChoice} from './property-choices.mjs';
+import {compileFieldCapabilities} from './field-capabilities.mjs';
 import {openRdfSource} from './store.mjs';
 
 const rdfType='http://www.w3.org/1999/02/22-rdf-syntax-ns#type';
@@ -49,13 +50,13 @@ function fieldResolution(store,attribute,profile,signal,selection){
     }
     const unresolved=[];
     for(const candidate of choices){
-        const paths=store.readPredicate(candidate,profile.path,{limit:8,signal});
+        const paths=store.readPredicate(candidate,profile.path,{limit:8,signal,components:profile.ontology});
         if(!paths.complete){unresolved.push(candidate);continue;}
         const unqualified=paths.rows.filter(row=>row.object[0]==='iri'&&row.qualifiersComplete&&!row.qualifiers.length);
         if(unqualified.length!==paths.rows.length){unresolved.push(candidate);continue;}
         for(const row of unqualified)accept(row.object[1],candidate,[candidate.citation,row.citation]);
         if(unqualified.length)continue;
-        const types=store.readPredicate(candidate,rdfType,{limit:8,signal});
+        const types=store.readPredicate(candidate,rdfType,{limit:8,signal,components:profile.ontology});
         if(!types.complete){unresolved.push(candidate);continue;}
         const direct=types.rows.find(row=>row.object[0]==='iri'&&row.object[1]===profile.property_type&&
             row.qualifiersComplete&&!row.qualifiers.length);
@@ -134,8 +135,7 @@ function sourceRead(store,requested,profile,signal,input){
     return {value,summary,citations,citation,selector,typedValues,evidence};
 }
 
-/** Install a scoped release through one lazy, closeable provider descriptor. */
-export function createRdfPropertySource(profileText,{directory,manifestSha256}){
+export function readRdfPropertyProfile(profileText){
     const {wires}=parseSop(profileText);
     const [policy,...fieldRows]=wires;
     const requiredComponents=sequence(policy?.component),ontology=sequence(policy?.ontology),languages=sequence(policy?.language);
@@ -155,7 +155,20 @@ export function createRdfPropertySource(profileText,{directory,manifestSha256}){
             throw Error('Invalid RDF property declaration');
         fields.set(normalize(row.alias),row);
     }
-    const profile={...policy,requiredComponents,ontology,languages,fields};
+    return {...policy,requiredComponents,ontology,languages,fields};
+}
+
+
+/** Install a scoped release through one lazy, closeable provider descriptor. */
+export function createRdfPropertySource(profileText,{directory,manifestSha256},capabilities){
+    const profile=readRdfPropertyProfile(profileText);
+    const policy=profile;
+    const {requiredComponents}=profile;
+    let constraint;
+    if(capabilities!==undefined){
+        try{constraint=compileFieldCapabilities(capabilities,{profileText,manifestSha256});}
+        catch{constraint={unavailableReason:'The installed RDF field capability sidecar is missing or does not match this release and profile.'};}
+    }
     let store,closed=false;
     function open(){
         if(closed)throw Error('The RDF release reader is closed');
@@ -167,11 +180,12 @@ export function createRdfPropertySource(profileText,{directory,manifestSha256}){
         return store;
     }
     const tool=semanticTool({
+        ...constraint,
         name:policy.name,kind:'read',family:'knowledge',cost:2,nativeParameters:true,continueOnMiss:true,
         description:'Read a verified typed property for a uniquely identified record in an installed RDF release.',
         inputFields:[...requestFields.map(key=>field(key,'string')),...selectorFields.map(key=>field(key,'Record',false))],
         parameters:[field('entity','string'),field('field','string')],outputs:[field('typedValues','Records')],
-        observedFacts:[{...propertyEffect,outputs:{typedValues:'typedValues'}},sourceEffect,...choiceEffects],
+        observedFacts:[{...propertyEffect,outputs:{typedValues:'typedValues'}},sourceEffect,...choiceEffects,...constraint?.observedFacts??[]],
         run(input,{parameters,signal}){
             if(Object.keys(input).some(key=>!requestFields.includes(key)&&!selectorFields.includes(key)))return miss('rdf-source-scope');
             const planned=readQuery(input.sop), requested=readQuery(input.sop,normalize);

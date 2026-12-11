@@ -98,3 +98,21 @@ declare any measurement profiles explicitly. Property and measurement
 tools share one lazy read-only release handle. Measurement profiles
 advertise the same typed effect as other installed sources, and the
 planner binds each operand through its declared prerequisites.
+
+Closed ontology profiles can add an offline applicability sidecar. Build
+it from the complete installed release and its exact profile:
+
+```sh
+node skills/rdf-source/build-field-capabilities.mjs PROFILE_SOP RELEASE_DIR RELEASE_SHA256 OUTPUT_SOP
+```
+
+Set `fieldCapabilitiesPath` and `fieldCapabilitiesSha256` on the Node
+release descriptor. The sidecar enumerates source-defined field aliases
+and paths or property declarations, including known datatype ranges.
+The planner requires a matching source-scoped field capability before
+calling that provider. A declaration authorizes a lookup. The read tool
+still checks the requested identity, exact alias, qualifiers and whether
+the source has an applicable record. Open providers remain eligible
+through their own contracts. A configured sidecar that is missing or
+fails its checks makes only that property provider unavailable. The Node
+workspace can still use other providers and ordinary tools.
