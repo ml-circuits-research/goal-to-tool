@@ -55,12 +55,14 @@ export function createRdfMeasurementTools(profileText){
             parameters:[field('selector','string')],outputs:[field('operand','Record')],
             observedFacts:[{concept,fields,required:true,constants:{dimension},
                 parameters:{selector:'selector'},outputs:{operand:'operand'}}],
-            run({selector},{rdfSource,signal}){
-                const entity=rdfSource?.resolveIdentity(selector,{languages,requiredClass:subject_type,neutralTypeQualifiers:acceptedTypeQualifiers,signal});
+            run({selector},{rdfSource,openRdfSource,signal}){
+                let source;
+                try{source=rdfSource??openRdfSource?.();}catch{return miss('source-unavailable');}
+                const entity=source?.resolveIdentity(selector,{languages,requiredClass:subject_type,neutralTypeQualifiers:acceptedTypeQualifiers,signal});
                 if(entity?.status!=='ok')return miss(entity?.status??'source-unavailable',
                     entity?.status==='ambiguous'?{candidates:entity.candidates,truncated:entity.truncated}:
                     entity?.status==='unverified-type'?{identity:entity.identity,typeEvidence:entity.typeEvidence}:{});
-                const found=rdfSource.readPredicate(entity.identity,predicate,{signal});
+                const found=source.readPredicate(entity.identity,predicate,{signal});
                 if(found.status!=='ok'||!found.complete)return miss(found.status);
                 const distinct=new Map(found.rows.map(row=>[JSON.stringify(row.object.slice(0,4)),row.object]));
                 if(distinct.size!==1)return miss('ambiguous-source-values',{values:found.rows});

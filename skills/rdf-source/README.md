@@ -89,3 +89,12 @@ shown and up to eight candidates are retained in a receipt. Any truncated
 set is identified as limited. Predicates without a verified ontology
 path or property type remain unresolved, and property values never
 select a subject or predicate.
+
+With Node `typedComparisons` enabled, the default YAGO installation also
+loads its civil-year measurement profile. An installation can supply
+`measurementProfilePaths` on the release descriptor to select its own
+SOP profiles or pass an empty list. Custom property installations must
+declare any measurement profiles explicitly. Property and measurement
+tools share one lazy read-only release handle. Measurement profiles
+advertise the same typed effect as other installed sources, and the
+planner binds each operand through its declared prerequisites.

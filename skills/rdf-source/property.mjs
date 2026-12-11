@@ -188,7 +188,7 @@ export function createRdfPropertySource(profileText,{directory,manifestSha256}){
             ]});
         }
     });
-    return {tools:[tool],present(response,{catalog}={}){
+    return {tools:[tool],open,present(response,{catalog}={}){
         const run=response?.result;
         if(!catalog||response?.status!==run?.status||!['blocked','budget','tool_stopped'].includes(run?.status)||!Array.isArray(run.calls)||!Array.isArray(run.observations))return null;
         let events;
