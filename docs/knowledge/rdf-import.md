@@ -163,3 +163,37 @@ would consume about 66.41 GiB of the roughly 71.6 GiB then available.
 Approximately 5.2 GiB remains for prediction error and other filesystem
 use. This is a candidate capacity estimate. The full source has not
 been imported or sized at that read density.
+
+### Reproduce the complete YAGO conversion
+
+The complete census runner accepts the frozen toolkit checkout, the
+directory containing the prepared `intake.json` and pinned ZIP files,
+and a new output directory. Install build dependencies using the
+checkout's lockfile. An example using one core is shown below.
+
+```sh
+taskset -c 19 node tools/knowledge-import/census-rdf.mjs \
+  /path/to/frozen-toolkit /path/to/yago-4.6 /path/to/yago-4.6/complete-census-v1
+```
+
+The full release runner captures the exact production build of this
+dataset. Copy it as `run.mjs` into a new build directory directly under
+the YAGO intake directory. Create a `components` subdirectory. Extract
+the Git archive of toolkit commit `4162d991bb05a82e399a47122dd0698fab134bf3`
+into its `builder` subdirectory and install its locked dependencies
+with `npm ci --ignore-scripts`. Extract `lib/schema.mjs` and
+`schemas/core/schema.sop` from soplang-nlu commit
+`20d9087b360e84b860b11b8f441cc8b71b1d22c2` into `checker`. Copy
+`skills/rdf-source/schema.sop` from toolkit commit
+`88c019314cfc371b19981f3e50191e28019d21a5` as `release-schema.sop`.
+
+Run `taskset -c 18,19 node run.mjs` from that build directory, adjusting
+the CPU indices to match its machine. The runner builds each component
+atomically, validates counts against `complete-census-v1` and only then
+creates the complete `release.sop`. It records source, schema and tool
+fingerprints, completed components and current progress. Existing
+component destinations are preserved if any later phase stops. Run in
+a fresh directory and retain the 25 GiB free-space reserve and online
+transaction allowance. A census verifies source and shard fit. Its
+indexed-size estimate comes from pilot measurements and remains an
+estimate until the actual conversion.
