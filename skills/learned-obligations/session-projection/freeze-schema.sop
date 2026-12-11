@@ -1,0 +1,5 @@
+@fragment-session core.module name=fragment-session version=1 exports=freeze
+@fragment-session.freeze core.type of=fragment-session.freeze closed=true
+@fragment-session.freeze.version core.slot of=fragment-session.freeze key=version kind=integer present=true
+@fragment-session.freeze.atomic_digest core.slot of=fragment-session.freeze key=atomic_digest kind=string present=true
+@fragment-session.freeze.learned_digest core.slot of=fragment-session.freeze key=learned_digest kind=string present=true
