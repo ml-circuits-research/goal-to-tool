@@ -2,7 +2,7 @@ import {checkSemanticGoal} from '../../lib/semantic-goal.mjs';
 import {cognitiveRequest} from '../../tools/default/catalog.mjs';
 import {semanticTool} from '../../tools/default/semantic-tool.mjs';
 import {field,result} from '../../tools/default/reasoning-common.mjs';
-import {namedCatalogIntent,namedCatalogRequest} from '../catalog-read/native-focus.mjs';
+import {projectNamedProperty} from '../catalog-read/native-focus.mjs';
 import {propertyEffect,propertyObservation} from '../catalog-read/property-evidence.mjs';
 import {normalizeAlias} from './format.mjs';
 import {readFactualQuery} from '../factual/index.mjs';
@@ -87,13 +87,7 @@ export const graphTools=[
     })
 ];
 
-export function groundGraphCatalogProperty(sop,{text,syntax}={}) {
-    const reading=readGraphProperty(sop);
-    if(!reading||typeof text!=='string'||text.length>600)return null;
-    const input={sop,text,syntax:Array.isArray(syntax)?syntax.join('\n'):syntax??''};
-    return {status:'grounded',reference:true,intent:namedCatalogIntent,
-        requestText:namedCatalogRequest(input,reading),evidence:{originalSemanticGoal:sop}};
-}
+export const groundGraphCatalogProperty=projectNamedProperty;
 
 const refinements=[['graphEntity','entity','entityChoices'],['graphRelation','relation','relationChoices']];
 const ambiguityEffect=binding=>({concept:'observed-input-ambiguity',inputRole:'input',provide:false,outcomes:['not-found'],

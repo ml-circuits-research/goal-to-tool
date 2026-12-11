@@ -1,4 +1,4 @@
-@rdf-source core.module name=rdf-source version=1 exports=release exports=component exports=measurement
+@rdf-source core.module name=rdf-source version=1 exports=release exports=component exports=measurement exports=property exports=field
 @rdf-source.release core.type of=rdf-source.release closed=true
 @rdf-source.release.name core.slot of=rdf-source.release key=name kind=string present=true
 @rdf-source.release.version core.slot of=rdf-source.release key=version kind=string present=true
@@ -20,3 +20,16 @@
 @rdf-source.measurement.datatype core.slot of=rdf-source.measurement key=datatype kind=string many=true present=true
 @rdf-source.measurement.neutral core.slot of=rdf-source.measurement key=neutral kind=string many=true
 @rdf-source.measurement.neutral_type core.slot of=rdf-source.measurement key=neutral_type kind=string many=true
+@rdf-source.property core.type of=rdf-source.property closed=true
+@rdf-source.property.name core.slot of=rdf-source.property key=name kind=string present=true
+@rdf-source.property.version core.slot of=rdf-source.property key=version kind=string present=true
+@rdf-source.property.component core.slot of=rdf-source.property key=component kind=string many=true present=true
+@rdf-source.property.ontology core.slot of=rdf-source.property key=ontology kind=string many=true present=true
+@rdf-source.property.language core.slot of=rdf-source.property key=language kind=string many=true present=true
+@rdf-source.property.path core.slot of=rdf-source.property key=path kind=string present=true
+@rdf-source.property.property_type core.slot of=rdf-source.property key=property_type kind=string present=true
+@rdf-source.property.field core.slot of=rdf-source.property key=field kind=ref type=rdf-source.field many=true
+@rdf-source.field core.type of=rdf-source.field closed=true
+@rdf-source.field.alias core.slot of=rdf-source.field key=alias kind=string present=true
+@rdf-source.field.predicate core.slot of=rdf-source.field key=predicate kind=string present=true
+@rdf-source.field.language core.slot of=rdf-source.field key=language kind=string

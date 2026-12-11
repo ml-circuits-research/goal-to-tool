@@ -206,7 +206,7 @@ function comparator(policy){
             const answer={holds:query.direction==='greater'?larger:smaller,order:smaller?'less':larger?'greater':'equal',
                 first,second};
             const citations=[first.citation,second.citation];
-            const summary=(answer.holds?'Yes. ':'No. ')+(dimension.unit==='year'?'Recorded birth years. ':'Recorded '+dimension.label+'. ')+
+            const summary=(answer.holds?'Yes. ':'No. ')+('Recorded '+dimension.label+'. ')+
                 describe(first,dimension)+' and '+describe(second,dimension)+'.';
             return result({answer},summary,{epistemic:'entailed',evidence:citations,
                 facts:[{concept:comparison,...query,answer}]});

@@ -167,15 +167,16 @@ export function openRdfSource({directory,manifestSha256,requiredComponents=[]}){
     return Object.freeze({
         ...active,
         close(){for(const part of parts.splice(0))part.close();},
-        resolveIdentity(selector,{languages=['en','mul',''],requiredClass,neutralTypeQualifiers=[],signal}={}){
+        resolveIdentity(selector,{languages=['en','mul',''],requiredClass,neutralTypeQualifiers=[],components,signal}={}){
             if(typeof selector!=='string'||selector.length>220||!normalize(selector)||
                 !Array.isArray(languages)||!languages.length||languages.length>8||
                 languages.some(lang=>typeof lang!=='string'||lang.length>40||lang!==lang.toLowerCase())||
                 requiredClass!==undefined&&!iri(requiredClass)||!Array.isArray(neutralTypeQualifiers)||
-                neutralTypeQualifiers.length>32||!neutralTypeQualifiers.every(iri))return {status:'invalid'};
+                neutralTypeQualifiers.length>32||!neutralTypeQualifiers.every(iri)||components!==undefined&&
+                (!Array.isArray(components)||!components.length||components.some(name=>!parts.some(part=>part.name===name))))return {status:'invalid'};
             const seen=new Map();
             let truncated=false;
-            for(const part of parts)for(const language of new Set(languages)){
+            for(const part of parts.filter(part=>!components||components.includes(part.name)))for(const language of new Set(languages)){
                 signal?.throwIfAborted();
                 const aliases=part.aliases(normalize(selector),language,indexLimit+1);
                 if(aliases.length>indexLimit)truncated=true;

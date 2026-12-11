@@ -34,3 +34,5 @@ export {sourceAttestationWindow} from '../skills/catalog-read/attested-tools.mjs
 export {collectSourceMentions,mentionScope} from '../skills/catalog-read/source-attestation.mjs';
 export {createCatalogFactReader} from '../skills/catalog-read/index.mjs';
 export {retainedCatalogTools} from '../skills/catalog-read/continuation.mjs';
+
+export {projectNamedProperty} from '../skills/catalog-read/native-focus.mjs';

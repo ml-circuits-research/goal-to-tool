@@ -53,3 +53,28 @@ observation. Different people recorded in one year remain unordered.
 Unresolved qualifiers and non-unique values remain unsupported. This
 adapter does not infer age today, convert calendars, or treat a
 release revision as an observation date.
+
+The independent property provider uses `createRdfPropertySource` with a
+source-owned SOP profile and an installed directory plus manifest digest.
+The Node workspace accepts the descriptor as
+`rdfPropertyRelease: { directory, manifestSha256, profilePath }`.
+Omit `profilePath` for the included YAGO 4.6 profile, which requires all
+five published components including the annotation component. A
+pipeline opens its release only when invoked and closes it with the
+pipeline. The common named-property intent stays the same across
+installed providers.
+
+A field can resolve from exact ontology aliases and asserted SHACL
+paths or an explicit source-owned field declaration. A property path and
+a labelled IRI count as one candidate only when the asserted path proves
+their identity. Subject equality is established independently, and a
+predicate's presence on a subject never resolves an alias ambiguity.
+For observed scalar responses the `verified-source-property` fact
+carries optional `typedValues`. All recorded RDF values also have a
+`sourced-rdf-values` observation with source identity, exact predicate,
+annotations and an explicit enumeration-completeness flag. Partial
+enumeration, multiple scalar candidates and qualified assertions stay
+open as answers while retaining this evidence. A qualifier's presence
+never implies the unqualified claim. The profile's explicit English
+description mapping uses `rdfs:comment`, and returns a miss if the
+source records no matching comments.

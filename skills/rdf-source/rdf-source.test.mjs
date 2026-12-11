@@ -13,6 +13,10 @@ import {importRdf,yagoComponents} from '../../tools/knowledge-import/import-rdf.
 import {contentHash} from '../../tools/knowledge-import/rdf-wires.mjs';
 import {createTypedComparisonStrategy} from '../typed-comparison/index.mjs';
 import {openRdfSource} from './store.mjs';
+import {createRdfPropertySource} from './property.mjs';
+import {field,result} from '../../tools/default/reasoning-common.mjs';
+import {semanticTool} from '../../tools/default/semantic-tool.mjs';
+import {namedCatalogRequest,projectNamedProperty,readCatalogGoalResult} from '../catalog-read/native-focus.mjs';
 import {createRdfMeasurementTools} from './measurement.mjs';
 
 const checker=process.env.SOP_GRAPH_UPSTREAM_SCHEMA??fileURLToPath(new URL('../../../soplang-nlu/lib/schema.mjs',import.meta.url));
@@ -69,11 +73,12 @@ e:unknown schema:birthDate "1880"^^xsd:gYear .
 e:qualified rdf:type schema:Person; schema:birthDate "1880"^^xsd:gYear .
 e:two rdf:type schema:Person; schema:birthDate "1830"^^xsd:gYear, "1831"^^xsd:gYear .
 e:negative rdf:type schema:Person; schema:birthDate "-0042-03-10"^^xsd:date .
-e:a e:completedOn "1892-06"^^xsd:gYearMonth .
+e:a e:completedOn "1892-06"^^xsd:gYearMonth; e:surface "0.070"^^xsd:decimal .
+e:b e:surface "0.090"^^xsd:decimal, "0.096"^^xsd:decimal .
 e:expired rdf:type schema:Person; schema:birthDate "1872"^^xsd:gYear .
 e:sub rdf:type e:Temporary; schema:birthDate "1873"^^xsd:gYear .`,
     labels:head+`e:a rdfs:label "Tavia North"@en, "Tavia North"@mul, "Tavia"@en, "Namesake"@en .
-e:b rdfs:label "Oren Hale"@en, "Namesake"@en .
+e:b rdfs:label "Oren Hale"@en, "Oren"@en, "Namesake"@en .
 e:c rdfs:label "Neri Stone"@en .
 e:quoted rdfs:label "Quoted Only"@en .
 e:unknown rdfs:label "Status Unknown"@en .
@@ -84,7 +89,11 @@ e:expired rdfs:label "Remy Water"@en .
 e:sub rdfs:label "Peta Creek"@en .`,
     taxonomy:head+`e:Artist rdfs:subClassOf schema:Person .
 e:a rdfs:label "Tavia North"@en .
-e:Temporary rdfs:subClassOf schema:Person .`,
+e:Temporary rdfs:subClassOf schema:Person .
+e:surface rdfs:label "Gloss"@en .
+e:surfaceShape rdfs:label "Gloss"@en; <http://www.w3.org/ns/shacl#path> e:surface .
+e:otherShape rdfs:label "Pigment"@en; <http://www.w3.org/ns/shacl#path> e:other .
+e:againShape rdfs:label "Pigment"@en; <http://www.w3.org/ns/shacl#path> e:surface .`,
     meta:head+`<< e:qualified schema:birthDate "1880"^^xsd:gYear >> e:scope "hypothetical" .
 << e:quoted schema:birthDate "1900"^^xsd:gYear >> e:reference "quoted only" .
 << e:a schema:birthDate "1864-02-29+01:00"^^xsd:date >> e:reference "Registry"@En-US .
@@ -225,4 +234,85 @@ test('global alias fan-out and incomplete published components stay unresolved',
     }finally{source.close();}
     const prefix=await release(directory,join(directory,'prefix'),{labels:head+many},'Fixture 1',{limit:10});
     assert.throws(()=>openRdfSource(prefix),/not a complete/u);
+});
+
+const propertyProfile=name=>`@rdf rdf-source.property name="${name}" version="Fixture 1" component="facts" component="labels" component="taxonomy" component="meta" ontology="taxonomy" language="en" path="http://www.w3.org/ns/shacl#path" property_type="${rdf}Property"\n`;
+const nativeGoal=await readFile(new URL('../catalog-read/native-goals.sop',import.meta.url),'utf8');
+const propertyQuestion=(attribute,name)=>'@q semantic-goal.query concept="'+attribute+'" possessor="'+name+'"\n';
+
+test('RDF aliases prove a property path, preserve lexical values and retain unresolved cardinality',integration,async t=>{
+    const directory=await mkdtemp(join(tmpdir(),'rdf-property-'));
+    t.after(()=>rm(directory,{recursive:true,force:true}));
+    const complete=await release(directory,join(directory,'complete'),parts);
+    const {meta,...withoutMetadata}=parts;
+    const missing=await release(directory,join(directory,'incomplete'),withoutMetadata);
+    const create=(descriptor,name)=>{
+        const provider=createRdfPropertySource(propertyProfile(name),descriptor);
+        t.after(()=>provider.close());
+        const built=buildToolCatalog(provider.tools);
+        const catalogText=built.catalogText+nativeGoal.split('\n').filter(line=>
+            line.startsWith('@source_focus_named_')&&!line.startsWith('@source_focus_named_summary')).join('\n')+'\n';
+        const session=createThinkingSession({definitions:provider.tools,compiled:{...built,catalogText}});
+        const plan=(attribute,owner)=>projectNamedProperty(propertyQuestion(attribute,owner),{text:'Read the field.',syntax:[]});
+        return {provider,session,plan};
+    };
+    const a=create(complete,'example.rdf-blue');
+    const ready=await a.session.submitText(a.plan('gloss','Tavia').requestText);
+    assert.equal(ready.status,'solved',ready.result.detail);
+    const fact=ready.result.facts.find(row=>row.concept==='verified-source-property');
+    assert.deepEqual(unboxData(fact.typedValues)[0].term,['literal','0.070',xsd+'decimal','','']);
+    assert.equal(readCatalogGoalResult(ready).value.fieldEvidence.length,2);
+    const unknown=await a.session.submitText(a.plan('pigment','Tavia').requestText);
+    assert.equal(unknown.status,'blocked');
+    assert.equal(unknown.result.facts.some(row=>row.concept==='verified-source-property'&&row.field==='pigment'),false);
+    const partial=await a.session.submitText(a.plan('gloss','Oren').requestText);
+    assert.equal(partial.status,'blocked');
+    const view=a.provider.present(partial,{catalog:a.session.registered.catalog});
+    assert.equal(view?.openGoal,true,JSON.stringify({calls:partial.result.calls,trace:partial.result.traceText}));
+    assert.match(view.presentation,/0.090.*0.096/u);
+    assert.equal(view.citations.length,2);
+    const partialFact=partial.result.facts.find(row=>row.concept==='sourced-rdf-values'&&row.entity==='oren');
+    assert.equal(partialFact.enumerationComplete,true);
+    assert.deepEqual(unboxData(partialFact.typedValues).map(row=>row.term[1]),['0.090','0.096']);
+    assert.equal(partial.result.facts.some(row=>row.concept==='verified-source-property'&&row.entity==='oren'),false);
+    const bad=create(missing,'example.rdf-incomplete');
+    const rejected=await bad.session.submitText(bad.plan('gloss','Tavia').requestText);
+    assert.notEqual(rejected.status,'solved');
+});
+
+test('a distinct pure tool binds the exact RDF lexical value as a native prerequisite',integration,async t=>{
+    const directory=await mkdtemp(join(tmpdir(),'rdf-property-consumer-'));
+    t.after(()=>rm(directory,{recursive:true,force:true}));
+    for(const [name,lexical] of [['blue','0.070'],['green','0.080'],['empty',undefined]]){
+        const dataset={...parts,facts:lexical?parts.facts.replace('0.070',lexical):parts.facts.replace('; e:surface "0.070"^^xsd:decimal','')};
+        const descriptor=await release(directory,join(directory,name),dataset);
+        const provider=createRdfPropertySource(propertyProfile('example.rdf-'+name),descriptor);
+        t.after(()=>provider.close());
+        const consumer=semanticTool({
+            name:'example.copy-lexical',kind:'pure',family:'knowledge',description:'Extract the exact lexical text of one typed literal.',
+            inputFields:[],nativeParameters:true,parameterOnly:true,
+            parameters:[field('target','Record'),field('entity','string'),field('field','string'),field('values','Records')],
+            outputs:[field('lexical','string')],
+            parameterNeeds:[{concept:'verified-source-property',parameters:{input:'target',entity:'entity',field:'field',typedValues:'values'}}],
+            observedFacts:[{concept:'exact-lexical',fields:{target:'Record',entity:'string',field:'string',lexical:'string'},
+                required:true,parameters:{target:'target',entity:'entity',field:'field'},outputs:{lexical:'lexical'}}],
+            run({target,entity,field:requested,values}){
+                const lexical=values[0].term[1];
+                return result({lexical},lexical,{epistemic:'entailed',
+                    facts:[{concept:'exact-lexical',target,entity,field:requested,lexical}]});
+            }
+        });
+        const definitions=[consumer,...provider.tools], built=buildToolCatalog(definitions);
+        const catalogText=built.catalogText+'@c goal.intent concept="answer.lexical"\n'+
+            '@value kb.pattern concept="exact-lexical" target=?theme entity=?topic field=?property\n'+
+            '@need goal.want intent=$c pattern=$value order=1\n';
+        const session=createThinkingSession({definitions,compiled:{...built,catalogText}});
+        const sop=propertyQuestion('gloss','Tavia');
+        const request=namedCatalogRequest({sop,text:'Same field.',syntax:''},{entity:'tavia',attribute:'gloss'})
+            .replace('answer.named-source-field','answer.lexical');
+        const answer=await session.submitText(request);
+        assert.equal(answer.status,lexical?'solved':'blocked',JSON.stringify({detail:answer.result.detail,calls:answer.result.calls,trace:answer.result.traceText}));
+        assert.equal(answer.result.facts.find(row=>row.concept==='exact-lexical')?.lexical,lexical);
+        assert.equal(answer.result.calls.some(call=>call.tool===consumer.name),Boolean(lexical));
+    }
 });

@@ -23,7 +23,7 @@ function namesOf(wire) {
 }
 
 /** Project a scalar semantic query onto the corpus' entity and attribute aliases. */
-export function readFactualQuery(sop,{openRole}={}) {
+export function readFactualQuery(sop,{openRole,normalize=normalizeKey}={}) {
     if (typeof sop !== 'string' || sop.length > 8192) return null;
     let wires;
     try { ({wires} = parseSop(sop)); } catch { return null; }
@@ -63,9 +63,9 @@ export function readFactualQuery(sop,{openRole}={}) {
             (relation.tense !== undefined && relation.tense !== 'present') || !list(relation.agent).every(addEntity)) return null;
         consumed.add(relation.id.$ref);
     }
-    const entity = [...new Set(entities.map(normalizeKey).filter(Boolean))];
-    const attribute = normalizeKey([...modifiers, root.concept].join(' '));
-    const postpositive = modifiers.length === 1 ? normalizeKey(root.concept + ' ' + modifiers[0]) : attribute;
+    const entity = [...new Set(entities.map(normalize).filter(Boolean))];
+    const attribute = normalize([...modifiers, root.concept].join(' '));
+    const postpositive = modifiers.length === 1 ? normalize(root.concept + ' ' + modifiers[0]) : attribute;
     return entity.length === (openRole ? 0 : 1) && attribute && consumed.size === wires.length ?
       {entity: entity[0], attribute, ...(postpositive !== attribute && {alternativeAttribute: postpositive})} : null;
 }

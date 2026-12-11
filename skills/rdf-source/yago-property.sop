@@ -1,0 +1,2 @@
+@yago rdf-source.property name="knowledge.read-yago-rdf-property" version="YAGO 4.6.0" component="schema" component="taxonomy" component="facts" component="meta" component="labels" ontology="schema" ontology="taxonomy" language="en" language="mul" language="" path="http://www.w3.org/ns/shacl#path" property_type="http://www.w3.org/1999/02/22-rdf-syntax-ns#Property" field=$description
+@description rdf-source.field alias="description" predicate="http://www.w3.org/2000/01/rdf-schema#comment" language="en"

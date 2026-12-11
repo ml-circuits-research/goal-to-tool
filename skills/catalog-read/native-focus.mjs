@@ -1,3 +1,5 @@
+import {checkSemanticGoal} from '../../lib/semantic-goal.mjs';
+import {readFactualQuery} from '../factual/index.mjs';
 import {createValueWriter,emitSemantic} from '../../lib/values.mjs';
 import {parseSop,serializeCircuit} from '../../lib/sop.mjs';
 import {cognitiveResult} from '../../tools/default/catalog.mjs';
@@ -36,6 +38,17 @@ export function namedCatalogRequest(input,{entity,attribute}) {
     return emitSemantic([{id:reference('task'),type:'semantic-goal.task',concept:namedCatalogIntent,agent:'assistant',
         theme:writer.lower('theme',input),topic:writer.lower('topic',entity),property:writer.lower('property',attribute)},
     ...writer.wires]);
+}
+
+/** Lower the same named-property goal for every installed source provider. */
+export function projectNamedProperty(sop,{text,syntax}={}) {
+    if(typeof sop!=='string'||sop.length>8192||!checkSemanticGoal(sop).ok||
+        typeof text!=='string'||text.length>600)return null;
+    const reading=readFactualQuery(sop);
+    if(!reading||reading.alternativeAttribute)return null;
+    const input={sop,text,syntax:Array.isArray(syntax)?syntax.join('\n'):syntax??''};
+    return {status:'grounded',reference:true,intent:namedCatalogIntent,
+        requestText:namedCatalogRequest(input,reading),evidence:{originalSemanticGoal:sop}};
 }
 
 export const focusedCatalogTool={

@@ -117,7 +117,7 @@ export function buildToolCatalog(definitions){
   for(const [field,datatype]of Object.entries(outputFields))if(!['status','complete','usable'].includes(field))row(id+'_output_'+field,'tool.output',{tool:ref(id),name:field,variable:variable(field),datatype});
   const nativeOutputs=new Set();
   for(const output of def.outputs??[]){
-   if(!parameterOnly||!/^[A-Za-z][A-Za-z0-9_]*$/u.test(output.name)||inputParameters.has(output.name)||nativeOutputs.has(output.name))
+   if(Object.hasOwn(outputFields,output.name)||!/^[A-Za-z][A-Za-z0-9_]*$/u.test(output.name)||inputParameters.has(output.name)||nativeOutputs.has(output.name))
     throw Error('Invalid native output port '+def.name);
    nativeOutputs.add(output.name);
    row(id+'_native_output_'+output.name,'tool.output',{tool:ref(id),name:output.name,
