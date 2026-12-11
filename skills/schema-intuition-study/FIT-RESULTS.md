@@ -1,0 +1,19 @@
+# Native property metadata ranking results
+
+The trained rankers improved first-action attestation when exact source strings were deliberately masked. The gain did not transfer to the unmasked novel wording control. Keep the learned scorers experimental and retain the published lexical baseline.
+
+| Frozen condition | Cases | Lexical first | Linear first | MLP first | Oracle within 12 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Masked source | 400 | 123 | 169 | 215 | 243 |
+| Full source, novel WordNet wording | 20 | 12 | 10 | 10 | 15 |
+| Full source, paired literal wording | 20 | 20 | 19 | 20 | 20 |
+
+The masked shortlist omitted the originating property for 159 requests and was empty for eight. Among 4,200 eligible actions, 244 exposed an attested witness and 3,956 remained unknown. The linear scorer gained 58 first actions and lost 12 relative to lexical. The MLP gained 102 and lost 10. Top five was 209, 220 and 238, respectively. All three shared top twelve of 243. The full-source shortlist omitted the originating property for five requests, all novel. The MLP gained one and lost three first actions across the paired controls. Full-source top five was 33, 35 and 32, respectively. An independently attested alternative can contribute to this oracle even if the originating property is missing.
+
+The masked confirmation excludes all 356 diagnostic families. The full-source condition additionally excludes all 400 masked confirmation families. Only 20 remaining families met the prespecified WordNet criterion. The paired check therefore has limited power and only exercises one narrow form of novel wording. Its native verifier checks a metadata receipt against the originating source wording. It cannot establish that substituting a WordNet term preserves the semantic roles or property meaning. The study does not measure final chat answers, general planning quality or epistemic confidence. [Masked protocol](FIT-PROTOCOL.md) · [Full-source protocol](UNMASKED-PROTOCOL.md)
+
+The CPU fit used 405 groups that had both attested and unknown actions. Unknown actions only compete for probability mass in the listwise objective. Calibration selected the 12-parameter linear scorer at L2 0.1 after 30 epochs and the 417-parameter MLP at L2 0.001 after 60 epochs. Calibration first-action scores were 92 lexical, 118 linear and 145 MLP on 240 cases, with 151 possible in the candidate pool. The 6,116-byte frozen ZIP reproduced byte-for-byte. A single-core fit took 1.53 seconds. Native candidate replays and scoring took 32.74 seconds masked and 3.62 seconds full-source. Ranking-only p50/p95 in milliseconds was 0.008/0.011 lexical, 0.009/0.013 linear and 0.014/0.017 MLP under masking, and 0.003/0.005, 0.010/0.029 and 0.016/0.150 with the complete inventory. These numbers exclude index lookup and native execution from ranker latency. [Frozen package digest](model-freeze.sop)
+
+## Optional native investigation design
+
+When the planner has a grounded unresolved relation obligation, a source may advertise metadata investigation through its own SOP prerequisite and effect declarations. A typed candidate observation can retain the original circuit reference, anchored roles, possible predicate IRI, source edition, label and description provenance, compatible datatype, and any still-unproven role or filter constraints. Existing bounded investigation can then schedule an independent source read and verifier where installed contracts cover the missing obligation. A metadata candidate can prioritize a branch, but only the independently checked evidence can establish the requested relation. Multiple compatible candidates stay alternatives, and an empty or capped search leaves the original goal open. Existing exact-alias lookup retains its lexical order. This study installs no investigation policy or learned planner rule.
