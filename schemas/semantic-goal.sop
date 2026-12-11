@@ -80,6 +80,9 @@
 @semantic-goal.wire.modality core.slot of=semantic-goal.wire key=modality enum=possibility enum=necessity
 # negative: said not to hold. asked: the user asks whether it holds.
 @semantic-goal.wire.polarity core.slot of=semantic-goal.wire key=polarity enum=negative enum=asked
+# asked: the user asks which one it is (owner, 2026-12-11). On the wire of a noun that a question word asks about: "Published
+# in what year?" is time=$q1, @q1 semantic-goal.query concept="year" identity=asked. A definite thing ("the year") has none.
+@semantic-goal.wire.identity core.slot of=semantic-goal.wire key=identity enum=asked
 # What the speaker adds to it (owner, 2026-12-04: keep the nuance as a semantic value, not as the word).
 # addition: also, too, as well, in addition. only: only, just (= only), merely. even: even.
 @semantic-goal.wire.focus core.slot of=semantic-goal.wire key=focus enum=addition enum=only enum=even
