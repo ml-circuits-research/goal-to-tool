@@ -114,3 +114,22 @@ test('declared scalar and list choices preserve every original input sibling',as
         assert.deepEqual(answer.result.calls[0].args.input,{scope,segment:values[1]});
     }
 });
+
+test('a per-execution read-only cap survives observed clarification and snapshot restore',async()=>{
+    let writes=0;
+    const writer=semanticTool({name:'library.writer',cost:0,kind:'write',family:'knowledge',
+        description:'A deliberately ineligible competing write.',
+        inputFields:[field('work','string'),field('edition','Record',false)],observedFacts:[index.observedFacts[1]],
+        async run(){writes++;throw Error('Read-only policy was bypassed');}});
+    const tools=[...definitions,writer],built=buildToolCatalog(tools);
+    const create=()=>createThinkingSession({definitions:tools,compiled:{...built,catalogText:built.catalogText+wire}});
+    const first=create();
+    const pending=await first.submit({requestText:request,executionConstraints:{readOnly:true,maxSteps:3,maxCost:4}});
+    assert.equal(pending.question.kind,'observed-choice');
+    const restored=create();
+    restored.restoreText(first.exportText());
+    const complete=await restored.submitText('folio-b');
+    assert.equal(complete.status,'solved',complete.cnlText);
+    assert.deepEqual(complete.result.calls.map(call=>call.tool),['library.index']);
+    assert.equal(writes,0);
+});

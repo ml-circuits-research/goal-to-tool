@@ -61,6 +61,10 @@
 @dialogue_schema_dialogue_pending_role slot schema=$dialogue_schema_dialogue_pending name="role" kind="string" required=false order=13
 @dialogue_schema_dialogue_pending_datatype slot schema=$dialogue_schema_dialogue_pending name="datatype" kind="string" required=false order=14
 @dialogue_schema_dialogue_pending_inputPath slot schema=$dialogue_schema_dialogue_pending name="inputPath" kind="string" required=false order=15
+@dialogue_schema_dialogue_pending_hostReadOnly slot schema=$dialogue_schema_dialogue_pending name="hostReadOnly" kind="boolean" required=false order=16
+@dialogue_schema_dialogue_pending_hostMaxSteps slot schema=$dialogue_schema_dialogue_pending name="hostMaxSteps" kind="number" required=false order=17
+@dialogue_schema_dialogue_pending_hostMaxCost slot schema=$dialogue_schema_dialogue_pending name="hostMaxCost" kind="number" required=false order=18
+@dialogue_schema_dialogue_pending_hostTimeBudgetMs slot schema=$dialogue_schema_dialogue_pending name="hostTimeBudgetMs" kind="number" required=false order=19
 @dialogue_schema_dialogue_refinement schema name="dialogue.refinement" closed=true
 @dialogue_schema_dialogue_refinement_order slot schema=$dialogue_schema_dialogue_refinement name="order" kind="number" required=true order=1
 @dialogue_schema_dialogue_refinement_binding slot schema=$dialogue_schema_dialogue_refinement name="binding" kind="string" required=true order=2
@@ -80,6 +84,10 @@
 @dialogue_schema_dialogue_suspended_domain slot schema=$dialogue_schema_dialogue_suspended name="domain" kind="string" required=true order=6
 @dialogue_schema_dialogue_suspended_execution slot schema=$dialogue_schema_dialogue_suspended name="execution" kind="string" required=true order=7
 @dialogue_schema_dialogue_suspended_status slot schema=$dialogue_schema_dialogue_suspended name="status" kind="string" required=true order=8
+@dialogue_schema_dialogue_suspended_hostReadOnly slot schema=$dialogue_schema_dialogue_suspended name="hostReadOnly" kind="boolean" required=false order=9
+@dialogue_schema_dialogue_suspended_hostMaxSteps slot schema=$dialogue_schema_dialogue_suspended name="hostMaxSteps" kind="number" required=false order=10
+@dialogue_schema_dialogue_suspended_hostMaxCost slot schema=$dialogue_schema_dialogue_suspended name="hostMaxCost" kind="number" required=false order=11
+@dialogue_schema_dialogue_suspended_hostTimeBudgetMs slot schema=$dialogue_schema_dialogue_suspended name="hostTimeBudgetMs" kind="number" required=false order=12
 @dialogue_schema_dialogue_response schema name="dialogue.response" closed=true
 @dialogue_schema_dialogue_response_status slot schema=$dialogue_schema_dialogue_response name="status" kind="string" required=true order=1
 @dialogue_schema_dialogue_response_revision slot schema=$dialogue_schema_dialogue_response name="revision" kind="number" required=true order=2
