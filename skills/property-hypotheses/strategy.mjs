@@ -1,7 +1,7 @@
-import {parseSop} from '../../lib/sop.mjs';
 import {stableKey,unboxData} from '../../lib/terms.mjs';
 import {acceptedReads} from '../compositional-query/receipts.mjs';
-import {projectRelationHypothesis} from './meaning.mjs';
+import {demandForProperty} from './meaning.mjs';
+import {verifiedProperty,verifiedSemanticProperty} from '../catalog-read/property-evidence.mjs';
 import {createMetadataHypothesisTool,hypothesisReaderPolicy,outcomeFact,valueFact} from './tools.mjs';
 
 const citation=row=>typeof row?.id==='string'&&typeof row.url==='string'&&row.url.startsWith('https://');
@@ -9,14 +9,15 @@ const sources=rows=>[...new Map(rows.filter(citation).map(row=>[row.id,row])).va
 
 function present(response,{catalog}){
     const run=response?.result;
-    const [task]=parseSop(response?.effectiveRequestText??'').wires;
-    if(task?.concept!=='investigate.scoped-relation'||!run?.history||
-        !['blocked','budget','tool_stopped','needs_input'].includes(response.status))return null;
+    if(!run?.history||!['blocked','budget','tool_stopped'].includes(response.status))return null;
     const wanted=run.assessments.at(-1)?.objective?.goal;
-    if(wanted?.concept!=='verified-original-relation')return null;
+    if(![verifiedProperty,verifiedSemanticProperty].includes(wanted?.concept))return null;
+    const demand=demandForProperty({...wanted,input:unboxData(wanted.input)});
+    if(!demand)return null;
     const reads=acceptedReads(run,catalog);
     const active=concept=>reads.flatMap(({receipt,facts})=>facts.filter(fact=>
-        fact.concept===concept&&stableKey(fact.demand)===stableKey(wanted.demand)&&
+        fact.concept===concept&&stableKey(fact.input)===stableKey(wanted.input)&&
+        fact.entity===wanted.entity&&fact.field===wanted.field&&
         receipt.status==='ok'&&receipt.complete&&receipt.epistemic==='observed'&&
         stableKey(unboxData(fact.probe))===stableKey(receipt.value?.probe)&&
         run.history.some(row=>row.active&&row.source===receipt.tool&&stableKey(row.fact)===stableKey(fact)))
@@ -29,7 +30,6 @@ function present(response,{catalog}){
         const rendering=hypothesis.direction==='forward'?
             subject.label+' has “'+hypothesis.label+'” values '+records:
             records+' have “'+hypothesis.label+'” value '+subject.label;
-        const demand=unboxData(wanted.demand);
         const pending=[...new Set([...(demand?.pending??[]).map(row=>row.role),
             ...(demand?.answerClass?['requested class']:[]),...(demand?.asked==='count'?['requested count']:[])])];
         const limitation=' The mapping to the original requested relation remains unconfirmed.'+
@@ -66,5 +66,5 @@ export function createRelationHypothesisStrategy({catalogText,openIndex,backends
         throw new TypeError('Expected installed relation metadata and compatible read capabilities');
     const tools=[createMetadataHypothesisTool({openIndex,backends}),...backends.map(backend=>backend.tool)];
     return {tools,catalogText:catalogText+'\n'+backends.map(hypothesisReaderPolicy).join('\n'),
-        project:projectRelationHypothesis,present};
+        present};
 }

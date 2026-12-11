@@ -1,6 +1,6 @@
 import {field,result} from '../../tools/default/reasoning-common.mjs';
 import {semanticTool} from '../../tools/default/semantic-tool.mjs';
-import {checkedDemand} from './meaning.mjs';
+import {demandForProperty} from './meaning.mjs';
 
 export const candidateFact='ranked-source-relation-hypothesis';
 export const subjectBlocker='scoped-relation-subject-blocker';
@@ -8,8 +8,11 @@ export const outcomeFact='scoped-relation-probe-outcome';
 export const valueFact='observed-relation-hypothesis-values';
 const standard={family:'knowledge',kind:'read',parameterOnly:true,nativeParameters:true,
     continueOnMiss:true,inputFields:[]};
-const candidateFields={demand:'Record',backend:'string',ordinal:'integer',secondary:'boolean',hypothesis:'Record'};
-const traceResultFields={demand:'Record',probe:'Record'};
+const scopeFields={input:'Record',entity:'string',field:'string'};
+const scopePorts={input:'request',entity:'entity',field:'field'};
+const scopeInput=[field('request','Record'),field('entity','string'),field('field','string')];
+const candidateFields={...scopeFields,backend:'string',ordinal:'integer',secondary:'boolean',hypothesis:'Record'};
+const traceResultFields={...scopeFields,probe:'Record'};
 const text=value=>typeof value==='string'&&value.trim()&&value.length<=240;
 const citation=row=>text(row?.id)&&typeof row.url==='string'&&row.url.startsWith('https://');
 const knownOutcomes=new Set(['related-values','unconfirmed-mapping','unsupported-mapping','ambiguous-identity','identity-not-found',
@@ -26,21 +29,23 @@ export function createMetadataHypothesisTool({openIndex,backends}){
     }
     return semanticTool({...standard,name:'knowledge.rank-relation-hypotheses',
         description:'Propose at most two source predicate and direction hypotheses from checked semantic roles.',
-        cost:1,parameters:[field('demand','Record')],
+        cost:1,parameters:scopeInput,
         observedFacts:[
-            {concept:candidateFact,fields:candidateFields,parameters:{demand:'demand'},required:false},
-            {concept:outcomeFact,fields:traceResultFields,parameters:{demand:'demand'},provide:false,required:false},
+            {concept:candidateFact,fields:candidateFields,parameters:scopePorts,required:false},
+            {concept:outcomeFact,fields:traceResultFields,parameters:scopePorts,provide:false,required:false},
         ],
-        async run({demand},context){
+        async run({request,entity,field},context){
             const {signal}=context;
-            if(!checkedDemand(demand)||!backends.length)return notFound();
+            const bound={input:request,entity,field};
+            const demand=demandForProperty(bound);
+            if(!demand||!backends.length)return notFound();
             const choices=await Promise.all(backends.map(async backend=>({
                 backend:backend.scope,...await backend.capabilities({signal})})));
             const eligible=choices.flatMap(backend=>(backend.predicates??[]).flatMap(predicate=>
                 predicate.directions.map(direction=>({...predicate,direction,backend:backend.backend,revision:backend.revision}))));
             const publishEmpty=(reason,summary)=>{
                 const probe={reason,scope:'metadata',originalSemanticGoal:demand.originalSemanticGoal};
-                return result({probe},summary,{epistemic:'observed',facts:[{concept:outcomeFact,demand,probe}]});
+                return result({probe},summary,{epistemic:'observed',facts:[{concept:outcomeFact,...bound,probe}]});
             };
             if(!eligible.length)return publishEmpty('source-unavailable','No installed source reports a compatible predicate inventory.');
             const index=await openIndex({signal});
@@ -53,7 +58,7 @@ export function createMetadataHypothesisTool({openIndex,backends}){
                 throw Error('Metadata index returned a candidate outside installed capabilities');
             const evidence=dedupe(ranked.flatMap(row=>row.evidence));
             return result({ranked},'Source metadata suggests unverified relation interpretations.',{epistemic:'candidate',evidence,
-                facts:ranked.map((hypothesis,index)=>({concept:candidateFact,demand,backend:hypothesis.backend,ordinal:index+1,secondary:index>0,hypothesis}))});
+                facts:ranked.map((hypothesis,index)=>({concept:candidateFact,...bound,backend:hypothesis.backend,ordinal:index+1,secondary:index>0,hypothesis}))});
         },
     });
 }
@@ -61,20 +66,22 @@ export function createMetadataHypothesisTool({openIndex,backends}){
 export function createRelationHypothesisReader({scope,name,read}){
     if(!text(scope)||!text(name)||typeof read!=='function')throw TypeError('Expected a scoped relation reader');
     return semanticTool({...standard,name,cost:1,description:'Read exact source rows for one unverified relation interpretation.',
-        parameters:[field('demand','Record'),field('ordinal','integer'),field('hypothesis','Record')],
+        parameters:[...scopeInput,field('ordinal','integer'),field('hypothesis','Record')],
         parameterNeeds:[{concept:candidateFact,constants:{backend:scope},
-            parameters:{demand:'demand',ordinal:'ordinal',hypothesis:'hypothesis'}}],
+            parameters:{...scopePorts,ordinal:'ordinal',hypothesis:'hypothesis'}}],
         outputs:[field('probe','Record')],
         observedFacts:[
-            {concept:valueFact,fields:traceResultFields,parameters:{demand:'demand'},outputs:{probe:'probe'}},
-            {concept:outcomeFact,fields:traceResultFields,parameters:{demand:'demand'},outputs:{probe:'probe'},
+            {concept:valueFact,fields:traceResultFields,parameters:scopePorts,outputs:{probe:'probe'}},
+            {concept:outcomeFact,fields:traceResultFields,parameters:scopePorts,outputs:{probe:'probe'},
                 provide:false,required:true},
-            {concept:subjectBlocker,fields:{demand:'Record',backend:'string'},parameters:{demand:'demand'},
+            {concept:subjectBlocker,fields:{...scopeFields,backend:'string'},parameters:scopePorts,
                 constants:{backend:scope},provide:false,required:false},
         ],
-        async run({demand,ordinal,hypothesis},context){
+        async run({request,entity,field,ordinal,hypothesis},context){
             const {signal}=context;
-            if(!checkedDemand(demand)||!Number.isInteger(ordinal)||ordinal<1||ordinal>2||
+            const bound={input:request,entity,field};
+            const demand=demandForProperty(bound);
+            if(!demand||!Number.isInteger(ordinal)||ordinal<1||ordinal>2||
                 hypothesis?.backend!==scope||!text(hypothesis.predicate)||!text(hypothesis.revision)||
                 !text(hypothesis.label)||!['forward','reverse'].includes(hypothesis.direction)||
                 !Array.isArray(hypothesis.evidence)||!hypothesis.evidence.length||!hypothesis.evidence.every(citation))return notFound();
@@ -91,16 +98,16 @@ export function createRelationHypothesisReader({scope,name,read}){
             const probe={...checked,ordinal,hypothesis,evidence};
             const blocked=['ambiguous-identity','identity-not-found'].includes(checked.reason);
             return result({probe},'Observed the scoped outcome of one unverified relation interpretation.',{epistemic:'observed',
-                evidence,facts:[{concept:outcomeFact,demand,probe},...(related?[{concept:valueFact,demand,probe}]:[]),
-                    ...(blocked?[{concept:subjectBlocker,demand,backend:scope}]:[])]});
+                evidence,facts:[{concept:outcomeFact,...bound,probe},...(related?[{concept:valueFact,...bound,probe}]:[]),
+                    ...(blocked?[{concept:subjectBlocker,...bound,backend:scope}]:[])]});
         },
     });
 }
 
 export function hypothesisReaderPolicy({tool,scope}){
     const owner=tool.name.replaceAll(/[^A-Za-z0-9_]/gu,'_');
-    return '@'+owner+'_secondary kb.pattern concept="'+candidateFact+'" demand=?demand ordinal=?ordinal secondary=true\n'+
+    return '@'+owner+'_secondary kb.pattern concept="'+candidateFact+'" input=?request entity=?entity field=?field ordinal=?ordinal secondary=true\n'+
         '@'+owner+'_second_cost policy.penalty tool=$tool_'+owner+' amount=0.25 when=$'+owner+'_secondary purpose=query\n'+
-        '@'+owner+'_subject kb.pattern concept="'+subjectBlocker+'" demand=?demand backend='+JSON.stringify(scope)+'\n'+
+        '@'+owner+'_subject kb.pattern concept="'+subjectBlocker+'" input=?request entity=?entity field=?field backend='+JSON.stringify(scope)+'\n'+
         '@'+owner+'_subject_block policy.forbid tool=$tool_'+owner+' when=$'+owner+'_subject purpose=query\n';
 }

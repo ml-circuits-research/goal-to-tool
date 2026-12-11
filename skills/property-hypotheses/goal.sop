@@ -1,10 +1,8 @@
-@intent goal.intent concept="investigate.scoped-relation" description="Establish the relation in the original semantic question if a verified mapping is available."
-@requested fact.spec concept="verified-original-relation" mode="receipt"
-@requested_demand fact.slot fact=$requested role="demand" datatype="Record" required=true
-@requested_answer fact.slot fact=$requested role="answer" datatype="Record" required=true
-@root kb.pattern concept="verified-original-relation" demand=?topic
-@want goal.want intent=$intent order=1 pattern=$root
-@lead kb.pattern concept="observed-relation-hypothesis-values" demand=?topic
-@investigate investigation.spec obligation=$root discovery=$lead role="answer" mode="evidence-if-unimplemented"
-@candidate kb.pattern concept="ranked-source-relation-hypothesis" demand=?topic
-@discover_hypotheses investigation.spec obligation=$root discovery=$candidate role="answer" mode="evidence-if-unimplemented"
+@named_property kb.pattern concept="verified-source-property" input=?request entity=?entity field=?field
+@semantic_property kb.pattern concept="verified-semantic-property" input=?request entity=?entity field=?field
+@lead kb.pattern concept="observed-relation-hypothesis-values" input=?request entity=?entity field=?field
+@candidate kb.pattern concept="ranked-source-relation-hypothesis" input=?request entity=?entity field=?field
+@investigate_named_values investigation.spec obligation=$named_property discovery=$lead role="summary" mode="tolerant-evidence"
+@investigate_semantic_values investigation.spec obligation=$semantic_property discovery=$lead role="summary" mode="tolerant-evidence"
+@investigate_named_candidates investigation.spec obligation=$named_property discovery=$candidate role="summary" mode="tolerant-evidence"
+@investigate_semantic_candidates investigation.spec obligation=$semantic_property discovery=$candidate role="summary" mode="tolerant-evidence"

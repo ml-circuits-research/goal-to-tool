@@ -1,7 +1,6 @@
 import {checkSemanticGoal} from '../../lib/semantic-goal.mjs';
 import {readPropertyGoal} from '../property-goal/index.mjs';
-import {stableKey} from '../../lib/terms.mjs';
-import {createValueWriter,emitSemantic} from '../../lib/values.mjs';
+import {normalizeKey} from '../factual/keys.mjs';
 
 const namedRoles=['agent','theme','recipient','beneficiary','location','source','destination','instrument'];
 const one=(wire,role)=>{
@@ -85,18 +84,8 @@ export function unresolvedRelation(sop){
         asked:gap.kind,...(gap.head&&{answerClass:gap.head}),pending};
 }
 
-export function checkedDemand(value){
-    const expected=unresolvedRelation(value?.originalSemanticGoal);
-    return expected&&stableKey(expected)===stableKey(value)?expected:null;
-}
-
-export function projectRelationHypothesis(sop){
-    const demand=unresolvedRelation(sop);
-    if(!demand)return null;
-    const writer=createValueWriter('relation_hypothesis');
-    const intent='investigate.scoped-relation';
-    const requestText=emitSemantic([{id:{$ref:'task'},type:'semantic-goal.task',agent:'assistant',concept:intent,
-        topic:writer.write(demand)},...writer.wires]);
-    return checkSemanticGoal(requestText).ok?{intent,requestText,status:'grounded',reference:true,
-        evidence:{originalSemanticGoal:sop,relationHypothesis:demand}}:null;
+export function demandForProperty({input,entity,field}){
+    const demand=unresolvedRelation(input?.sop);
+    if(!demand||normalizeKey(demand.subject)!==entity||normalizeKey(demand.relation)!==field)return null;
+    return demand;
 }

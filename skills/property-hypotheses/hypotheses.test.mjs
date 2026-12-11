@@ -4,15 +4,20 @@ import test from 'node:test';
 import {createThinkingSession} from '../../lib/thinking-session.mjs';
 import {buildToolCatalog} from '../../tools/default/catalog.mjs';
 import {createRelationHypothesisReader,outcomeFact,valueFact} from './tools.mjs';
+import {namedCatalogTool,projectNamedProperty} from '../catalog-read/native-focus.mjs';
+import {propertyEffect,propertyObservation,semanticPropertyEffect,verifiedSemanticProperty} from '../catalog-read/property-evidence.mjs';
+import {semanticTool} from '../../tools/default/semantic-tool.mjs';
+import {result} from '../../tools/default/reasoning-common.mjs';
 import {unresolvedRelation} from './meaning.mjs';
 import {createRelationHypothesisStrategy} from './strategy.mjs';
 
+const nativeGoals=await readFile(new URL('../catalog-read/native-goals.sop',import.meta.url),'utf8');
 const catalogText=await readFile(new URL('goal.sop',import.meta.url),'utf8');
 const sop='@q semantic-goal.query concept="collect" tense=past agent=$n theme=$t\n'+
     '@n semantic-goal.query name="Anya" name="Fox"\n@t semantic-goal.query concept="coin"';
 const evidence=id=>[{id,url:'https://example.test/source/'+id}];
 
-function fixture(scope,{missFirst=false,ambiguous=false,disabled=false,strict=false,noSource=false,value='Archive token'}={}){
+function fixture(scope,{missFirst=false,ambiguous=false,disabled=false,strict=false,noSource=false,verified,declared=false,value='Archive token'}={}){
     const selected=[];
     let opened=0;
     const properties=[{predicate:'first',directions:['forward']},{predicate:'second',directions:['reverse']}];
@@ -31,27 +36,42 @@ function fixture(scope,{missFirst=false,ambiguous=false,disabled=false,strict=fa
         openIndex:async()=>{opened++;return {search(_demand,eligible){
             return {candidates:eligible.map(row=>({...row,label:'recorded collection',evidence:evidence('property-'+row.predicate)}))};
         }};}});
-    const compiled=buildToolCatalog(strategy.tools);
-    compiled.catalogText+='\n'+strategy.catalogText+(disabled?
+    const proof=semanticTool({...namedCatalogTool,name:'source.verified_'+scope,
+        observedFacts:[...namedCatalogTool.observedFacts.filter(row=>![propertyEffect.concept,verifiedSemanticProperty].includes(row.concept))
+            .map(row=>({...row,provide:false,outcomes:[]})),{...propertyEffect,required:false},
+            {...semanticPropertyEffect,provide:verified!==undefined||declared}],
+        async run(input,{parameters}){
+            if(!verified)return result({},'No witnessed relation in this source.',{status:'not-found'});
+            const [citation]=evidence('verified-row');
+            const fact=propertyObservation(input,parameters.entity,{selector:{identity:'known'},
+                field:parameters.field,summary:verified,citation,textValue:verified},verifiedSemanticProperty);
+            return result({textValue:verified},verified,{epistemic:'observed',evidence:[citation],facts:[fact]});
+        }});
+    const definitions=[proof,...strategy.tools];
+    const compiled=buildToolCatalog(definitions);
+    compiled.catalogText+='\n'+nativeGoals+'\n'+strategy.catalogText+(disabled?
         '\n@deny_read policy.scope purpose=query kind=read allowed=false\n':'');
-    const session=createThinkingSession({definitions:strategy.tools,compiled});
+    const session=createThinkingSession({definitions,compiled});
     return {opened:()=>opened,selected,async run(){
-        const projected=strategy.project(sop);
+        const projected=projectNamedProperty(sop,{text:'Which coins did Anya Fox collect?',allowOpenRelations:true});
         const response=await session.submit({requestText:projected.requestText,
             ...(strict&&{contextText:'@strict semantic-goal.preference concept="interpretation" property="mode" theme="strict"'})});
-        return {response,visible:strategy.present(response,{catalog:session.registered.catalog})};
+        return {projected,response,visible:strategy.present(response,{catalog:session.registered.catalog})};
     }};
 }
 
 test('bounded native investigations replan from observed hypotheses and exact source misses',async()=>{
     for(const [scope,value,missFirst] of [['west','Silver stamp',false],['east','Bronze seal',true]]){
         const setup=fixture(scope,{value,missFirst});
-        const {response,visible}=await setup.run();
+        const {projected,response,visible}=await setup.run();
+        assert.equal(response.effectiveRequestText,projected.requestText);
+        assert.ok(response.result.assessments.every(frame=>frame.objective?.goal?.concept===verifiedSemanticProperty));
+        assert.ok(response.result.diagnosis.investigations.every(row=>row.obligation.concept===verifiedSemanticProperty));
         assert.equal(setup.opened(),1);
         assert.deepEqual(setup.selected,missFirst?['first','second']:['first']);
         assert.equal(response.status,'blocked');
         assert.ok(response.result.facts.some(row=>row.concept===valueFact));
-        assert.ok(!response.result.facts.some(row=>row.concept==='verified-original-relation'));
+        assert.ok(!response.result.facts.some(row=>row.concept===verifiedSemanticProperty));
         assert.equal(visible.openGoal,true);
         assert.ok(visible.presentation.includes(value)&&visible.presentation.includes('unconfirmed'));
         assert.ok(visible.citations.some(row=>row.id==='row-'+scope));
@@ -60,11 +80,11 @@ test('bounded native investigations replan from observed hypotheses and exact so
 });
 
 test('strict and denied read modes do not acquire hypotheses',async()=>{
-    for(const options of [{strict:true},{disabled:true}]){
+    for(const options of [{strict:true,declared:true},{disabled:true}]){
         const setup=fixture('none',options);
         const {response,visible}=await setup.run();
         assert.equal(response.status,'blocked');
-        assert.deepEqual(response.result.calls,[]);
+        assert.deepEqual(response.result.calls.map(row=>row.tool),options.strict?['source.verified_none']:[]);
         assert.equal(setup.opened(),0);
         assert.equal(visible,null);
     }
@@ -101,4 +121,14 @@ test('the original possessor mapping and informational relative retain their dis
     assert.equal(relative.answerClass,'coin');
     assert.ok(relative.pending.some(slot=>slot.role==='tense'));
     assert.equal(unresolvedRelation('@q semantic-goal.query concept="collect" polarity=asked agent=$n theme="coin"\n'+owner),null);
+});
+
+test('an accepted verified source effect solves the original property and preempts hypothesis discovery',async()=>{
+    const setup=fixture('exact',{verified:'Handwritten ledger'});
+    const {projected,response,visible}=await setup.run();
+    assert.equal(response.effectiveRequestText,projected.requestText);
+    assert.equal(response.status,'solved',response.cnlText);
+    assert.deepEqual(response.result.calls.map(row=>row.tool),['source.verified_exact']);
+    assert.equal(setup.opened(),0);
+    assert.equal(visible,null);
 });

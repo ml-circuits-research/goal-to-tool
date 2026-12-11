@@ -120,7 +120,12 @@ const [hypothesisGoal,hypothesisSource,hypothesisSchema]=await Promise.all([
 assert.deepEqual(checkCircuit(hypothesisSource,loadSchema(hypothesisSchema)),[],'graph hypothesis source declaration');
 const hypothesisStrategy=createRelationHypothesisStrategy({catalogText:hypothesisGoal,openIndex:async()=>undefined,
     backends:[createGraphHypothesisBackend({sourceText:hypothesisSource})]});
-const hypothesisCatalog=buildToolCatalog(hypothesisStrategy.tools).catalogText+'\n'+hypothesisStrategy.catalogText;
+const [{namedCatalogTool},{semanticTool}]=await Promise.all([
+    import('../skills/catalog-read/native-focus.mjs'),import('../tools/default/semantic-tool.mjs'),
+]);
+const propertyGoals=await readFile(new URL('../skills/catalog-read/native-goals.sop',import.meta.url),'utf8');
+const hypothesisCatalog=[buildToolCatalog([semanticTool(namedCatalogTool),...hypothesisStrategy.tools]).catalogText,
+    propertyGoals,hypothesisStrategy.catalogText].join('\n');
 loadCatalog(hypothesisCatalog);
 const hypothesisWire=encodeInterchangeSop(hypothesisCatalog,'catalog');
 assert.deepEqual(checkCircuit(hypothesisWire,interchange.catalog),[],'compiled hypothesis catalog');

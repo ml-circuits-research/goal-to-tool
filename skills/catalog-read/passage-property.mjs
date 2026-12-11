@@ -20,7 +20,7 @@ const publicInput=(input,reader)=>{
     return projected&&!projected.scope&&hasNativePassageFieldSupport(projected.attribute)?projected:null;
 };
 const candidate=(source,name,concept,prerequisites=[])=>({
-    name,description:source.description,inputFields,family:'knowledge',kind:'read',prerequisites,
+    name,description:source.description,inputFields,family:'knowledge',kind:'read',prerequisites,continueOnMiss:true,
     observedFacts:[observation(concept)],
     async run(input,context) {
         if(!publicInput(input,context.catalogFacts))return stop();
