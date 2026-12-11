@@ -1,0 +1,4 @@
+@calendar core.module name=calendar version=1 exports=month
+@calendar.month core.type of=calendar.month closed=true
+@calendar.month.label core.slot of=calendar.month key=label kind=string present=true
+@calendar.month.ordinal core.slot of=calendar.month key=ordinal kind=integer present=true

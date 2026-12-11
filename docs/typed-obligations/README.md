@@ -121,3 +121,28 @@ Browser bundles were not built or tested in this server-first stage.
 
 See [Grounded fact sharing experiment](grounded-fact-sharing.md) for the
 optional planner experiment and the paired results under unchanged search caps.
+
+## Calendar component binding
+
+The [calendar-day tool](../../skills/calendar-day/README.md) lets the planner
+normalize checked month, day and year values before asking for the same
+collection-extremum fact. The original circuit and slot accounting are
+retained. The presenter requires matching active normalization evidence and
+the bound final fact. An unsupported time representation remains pending.
+
+The original six authored questions were rerun unchanged through both pinned
+`a83e942` Node readers. Four of 12 readings produced verified source answers
+(previously zero were admitted). The four are the two month-name questions in
+both readers. The remaining eight readings include the arithmetic-shaped ISO
+representations, an extra-location question without a supported exact day,
+and a count question outside this extremum contract.
+
+A separate eight-question authored set exercised four valid month-name dates,
+an impossible date, a location constraint, a month-only date and an
+arithmetic-shaped ISO reading. Across both readers, ten of 16 readings
+reached calendar normalization. Eight completed, with all eight results
+matching the independent finite-source evaluation. Two impossible dates kept
+the bound open. The remaining six never entered the typed route. Neither
+set used public evaluation questions. Run the persistent ordinary Node
+regression from the demo with `SOP_NLU_CONFIG` set to the pinned local reader
+descriptor and the test file `tests/typed-obligations-node.test.mjs`.

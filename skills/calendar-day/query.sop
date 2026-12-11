@@ -1,0 +1,4 @@
+@calendar_day_binding query.binding concept="calendar-day" role="date"
+@calendar_day_month query.role concept="calendar-day" semantic="topic" field="monthLabel"
+@calendar_day_day query.role concept="calendar-day" semantic="quantity" field="day"
+@calendar_day_year query.role concept="calendar-day" semantic="time" field="year"

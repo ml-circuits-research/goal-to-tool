@@ -1,3 +1,4 @@
+import {calendarDay,calendarRoles,isIsoDay} from '../calendar-day/index.mjs';
 import {acceptedReads} from '../compositional-query/receipts.mjs';
 import {parseSop} from '../../lib/sop.mjs';
 import {isRef,matchRecord,stableKey,unboxData} from '../../lib/terms.mjs';
@@ -17,10 +18,15 @@ function resultScope(effectiveRequest){
     if(root?.concept!==intent)return null;
     const graph=new Map(wires.map(wire=>[wire.id.$ref,wire]));
     const fields=Object.fromEntries(Object.entries(requestRoles).map(([key,role])=>{
-        const value=root[role],decoded=isRef(value)?decodeValueReference(value,graph):{handled:false};
+        const value=root[role];
+        if(key==='bound'&&isRef(value)&&graph.get(value.$ref)?.concept===calendarDay){
+            const query=graph.get(value.$ref);
+            return [key,Object.fromEntries(Object.entries(calendarRoles).map(([name,slot])=>[name,query[slot]]))];
+        }
+        const decoded=isRef(value)?decodeValueReference(value,graph):{handled:false};
         return [key,decoded.handled?unboxData(decoded.value):value];
     }));
-    if(Object.values(fields).some(value=>typeof value!=='string')||lowerObligation(fields)!==effectiveRequest)return null;
+    if(Object.entries(fields).some(([key,value])=>typeof value!=='string'&&(key!=='bound'||!value||typeof value!=='object'))||lowerObligation(fields)!==effectiveRequest)return null;
     return fields;
 }
 
@@ -57,6 +63,23 @@ export function presentTypedObligation(response,{catalog}={}){
         const active=(concept,epistemic)=>read.flatMap(({receipt,facts})=>facts.filter(fact=>fact.concept===concept&&
             receipt.epistemic===epistemic).flatMap(fact=>run.history.filter(row=>row.active&&
                 row.source===receipt.tool&&same(row.fact,fact)).map(row=>({fact:plain(fact),receipt,id:row.id}))));
+        if(request.bound&&typeof request.bound==='object'){
+            const binding=objective?.trace?.find(row=>row.source==='calendar'&&row.kind==='query'&&
+                row.parent==='request'&&row.relation==='time'&&row.concept===calendarDay);
+            const sameParts=fact=>Object.entries(request.bound).every(([key,value])=>fact[key]===value);
+            const dates=new Set(active(calendarDay,'entailed').filter(({id,fact,receipt})=>binding?.support?.includes(id)&&
+                receipt.status==='ok'&&receipt.complete&&isIsoDay(fact.date)&&receipt.value?.date===fact.date&&
+                binding.value===fact.date&&sameParts(fact)).map(({fact})=>fact.date));
+            if(dates.size!==1){
+                if(['blocked','budget','tool_stopped'].includes(response.status)&&binding?.state==='missing'&&
+                    sameParts(binding.pattern??{})&&active('calendar-day-obstruction','summary').some(({fact,receipt})=>
+                        receipt.status==='partial'&&fact.reason==='invalid-calendar-day'&&
+                        receipt.value?.reason===fact.reason&&sameParts(fact)))
+                    return {openGoal:true,presentation:'The calendar components did not establish a valid day. The requested date constraint remains open.'};
+                return null;
+            }
+            request.bound=dates.values().next().value;
+        }
         if(!desired||!Object.entries(request).every(([key,value])=>desired[key]===value))return null;
         const anchor={...request,anchor:desired.anchor};
         const witness=fact=>Object.entries(select(anchor,scope)).every(([key,value])=>fact[key]===value);

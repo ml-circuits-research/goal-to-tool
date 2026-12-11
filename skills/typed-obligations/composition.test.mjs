@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
+import {createCalendarNormalizer} from '../calendar-day/index.mjs';
 import {createThinkingSession} from '../../lib/thinking-session.mjs';
 import {serializeNativeFacts} from '../../lib/native-facts.mjs';
 import {unboxData} from '../../lib/terms.mjs';
@@ -8,15 +9,18 @@ import {compileTypedObligationCatalog,createTypedObligationStrategy} from './ind
 import {evaluateArchive,fixtureFamily,fixtureQuestion,makeArchive} from './fixtures.mjs';
 
 const load=name=>readFileSync(new URL(name+'.sop',import.meta.url),'utf8');
+const calendarFile=name=>readFileSync(new URL('../calendar-day/'+name+'.sop',import.meta.url),'utf8');
 function configure(archive,vocabularyText=load('vocabulary')){
     return createTypedObligationStrategy({source:archive.source,revision:archive.revision,
-        vocabularyText,typesText:load('types'),goalsText:load('goals')});
+        vocabularyText,typesText:load('types'),goalsText:load('goals'),
+        calendarMonthsText:calendarFile('months'),calendarQueryText:calendarFile('query')});
 }
 async function run(archive,query={},options={}){
     const strategy=configure(archive,options.vocabularyText);
 
     const definitions=[...(options.providers??fixtureFamily(archive,options.provider??'generated')),
-        ...strategy.tools.filter(tool=>tool.name!==options.omit)];
+        ...(options.additional??[]),
+        ...strategy.tools.filter(tool=>tool.name!==options.omit).map(tool=>options.replace?.(tool)??tool)];
     if(options.reverse)definitions.reverse();
     const compiled=compileTypedObligationCatalog(definitions,strategy);
     if(options.noStatic)compiled.knowledgeText=compiled.knowledgeText.split('\n').filter(line=>!line.includes('concept="qo-source-capability"')).join('\n');
@@ -28,7 +32,8 @@ async function run(archive,query={},options={}){
     const response=await session.submit({requestText:projected.requestText,executionConstraints:{readOnly:true,...options.limits},
         ...(options.share&&{contextText:'@share semantic-goal.preference concept="planning" property="grounded-fact-sharing" theme="true"\n'}),
         ...(options.context&&{domainContextText:serializeNativeFacts(options.context)}),signal:options.signal});
-    return {response,rendered:strategy.present(response,{catalog:session.registered.catalog}),output:response.result?.facts.find(fact=>fact.concept==='qo-verified-extremum')};
+    const present=value=>strategy.present(value,{catalog:session.registered.catalog});
+    return {response,present,rendered:present(response),output:response.result?.facts.find(fact=>fact.concept==='qo-verified-extremum')};
 }
 
 test('ordinary native search establishes the same scoped fact as the independent source scan',async()=>{
@@ -139,4 +144,45 @@ test('cancellation and a mismatched supplied collection cannot produce an exact 
     ];
     const mismatched=await run(archive,{}, {context:inconsistent});
     assert.equal(mismatched.output,undefined);
+});
+
+test('calendar components bind through a pure provider to the unchanged scoped goal',async()=>{
+    const archive=makeArchive(9);
+    const query={bound:'2024-02-29'};
+    const original=fixtureQuestion(archive,query).replace('concept="date" relation=after theme="2024-02-29"',
+        'name="February" property="29" property="2024" relation=after');
+    assert.notEqual(original,fixtureQuestion(archive,query));
+    for(const reverse of [false,true]){
+        const {response,output,rendered,present}=await run(archive,query,{original,reverse,
+            replace:tool=>tool.name==='reason.calendar-day'&&reverse?{...tool,name:'civil-day-provider'}:tool});
+        assert.equal(response.status,'solved',response.cnlText);
+        const expected=evaluateArchive(archive,query);
+        assert.equal(output.bound,query.bound);
+        assert.deepEqual(unboxData(output.winners),expected.winners);
+        assert.ok(response.result.calls.some(call=>call.tool===(reverse?'civil-day-provider':'reason.calendar-day')));
+        assert.ok(rendered?.citations?.length,JSON.stringify(rendered));
+        const calendarCall=response.result.calls.find(call=>call.tool===(reverse?'civil-day-provider':'reason.calendar-day'));
+        const stale={...response,result:{...response.result,observations:response.result.observations
+            .filter(row=>row.operation!==calendarCall.operation)}};
+        assert.equal(present(stale),null);
+        const changed={...response,effectiveRequestText:response.effectiveRequestText.replace('quantity=29','quantity=28')};
+        assert.notEqual(changed.effectiveRequestText,response.effectiveRequestText);
+        assert.equal(present(changed),null);
+    }
+    const weak={...createCalendarNormalizer(new Map()),name:'limited-month-table',cost:0};
+    const substituted=await run(archive,query,{original,additional:[weak]});
+    assert.equal(substituted.response.status,'solved',substituted.response.cnlText);
+    assert.equal(substituted.output.bound,query.bound);
+    assert.ok(substituted.response.result.calls.some(call=>call.tool===weak.name));
+    assert.ok(substituted.response.result.calls.some(call=>call.tool==='reason.calendar-day'));
+    assert.ok(substituted.rendered?.citations?.length);
+    const invalid=original.replace('property="2024"','property="2023"');
+    const {response,output,rendered}=await run(archive,query,{original:invalid});
+    assert.equal(output,undefined);
+    assert.notEqual(response.status,'solved');
+    assert.ok(response.result.calls.some(call=>call.tool==='reason.calendar-day'));
+    assert.ok(!response.result.calls.some(call=>call.tool.endsWith('.enumerate')));
+    assert.equal(response.result.facts.find(fact=>fact.concept==='calendar-day-obstruction')?.reason,'invalid-calendar-day');
+    assert.ok(!response.result.facts.some(fact=>fact.concept==='calendar-day'));
+    assert.match(rendered?.presentation,/did not establish a valid day/u);
 });

@@ -72,7 +72,7 @@ for (const profile of ['catalog', 'knowledge']) {
     interchange[profile] = loadSchema(text);
 }
 for (const [folder, filename, schemaFile = 'schema.sop'] of [
-    ['arithmetic', 'grammar.sop'], ['passage-search', 'controls.sop'], ['typed-obligations','vocabulary.sop'],
+    ['arithmetic', 'grammar.sop'], ['passage-search', 'controls.sop'], ['typed-obligations','vocabulary.sop'], ['calendar-day','months.sop'],
     ['agenda-routing', 'consumer.sop', 'consumer-schema.sop'], ['agenda-routing', 'consumer-intents.sop'],
     ['agenda-routing', 'policy.sop'], ['agenda-routing', '../../catalog/default/intent-providers.sop'],
     ['reference-request', 'routing.sop', '../agenda-routing/schema.sop'],
@@ -92,7 +92,7 @@ for (const [folder, filename, schemaFile = 'schema.sop'] of [
     if (folder === 'qa-retrieval') assert.deepEqual(checkCircuit(archiveMetadata(), schema), [], 'qa.archive');
 }
 
-for(const filename of ['catalog-read/native-goals.sop','catalog-read/attested-goals.sop']) {
+for(const filename of ['catalog-read/native-goals.sop','catalog-read/attested-goals.sop','calendar-day/query.sop']) {
     const catalogGoals=await readFile(new URL('../skills/'+filename,import.meta.url),'utf8');
     const catalogGoalWire=encodeInterchangeSop(catalogGoals,'catalog');
     assert.deepEqual(checkCircuit(catalogGoalWire,interchange.catalog),[],filename);

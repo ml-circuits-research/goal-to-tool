@@ -1,4 +1,6 @@
 import {checkSemanticGoal} from '../../lib/semantic-goal.mjs';
+import {readCalendarComponents} from '../calendar-day/components.mjs';
+import {calendarDay,calendarRoles,isIsoDay} from '../calendar-day/index.mjs';
 import {parseSop} from '../../lib/sop.mjs';
 import {createValueWriter,emitSemantic} from '../../lib/values.mjs';
 
@@ -45,23 +47,23 @@ export function compileObligationVocabulary(sop){
     return {frames,classes,orders,temporal};
 }
 
-export function isIsoDay(value){
-    if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/u.test(value))return false;
-    const [year,month,day]=value.split('-').map(Number);
-    const leap=year%4===0&&(year%100!==0||year%400===0);
-    return year>=1&&month>=1&&month<=12&&day>=1&&day<=[31,leap?29:28,31,30,31,30,31,31,30,31,30,31][month-1];
-}
+export {isIsoDay};
 
 export const requestRoles={source:'source',revision:'location',label:'topic',relation:'property',
     orientation:'manner',classKey:'theme',dateField:'instrument',comparison:'condition',bound:'time',order:'most'};
 export function lowerObligation(obligation){
     const writer=createValueWriter('obligation');
-    const bound=Object.fromEntries(Object.entries(requestRoles).map(([field,role])=>[role,writer.lower(role,obligation[field])]));
+    const calendar=typeof obligation.bound==='object'?obligation.bound:null;
+    const bound=Object.fromEntries(Object.entries(requestRoles).map(([field,role])=>[
+        role,field==='bound'&&calendar?ref('calendar'):writer.lower(role,obligation[field])
+    ]));
     const requestText=emitSemantic([
         {id:ref('request'),type:'semantic-goal.task',concept:intent,agent:'assistant',recipient:ref('anchor'),given:ref('partial'),...bound},
         {id:ref('anchor'),type:'semantic-goal.query',concept:'qo-identity',source:bound.source,
             location:bound.location,topic:bound.topic},
         {id:ref('partial'),type:'semantic-goal.preference',concept:'planning',property:'partial-frontier',theme:'required'},
+        ...(calendar?[{id:ref('calendar'),type:'semantic-goal.query',concept:calendarDay,
+            ...Object.fromEntries(Object.entries(calendarRoles).map(([key,role])=>[role,calendar[key]]))}]:[]),
         ...writer.wires
     ]);
     if(!checkSemanticGoal(requestText).ok)throw Error('Typed obligation could not be represented by the native goal');
@@ -70,7 +72,7 @@ export function lowerObligation(obligation){
 
 // These are obligations over the original semantic roles. The request transform
 // only uses the native location slot as an internal transport for source revision.
-export function projectTypedObligation(sop,{vocabulary,source,revision}={}){
+export function projectTypedObligation(sop,{vocabulary,source,revision,calendarMonths}={}){
     const checked=checkSemanticGoal(sop);
     const used=new Set(),diagnostics=[];
     let recognized=false;
@@ -118,15 +120,24 @@ export function projectTypedObligation(sop,{vocabulary,source,revision}={}){
     const temporal=get(window,'relation');
     const comparison=mark(temporal,temporal?.kind==='atom'&&vocabulary?.temporal.get(temporal.value)?.comparison);
     const endpoint=get(window,'theme');
-    const bound=lexical(endpoint);
-    if(isIsoDay(bound))used.add(endpoint);
+    let bound=null;
+    if(lexical(precision)==='date'&&isIsoDay(lexical(endpoint))){
+        bound=endpoint.value;
+        used.add(endpoint);
+    }else{
+        const calendar=readCalendarComponents(window,calendarMonths);
+        if(calendar){
+            bound=calendar.components;
+            calendar.slots.forEach(slot=>used.add(slot));
+        }
+    }
     if(!classKey||!order||!frame||!comparison)diagnostics.push('missing-declared-meaning');
     if(!event||!named||!text(label)||!window||new Set([root.id,event?.id,named?.id,window?.id]).size!==4)
         diagnostics.push('missing-or-conflicting-link');
-    if(!isIsoDay(bound)||lexical(precision)!=='date')diagnostics.push('unsupported-day-precision');
+    if(!bound)diagnostics.push('unsupported-day-precision');
     if(!text(source)||!text(revision))diagnostics.push('missing-source-snapshot');
     if(graph.size!==4||account().some(row=>!row.used))diagnostics.push('uninterpreted-original-scope');
-    const obligation=classKey&&order&&frame&&comparison&&text(label)&&isIsoDay(bound)&&text(source)&&text(revision)?
+    const obligation=classKey&&order&&frame&&comparison&&text(label)&&bound&&text(source)&&text(revision)?
         {source,revision,label,relation:frame.relation,orientation:frame.orientation,classKey,
             dateField:frame.date_field,comparison,bound,order}:null;
     return report(obligation,!diagnostics.length&&obligation?lowerObligation(obligation):null);

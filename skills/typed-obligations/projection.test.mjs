@@ -69,3 +69,28 @@ test('calendar boundaries and missing decision rows preserve uncertainty',()=>{
     assert.deepEqual(qualify({items,...classSets(items,decisions),...temporalSets(items,dates,'since',bound)}),
         {qualified:['A'],pending:['D']});
 });
+
+test('calendar slot projection preserves every unsupported constraint and never recasts arithmetic',()=>{
+    const months=new Map([['February',2]]);
+    const shape='name="February" property="29" property="2024" relation=after';
+    const from=original.replace('concept="date" relation=after theme="2020-01-01"',shape);
+    assert.notEqual(from,original);
+    const project=sop=>projectTypedObligation(sop,{...context,calendarMonths:months});
+    const admitted=project(from);
+    assert.ok(admitted.requestText);
+    assert.deepEqual(admitted.pending,[]);
+    assert.deepEqual(admitted.obligation.bound,{monthLabel:'February',day:29,year:2024});
+    for(const replacement of [
+        'name="February" property="29" relation=after',
+        'name="February" name="February" property="29" property="2024" relation=after',
+        'name="February" property="29" property="29" property="2024" relation=after',
+        'name="February" property="2024" property="29" relation=after',
+        'name="February" property="2.9" property="2024" relation=after',
+        'name="February" property="29" property="2024" relation=after focus=particular',
+        'concept="subtract" relation=after theme=2024 theme=2 theme=29'
+    ]){
+        const result=project(from.replace(shape,replacement));
+        assert.equal(result.requestText,undefined,replacement);
+        assert.ok(result.pending.length||result.findings.length,replacement);
+    }
+});
