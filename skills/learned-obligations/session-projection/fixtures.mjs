@@ -39,6 +39,6 @@ export function fixtureSession(seed,{arm='learned',sessionId='learned_dialogue',
         }};
     const session=createThinkingSession({sessionId,definitions,compiled,requestProjection,presentEvidence:true,
         runOptions:{limits:protocol.limits,...(journal&&{journal}),...runOptions}});
-    return {session,catalogText:compiled.catalogText,select(variant){current='edition-'+variant;return versions.get(current);},
+    return {session,requestProjection,catalogText:compiled.catalogText,select(variant){current='edition-'+variant;return versions.get(current);},
         original:versions.get(current).original};
 }

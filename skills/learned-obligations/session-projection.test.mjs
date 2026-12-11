@@ -189,6 +189,38 @@ test('overlay dataflow cannot supply a transitive prerequisite of native authori
     assert.match(rejected.cnlText,/outside the permitted dataflow interfaces/u);
 });
 
+test('projected claims cannot omit or misreport an original semantic slot',async()=>{
+    const cases=[
+        result=>({...result,pending:[{wire:'group_a',reason:'source-scope-unresolved'}]}),
+        result=>({...result,consumed:undefined}),
+        result=>({...result,consumed:result.consumed.slice(1)}),
+        result=>({...result,consumed:[result.consumed[1],...result.consumed.slice(1)]}),
+        result=>({...result,consumed:[{...result.consumed[0],index:999},...result.consumed.slice(1)]}),
+        result=>({...result,consumed:[{...result.consumed[0],value:'wrong'},...result.consumed.slice(1)]})
+    ];
+    for(const modifyProjection of cases){
+        const {session,original}=fixtureSession(6101,{modifyProjection});
+        const rejected=await session.submit({requestText:original});
+        assert.equal(rejected.status,'invalid_input');
+        assert.match(rejected.cnlText,/pending semantic roles|semantic slot/u);
+        assert.equal(session.registered.calls.length,0);
+        assert.equal(session.history[0].status,'invalid_input');
+        assert.equal(session.history[0].projection,undefined);
+    }
+});
+
+test('configured projection identity and callbacks are pinned when the session opens',async()=>{
+    const {session,original,requestProjection}=fixtureSession(6101);
+    const pinned=requestProjection.id;
+    requestProjection.id='changed';
+    requestProjection.recognizes=()=>false;
+    requestProjection.project=()=>{throw Error('Unbound replacement');};
+    const result=await session.submit({requestText:original});
+    assert.equal(result.status,'solved');
+    assert.equal(result.projection.id,pinned);
+    assert.equal(result.result.calls.length,13);
+});
+
 test('session freeze uses forty fresh originals and five registered-catalogue contrasts',async()=>{
     const frozen=await readFile(new URL('./session-projection/frozen.sop',import.meta.url),'utf8');
     assert.equal(frozen,freezeText());
