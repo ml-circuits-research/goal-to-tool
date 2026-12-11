@@ -2,7 +2,7 @@
 import { freshen, matchRecord, subst, isGround, stableKey, variantKey } from '../lib/terms.mjs';
 import { normalizeFact, validateFact } from '../lib/contracts.mjs';
 import { guardsHold } from './knowledge.mjs';
-export function enumerateRetrievalFrontiers({ catalog, state, goal, maxDepth = 18, maxPatterns = 128, maxExpansions = 5000 }) {
+export function enumerateRetrievalFrontiers({ catalog, state, goal, maxDepth = 18, maxPatterns = 128, maxExpansions = 5000, admitProvider, shouldStop = () => false }) {
     for (const [name, value] of Object.entries({ maxDepth, maxPatterns, maxExpansions }))
         if (!Number.isSafeInteger(value) || value < (name === 'maxDepth' ? 0 : 1))
             throw new TypeError('Invalid retrieval bound ' + name);
@@ -11,7 +11,8 @@ export function enumerateRetrievalFrontiers({ catalog, state, goal, maxDepth = 1
     const addProvider = (concept, item) => { const list = providers.get(concept) ?? []; list.push(item); providers.set(concept, list); };
     for (const tool of catalog.tools)
         for (const promise of tool.provides)
-            addProvider(promise.concept, { id: tool.id, promise, needs: tool.needs, guards: [] });
+            addProvider(promise.concept, { id: tool.id, promise, needs: tool.needs, guards: [],
+                args: Object.fromEntries(tool.params.map(port => [port.name, { $var: port.variable }])) });
     for (const rule of catalog.rules ?? [])
         addProvider(rule.head.concept, { id: rule.id, promise: rule.head, needs: rule.needs, guards: rule.guards });
     function add(wanted, depth, via) {
@@ -31,7 +32,7 @@ export function enumerateRetrievalFrontiers({ catalog, state, goal, maxDepth = 1
         patterns.push(record);
         seen.set(key, record);
     }
-    function spend() { if (expansions >= maxExpansions) {
+    function spend() { if (shouldStop() || expansions >= maxExpansions) {
         truncated = true;
         return false;
     } expansions++; return true; }
@@ -74,7 +75,9 @@ export function enumerateRetrievalFrontiers({ catalog, state, goal, maxDepth = 1
             if (!spend())
                 return;
             const instance = freshen(provider, 'retrieval_' + (++serial)), binding = new Map(env);
-            if (!matchRecord(current, instance.promise, binding) || !guardsHold(instance.guards, binding, { optimistic: true }))
+            if (!matchRecord(current, instance.promise, binding) ||
+                !guardsHold(instance.guards, binding, { optimistic: !admitProvider }) ||
+                admitProvider && !admitProvider(provider.id, subst(instance.args, binding), subst(instance.needs, binding), depth, provider.promise))
                 continue;
             function* needsAt(index, local) {
                 if (index === instance.needs.length) {

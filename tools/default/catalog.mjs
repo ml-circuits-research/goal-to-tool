@@ -95,6 +95,17 @@ export function buildToolCatalog(definitions){
     [need.inputRole]:variable('input'),[need.valueRole]:variable(port)});
    row(pattern+'_uses','tool.need',{tool:ref(id),order:deps.length+index+1,pattern:ref(pattern)});
   }
+  const parameterNeeds=def.parameterNeeds??[];
+  if(parameterNeeds.length&&!parameterOnly)throw Error('Native parameter requirements need parameter-only tools '+def.name);
+  for(const [index,need] of parameterNeeds.entries()){
+   const roles=Object.entries(need.parameters??{});
+   if(typeof need.concept!=='string'||!need.concept||!roles.length||roles.some(([role,name])=>
+     !def.parameters.some(port=>port.name===name)||role==='concept'||role==='polarity'))
+    throw Error('Invalid native parameter requirement '+def.name);
+   const pattern=id+'_parameter_need_'+index;
+   row(pattern,'kb.pattern',{concept:need.concept,...Object.fromEntries(roles.map(([role,name])=>[role,variable(name)]))});
+   row(pattern+'_uses','tool.need',{tool:ref(id),order:index+1,pattern:ref(pattern)});
+  }
   const direct=def.resultMode==='sop';
   const workspaceTool=def.family.startsWith('conversation-');
   if(workspaceTool&&kind==='read'){
@@ -168,7 +179,7 @@ export function buildToolCatalog(definitions){
    }
   }
   if(!parameterOnly)interpretation.push({id:ref(id+'_cnl'),type:'cnl.intent',concept:def.name,verb:def.cnl??def.name.replaceAll(/[.-]/g,' ')},{id:ref(id+'_cnl_input'),type:'cnl.role',concept:def.name,role:'theme',label:'problem'},{id:ref(id+'_slot'),type:'interpretation.slot',concept:def.name,role:'theme',datatype:inputType,label:'structured problem data'});
-  const fact={name:def.name,family:def.family,kind,description:def.description,semantics:String(def.semantics??def.description),limits:String(def.limits??'Finite input; bounded computation.'),prerequisites:deps.length+typedNeeds.length};
+  const fact={name:def.name,family:def.family,kind,description:def.description,semantics:String(def.semantics??def.description),limits:String(def.limits??'Finite input; bounded computation.'),prerequisites:deps.length+typedNeeds.length+parameterNeeds.length};
   knowledge.push({id:ref('capability_'+at),type:'kb.fact',concept:'cognitive-capability',...fact});
   manifest.push({id:ref('definition_'+at),type:'default.capability',...fact,inputType});
  }

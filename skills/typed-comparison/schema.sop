@@ -1,0 +1,27 @@
+@comparison core.module name=comparison version=1 exports=dimension exports=frame exports=source exports=unit
+@comparison.dimension core.type of=comparison.dimension closed=true
+@comparison.dimension.name core.slot of=comparison.dimension key=name kind=string present=true
+@comparison.dimension.label core.slot of=comparison.dimension key=label kind=string present=true
+@comparison.dimension.unit core.slot of=comparison.dimension key=unit kind=string present=true
+@comparison.dimension.basis core.slot of=comparison.dimension key=basis kind=string present=true
+@comparison.dimension.same_snapshot core.slot of=comparison.dimension key=same_snapshot kind=string
+@comparison.frame core.type of=comparison.frame closed=true
+@comparison.frame.form core.slot of=comparison.frame key=form kind=string present=true
+@comparison.frame.predicate core.slot of=comparison.frame key=predicate kind=string present=true
+@comparison.frame.degree core.slot of=comparison.frame key=degree kind=string present=true
+@comparison.frame.marker core.slot of=comparison.frame key=marker kind=string
+@comparison.frame.term core.slot of=comparison.frame key=term kind=string
+@comparison.frame.dimension core.slot of=comparison.frame key=dimension kind=ref type=comparison.dimension present=true
+@comparison.frame.direction core.slot of=comparison.frame key=direction kind=string present=true
+@comparison.source core.type of=comparison.source closed=true
+@comparison.source.dimension core.slot of=comparison.source key=dimension kind=ref type=comparison.dimension present=true
+@comparison.source.store core.slot of=comparison.source key=store kind=string present=true
+@comparison.source.profile core.slot of=comparison.source key=profile kind=string
+@comparison.source.field core.slot of=comparison.source key=field kind=string present=true
+@comparison.source.identity_prefix core.slot of=comparison.source key=identity_prefix kind=string
+@comparison.source.unit core.slot of=comparison.source key=unit kind=string present=true
+@comparison.source.format core.slot of=comparison.source key=format kind=string present=true
+@comparison.unit core.type of=comparison.unit closed=true
+@comparison.unit.name core.slot of=comparison.unit key=name kind=string present=true
+@comparison.unit.dimension core.slot of=comparison.unit key=dimension kind=ref type=comparison.dimension present=true
+@comparison.unit.factor core.slot of=comparison.unit key=factor kind=string present=true
