@@ -267,7 +267,10 @@ test('nominal sibling patterns keep the class in the native request and require 
     const openMeasurementCatalog=()=>({lookup({entity,attribute}){
         assert.equal(attribute,'elevation');
         const citation={id:entity,url:'https://example.test/'+entity,source:'fixture',sourceRevision:'snapshot-1'};
-        return {status:'ok',attribute,entity:{id:entity,name:entity},values:[{...citation,value:entity==='Aster'?240:90}]};
+        const world='k.city-records',type='k.city-records.city';
+        return {status:'ok',attribute,entity:{id:entity,name:entity,world,type},
+            entityScope:{world,type,sourceRevision:'snapshot-1',inventory:'1'.repeat(64),citation},
+            values:[{...citation,value:entity==='Aster'?240:90}]};
     }});
     for(const reverse of [false,true]){
         const sop=graph(reverse);
@@ -287,6 +290,12 @@ test('nominal sibling patterns keep the class in the native request and require 
     assert.equal(partial.view.openGoal,true);
     assert.equal(partial.view.observation,undefined);
     assert.match(partial.view.presentation,/did not establish the requested class city/u);
+    const mislabeled=createTypedComparisonStrategy({catalogText:await local('goal.sop'),
+        dimensionText:(await local('dimensions.sop')).replaceAll('entity_class="city"','entity_class="continent"')
+            .replace('record_type="k.city-records.city"','record_type="k.geo.continent"')});
+    const mismatch=await run(graph().replace('concept="city"','concept="continent"'),{},{openMeasurementCatalog,selectedStrategy:mislabeled});
+    assert.equal(mismatch.response.status,'blocked');
+    assert.match(mismatch.view.presentation,/did not establish the requested class continent/u);
     for(const sop of [graph().replace('tense=present','tense=past'),
         graph().replace('most="high"','most="high" time=1900'),
         graph().replace('concept="city"','concept="village"'),

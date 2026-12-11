@@ -1,4 +1,4 @@
-@comparison core.module name=comparison version=1 exports=dimension exports=frame exports=source exports=unit exports=selection exports=pattern exports=node exports=role exports=term
+@comparison core.module name=comparison version=1 exports=dimension exports=frame exports=source exports=unit exports=classification exports=selection exports=pattern exports=node exports=role exports=term
 @comparison.dimension core.type of=comparison.dimension closed=true
 @comparison.dimension.name core.slot of=comparison.dimension key=name kind=string present=true
 @comparison.dimension.label core.slot of=comparison.dimension key=label kind=string present=true
@@ -53,3 +53,7 @@
 @comparison.term.capture core.slot of=comparison.term key=capture kind=string
 @comparison.term.target core.slot of=comparison.term key=target kind=ref type=comparison.node
 @comparison.term.choice core.slot of=comparison.term key=choice kind=ref type=comparison.term many=true
+@comparison.classification core.type of=comparison.classification closed=true
+@comparison.classification.entity_class core.slot of=comparison.classification key=entity_class kind=string present=true
+@comparison.classification.record_type core.slot of=comparison.classification key=record_type kind=string present=true
+@comparison.classification.world core.slot of=comparison.classification key=world kind=string present=true

@@ -37,8 +37,9 @@ function vocabulary(text){
     const selections=wires.filter(row=>row.type==='comparison.selection').map(lookup);
     const patterns=wires.filter(isPatternDeclaration);
     const sources=wires.filter(row=>row.type==='comparison.source').map(lookup);
+    const classes=wires.filter(row=>row.type==='comparison.classification');
     const units=wires.filter(row=>row.type==='comparison.unit').map(lookup);
-    if(!frames.length||!sources.length||!units.length||dimensions.size+frames.length+sources.length+units.length+selections.length+patterns.length!==wires.length)
+    if(!frames.length||!sources.length||!units.length||dimensions.size+frames.length+sources.length+units.length+selections.length+patterns.length+classes.length!==wires.length)
         throw Error('Incomplete comparison vocabulary');
     const byName=new Map([...dimensions.values()].map(row=>[row.name,row]));
     if(byName.size!==dimensions.size||[...dimensions.values()].some(row=>
@@ -46,9 +47,10 @@ function vocabulary(text){
         !['greater','less'].includes(row.direction))||sources.some(row=>
         !['factual','catalog'].includes(row.store)||!['count','decimal','year'].includes(row.format)||
         row.store==='catalog'&&!isText(row.profile)||row.store==='factual'&&!isText(row.identity_prefix)||
-        row.entity_class!==undefined&&!isText(row.entity_class))||units.some(row=>!decimal(row.factor)||decimal(row.factor)[0]<=0n))
+        row.entity_class!==undefined&&!isText(row.entity_class))||classes.some(row=>
+        ![row.entity_class,row.record_type,row.world].every(isText))||units.some(row=>!decimal(row.factor)||decimal(row.factor)[0]<=0n))
         throw Error('Invalid comparison vocabulary');
-    return {frames,select:compileSelections(selections,patterns),sources,units,dimensions:byName};
+    return {frames,select:compileSelections(selections,patterns),sources,classes,units,dimensions:byName};
 }
 
 const slot=(wire,key)=>wire.slots.filter(row=>row.key===key);
@@ -120,7 +122,7 @@ const measure=(row,config)=>{
 };
 const citVerified=citation=>isText(citation?.id)&&typeof citation.url==='string'&&
     citation.url.startsWith('https://')&&typeof citation.source==='string';
-function sourceReceipt(selector,config,record,row,citation){
+function sourceReceipt(selector,config,record,row,citation,classification){
     const interval=measure(row,config);
     const revision=citation?.sourceRevision??citation?.packageDigest;
     if(!interval||!citVerified(citation)||!isText(revision)||!isText(record?.id)||!isText(record?.name))
@@ -128,7 +130,7 @@ function sourceReceipt(selector,config,record,row,citation){
     const provenance={...citation,recordId:record.id,sourceField:config.field};
     const operand={dimension:config.dimension.name,basis:config.dimension.basis,unit:config.unit,
         selector,record,reported:row,revision,citation:provenance,interval,
-        ...(config.entity_class&&{classification:{name:config.entity_class,recordId:record.id,revision,source:provenance.source,evidence:[provenance]}})};
+        ...(classification&&{classification:{...classification,recordId:record.id,revision,source:provenance.source}})};
     return result({operand},record.name+' has a recorded '+config.dimension.label+' of '+row+(config.format==='year'?'':' '+config.unit)+'.',
         {epistemic:'observed',evidence:[provenance],facts:[{concept:measurement,selector,dimension:config.dimension.name,operand}]});
 }
@@ -161,7 +163,14 @@ function readers(policy){
             if(read?.status!=='ok'||read?.attribute!==config.field||read.values.length!==1||
                 read.values[0].id!==read.entity?.id)return miss(read?.status??'unavailable');
             const [{value,...citation}]=read.values;
-            return sourceReceipt(selector,config,read.entity,value,citation);
+            const scope=read.entityScope;
+            const established=policy.classes.find(row=>row.entity_class===config.entity_class&&
+                row.record_type===read.entity.type&&row.world===read.entity.world);
+            const classification=established&&scope?.type===read.entity.type&&scope.world===read.entity.world&&
+                scope.sourceRevision===citation.sourceRevision&&scope.citation?.source===citation.source&&
+                /^[a-f0-9]{64}$/u.test(scope.inventory??'')&&citVerified(scope.citation)?
+                {name:established.entity_class,type:scope.type,world:scope.world,inventory:scope.inventory,evidence:[scope.citation,citation]}:undefined;
+            return sourceReceipt(selector,config,read.entity,value,citation,classification);
         }
     }));
 }

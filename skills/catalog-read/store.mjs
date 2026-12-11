@@ -1,3 +1,5 @@
+import {catalogFactSources} from './sources.mjs';
+
 // Shared exact-name and typed-field lookup against an immutable source distribution.
 export const catalogName=value=>value.normalize('NFC').trim().toLowerCase().replace(/[’‘]/gu,"'").replace(/\s+/gu,' ');
 export function openCatalogFactStore(db,{source,revision}={}) {
@@ -14,6 +16,11 @@ export function openCatalogFactStore(db,{source,revision}={}) {
     const catalogCitation=Object.freeze({id:source,title:origin.title,source:origin.source,
         url:origin.base+paths[0].replace(/\/shards\/[^/]+$/u,'/inventory.sop'),
         sourceRevision:raw.revision,license:origin.license,licenseUrl:origin.licenseUrl});
+    const spec=catalogFactSources[source];
+    // Format 1 stores homogeneous entity tables. The pinned build verifies every source wire's type.
+    const datasetScope=spec?.revision===revision&&paths.length>0&&
+        paths.every(path=>path.startsWith('docs/worlds/'+spec.world+'/shards/'))?
+        Object.freeze({world:spec.world,type:spec.type,sourceRevision:revision,inventory:spec.inventory,citation:catalogCitation}):null;
     function citation(entity) {
         return {id:entity.id,title:origin.title,source:origin.source,url:origin.base+paths[entity.file]+'#L'+entity.line,
             sourceRevision:raw.revision,license:origin.license,licenseUrl:origin.licenseUrl};
@@ -37,7 +44,8 @@ export function openCatalogFactStore(db,{source,revision}={}) {
             }))};
             const [item]=candidates, evidence=citation(item);
             const value=fact.get(item.id,attribute);
-            return {status:value?'ok':'unreported',entity:{id:item.id,name:item.name},attribute,
+            return {status:value?'ok':'unreported',entity:{id:item.id,name:item.name,...(datasetScope&&{type:datasetScope.type,world:datasetScope.world})},attribute,
+                ...(datasetScope&&{entityScope:datasetScope}),
                 ...(value&&{values:[{value:JSON.parse(value.value),...evidence}]}),citations:[evidence]};
         }
     });

@@ -12,6 +12,7 @@
 @younger comparison.frame form="direct" predicate="young" degree="young" dimension=$birth direction="greater"
 @country_area comparison.source dimension=$area store="factual" field="area" identity_prefix="geonames:" unit="km²" format="decimal"
 @country_population comparison.source dimension=$people store="factual" field="population" identity_prefix="geonames:" unit="people" format="count"
+@city_class comparison.classification entity_class="city" record_type="k.city-records.city" world="k.city-records"
 @city_elevation comparison.source dimension=$elevation store="catalog" profile="geonames-cities" field="elevation" unit="m" format="decimal" entity_class="city"
 @birth_year comparison.source dimension=$birth store="catalog" profile="pantheon-1" field="birth_year" unit="year" format="year"
 @km2 comparison.unit name="km²" dimension=$area factor="1"

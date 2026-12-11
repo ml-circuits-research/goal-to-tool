@@ -77,7 +77,7 @@ export function createRdfMeasurementTools(profileText){
                 const operand={dimension,basis,unit,selector,record:{id:entity.identity.iri,name:selector},
                     reported:interval.low+' CE',revision:entity.identity.manifestSha256,citation,interval,
                     ...(entity_class&&{classification:{name:entity_class,recordId:entity.identity.iri,
-                        revision:entity.identity.manifestSha256,source:citation.source,evidence:entity.typeCitations}}),
+                        revision:entity.identity.manifestSha256,source:citation.source,type:subject_type,evidence:entity.typeCitations}}),
                     sourceRecord:{identity:entity.identity,typeCitations:entity.typeCitations,typeEvidence:entity.typeEvidence,assertions:found.rows}};
                 return result({operand},selector+' has recorded civil year '+operand.reported+' for '+basis+'.',
                     {epistemic:'observed',evidence:[citation],facts:[{concept,selector,dimension,operand}]});
