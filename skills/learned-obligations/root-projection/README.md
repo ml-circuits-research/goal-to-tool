@@ -47,11 +47,20 @@ fields, and derived input facts for query operands. It leaves scalar-to-scalar
 source-read chains, guards and ambiguous applicable methods unresolved.
 Unconsumed clauses or incompatible query types produce pending records and no
 native request. The experiment covers one new composition family with a finite
-source, no natural-language or public questions. The normal chat session pins
+source with complete entity relation, class and numeric records for every
+scope evaluated. Missing-attribute semantics and real-world completeness
+remain outside the measurement. There were no natural-language or public
+questions. The normal chat session pins
 its catalog before per-turn projection, so it cannot directly accept the
 temporary per-request rules. This experiment uses ordinary Node execution with
 a checked catalog extension. It leaves session, planner and production
-catalog unchanged.
+catalog unchanged. The scoped value interface uses bounded declared datatypes,
+source and revision strings at most 2,048 characters, and explicit query
+dependencies. The projection bounds are 64 input nodes, depth 32 and 1,024
+projection work units. The primary replay ran at commit `12bca1f`. The harness
+now passes only source and revision to both projectors. Regression tests
+compare all 600 resulting projections to the earlier call shape, preserving
+the primary outcomes and timings.
 
 ## Reproduce
 

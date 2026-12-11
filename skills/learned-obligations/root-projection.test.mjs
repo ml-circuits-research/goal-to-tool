@@ -7,6 +7,7 @@ import {checkSemanticGoal} from '../../lib/semantic-goal.mjs';
 import {lesson} from './cases.mjs';
 import {parseSop,validateWires} from '../../lib/sop.mjs';
 import {sha256} from './freeze.mjs';
+import {expansion,grammar,readLibrary} from './learn.mjs';
 import {fixture,frozenCases,freezeText,oracle,protocol} from './root-projection/cases.mjs';
 import {createFragmentProjector} from './root-projection/projector.mjs';
 import {schemas} from './root-projection/schema.mjs';
@@ -31,6 +32,20 @@ test('new projection holdout has nontrivial independent contrasts with fixed ori
         assert.equal(new Set(group.map(row=>row.original)).size,1);
         const values=group.map(row=>oracle(row.original,fixture(row.seed,row.variant).world));
         assert.ok(new Set(values).size>=3&&values.includes(0)&&values.some(value=>value>0));
+    }
+});
+
+test('passing only the source scope reproduces every frozen projection byte for byte',()=>{
+    const identical=(left,right)=>assert.equal(JSON.stringify(left),JSON.stringify(right));
+    for(const row of frozenCases()){
+        const {world}=fixture(row.seed,row.variant),{fixed}=install(world);
+        const scope={source:world.source,revision:world.revision};
+        const entries=grammar(fixed),legacy=readLibrary(learnedText,entries);
+        identical(expansion(row.original,scope,legacy,entries),expansion(row.original,world,legacy,entries));
+        for(const library of ['',learnedText]){
+            const projector=make(fixed,{learnedText:library});
+            identical(projector.project(row.original,scope),projector.project(row.original,world));
+        }
     }
 });
 

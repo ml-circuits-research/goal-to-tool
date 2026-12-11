@@ -27,12 +27,13 @@ const rows=[],counts=Object.fromEntries(protocol.arms.map(name=>[name,{}]));
 for(const [index,row] of cases.entries()){
     const {world}=fixture(row.seed,row.variant),installed=install(world),entries=grammar(installed.fixed);
     const expected=oracle(row.original,world);
+    const scope={source:world.source,revision:world.revision};
     const arms={};
     const order=protocol.arms.map((_,i)=>protocol.arms[(i+index)%protocol.arms.length]);
     for(const name of order){
         const start=performance.now();
-        const projection=name==='legacy'?expansion(row.original,world,readLibrary(learnedText,entries),entries):
-            createFragmentProjector({atomicText,learnedText:name==='learned'?learnedText:'',catalog:installed.fixed}).project(row.original,world);
+        const projection=name==='legacy'?expansion(row.original,scope,readLibrary(learnedText,entries),entries):
+            createFragmentProjector({atomicText,learnedText:name==='learned'?learnedText:'',catalog:installed.fixed}).project(row.original,scope);
         const compileMs=performance.now()-start;
         let response,error;
         try{response=await runProjected(installed,projection,protocol.limits);}
