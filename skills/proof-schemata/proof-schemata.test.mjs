@@ -175,3 +175,41 @@ test('proved structural schemes transfer across providers and datasets and absta
         assert.ok(parseSop(template).wires.some(row=>row.type==='proof-schema.hole'));
     }
 });
+
+test('recognition rejects unknown conditions and malformed or orphan template wires',async()=>{
+    const [first,next]=await Promise.all([1,2].map(i=>execute('chain',sample('closure',i))));
+    const template=antiUnifyWitnesses([first.witness,next.witness]);
+    assert.ok(recognizesWitness(template,first.witness));
+    const [obligation]=template.split('\n');
+    for(const invalid of [
+        template.replace(obligation,obligation+' unknown_guard="must-hold"'),
+        template.replace('kind="pure"','kind="pure" kind="read"'),
+        template.replace('owner=$n0','owner=$h0'),
+        template.replace('hole=$h0','hole=$missing'),
+        template.replace('need=$n1','need=$n0'),
+        template.replace('need=$n1','need=$foreign'),
+        template+'@unused proof-schema.hole datatype="string"\n',
+        template+'@detached proof-schema.obligation concept="itself" polarity="positive" kind="pure"\n',
+        template+'@foreign proof-schema.constraint requirement="required"\n',
+        template+'@h0 proof-schema.hole datatype="string"\n',
+        template+'@again proof-schema.slot owner=$n0 role="code" hole=$h0\n'
+    ]){
+        assert.notEqual(invalid,template);
+        assert.equal(recognizesWitness(invalid,first.witness),false,invalid);
+    }
+});
+
+test('cross-role aliasing remains outside same-role scheme recognition',async()=>{
+    const renameChildRole=nodes=>nodes.map((node,index)=>({
+        ...node,slots:node.slots.map(slot=>index===1&&slot.role==='entity'?{...slot,role:'anchor'}:slot)
+    }));
+    const [first,next,replay]=await Promise.all([1,2,3].map(i=>execute('chain',sample('alias-characterization',i))));
+    const examples=[first,next].map(row=>renameChildRole(row.witness));
+    const template=antiUnifyWitnesses(examples);
+    const renamed=renameChildRole(replay.witness);
+    assert.ok(recognizesWitness(template,renamed));
+    // Changing the aliased role incorrectly still matches the scheme. A live
+    // contract would need independently declared cross-role dataflow to rank it.
+    renamed[1].slots.find(slot=>slot.role==='anchor').value='different-anchor';
+    assert.ok(recognizesWitness(template,renamed));
+});

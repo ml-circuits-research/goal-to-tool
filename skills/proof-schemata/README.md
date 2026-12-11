@@ -24,7 +24,15 @@ values agree across every example. Agreement is a structural hypothesis.
 A new example can separate coincidental equalities. It emits no source IDs,
 revisions, entities, values, operation IDs, or provider names. Its output
 conforms to the closed [proof schema](schema.sop) and cannot invoke a tool
-or establish a fact.
+or establish a fact. Recognition rejects unknown fields, malformed or orphan
+references, and duplicate ownership before matching.
+
+Equal values in differently named roles do not share a hole. The
+characterization test shows that the matcher still recognizes a scheme if a
+parent entity and child anchor that previously agreed later diverge. A scheme
+used in live search would need contract-backed cross-role dataflow links and
+fresh unification checks. Merging all equal observed values would also join
+coincidental equalities and is insufficient.
 
 ## Feasibility results
 

@@ -123,27 +123,69 @@ export function antiUnifyWitnesses(examples){
     return serializeCircuit(wires);
 }
 
+function readTemplate(template){
+    const {wires}=parseSop(template);
+    if(!wires.length||wires.length>1024)return null;
+    const only=(wire,keys)=>Object.keys(wire).every(key=>key==='id'||key==='type'||keys.includes(key));
+    const text=value=>typeof value==='string'&&value.length>0;
+    const shapes=[],slots=[],holes=new Map();
+    for(const wire of wires){
+        if(wire.type==='proof-schema.obligation'&&only(wire,['concept','polarity','kind','need'])&&text(wire.concept)&&
+            wire.polarity==='positive'&&['premise','read','pure'].includes(wire.kind)){
+            const refs=Array.isArray(wire.need)?wire.need:wire.need===undefined?[]:[wire.need];
+            const needs=refs.map(item=>item?.$ref);
+            if(needs.some(id=>typeof id!=='string')||
+                wire.kind==='premise'&&needs.length)return null;
+            shapes.push({...wire,needs});
+        }else if(wire.type==='proof-schema.slot'&&only(wire,['owner','role','hole'])&&
+            typeof wire.owner?.$ref==='string'&&text(wire.role)&&typeof wire.hole?.$ref==='string'){
+            slots.push(wire);
+        }else if(wire.type==='proof-schema.hole'&&only(wire,['datatype'])&&text(wire.datatype)){
+            holes.set(wire.id.$ref,wire.datatype);
+        }else return null;
+    }
+    if(!shapes.length||shapes.length>32)return null;
+    const owners=new Map(shapes.map(shape=>[shape.id.$ref,shape]));
+    const visited=new Set(),active=new Set();
+    function visit(id){
+        if(active.has(id)||!owners.has(id))return false;
+        if(visited.has(id))return true;
+        active.add(id);
+        if(!owners.get(id).needs.every(visit))return false;
+        active.delete(id);
+        visited.add(id);
+        return true;
+    }
+    if(!visit(shapes[0].id.$ref)||visited.size!==shapes.length)return null;
+    const references=new Set(),owned=new Set();
+    for(const slot of slots){
+        const owner=slot.owner.$ref,hole=slot.hole.$ref,key=stableKey([owner,slot.role]);
+        if(!owners.has(owner)||!holes.has(hole)||owned.has(key))return null;
+        references.add(hole);
+        owned.add(key);
+    }
+    if(references.size!==holes.size)return null;
+    return {shapes,slots,holes};
+}
+
 // Match a learned SOP description against a separately checked witness.
 // This function cannot add premises or select/execute a tool.
 export function recognizesWitness(template,nodes){
     if(!nodes?.length||typeof template!=='string'||template.length>65536)return false;
     try{
-        const {wires}=parseSop(template);
-        const shapes=wires.filter(row=>row.type==='proof-schema.obligation');
-        const slots=wires.filter(row=>row.type==='proof-schema.slot');
-        const holes=new Map(wires.filter(row=>row.type==='proof-schema.hole').map(row=>[row.id.$ref,row.datatype]));
-        if(shapes.length!==nodes.length||shapes.length>32||wires.length!==shapes.length+slots.length+holes.size||
-            slots.length!==nodes.reduce((n,node)=>n+node.slots.length,0))return false;
+        const checked=readTemplate(template);
+        if(!checked)return false;
+        const {shapes,slots,holes}=checked;
+        if(shapes.length!==nodes.length||slots.length!==nodes.reduce((n,node)=>n+node.slots.length,0))return false;
         const bindings=new Map();
         return shapes.every((shape,index)=>{
             const node=nodes[index];
-            const needs=(Array.isArray(shape.need)?shape.need:shape.need?[shape.need]:[]).map(item=>item.$ref);
             return shape.id.$ref==='n'+index&&shape.concept===node.concept&&shape.kind===node.kind&&
-                shape.polarity===node.polarity&&same(needs,node.children.map(child=>'n'+child))&&
+                shape.polarity===node.polarity&&same(shape.needs,node.children.map(child=>'n'+child))&&
                 node.slots.every(({role,datatype,value})=>{
-                    const found=slots.filter(row=>row.owner.$ref===shape.id.$ref&&row.role===role);
-                    if(found.length!==1)return false;
-                    const key=found[0].hole.$ref;
+                    const found=slots.find(row=>row.owner.$ref===shape.id.$ref&&row.role===role);
+                    if(!found)return false;
+                    const key=found.hole.$ref;
                     if(holes.get(key)!==datatype||bindings.has(key)&&!same(bindings.get(key),value))return false;
                     bindings.set(key,value);
                     return true;
