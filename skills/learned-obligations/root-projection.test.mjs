@@ -116,18 +116,34 @@ test('selected root methods use renamed providers and real observations, respect
     assert.ok(run.calls.every(call=>call.tool!==blocked.name));
 });
 
-test('portable projector imports without Node builtins or Buffer',()=>{
+test('portable projector compiles a typed root without Node builtins or Buffer',()=>{
     const module=new URL('./root-projection/projector.mjs',import.meta.url).href;
-    execFileSync(process.execPath,['--input-type=module','-e',`
+    const {world,original}=fixture(4861,0);
+    const payload={module,original,atomicText,learnedText,catalog:install(world).fixed,
+        scope:{source:world.source,revision:world.revision}};
+    const stdout=execFileSync(process.execPath,['--input-type=module','-e',`
         import {registerHooks} from 'node:module';
         registerHooks({resolve(specifier,context,next){
             if(specifier.startsWith('node:'))throw Error('Node builtin '+specifier);
             return next(specifier,context);
         }});
         globalThis.Buffer=undefined;
-        if (typeof (await import(${JSON.stringify(module)})).createFragmentProjector!=='function')
-            throw Error('No portable projector export');
-    `]);
+        const {module,original,scope,...declarations}=JSON.parse(process.argv[1]);
+        const {createFragmentProjector}=await import(module);
+        const result=createFragmentProjector(declarations).project(original,scope);
+        const {status,root,applications,pending}=result;
+        process.stdout.write(JSON.stringify({status,root,applications,pending}));
+    `,JSON.stringify(payload)],{encoding:'utf8'});
+    const {status,root,applications,pending}=JSON.parse(stdout);
+    assert.equal(status,'projected');
+    assert.equal(root.concept,'lf-count');
+    assert.equal(root.source,payload.scope.source);
+    assert.equal(root.revision,payload.scope.revision);
+    assert.deepEqual(pending,[]);
+    assert.deepEqual(applications.map(({wire,origin,output})=>[wire,origin,output]),[
+        ['group_a','fragment','QOEntities'],['group_b','fragment','QOEntities'],
+        ['join','atomic','QOEntities'],['root','fragment','integer']
+    ]);
 });
 
 test('frozen outcomes preserve the actual selected proofs and receipt chain for each episode',async()=>{
