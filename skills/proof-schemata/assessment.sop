@@ -1,0 +1,1 @@
+@finite proof-schema.assessment training_runs=6 training_families=2 training_signatures=4 training_source_provider_pairs=3 same_family_runs=8 same_family_matches=8 same_family_source_provider_pairs=4 heldout_structure_runs=3 heldout_structure_matches=0 observed_families=3 observed_signatures=6 censored=2 independently_wrong=1
