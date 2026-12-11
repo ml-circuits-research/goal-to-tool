@@ -42,10 +42,24 @@
 # How many: a number, or all, some, none, several, more, less, asked (more and less: an amount with no stated
 # degree, as in "tell me more").
 @semantic-goal.wire.quantity core.slot of=semantic-goal.wire key=quantity kind=integer kind=atom
-# At least this many.
-@semantic-goal.wire.minimum core.slot of=semantic-goal.wire key=minimum kind=integer
-# At most this many.
-@semantic-goal.wire.maximum core.slot of=semantic-goal.wire key=maximum kind=integer
+# The parts of a calendar date (ISO 8601 calendar date; meaning conservation B12, 2026-12-11; docs/semantic-goal/form.md,
+# settled case 38), on a wire with concept="date"; only the parts the text says, so the precision stays. "since
+# 2020-01-01": time=$i1, @i1 semantic-goal.info concept="date" year=2020 month=1 day=1 relation=since; "January 2020":
+# year=2020 month=1; "since 2020": year=2020. A date that does not exist ("2023-02-30") has no parts: it is a query wire
+# with the date as written in `name`, to be resolved, never another day.
+@semantic-goal.wire.year core.slot of=semantic-goal.wire key=year kind=integer
+@semantic-goal.wire.month core.slot of=semantic-goal.wire key=month kind=integer
+@semantic-goal.wire.day core.slot of=semantic-goal.wire key=day kind=integer
+# A measured amount that is no count (meaning conservation B8, 2026-12-11; docs/semantic-goal/form.md, settled case 36):
+# a number with a fractional part, in the unit the head word or `unit` names. "Use 2.5 liters": concept="liter"
+# measure=2.5; "0.5 kg of flour": concept="flour" measure=0.5 unit="kg". `quantity` stays the count (whole numbers and
+# the standard amounts); a whole number stays `quantity` also with a unit, as the rules cannot tell a unit from a counted
+# thing without naming nouns.
+@semantic-goal.wire.measure core.slot of=semantic-goal.wire key=measure kind=integer kind=decimal
+# At least this many, or this much (a decimal for a measure: "at least 2.5 liters").
+@semantic-goal.wire.minimum core.slot of=semantic-goal.wire key=minimum kind=integer kind=decimal
+# At most this many, or this much.
+@semantic-goal.wire.maximum core.slot of=semantic-goal.wire key=maximum kind=integer kind=decimal
 # Criteria of a thing the text does not identify (owner, 2026-12-07; docs/semantic-goal/form.md, "Unresolved things"):
 # a pronoun or pointing word that nothing in the text or the session fits is written as a query wire with no head word
 # that holds the criteria the text gives: its number (quantity=1 or several), and from the pronoun its animacy and its
@@ -60,7 +74,9 @@
 # The unit each quantity is counted against ("per", "a", "an", "each"): "12 euros an hour" is concept="euro"
 # quantity=12 rate="hour".
 @semantic-goal.wire.rate core.slot of=semantic-goal.wire key=rate kind=string kind=integer kind=ref type=semantic-goal.wire many=true
-# Alternatives: one of the values is meant ("tea or coffee").
+# Alternatives: one of the values is meant ("tea or coffee"). On a goal wire with no head word, the alternatives are
+# requests, questions or statements joined by "or", each a wire of its own (docs/semantic-goal/form.md, settled case 33):
+# "Open the door or close the window" is @g1 semantic-goal.task either=$t1 either=$t2.
 @semantic-goal.wire.either core.slot of=semantic-goal.wire key=either kind=string kind=integer kind=atom kind=ref type=semantic-goal.wire many=true
 # How the thing stands to what it is said of, in order or position (owner, 2026-12-04): the relation words are never
 # keys; the role stays standard and this value goes on the wire of the thing. "Keep it until Friday": time=$i1,
@@ -129,6 +145,9 @@
 @semantic-goal.wire.cause core.slot of=semantic-goal.wire key=cause kind=string kind=integer kind=atom kind=ref type=semantic-goal.wire many=true
 # In spite of what (concession): "although it rains", "despite the cost".
 @semantic-goal.wire.concession core.slot of=semantic-goal.wire key=concession kind=string kind=integer kind=atom kind=ref type=semantic-goal.wire many=true
+# What the theme becomes or is declared to be by the action (an object predicative, VerbNet's Result): "They elected
+# John president" is concept="elect" agent=… theme="John" result="president" (docs/semantic-goal/form.md, settled case 37).
+@semantic-goal.wire.result core.slot of=semantic-goal.wire key=result kind=string kind=integer kind=atom kind=ref type=semantic-goal.wire many=true
 # What for.
 @semantic-goal.wire.purpose core.slot of=semantic-goal.wire key=purpose kind=string kind=integer kind=atom kind=ref type=semantic-goal.wire many=true
 # Under what condition. The condition is a query: it must be checked.

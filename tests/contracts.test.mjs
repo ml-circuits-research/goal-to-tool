@@ -167,3 +167,16 @@ test('pinned semantic-goal form permits root-relative gaps under property only',
  const self=relative.replace('theme=$root','theme=$clause');
  assert.ok(checkSemanticGoal(self).findings.some(finding=>finding.code==='refers-to-itself'));
 });
+
+test('pinned reader form accepts exact calendar and measure slots without widening other roles',()=>{
+ const calendar='@root semantic-goal.query concept="release" time=$day\n'+
+  '@day semantic-goal.info concept="date" year=2020 month=2 day=29 relation=after';
+ assert.ok(checkSemanticGoal(calendar).ok);
+ const amount=checkSemanticGoal('@root semantic-goal.info concept="water" measure=2.5 minimum=.25 maximum=3.5 unit="liter"');
+ assert.ok(amount.ok);
+ assert.equal(amount.wires[0].attrs.measure,2.5);
+ assert.deepEqual(amount.wires[0].slots.find(slot=>slot.key==='minimum'),{key:'minimum',raw:'.25',kind:'decimal',value:0.25});
+ assert.ok(checkSemanticGoal('@root semantic-goal.info concept="elect" theme="Norah" result="president"').ok);
+ assert.ok(!checkSemanticGoal('@root semantic-goal.query concept="count" quantity=2.5').ok);
+ assert.ok(!checkSemanticGoal('@root semantic-goal.query concept="date" year=2.5').ok);
+});
