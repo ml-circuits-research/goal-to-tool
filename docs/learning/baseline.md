@@ -1,86 +1,124 @@
-# Learned SG fragments: focused experiment
+# SG fragment learning: first frozen result
 
-## Objective and scope
+**The acceptance target failed: 0/40 additional correctly solved requests.**
+The learner finds verified training programs and expands new SG compositions,
+but its complete library exhausts native search before the first observation.
+This is an oracle-SG experiment, not a language or GPT-2 comparison.
 
-Learn parameterized semantic-goal subgraph → executable obligation fragments
-from checked SG circuits and independently verifiable answers. Apply fragments
-before a complete plan exists and compose them on previously unseen structures.
-This single experiment replaces the broader implementation roadmap as the
-current priority. The extended supplied proposal remains reference material.
+## Protocol and result
 
-Use generated finite worlds and existing collection capabilities, adding only
-indispensable atomic contracts. No natural-language reader, external corpus,
-neural training, storage migration, conversational catalog or ReAct protocol
-change belongs to this experiment. The ordinary solver retains all alternatives
-and accepts facts only through its existing checked observation loop.
+Training uses eight finite worlds, each with five source contrasts, separately
+for constrained set intersection and group cardinality. Enumerate typed
+contract-derived expressions in cost order, capped at 256 candidates per
+lesson and five operations per expression. Retain all verified survivors.
+Source values enter the solver only through real atomic read tools.
 
-## Frozen comparison requirements
+The held-out structure compares counts of two differently constrained groups;
+it is absent from fit. There are 40 distinct parameterized SG requests in this
+one structural family, each evaluated on five source contrasts: 200 episodes
+per arm. Both arms share the atomic catalog, outer comparison interpretation,
+source evidence access and limits: 20 steps, cost 20, 2,048 regression
+expansions per invocation, 64 solutions and depth 32. The optional library is
+the only treatment. The independent evaluator uses a separate row loop.
 
-- Training includes separate constrained-set intersection and group-count
-  lessons. Evaluation compares counts of two differently constrained groups;
-  this whole composition must be absent from fit.
-- Freeze at least 40 distinct SG requests before training, together with source
-  contrasts, catalog, split and equal solver budgets. Multiple source snapshots
-  for one request are contrasts, not additional distinct requests.
-- Enumerate typed contract-derived candidate DAGs in cost order, at most five
-  operations per candidate and a fixed offline cap. Keep multiple valid
-  programs and reject accidental correctness across contrast worlds.
-- Mine connected 2–5-operation fragments with explicit typed boundaries, SG
-  captures, preserved equality, conditions and provenance. Do not store concrete
-  answers, source IDs, provider names or reference paths in the learned library.
-- Compare the current ordinary interface without the library to the identical
-  interface and catalog with it. Shared atomic interpretation is declared in
-  both arms. A custom incomplete baseline must not masquerade as current-engine
-  performance.
-- Independent evaluation checks final answers across changed measurements,
-  single-condition distractors, ties and empty sets. Hidden state and expected
-  answers never enter solver inputs or candidate features.
-- Initial acceptance target: at least ten additional correctly solved requests
-  out of 40, no false verified replies, and a trace showing novel fragment
-  composition. Report answers, status, time, expansions, fragments and proof
-  per case. Budget exhaustion does not establish impossibility.
+| Measurement | Baseline, no library | Learned library |
+| --- | ---: | ---: |
+| Requests verified on all five contrasts | 0/40 | 0/40 |
+| Verified world episodes | 0/200 | 0/200 |
+| False verified replies / exceptions | 0 / 0 | 0 / 0 |
+| Open SG projection episodes | 200 | 0 |
+| Native search budget exits | 0 | 200 |
+| Tool invocations | 0 | 0 |
+| Total regression expansions | 400 | 409,600 |
+| Median native runtime | 3.59 ms | 37.80 ms |
+| Total expansion compilation time | 21.91 ms | 1,061.76 ms |
 
-## Current evidence
+Zero false verified replies is vacuous here: neither arm answers. The target
+was at least ten additional robustly solved requests, zero false verifications
+and an execution trace demonstrating novel composition. None is claimed.
 
-The previous scalar arena has 270 unique episodes and 162 extra paired replays:
-193 verified, 63 source misses, 14 schema-valid wrong results. Whole-graph hints
-change no verified outcomes and increase development/structural expansions
-from 2,784/2,898 to 2,785/2,930. They are not the proposed learning mechanism.
-See the [arena evidence](../../skills/planning-arena/README.md).
+## What was learned and where execution stops
 
-Prerequisite correction `3744605` preserves optional selected-effect identity
-before grounding and the validator's accepted observation witness. Independent
-ports remain distinct even when their values coincide. Four adversarial test
-groups cover swapped declarations/providers, missing or altered metadata,
-rejected receipts and validation backtracking; all 11 focused tests pass. The
-full suite has 1,043 passes, 11 optional skips and zero failures. Capture covers
-primary reactive scalar proofs, not global/recovery/replayed proofs or arbitrary
-collections. This fixes proof evidence; it does not demonstrate solving gain.
+Fit tested 129 set candidates and 47 count candidates, through 2,438 actual
+native executions. Twelve set programs and 46 count programs survive all
+40 fit checks for their lesson. The resulting 58-template SOP library contains
+no world IDs, provider names, concrete selector values or answers. Count
+fragments accept a typed child frontier; set fragments retain every selector.
+The compiler combines these on the unseen compare-of-two-counts SG before
+native planning. It emits obligations and rules, never observations.
 
-The focused collection experiment is being implemented. Its first pre-fit
-manifest was rejected in review: ten SG requests repeated over five source
-variants are only ten distinct requests. The replacement contains 40 distinct
-requests, each with five contrasts. No outcome was inspected to make that
-correction. The rejected manifest checksum is
-`cd4de8d7e5404ca2b63ceb41d89d996696c3354711a8882f79979d5fb089d25c`.
-The replacement pre-fit manifest checksum is
-`f84dbaa78bae2609573852e57c18ab35f6ca1a0a4ef4e5689c81b0c784eeae23`.
-There are no focused baseline-versus-learner results yet.
+Each evaluation request matches 116 fragment applications and emits 794 native
+rules. All 22 SG slots are structurally accounted for and no compiler frontier
+is dropped. Native search then spends exactly 2,048 expansions and invokes
+nothing. Root review independently reproduced these structural counts.
+This locates the measured failure in search after expansion, rather than an
+observed missing source row. Library redundancy and eager alternative expansion
+are the leading explanation; the run does not isolate their separate causal
+contributions.
 
-## Delivery and diagnosis
+Without the library, count/set projection remains open. The old compositional
+reader produces an IR for all 40 inputs, but every node in that IR remains
+unresolved; admission is not executable projection. The temporal-extremum
+projector admits none. This baseline measures the explicit shared experimental
+interface, not an improvement to unmodified end-to-end chat.
 
-Deliver the offline learner, minimal expansion integration, a reproducible
-train/evaluate command, checked SOP library and tests. Update this short report
-with the actual table and immutable artifact links. Keep case-level results and
-failures in evaluation-only artifacts, indexed from
-[nlu-demo/fail-proposal](https://github.com/ml-circuits-research/nlu-demo/tree/main/fail-proposal),
-so another session can review the mechanism and reproduce its failures.
+Authored one-template controls execute the composition with actual changed
+observations and provider substitution. They establish finite feasibility, not
+learned held-out success: those manually selected fixtures are excluded from
+the primary table. A frozen baseline that times out is not proof of impossibility.
 
-If the target fails, classify exact pending patterns as missing SG projection,
-missing data, missing operator, search budget or ambiguous interpretation.
-Separate observations from causal hypotheses. Report a negative result before
-starting a different mechanism. Do not add unrelated features or tune against
-the frozen structural holdout.
+## Reproduce and review
 
-Local cross-repository checks still depend on the sibling checker's decimal
-support; clean published-peer reproducibility remains a separate limitation.
+```sh
+node skills/learned-obligations/run.mjs /tmp/new-sg-fragment-result
+node --test skills/learned-obligations/experiment.test.mjs
+node skills/learned-obligations/check-core.mjs
+```
+
+The committed [frozen cases](../../skills/learned-obligations/frozen.sop),
+[learned library](../../skills/learned-obligations/library.sop) and
+[per-case outcomes](../../skills/learned-obligations/outcomes.sop) are evaluation
+artifacts. The [schema](../../skills/learned-obligations/schema.sop) and core
+validation command check their format. Full local JSON traces remain outside
+repositories; the reproduction command recreates them. Case-level failures are
+also published under
+[nlu-demo/fail-proposal/schema-learning-v3](https://github.com/ml-circuits-research/nlu-demo/tree/main/fail-proposal/schema-learning-v3).
+
+The canonical pre-fit SOP freeze is
+`bb4415bb98393770353a92601ac0e79d32c1166d070a44f24fe71c7f3e3f23f7`,
+committed as `0c6d63c` before training. The learned library checksum is
+`8a472944627b260b765b293329bc1a1ed51fb9e33071db94adfb874dde8ce664`.
+Implementation/evidence checkpoints are `700386a` and `ae27315`. The expanded
+case evidence checksum is
+`0d374fb8f89caf92bed7dc8465e309fece5c06e751ebb8f6d0258ae598a9663f`.
+Budgets and library were not tuned after held-out outcomes were inspected.
+
+The full implementation suite recorded 1,047 passes, 11 optional skips and no
+failures. The export-only evidence update passes five focused controls,
+package checks and upstream artifact-schema checks. Root independently checked
+all 200 case joins, statuses, timings, empty answers/proofs, expansion counts
+and byte-identical copies published with the demo's failure review.
+
+## Review findings and limits
+
+Pre-fit review rejected a manifest that counted ten requests over five source
+variants as 50 requests. It was corrected to 40 distinct requests before fit.
+The first fit also compared boxed SOP collections with raw oracle arrays and
+wrongly rejected set programs; correcting output decoding preceded held-out
+comparison. These are evaluation implementation errors, not learner failures.
+
+The implementation uses bounded expression trees with typed SG frontiers,
+not arbitrary shared-DAG subgraph mining. Atomic semantics and the outer
+comparison are declared, not learned. Container canonicalization is an explicit
+set representation convention. Provider-name substitution is tested; arbitrary
+semantic port renaming is not established. Unsupported SG slots remain pending.
+No neural model, NLU change, corpus import or production chat activation is part
+of this experiment. The earlier selected-effect provenance correction is a
+separate prerequisite, not evidence of solving gain.
+
+A next experiment should first reduce redundant learned methods and repeated
+subexpressions while preserving ordinary alternatives and verified boundaries.
+Select that rule using fit evidence, then freeze new held-out requests. Do not
+retroactively replace this negative result with a selected-library replay.
+Clean peer-checker reproducibility still requires publishing the sibling
+checker's decimal support; local validation is reported with that limitation.
