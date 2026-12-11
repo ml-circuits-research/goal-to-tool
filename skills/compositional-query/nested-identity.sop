@@ -1,0 +1,5 @@
+@nested_identity fact.spec concept="verified-nested-relation-identity" mode="receipt"
+@nested_fact_subject fact.slot fact=$nested_identity role="subject" datatype="Record" required=true
+@nested_fact_field fact.slot fact=$nested_identity role="field" datatype="string" required=true
+@nested_fact_criteria fact.slot fact=$nested_identity role="criteria" datatype="Record" required=true
+@nested_fact_result fact.slot fact=$nested_identity role="identity" datatype="Record" required=true

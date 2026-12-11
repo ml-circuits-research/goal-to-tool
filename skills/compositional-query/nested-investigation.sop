@@ -1,0 +1,7 @@
+@nested_binding query.binding concept="verified-nested-relation-identity" role="identity"
+@nested_subject query.role concept="verified-nested-relation-identity" semantic="possessor" field="subject"
+@nested_field query.role concept="verified-nested-relation-identity" semantic="property" field="field"
+@nested_criteria query.role concept="verified-nested-relation-identity" semantic="source" field="criteria"
+@nested_obligation kb.pattern concept="verified-nested-relation-identity" subject=?nested_anchor field=?nested_field criteria=?nested_criteria
+@nested_discovery kb.pattern concept="observed-nested-relation-property" subject=?nested_anchor field=?nested_field criteria=?nested_criteria
+@nested_investigation investigation.spec obligation=$nested_obligation discovery=$nested_discovery role="identity" mode="tolerant-evidence"

@@ -29,3 +29,32 @@ Pure operators count distinct members of the collection and expose an integer an
 The initial Node installation reuses the compositional strategy and its declared `write`, `direct`, and `compose` frames. It supports no dynamic whole-class enumeration, nested count binding, arbitrary filters, or event-date inference. A source can substitute another provider under the same contract. The fixture ledger tests complete counts and the graph test exercises cited lower bounds without claiming global completeness.
 
 Registered provider declarations remain the executive's trust boundary. The presenter independently correlates active, accepted observations with the exact native invocation and scoped obligations. It requires observed collection, class evidence when applicable, and scope receipts, plus the entailed count receipt. A candidate label or a solved executive status without these receipts cannot produce a visible verified count. This presentation guard does not change generic executive epistemic semantics.
+
+
+## Conditional nested relation investigation
+
+The experimental Node option `nestedRelationInvestigation: true` can investigate an outer nominal
+property when its owner is described by an inner relation that has no trusted frame. The checked
+inner clause must link one named anchor and mark the other participant with an explicit query
+target or reference to the described noun. The reader leaves class, time, polarity and other unproved
+slots in the original circuit witness. It does not infer an omitted role or convert retrieval
+similarity into a relation mapping. The verified property remains the original task's wanted fact.
+
+The ordinary query resolver first establishes the anchor. The open
+`verified-nested-relation-identity(subject, field, criteria, identity)` then permits a declared
+tolerant investigation. A provider can supply `observed-nested-relation-candidate` for this exact
+scope. A distinct terminal provider can consume that candidate and emit
+`observed-nested-relation-property` with typed values and receipts. Neither observation binds the
+verified identity. The presenter checks both active native receipts before displaying conditional
+property evidence. An independently verified provider can implement the identity contract without
+using the candidate as proof. Existing trusted frames keep their normal verification path.
+
+For the stock graph adapter, supply a graph database and the existing `propertyHypothesisAssets`.
+The shared metadata index ranks one installed predicate/direction candidate. The first graph read
+requires one complete, source-scoped entity result from that candidate. The second read uses its exact
+snapshot ID and an unambiguous source alias for the requested property. Both are ordinary separate
+read tools. An unproductive top candidate or ambiguous source result can leave the request open.
+There is no inferred direction, equality of source and requested relations, world closure or class,
+time or negation proof. Other registered providers can use the same candidate and evidence contracts.
+The prototype handles one unknown intermediate relation. It does not cover arbitrary chains,
+unanchored clauses, or general typed source-span hypotheses for standalone queried nouns.

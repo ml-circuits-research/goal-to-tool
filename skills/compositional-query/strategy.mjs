@@ -1,6 +1,7 @@
 import {parseSop} from '../../lib/sop.mjs';
 import {matchRecord,stableKey,unboxData} from '../../lib/terms.mjs';
 import {acceptedReads} from './receipts.mjs';
+import {lowerNestedRelation,nestedEvidence,nestedIdentity,presentNestedRelation,readNestedRelation} from './nested-investigation.mjs';
 import {compileQueryRoles,composedEntityIntent,composedPropertyIntent,countedClassIntent,countedRelationIntent,
     lowerCompositionalQuery,readCompositionalQuery} from './index.mjs';
 import {cardinalityTools,closedClassCount,closedCount,recordedClassCount,recordedCount,relationSet,classDecisions,scopeProof} from './cardinality.mjs';
@@ -143,12 +144,22 @@ export function readCompositionalResult(response,{catalog,presentPartial=()=>nul
     return {openGoal:evidence.length>0,presentation:proven.join(' '),citations:evidence};
 }
 
-export function createCompositionalStrategy({rolesText,identityText,nativeText,describedText,cardinalityText,presentPartial}){
+export function createCompositionalStrategy({rolesText,identityText,nativeText,describedText,cardinalityText,nestedText,nestedIdentityText,presentPartial}){
     const roles=compileQueryRoles(rolesText);
     return {
-        identityText,nativeText,describedText,cardinalityText,tools:cardinalityText?cardinalityTools:[],
-        present:(response,context)=>readCompositionalResult(response,{...context,presentPartial}),
+        identityText,nativeText,describedText,cardinalityText,nestedText,nestedIdentityText,tools:cardinalityText?cardinalityTools:[],
+        present:(response,context)=>(nestedText?presentNestedRelation(response,context):null)??
+            readCompositionalResult(response,{...context,presentPartial}),
         project(sop,{catalog}={}){
+            if(nestedText&&catalog?.facts.has(nestedEvidence)&&catalog.queryBindings.has(nestedIdentity)&&
+                catalog.intents.has(composedPropertyIntent)){
+                const nested=readNestedRelation(sop);
+                if(nested&&!roles.frames.has(nested.relation)){
+                    const requestText=lowerNestedRelation(nested);
+                    if(requestText)return {status:'grounded',reference:true,intent:composedPropertyIntent,requestText,
+                        evidence:{originalSemanticGoal:sop,nestedInvestigation:nested}};
+                }
+            }
             const ir=readCompositionalQuery(sop,{roles});
             if(!ir)return null;
             const root=ir.nodes.find(node=>node.id===ir.root);
