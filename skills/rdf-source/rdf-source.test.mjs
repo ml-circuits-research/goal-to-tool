@@ -396,8 +396,10 @@ test('scoped RDF joins a declared external identity in the unchanged property go
     const dir=await mkdtemp(join(tmpdir(),'rdf-linked-'));
     t.after(()=>rm(dir,{recursive:true,force:true}));
     const directory=join(dir,'pack');
+    const longSubject='urn:fixture:long-anchor:'+('measured-record-'.repeat(17));
     await release(dir,directory,{
-        facts:head+`e:a <urn:fixture:corresponds> <urn:fixture:id:X41>; e:weight "0.070"^^xsd:decimal; e:length 8; e:date "1822-02-03"^^xsd:date; rdf:type e:Sculpture; rdfs:comment "excerpt" .
+        facts:head+`<${longSubject}> <urn:fixture:corresponds> <urn:fixture:id:X49>; e:estimate "0.800"^^xsd:decimal .
+e:a <urn:fixture:corresponds> <urn:fixture:id:X41>; e:weight "0.070"^^xsd:decimal; e:length 8; e:date "1822-02-03"^^xsd:date; rdf:type e:Sculpture; rdfs:comment "excerpt" .
 e:b <urn:fixture:corresponds> <urn:fixture:id:X42>; e:weight "0.125"^^xsd:decimal .
 e:c <urn:fixture:corresponds> <urn:fixture:id:X43>; e:weight "0.200"^^xsd:decimal .
 e:d <urn:fixture:corresponds> <urn:fixture:id:X43>; e:weight "0.300"^^xsd:decimal .
@@ -670,6 +672,16 @@ e:n rdfs:label "Overflow"@en; <http://www.w3.org/ns/shacl#path> e:overflow .`
     assert.ok(!reused.response.result.calls.some(call=>call.tool==='test.link-external-id'),JSON.stringify(reused.response.result.calls.map(call=>[call.tool,call.args.entity,call.args.name])));
     const revised=await probe(estimate.predicate,{seed:'X47',reverse:true});
     assert.equal(revised.probe.values[0].term[1],'0.501');
+    const long=await probe(estimate.predicate,{seed:'X49'});
+    assert.ok(longSubject.length>240);
+    assert.deepEqual(long.probe.subject.term,['iri',longSubject]);
+    assert.ok(long.probe.subject.id.length<=240);
+    assert.equal(long.probe.values[0].term[1],'0.800');
+    const rdfCitations=long.probe.evidence.map(row=>row.id);
+    assert.ok(rdfCitations.includes(long.probe.subject.id));
+    assert.ok(rdfCitations.includes(long.probe.values[0].assertions[0].citation.id));
+    assert.ok(long.visible.citations.some(row=>row.id===long.probe.subject.id));
+    assert.ok(long.visible.citations.some(row=>row.id===long.probe.values[0].assertions[0].citation.id));
     const unavailable=await probe(estimate.predicate,{seed:'X44'});
     assert.ok(!unavailable.response.result.calls.some(call=>call.tool.endsWith('.probe-hypothesis')));
     const mismatch=await probe(estimate.predicate,{candidateEdit:{claim:'urn:test:claim:wrong'}});

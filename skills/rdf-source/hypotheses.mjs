@@ -83,7 +83,8 @@ export function createRdfHypothesisBackend({source,pack:asset,manifest}){
                 if(prior)prior.assertions.push(assertion);
                 else terms.set(key,{id:row.citation.id,label:label.slice(0,240),term,assertions:[assertion]});
             }
-            const data={subject:{id:subject.iri.length<=240?subject.iri:subject.citations[0].id,label:demand.subject},
+            const data={subject:{id:subject.iri.length<=240?subject.iri:subject.citations[0].id,
+                label:demand.subject,term:['iri',subject.iri]},
                 sourcePredicate:predicate,sourceScope:store.scopeEvidence,predicateCovered:store.coversPredicate(predicate),
                 mappings,evidence:witnesses,values:[...terms.values()]};
             if(!read.complete)return {...data,reason:'cutoff',truncated:true};
