@@ -63,7 +63,7 @@ export function rdfLinkedIdentityTool(bridge,manifestSha256,open){
 }
 
 export function readExternalRdfIdentity(store,bridge,external,{signal}={}){
-    if(external?.source!==bridge.source||!sha.test(external.graph)||!sha.test(external.aliases)||
+    if(!bridge||external?.source!==bridge.source||!sha.test(external.graph)||!sha.test(external.aliases)||
         typeof external.id!=='string'||!new RegExp('^'+bridge.id_prefix+'[1-9][0-9]{0,17}$','u').test(external.id))
         return {reason:'invalid-external-identity'};
     const target=bridge.namespace+external.id;

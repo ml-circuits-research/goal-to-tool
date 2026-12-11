@@ -166,8 +166,10 @@ export function createRdfCompositionalTools({rolesText,framesText='',profile,bri
                 const observed={concept:sourceValues,...keys,values};
                 const unresolved=()=>result({values},'The RDF source records related values. The requested binding remains open.',
                     {status:'not-found',epistemic:'summary',evidence:citations,facts:[observed]});
-                const pending=node.pending.length||node.criterion?.frameSlots.some(slot=>slot.state==='pending');
+                const pending=node.pending.length||node.criterion?.frameSlots.some(slot=>slot.state==='pending')||
+                    node.criterion?.count?.slots.some(slot=>slot.state==='pending');
                 if(isSet){
+                    if(pending)return unresolved();
                     const eligible=rows.filter(row=>usable(row)&&['iri','literal'].includes(row.term[0]));
                     const recorded=terms(eligible);
                     if(!recorded.length)return unresolved();

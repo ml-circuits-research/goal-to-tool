@@ -576,11 +576,25 @@ e:n rdfs:label "Overflow"@en; <http://www.w3.org/ns/shacl#path> e:overflow .`
     const timeCount=counted.replace('concept="write"','concept="write" tense=past');
     const temporal=await session.submit({requestText:composeRequest(session,timeCount)});
     assert.notEqual(temporal.status,'solved');
-    assert.match(strategy.present(temporal,{catalog:session.registered.catalog})?.presentation??'',/tense/u);
+    function assertOnlyRecordedRows(run,role){
+        assert.notEqual(run.status,'solved');
+        const values=run.result.facts.find(row=>row.concept==='observed-composed-rdf-values');
+        assert.ok(values);
+        const {criteria}=unboxData(values.values);
+        const slots=[...criteria.pending,...criteria.criterion.frameSlots,...criteria.criterion.count.slots];
+        assert.ok(slots.some(slot=>slot.role===role&&slot.state!=='bound'));
+        assert.ok(!run.result.facts.some(row=>['recorded-relation-set','recorded-relation-cardinality',
+            'recorded-class-cardinality'].includes(row.concept)));
+        assert.ok(!run.result.calls.some(row=>row.tool.startsWith('reason.count-recorded-')));
+    }
+    assertOnlyRecordedRows(temporal,'tense');
+    const countScope=counted.replace('quantity=asked','quantity=asked time=1890');
+    assertOnlyRecordedRows(await session.submit({requestText:composeRequest(session,countScope)}),'time');
     const filtered=counted.replace('quantity=asked','concept="sculpture" quantity=asked');
     const subset=await session.submit({requestText:composeRequest(session,filtered)});
     assert.ok(subset.result.facts.some(row=>row.concept==='recorded-relation-set'));
-    assert.ok(!subset.result.facts.some(row=>row.concept==='recorded-class-cardinality'));
+    assert.ok(!subset.result.facts.some(row=>['recorded-class-cardinality','recorded-relation-cardinality'].includes(row.concept)));
+    assert.ok(!subset.result.calls.some(row=>row.tool.startsWith('reason.count-recorded-')));
     const empty=buildComposed({seed:external('test.empty-set','X47')});
     const emptySet=await empty.submit({requestText:composeRequest(empty,counted)});
     assert.ok(!emptySet.result.facts.some(row=>row.concept==='recorded-relation-cardinality'));
@@ -591,6 +605,8 @@ e:n rdfs:label "Overflow"@en; <http://www.w3.org/ns/shacl#path> e:overflow .`
     assert.equal(inverseSet.direction,'reverse');
     assert.equal(inverseSet.values[0].term[1],fixture+'a');
     const store=provider.open();
+    const {readExternalRdfIdentity}=await import('./linked-identity.mjs');
+    assert.deepEqual(readExternalRdfIdentity(store,undefined,{source:'synthetic'}),{reason:'invalid-external-identity'});
     assert.equal(store.resolveIdentity('Weight').status,'invalid');
     assert.equal(store.readPredicate({
         iri:fixture+'a',release:store.release,manifestSha256:store.manifestSha256
