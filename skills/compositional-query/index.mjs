@@ -31,6 +31,30 @@ export function compileQueryRoles(text){
 const one=values=>values.length===1?values[0]:null;
 const text=slot=>slot?.kind==='string'&&slot.value.trim()&&slot.value.length<=220?slot.value:null;
 
+function bindFrame(clause,frames,describedId,{explicit=false}={}){
+    if(!clause||!kinds.has(clause.type))return null;
+    const head=one(clause.slots.filter(slot=>slot.key==='concept'));
+    const frame=frames.get(text(head));
+    if(!frame)return null;
+    const roles=[[frame.anchorRole,frame.answerRole],[frame.answerRole,frame.anchorRole]];
+    const candidates=[];
+    for(const [anchorRole,answerRole] of roles){
+        const anchor=one(clause.slots.filter(slot=>slot.key===anchorRole));
+        const answers=clause.slots.filter(slot=>slot.key===answerRole);
+        const gap=one(answers);
+        const asked=gap?.kind==='atom'&&gap.value==='asked';
+        const self=gap?.kind==='ref'&&gap.value.$ref===describedId;
+        if(!anchor||!(anchor.kind==='ref'&&anchor.value.$ref!==describedId||text(anchor))||
+            !(asked||!explicit&&(self||answers.length===0)))continue;
+        const used=new Set([head,anchor,...(gap?[gap]:[])]);
+        candidates.push({
+            anchor:anchor.kind==='ref'?{node:anchor.value.$ref}:{label:anchor.value},
+            predicate:frame.predicate,anchorRole,answerRole,used,
+        });
+    }
+    return one(candidates);
+}
+
 /** Interpret a checked query graph without substituting entities or discarding constraints. */
 export function readCompositionalQuery(sop,{roles:program}={}){
     if(typeof sop!=='string'||sop.length>8192||!(program?.roles instanceof Map))return null;
@@ -51,23 +75,25 @@ export function readCompositionalQuery(sop,{roles:program}={}){
         let operation='unresolved',selector,anchor,criterion;
         const relationSlot=one(role('criterion').filter(slot=>slot.kind==='ref'));
         const linked=relationSlot&&graph.get(relationSlot.value.$ref);
-        const predicate=linked&&text(one(linked.slots.filter(slot=>slot.key==='concept')));
-        const frame=frames.get(predicate);
-        const participant=frame&&one(linked.slots.filter(slot=>slot.key===frame.anchorRole));
-        const gap=frame&&linked.slots.filter(slot=>slot.key===frame.answerRole);
-        const gapMatches=gap&&(gap.length===0||gap.length===1&&(
-            gap[0].kind==='atom'&&gap[0].value==='asked'||gap[0].kind==='ref'&&gap[0].value.$ref===wire.id));
-        const scopedParticipant=participant&&(participant.kind==='ref'&&participant.value.$ref!==wire.id||text(participant));
-        if(wire.type==='semantic-goal.query'&&kinds.has(linked?.type)&&frame&&text(head)&&!owner&&!name.length&&
-            scopedParticipant&&gapMatches){
+        const relative=text(head)&&bindFrame(linked,frames,wire.id);
+        const direct=wire.type==='semantic-goal.query'&&bindFrame(wire,frames,wire.id,{explicit:true});
+        const binding=relative&&direct?null:relative??direct;
+        if(wire.type==='semantic-goal.query'&&binding&&!owner&&!name.length){
+            const parent=relative?linked:wire;
             operation='described';
-            selector=frame.predicate;
-            anchor=participant.kind==='ref'?{node:participant.value.$ref}:{label:participant.value};
-            criterion={node:linked.id,className:head.value,...frame,frameSlots:linked.slots.map(slot=>({
-                role:slot.key,kind:slot.kind,value:slot.value,state:
-                    ['concept',frame.anchorRole,frame.answerRole].includes(slot.key)?'bound':'pending'}))};
-            used.add(relationSlot);
-            used.add(head);
+            selector=binding.predicate;
+            anchor=binding.anchor;
+            criterion={node:parent.id,...(relative&&{className:head.value}),predicate:binding.predicate,
+                anchorRole:binding.anchorRole,answerRole:binding.answerRole,frameSlots:parent.slots.map(slot=>({
+                    role:slot.key,kind:slot.kind,value:slot.value,state:binding.used.has(slot)?'bound':'pending'}))};
+            if(relative){
+                used.add(relationSlot);
+                used.add(head);
+            }else wire.slots.forEach((slot,index)=>{
+                // Direct event scope is retained in frameSlots. Its root
+                // witness still reports the actual pending disposition.
+                if(binding.used.has(slot))used.add(slots[index]);
+            });
         }
         if(kinds.has(wire.type)&&owner&&text(head)&&(owner.kind==='ref'||text(owner))){
             operation='property';

@@ -60,7 +60,7 @@ export function createGraphCompositionalStrategy({rolesText,sourceText,contractT
     };
     const sourceEvidence=(read,subject,hashes,direction='forward')=>{
         const [anchor,target]=direction==='reverse'?['object','subject']:['subject','object'];
-        if(!['ok','partial'].includes(read.status)||read.entity?.id!==subject.id||graphNumber(read.relation?.id,'P')===null||
+        if(!['ok','partial'].includes(read.status)||read.direction!==direction||read.entity?.id!==subject.id||graphNumber(read.relation?.id,'P')===null||
             !read.citations?.length||read.citations.some(row=>row.sourceRevision!==hashes.graph||row[anchor]!==subject.id||
                 row.predicate!==read.relation.id||typeof row.url!=='string'||!row.url.startsWith('https://')||
                 typeof row.id!=='string'||!Number.isSafeInteger(row.row)||row.row<1)||
@@ -138,7 +138,12 @@ export function createGraphCompositionalStrategy({rolesText,sourceText,contractT
     const describedChecked='composed-described-checked';
     function verifyDescription({criteria,subject,field},hashes){
         const node=verifyCriteria(criteria),frame=frames.get(field);
-        return node?.operation==='described'&&node.selector===field&&frame&&hasIdentity(subject,hashes)?{node,frame}:null;
+        if(node?.operation!=='described'||node.selector!==field||!frame||!hasIdentity(subject,hashes))return null;
+        const {anchorRole,answerRole}=node.criterion;
+        if(anchorRole===frame.anchor_role&&answerRole===frame.answer_role)return {node,frame};
+        if(anchorRole===frame.answer_role&&answerRole===frame.anchor_role)return {node,frame:{
+            ...frame,direction:frame.direction==='forward'?'reverse':'forward'}};
+        return null;
     }
     async function matching({subject},frame,graphStore,signal){
         const {direction,property}=frame;
@@ -149,7 +154,9 @@ export function createGraphCompositionalStrategy({rolesText,sourceText,contractT
         const rows=read.values.map(row=>({identity:key(hashes,row.id),label:row.aliases[0]??row.id}));
         return {rows,truncated:!read.complete,citations};
     }
-    async function checkClass({rows,citations,truncated},className,graphStore,signal){
+    async function checkClass(candidates,className,graphStore,signal){
+        if(!className)return candidates;
+        const {rows,citations,truncated}=candidates;
         const type=await graphStore.resolveEntity(className,{signal});
         const hashes=graphStore.snapshot.hashes;
         const values=await Promise.all(rows.map(async row=>{
@@ -190,13 +197,13 @@ export function createGraphCompositionalStrategy({rolesText,sourceText,contractT
                 const verified=verifyDescription(args,hashes);
                 if(!verified||verified.node.pending.length||
                     verified.node.criterion.frameSlots.some(slot=>slot.state==='pending')||
-                    checked.truncated||!checked.rows?.length||checked.rows.some(row=>!row.classVerified||!hasIdentity(row.identity,hashes))||
+                    checked.truncated||!checked.rows?.length||checked.rows.some(row=>verified.node.criterion.className&&!row.classVerified||!hasIdentity(row.identity,hashes))||
                     output==='identity'&&checked.rows.length!==1)return miss();
                 const sourceRead=await matching(args,verified.frame,graphStore,signal);
                 if(!sourceRead||stableKey(await checkClass(sourceRead,verified.node.criterion.className,graphStore,signal))
                     !==stableKey(checked))return miss();
                 const summary='The source records '+new Intl.ListFormat('en').format(checked.rows.map(row=>row.label))+
-                    ' for the requested relation and class.';
+                    (verified.node.criterion.className?' for the requested relation and class.':' for the requested relation.');
                 return emitter(concept,args,output,output==='identity'?checked.rows[0].identity:
                     {values:checked.rows,citations:checked.citations},checked.citations,{summary});
             }));
