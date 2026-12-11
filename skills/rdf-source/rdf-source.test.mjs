@@ -275,6 +275,21 @@ test('RDF aliases prove a property path, preserve lexical values and retain unre
     assert.equal(partialFact.enumerationComplete,true);
     assert.deepEqual(unboxData(partialFact.typedValues).map(row=>row.term[1]),['0.090','0.096']);
     assert.equal(partial.result.facts.some(row=>row.concept==='verified-source-property'&&row.entity==='oren'),false);
+    const rejects=[
+        changed=>{changed.status='cancelled';changed.result.status='cancelled';},
+        changed=>{changed.status='policy_blocked';changed.result.status='policy_blocked';},
+        changed=>{changed.result.calls[0].args.field='pigment';},
+        changed=>{changed.result.calls[0].args.entity='tavia';},
+        changed=>{changed.result.observations[0].operation+='-foreign';},
+        changed=>{changed.result.history=changed.result.history.filter(row=>row.fact.concept!=='sourced-rdf-values');},
+        changed=>{changed.result.observations[0].text=changed.result.observations[0].text
+            .replace('https://example.test/facts.zip','https://example.test/forged.zip');}
+    ];
+    for(const tamper of rejects){
+        const changed=structuredClone(partial);
+        tamper(changed);
+        assert.equal(a.provider.present(changed,{catalog:a.session.registered.catalog}),null);
+    }
     const bad=create(missing,'example.rdf-incomplete');
     const rejected=await bad.session.submitText(bad.plan('gloss','Tavia').requestText);
     assert.notEqual(rejected.status,'solved');

@@ -1,6 +1,6 @@
 import {checkSemanticGoal} from '../../lib/semantic-goal.mjs';
-import {parseObservation} from '../../lib/observations.mjs';
-import {stableKey,unboxData} from '../../lib/terms.mjs';
+import {observationChecked} from '../../lib/execution-protocol.mjs';
+import {data as boxData,matchRecord,stableKey,unboxData} from '../../lib/terms.mjs';
 import {parseSop} from '../../lib/sop.mjs';
 import {semanticTool} from '../../tools/default/semantic-tool.mjs';
 import {field,result} from '../../tools/default/reasoning-common.mjs';
@@ -165,23 +165,52 @@ export function createRdfPropertySource(profileText,{directory,manifestSha256}){
         }
     });
     return {tools:[tool],present(response,{catalog}={}){
-        if(!catalog||!['blocked','budget'].includes(response?.status))return null;
-        const run=response.result;
-        const accepted=new Set(parseSop(run?.traceText??'').wires.filter(row=>row.type==='agent.event'&&row.kind==='observed')
-            .map(row=>row.operation));
-        for(const receipt of [...(run?.observations??[])].reverse()){
-            if(receipt.tool!==tool.name||!accepted.has(receipt.operation))continue;
-            const call=run.calls.find(row=>row.operation===receipt.operation&&row.tool===receipt.tool);
-            if(!call)continue;
-            let parsed;
-            try{parsed=parseObservation(receipt.text,{catalog,tool:receipt.tool,operation:receipt.operation});}
-            catch{continue;}
-            const observed=parsed.facts.find(row=>row.concept==='cognition-result'&&row.tool===receipt.tool);
-            if(observed?.status!=='partial'||observed.epistemic!=='summary')continue;
-            const input=unboxData(observed.input), value=unboxData(observed.value), evidence=unboxData(observed.evidence);
-            if(stableKey(input)!==stableKey(call.args.input)||!value?.citations?.length||
-                stableKey(value.citations)!==stableKey(evidence))continue;
-            return {openGoal:true,presentation:observed.summary,citations:value.citations};
+        const run=response?.result;
+        if(!catalog||response?.status!==run?.status||!['blocked','budget','tool_stopped'].includes(run?.status)||!Array.isArray(run.calls)||!Array.isArray(run.observations))return null;
+        let events;
+        try{events=parseSop(run.traceText).wires.filter(row=>row.type==='agent.event'&&row.kind==='observed');}
+        catch{return null;}
+        const accepted=new Map(events.map(row=>[row.operation,row]));
+        if(accepted.size!==events.length)return null;
+        if(run.status==='tool_stopped'){
+            const last=run.calls.at(-1), stop=accepted.get(last?.operation);
+            const ending=catalog.tools.find(item=>item.name===last?.tool);
+            const outcome=ending?.outcomes.get(stop?.outcome);
+            if(stop?.tool!==last?.tool||!['not-found','partial'].includes(stop?.outcome)||
+                !['read','pure'].includes(ending?.kind)||outcome?.applied!=='none'||outcome.action!=='stop')return null;
+        }
+        const contract=catalog.tools.find(item=>item.name===tool.name);
+        if(contract?.kind!=='read')return null;
+        for(const call of [...run.calls].reverse()){
+            const event=accepted.get(call.operation);
+            if(call.recoveryOf||call.tool!==contract.name||event?.tool!==call.tool||event.outcome!=='partial')continue;
+            const candidates=run.observations.filter(row=>row.operation===call.operation&&row.tool===call.tool);
+            if(candidates.length!==1||run.calls.filter(row=>row.operation===call.operation).length!==1)continue;
+            let observed, scoped;
+            try{
+                const args=Object.fromEntries(Object.entries(call.args).map(([name,value])=>[name,boxData(value)]));
+                const {observation}=observationChecked(candidates[0].text,{...call,args,tool:contract},catalog);
+                if(observation.outcome!=='partial')continue;
+                const receipts=observation.facts.filter(row=>row.concept==='cognition-result');
+                const sources=observation.facts.filter(row=>row.concept===sourceValues);
+                if(receipts.length!==1||sources.length!==1)continue;
+                [observed]=receipts;
+                [scoped]=sources;
+            }catch{continue;}
+            if(observed.epistemic!=='summary'||!run.history?.some(row=>row.active&&row.source===call.tool&&
+                stableKey(row.fact)===stableKey(scoped)))continue;
+            const root=run.assessments?.at(-1)?.objective?.trace?.find(row=>row.kind==='want'&&row.parent==='task'&&
+                row.concept===propertyEffect.concept&&row.pattern);
+            if(!root||!matchRecord({...root.pattern,concept:sourceValues},scoped))continue;
+            const value=unboxData(observed.value), evidence=unboxData(observed.evidence);
+            const values=unboxData(scoped.typedValues), identity=unboxData(scoped.identity);
+            const citations=values.map(row=>row.citation);
+            if(identity?.manifestSha256!==manifestSha256||identity.release!==profile.version||
+                value?.entity!==identity.iri||stableKey(values)!==stableKey(value.values)||
+                !citations.length||stableKey(citations)!==stableKey(value.citations)||
+                stableKey(citations)!==stableKey(evidence)||citations.some(citation=>citation?.recordId!==identity.iri||
+                    citation.sourceField!==scoped.predicate||typeof citation.url!=='string'||!citation.url.startsWith('https://')||typeof citation.id!=='string'||!citation.id))continue;
+            return {openGoal:true,presentation:observed.summary,citations};
         }
         return null;
     },close(){closed=true;store?.close();}};
