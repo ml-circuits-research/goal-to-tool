@@ -1,17 +1,19 @@
 import {readFile,writeFile} from 'node:fs/promises';
 import {join,resolve} from 'node:path';
-import {openPositiveRdfSource} from '../../skills/rdf-source/store.mjs';
+import {openPositiveRdfSource,openRdfSource} from '../../skills/rdf-source/store.mjs';
 import {contentHash} from './rdf-wires.mjs';
 
 const names=['schema','taxonomy','facts','meta','labels'];
 const schema='http://www.w3.org/ns/shacl#';
 const rdfs='http://www.w3.org/2000/01/rdf-schema#';
 const fromProperty='http://yago-knowledge.org/schema#fromProperty';
-const [directory,censusDir,directClaimsFile,directClaimsDigest,output]=process.argv.slice(2);
-if(!output||!/^[a-f0-9]{64}$/u.test(directClaimsDigest))
-    throw Error('Usage: node build-yago-property-hypotheses.mjs SCOPE_DIRECTORY CENSUS_DIRECTORY DIRECT_CLAIMS_JSON SHA256 NEW_OUTPUT');
-const manifest=contentHash(await readFile(join(directory,'positive-scope.sop')));
-const store=openPositiveRdfSource({directory,manifestSha256:manifest,requiredComponents:names.slice(0,-1)});
+const [directory,censusDir,directClaimsFile,directClaimsDigest,output,coverage='positive-subset']=process.argv.slice(2);
+if(!['complete','positive-subset'].includes(coverage)||!output||!/^[a-f0-9]{64}$/u.test(directClaimsDigest))
+    throw Error('Usage: node build-yago-property-hypotheses.mjs SCOPE_DIRECTORY CENSUS_DIRECTORY DIRECT_CLAIMS_JSON SHA256 NEW_OUTPUT [positive-subset|complete]');
+const positive=coverage==='positive-subset';
+const manifest=contentHash(await readFile(join(directory,positive?'positive-scope.sop':'release.sop')));
+const open=positive?openPositiveRdfSource:openRdfSource;
+const store=open({directory,manifestSha256:manifest,requiredComponents:positive?names.slice(0,-1):names});
 try{
     const directText=await readFile(directClaimsFile,'utf8');
     if(contentHash(directText)!==directClaimsDigest)throw Error('Wikidata directClaim digest mismatch');
@@ -39,7 +41,7 @@ try{
     for(const name of names){
         const bytes=await readFile(join(censusDir,name+'.json'));
         const census=JSON.parse(bytes);
-        const authorized=name==='labels'?contentHash(bytes)===contentHash(await readFile(join(directory,'labels.json'))):
+        const authorized=positive&&name==='labels'?contentHash(bytes)===contentHash(await readFile(join(directory,'labels.json'))):
             docs.get(name)?.digest===census.archiveSha256&&docs.get(name)?.entry===census.entry;
         if(!authorized||census.component!==name||Object.values(census.predicates).reduce((a,b)=>a+b,0)!==census.quads)
             throw Error('Predicate census does not match the source scope: '+name);

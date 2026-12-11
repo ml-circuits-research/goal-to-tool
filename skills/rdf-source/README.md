@@ -117,16 +117,24 @@ through their own contracts. A configured sidecar that is missing or
 fails its checks makes only that property provider unavailable. The Node
 workspace can still use other providers and ordinary tools.
 
-## Exact identity links in an explicit positive-evidence scope
+## Exact identity links and release coverage
 
-The optional Node descriptor uses `rdfPropertyRelease: {directory, manifestSha256, profilePath, identityBridgePath}`.
-For YAGO, use `yago-positive-property.sop` and `yago-wikidata-identity.sop` for the two profile paths. Install
+The optional Node descriptor accepts `coverage: "complete"` or `coverage: "positive-subset"`.
+Use `coverage: "complete"` with the full YAGO `release.sop` hash and its default five-component
+`yago-property.sop` profile. To use exact Wikidata identity links, set
+`identityBridgePath` to `yago-wikidata-identity.sop`. Without that bridge, the complete
+source can resolve its own labels. For the positive subset, set `coverage: "positive-subset"`,
+supply its `positive-scope.sop` hash and `yago-positive-property.sop`, and install the same
+identity bridge. For existing descriptors, omitting coverage selects the complete manifest
+when no bridge is present and the positive-subset manifest when a bridge is present. The
+store checks the manifest's declared coverage and exposes its included and omitted components.
+For a bridged configuration, install
 an independent provider of `public-source-entity(name, source, identity)`. For Wikidata5M, the existing
 Node options `graphDatabasePath` and `graphRelationalQueries: true` install that provider. All providers
 run under the original property goal. Without an independently established identity for the same selector,
 there is no RDF subject read. The default `yago-property.sop` still expects all five components.
 
-The directory contains a hash-pinned `positive-scope.sop` instead of the full release rollup. Its header is
+The positive subset directory contains a hash-pinned `positive-scope.sop`. Its header is
 `rdf-source.release` with `coverage="positive-subset"` and explicitly listed `component` and `omission`
 references. Each component points to a directory containing its complete importer manifest and read-only
 SQLite index. Each `rdf-source.omission` names an omitted component and records its complete census JSON
@@ -160,7 +168,7 @@ metadata. It writes the scope SOP, omission census, and `inventory.json` with al
 It hard-links the existing databases and makes no duplicate database copies. Treat both directories'
 database files as immutable. The command leaves the full-release builder and its outputs alone.
 
-RDF composition is an additional Node opt-in on a positive scoped descriptor. Set
+RDF composition is an additional Node opt-in on a bridged descriptor in either coverage mode. Set
 `rdfPropertyRelease.compositional: true` to let the installed source participate in the existing
 compositional query goals. Typed terminal literals retain lexical spelling and datatype. Only a single
 supported IRI binds the next entity. Graph identities from a preceding observation still require
@@ -182,16 +190,15 @@ or SHACL path alone does not authorize this event mapping.
 
 To opt into tolerant RDF relation hypotheses, supply the same fixed property-hypothesis assets used
 by the graph strategy and set `rdfPropertyRelease.hypothesisPredicatesPath` and
-`hypothesisPredicatesSha256`. A positive-scope descriptor and an independently available identity
-provider are still required. Scoped RDF and graph probes can compete in the same native search.
+`hypothesisPredicatesSha256`. A bridge and an independently available identity provider are required in either coverage mode. Scoped RDF and graph probes can compete in the same native search.
 The original verified property goal remains open after a hypothesis-only observation.
 
-Build the pack from a sealed YAGO positive scope, the complete predicate censuses and the archived
-Wikidata directClaim export.
+Build the pack from a sealed YAGO release or positive scope, the complete predicate censuses and the
+archived Wikidata directClaim export. The output is bound to that specific manifest.
 
 ```sh
 node tools/knowledge-import/build-yago-property-hypotheses.mjs \
-  SCOPE_DIRECTORY CENSUS_DIRECTORY DIRECT_CLAIMS_JSON DIRECT_CLAIMS_SHA256 NEW_OUTPUT
+  RELEASE_DIRECTORY CENSUS_DIRECTORY DIRECT_CLAIMS_JSON DIRECT_CLAIMS_SHA256 NEW_OUTPUT [positive-subset|complete]
 ```
 
 The pack inventories asserted, annotation and declared predicates, including undocumented and

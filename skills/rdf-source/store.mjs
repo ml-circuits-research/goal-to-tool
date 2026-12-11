@@ -238,11 +238,11 @@ function openSource({directory,manifestSha256,requiredComponents,positive=false}
 
     return Object.freeze({
         ...active,
-        ...(positive&&{scopeEvidence:Object.freeze({
-            coverage:'positive-subset',manifestSha256,
+        scopeEvidence:Object.freeze({
+            coverage:release.coverage,manifestSha256,
             included:Object.freeze(entries.map(row=>row.name)),
             omitted:Object.freeze(omissions.map(row=>row.name))
-        })}),
+        }),
         coversPredicate(predicate){return !omittedPredicates.has(predicate);},
         readIncoming(object,predicate,{limit=32,signal}={}){
             if(!iri(object)||!iri(predicate)||!Number.isSafeInteger(limit)||limit<1||limit>128)

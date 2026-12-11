@@ -201,8 +201,11 @@ export function readRdfPropertyProfile(profileText){
 
 
 /** Install a scoped release through one lazy, closeable provider descriptor. */
-export function createRdfPropertySource(profileText,{directory,manifestSha256,identityBridgeText},capabilities){
+export function createRdfPropertySource(profileText,{directory,manifestSha256,identityBridgeText,
+    coverage=identityBridgeText===undefined?'complete':'positive-subset'},capabilities){
+    if(!['complete','positive-subset'].includes(coverage))throw TypeError('Invalid RDF release coverage');
     const bridge=identityBridgeText===undefined?undefined:readIdentityBridge(identityBridgeText);
+    if(coverage==='positive-subset'&&!bridge)throw TypeError('A positive RDF property source requires an exact identity bridge');
     const profile=readRdfPropertyProfile(profileText);
     const policy=profile;
     const {requiredComponents}=profile;
@@ -215,7 +218,7 @@ export function createRdfPropertySource(profileText,{directory,manifestSha256,id
     function open(){
         if(closed)throw Error('The RDF release reader is closed');
         if(!store){
-            const createStore=bridge?openPositiveRdfSource:openRdfSource;
+            const createStore=coverage==='positive-subset'?openPositiveRdfSource:openRdfSource;
             const opened=createStore({directory,manifestSha256,requiredComponents});
             if(opened.release!==profile.version){opened.close();throw Error('RDF release does not match its provider profile');}
             store=opened;

@@ -465,8 +465,8 @@ e:o rdfs:label "Attributed"@en; <http://www.w3.org/ns/shacl#path> e:quotedOnly .
                 facts:[{concept:'public-source-entity',name:selector,source:'synthetic',identity}]});
         }
     });
-    const ask=async (field,id,alias='test.external-identity')=>{
-        const tools=[external(alias,id),...provider.tools];
+    const ask=async (field,id,alias='test.external-identity',installed=provider)=>{
+        const tools=[external(alias,id),...installed.tools];
         const built=buildToolCatalog(tools);
         const catalogText=built.catalogText+nativeGoal.split('\n').filter(line=>
             line.startsWith('@source_focus_named_')&&!line.startsWith('@source_focus_named_summary')).join('\n')+'\n';
@@ -474,6 +474,29 @@ e:o rdfs:label "Attributed"@en; <http://www.w3.org/ns/shacl#path> e:quotedOnly .
         const plan=projectNamedProperty(propertyQuestion(field,'Tavia'),{text:'Read the field.',syntax:[]});
         return session.submitText(plan.requestText);
     };
+    const full=createRdfPropertySource(profile,{directory,coverage:'complete',
+        manifestSha256:contentHash(complete),identityBridgeText:bridge});
+    t.after(()=>full.close());
+    assert.deepEqual(full.open().scopeEvidence,{coverage:'complete',manifestSha256:contentHash(complete),
+        included:['facts','meta','taxonomy'],omitted:[]});
+    assert.equal(provider.open().scopeEvidence.coverage,'positive-subset');
+    const fullAnswer=await ask('description','X41','test.substitute-full-identity',full);
+    assert.equal(fullAnswer.status,'solved');
+    const linked=unboxData(fullAnswer.result.facts.find(row=>row.concept==='linked-source-identity').identity);
+    assert.deepEqual(linked.links.scope,full.open().scopeEvidence);
+    assert.equal((await ask('weight','X42','test.full-qualified-identity',full)).status,'blocked');
+    assert.equal((await ask('weight','X43','test.full-ambiguous-identity',full)).status,'blocked');
+    const fullMismatch=createRdfPropertySource(profile,{directory,coverage:'complete',
+        manifestSha256:contentHash(scoped),identityBridgeText:bridge});
+    const subsetMismatch=createRdfPropertySource(profile,{directory,coverage:'positive-subset',
+        manifestSha256:contentHash(complete),identityBridgeText:bridge});
+    assert.throws(()=>fullMismatch.open(),/manifest checksum mismatch/u);
+    assert.throws(()=>subsetMismatch.open(),/manifest checksum mismatch/u);
+    assert.throws(()=>createRdfPropertySource(profile,{directory,coverage:'positive-subset',
+        manifestSha256:contentHash(scoped)}),/requires an exact identity bridge/u);
+    assert.throws(()=>createRdfPropertySource(profile,{directory,coverage:'complete',
+        manifestSha256:contentHash(complete),identityBridgeText:bridge.replace('id_prefix="X"','id_prefix="XX"')}),
+    /Invalid RDF identity bridge/u);
     for(const [field,term] of [
         ['weight',['literal','0.070',xsd+'decimal','','']],
         ['length',['literal','8',xsd+'integer','','']],
