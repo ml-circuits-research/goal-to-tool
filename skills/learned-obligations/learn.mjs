@@ -1,6 +1,8 @@
 import {loadCatalog} from '../../lib/contracts.mjs';
-import {parseSop,serializeCircuit} from '../../lib/sop.mjs';
+import {semanticGoalSchema} from '../../lib/semantic-goal.mjs';
+import {parseSop,serializeCircuit,validateWires} from '../../lib/sop.mjs';
 import {stableKey} from '../../lib/terms.mjs';
+import {fragmentSchemas} from './schema.mjs';
 import {expected,lesson,protocol} from './cases.mjs';
 import {execute,nativeCompiler,readOriginal} from './native.mjs';
 import {inputConcept,install,internal,openConcept,ref,setType,worldFor} from './world.mjs';
@@ -161,12 +163,6 @@ export async function train(){
     return {templates,statistics};
 }
 
-const shapeFields={
-    'fragment.pattern':['wireType','output','checks','entry'],
-    'fragment.slot':['owner','role','kind','literal?'],
-    'fragment.step':['owner','effect'],
-    'fragment.port':['owner','step','name','from?','capture?']
-};
 export function writeLibrary(templates){
     const rows=[];
     let serial=0;
@@ -197,10 +193,10 @@ export function readLibrary(source,entries){
         if(row?.type!==type)throw Error('Invalid fragment reference');
         return row;
     };
+    const issues=validateWires(wires,fragmentSchemas);
+    if(issues.length)throw Error(issues[0]);
     for(const row of wires){
-        const fields=shapeFields[row.type];
-        if(!fields||Object.keys(row).some(key=>!['id','type',...fields.map(key=>key.replace(/\?$/u,''))].includes(key))||
-            fields.some(key=>!key.endsWith('?')&&!Object.hasOwn(row,key)))throw Error('Invalid closed fragment wire');
+        if(!row.type.startsWith('fragment.'))throw Error('Unexpected fragment wire');
         if(row.type!=='fragment.pattern')get(row.owner,'fragment.pattern');
     }
     const declarations=new Map(entries.map(entry=>[entry.effect,entry]));
@@ -211,7 +207,11 @@ export function readLibrary(source,entries){
         const owned=wires.filter(row=>row.owner?.$ref===root.id.$ref);
         if(owned.length>40)throw Error('Exceeded fragment extent');
         const slots=owned.filter(row=>row.type==='fragment.slot').map(({role,kind,literal})=>{
-            if(!kindType[kind]&&kind!=='atom'||typeof role!=='string')throw Error('Invalid capture type');
+            const structural=['concept','quantity','identity'].includes(role);
+            const allowed=semanticGoalSchema.slots[role]?.kinds??[];
+            if(!allowed.includes(kind)||(!kindType[kind]&&kind!=='atom')||structural!==(literal!==undefined)||
+                literal!==undefined&&(!literal.length||literal.length>120))
+                throw Error('Invalid capture type');
             return {role,kind,...(literal!==undefined&&{literal})};
         });
         const slotsByRole=new Map(slots.map(slot=>[slot.role,slot]));
@@ -256,9 +256,9 @@ export function expansion(original,world,templates,entries){
     const open=(wire,type)=>({concept:openConcept(type),source:world.source,revision:world.revision,job:wire.id});
     function visit(id,type){
         const wire=graph.wires.get(id),shape=pattern(wire),values=byRole(wire);
-        const raw=rawRelational(wire,native);
+        const raw=type===setType&&rawRelational(wire,native);
         if(raw){mark(wire);return raw;}
-        const matching=templates.filter(fragment=>slotShapeMatches(fragment.shape,shape));
+        const matching=templates.filter(fragment=>fragment.output===type&&slotShapeMatches(fragment.shape,shape));
         if(!matching.length){
             pending.push({wire:id,reason:'no-matching-fragment',slots:wire.slots});
             return open(wire,type);

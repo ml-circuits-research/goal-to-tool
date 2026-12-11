@@ -1,0 +1,39 @@
+@fragment-benchmark core.module name=fragment-benchmark version=1 exports=protocol exports=case exports=outcome exports=fit exports=verification
+@fragment-benchmark.protocol core.type of=fragment-benchmark.protocol closed=true
+@fragment-benchmark.protocol.version core.slot of=fragment-benchmark.protocol key=version kind=integer present=true
+@fragment-benchmark.protocol.fit_seeds core.slot of=fragment-benchmark.protocol key=fit_seeds kind=string present=true
+@fragment-benchmark.protocol.fit_variants core.slot of=fragment-benchmark.protocol key=fit_variants kind=string present=true
+@fragment-benchmark.protocol.max_program_operations core.slot of=fragment-benchmark.protocol key=max_program_operations kind=integer present=true
+@fragment-benchmark.protocol.max_offline_candidates core.slot of=fragment-benchmark.protocol key=max_offline_candidates kind=integer present=true
+@fragment-benchmark.protocol.max_steps core.slot of=fragment-benchmark.protocol key=max_steps kind=integer present=true
+@fragment-benchmark.protocol.max_cost core.slot of=fragment-benchmark.protocol key=max_cost kind=integer present=true
+@fragment-benchmark.protocol.max_expansions core.slot of=fragment-benchmark.protocol key=max_expansions kind=integer present=true
+@fragment-benchmark.protocol.max_solutions core.slot of=fragment-benchmark.protocol key=max_solutions kind=integer present=true
+@fragment-benchmark.protocol.max_depth core.slot of=fragment-benchmark.protocol key=max_depth kind=integer present=true
+@fragment-benchmark.case core.type of=fragment-benchmark.case closed=true
+@fragment-benchmark.case.seed core.slot of=fragment-benchmark.case key=seed kind=integer present=true
+@fragment-benchmark.case.variant core.slot of=fragment-benchmark.case key=variant kind=integer present=true
+@fragment-benchmark.case.original core.slot of=fragment-benchmark.case key=original kind=string present=true
+@fragment-benchmark.case.catalog_sha_digest core.slot of=fragment-benchmark.case key=catalog_sha_digest kind=string present=true
+@fragment-benchmark.outcome core.type of=fragment-benchmark.outcome closed=true
+@fragment-benchmark.outcome.case_id core.slot of=fragment-benchmark.outcome key=case_id kind=string present=true
+@fragment-benchmark.outcome.baseline core.slot of=fragment-benchmark.outcome key=baseline kind=string present=true
+@fragment-benchmark.outcome.learned core.slot of=fragment-benchmark.outcome key=learned kind=string present=true
+@fragment-benchmark.outcome.baseline_pending core.slot of=fragment-benchmark.outcome key=baseline_pending kind=string present=true
+@fragment-benchmark.outcome.learned_pending core.slot of=fragment-benchmark.outcome key=learned_pending kind=string present=true
+@fragment-benchmark.outcome.learned_expansions core.slot of=fragment-benchmark.outcome key=learned_expansions kind=integer present=true
+@fragment-benchmark.outcome.learned_alternatives core.slot of=fragment-benchmark.outcome key=learned_alternatives kind=integer present=true
+@fragment-benchmark.outcome.expected core.slot of=fragment-benchmark.outcome key=expected kind=string present=true
+@fragment-benchmark.outcome.learned_goal core.slot of=fragment-benchmark.outcome key=learned_goal kind=string present=true
+@fragment-benchmark.outcome.baseline_goal core.slot of=fragment-benchmark.outcome key=baseline_goal kind=string present=true
+@fragment-benchmark.outcome.learned_calls core.slot of=fragment-benchmark.outcome key=learned_calls kind=integer present=true
+@fragment-benchmark.fit core.type of=fragment-benchmark.fit closed=true
+@fragment-benchmark.fit.kind core.slot of=fragment-benchmark.fit key=kind kind=string present=true
+@fragment-benchmark.fit.candidates core.slot of=fragment-benchmark.fit key=candidates kind=integer present=true
+@fragment-benchmark.fit.executions core.slot of=fragment-benchmark.fit key=executions kind=integer present=true
+@fragment-benchmark.fit.survivors core.slot of=fragment-benchmark.fit key=survivors kind=integer present=true
+@fragment-benchmark.verification core.type of=fragment-benchmark.verification closed=true
+@fragment-benchmark.verification.pattern_id core.slot of=fragment-benchmark.verification key=pattern_id kind=string present=true
+@fragment-benchmark.verification.fit_family core.slot of=fragment-benchmark.verification key=fit_family kind=string present=true
+@fragment-benchmark.verification.checks core.slot of=fragment-benchmark.verification key=checks kind=integer present=true
+@fragment-benchmark.verification.program_sha_digest core.slot of=fragment-benchmark.verification key=program_sha_digest kind=string present=true

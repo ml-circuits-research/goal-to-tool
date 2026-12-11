@@ -1,0 +1,57 @@
+@fragment_schema_fragment_pattern schema name="fragment.pattern" closed=true
+@fragment_schema_fragment_pattern_wireType slot schema=$fragment_schema_fragment_pattern name="wireType" kind="string" required=true order=1
+@fragment_schema_fragment_pattern_output slot schema=$fragment_schema_fragment_pattern name="output" kind="string" required=true order=2
+@fragment_schema_fragment_pattern_checks slot schema=$fragment_schema_fragment_pattern name="checks" kind="number" required=true order=3
+@fragment_schema_fragment_pattern_entry slot schema=$fragment_schema_fragment_pattern name="entry" kind="ref" required=true order=4
+@fragment_schema_fragment_slot schema name="fragment.slot" closed=true
+@fragment_schema_fragment_slot_owner slot schema=$fragment_schema_fragment_slot name="owner" kind="ref" required=true order=1
+@fragment_schema_fragment_slot_role slot schema=$fragment_schema_fragment_slot name="role" kind="string" required=true order=2
+@fragment_schema_fragment_slot_kind slot schema=$fragment_schema_fragment_slot name="kind" kind="string" required=true order=3
+@fragment_schema_fragment_slot_literal slot schema=$fragment_schema_fragment_slot name="literal" kind="string" required=false order=4
+@fragment_schema_fragment_step schema name="fragment.step" closed=true
+@fragment_schema_fragment_step_owner slot schema=$fragment_schema_fragment_step name="owner" kind="ref" required=true order=1
+@fragment_schema_fragment_step_effect slot schema=$fragment_schema_fragment_step name="effect" kind="string" required=true order=2
+@fragment_schema_fragment_port schema name="fragment.port" closed=true
+@fragment_schema_fragment_port_owner slot schema=$fragment_schema_fragment_port name="owner" kind="ref" required=true order=1
+@fragment_schema_fragment_port_step slot schema=$fragment_schema_fragment_port name="step" kind="ref" required=true order=2
+@fragment_schema_fragment_port_name slot schema=$fragment_schema_fragment_port name="name" kind="string" required=true order=3
+@fragment_schema_fragment_port_from slot schema=$fragment_schema_fragment_port name="from" kind="ref" required=false order=4
+@fragment_schema_fragment_port_capture slot schema=$fragment_schema_fragment_port name="capture" kind="string" required=false order=5
+@fragment_schema_fragment-benchmark_protocol schema name="fragment-benchmark.protocol" closed=true
+@fragment_schema_fragment-benchmark_protocol_version slot schema=$fragment_schema_fragment-benchmark_protocol name="version" kind="number" required=true order=1
+@fragment_schema_fragment-benchmark_protocol_fitSeeds slot schema=$fragment_schema_fragment-benchmark_protocol name="fitSeeds" kind="string" required=true order=2
+@fragment_schema_fragment-benchmark_protocol_fitVariants slot schema=$fragment_schema_fragment-benchmark_protocol name="fitVariants" kind="string" required=true order=3
+@fragment_schema_fragment-benchmark_protocol_maxProgramOperations slot schema=$fragment_schema_fragment-benchmark_protocol name="maxProgramOperations" kind="number" required=true order=4
+@fragment_schema_fragment-benchmark_protocol_maxOfflineCandidates slot schema=$fragment_schema_fragment-benchmark_protocol name="maxOfflineCandidates" kind="number" required=true order=5
+@fragment_schema_fragment-benchmark_protocol_maxSteps slot schema=$fragment_schema_fragment-benchmark_protocol name="maxSteps" kind="number" required=true order=6
+@fragment_schema_fragment-benchmark_protocol_maxCost slot schema=$fragment_schema_fragment-benchmark_protocol name="maxCost" kind="number" required=true order=7
+@fragment_schema_fragment-benchmark_protocol_maxExpansions slot schema=$fragment_schema_fragment-benchmark_protocol name="maxExpansions" kind="number" required=true order=8
+@fragment_schema_fragment-benchmark_protocol_maxSolutions slot schema=$fragment_schema_fragment-benchmark_protocol name="maxSolutions" kind="number" required=true order=9
+@fragment_schema_fragment-benchmark_protocol_maxDepth slot schema=$fragment_schema_fragment-benchmark_protocol name="maxDepth" kind="number" required=true order=10
+@fragment_schema_fragment-benchmark_case schema name="fragment-benchmark.case" closed=true
+@fragment_schema_fragment-benchmark_case_seed slot schema=$fragment_schema_fragment-benchmark_case name="seed" kind="number" required=true order=1
+@fragment_schema_fragment-benchmark_case_variant slot schema=$fragment_schema_fragment-benchmark_case name="variant" kind="number" required=true order=2
+@fragment_schema_fragment-benchmark_case_original slot schema=$fragment_schema_fragment-benchmark_case name="original" kind="string" required=true order=3
+@fragment_schema_fragment-benchmark_case_catalogSha256 slot schema=$fragment_schema_fragment-benchmark_case name="catalogSha256" kind="string" required=true order=4
+@fragment_schema_fragment-benchmark_outcome schema name="fragment-benchmark.outcome" closed=true
+@fragment_schema_fragment-benchmark_outcome_caseId slot schema=$fragment_schema_fragment-benchmark_outcome name="caseId" kind="string" required=true order=1
+@fragment_schema_fragment-benchmark_outcome_baseline slot schema=$fragment_schema_fragment-benchmark_outcome name="baseline" kind="string" required=true order=2
+@fragment_schema_fragment-benchmark_outcome_learned slot schema=$fragment_schema_fragment-benchmark_outcome name="learned" kind="string" required=true order=3
+@fragment_schema_fragment-benchmark_outcome_baselinePending slot schema=$fragment_schema_fragment-benchmark_outcome name="baselinePending" kind="string" required=true order=4
+@fragment_schema_fragment-benchmark_outcome_learnedPending slot schema=$fragment_schema_fragment-benchmark_outcome name="learnedPending" kind="string" required=true order=5
+@fragment_schema_fragment-benchmark_outcome_learnedExpansions slot schema=$fragment_schema_fragment-benchmark_outcome name="learnedExpansions" kind="number" required=true order=6
+@fragment_schema_fragment-benchmark_outcome_learnedAlternatives slot schema=$fragment_schema_fragment-benchmark_outcome name="learnedAlternatives" kind="number" required=true order=7
+@fragment_schema_fragment-benchmark_outcome_expected slot schema=$fragment_schema_fragment-benchmark_outcome name="expected" kind="string" required=true order=8
+@fragment_schema_fragment-benchmark_outcome_learnedGoal slot schema=$fragment_schema_fragment-benchmark_outcome name="learnedGoal" kind="string" required=true order=9
+@fragment_schema_fragment-benchmark_outcome_baselineGoal slot schema=$fragment_schema_fragment-benchmark_outcome name="baselineGoal" kind="string" required=true order=10
+@fragment_schema_fragment-benchmark_outcome_learnedCalls slot schema=$fragment_schema_fragment-benchmark_outcome name="learnedCalls" kind="number" required=true order=11
+@fragment_schema_fragment-benchmark_fit schema name="fragment-benchmark.fit" closed=true
+@fragment_schema_fragment-benchmark_fit_kind slot schema=$fragment_schema_fragment-benchmark_fit name="kind" kind="string" required=true order=1
+@fragment_schema_fragment-benchmark_fit_candidates slot schema=$fragment_schema_fragment-benchmark_fit name="candidates" kind="number" required=true order=2
+@fragment_schema_fragment-benchmark_fit_executions slot schema=$fragment_schema_fragment-benchmark_fit name="executions" kind="number" required=true order=3
+@fragment_schema_fragment-benchmark_fit_survivors slot schema=$fragment_schema_fragment-benchmark_fit name="survivors" kind="number" required=true order=4
+@fragment_schema_fragment-benchmark_verification schema name="fragment-benchmark.verification" closed=true
+@fragment_schema_fragment-benchmark_verification_patternId slot schema=$fragment_schema_fragment-benchmark_verification name="patternId" kind="string" required=true order=1
+@fragment_schema_fragment-benchmark_verification_fitFamily slot schema=$fragment_schema_fragment-benchmark_verification name="fitFamily" kind="string" required=true order=2
+@fragment_schema_fragment-benchmark_verification_checks slot schema=$fragment_schema_fragment-benchmark_verification name="checks" kind="number" required=true order=3
+@fragment_schema_fragment-benchmark_verification_programSha256 slot schema=$fragment_schema_fragment-benchmark_verification name="programSha256" kind="string" required=true order=4

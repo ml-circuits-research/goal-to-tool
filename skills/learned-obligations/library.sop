@@ -1,0 +1,938 @@
+@frag1 fragment.pattern wireType="semantic-goal.query" output="QOEntities" checks=40 entry=$frag8
+@frag2 fragment.slot owner=$frag1 role="concept" kind="string" literal="members"
+@frag3 fragment.slot owner=$frag1 role="minimum" kind="integer"
+@frag4 fragment.slot owner=$frag1 role="agent" kind="string"
+@frag5 fragment.slot owner=$frag1 role="theme" kind="string"
+@frag6 fragment.slot owner=$frag1 role="instrument" kind="string"
+@frag7 fragment.slot owner=$frag1 role="topic" kind="string"
+@frag8 fragment.step owner=$frag1 effect="lf-intersect"
+@frag9 fragment.step owner=$frag1 effect="lf-class"
+@frag10 fragment.port owner=$frag1 step=$frag9 name="theme" capture="theme"
+@frag11 fragment.port owner=$frag1 step=$frag8 name="left" from=$frag9
+@frag12 fragment.step owner=$frag1 effect="lf-intersect"
+@frag13 fragment.step owner=$frag1 effect="lf-relation"
+@frag14 fragment.port owner=$frag1 step=$frag13 name="agent" capture="agent"
+@frag15 fragment.port owner=$frag1 step=$frag13 name="topic" capture="topic"
+@frag16 fragment.port owner=$frag1 step=$frag12 name="left" from=$frag13
+@frag17 fragment.step owner=$frag1 effect="lf-threshold"
+@frag18 fragment.port owner=$frag1 step=$frag17 name="instrument" capture="instrument"
+@frag19 fragment.port owner=$frag1 step=$frag17 name="minimum" capture="minimum"
+@frag20 fragment.port owner=$frag1 step=$frag12 name="right" from=$frag17
+@frag21 fragment.port owner=$frag1 step=$frag8 name="right" from=$frag12
+@frag22 fragment.pattern wireType="semantic-goal.query" output="QOEntities" checks=40 entry=$frag29
+@frag23 fragment.slot owner=$frag22 role="concept" kind="string" literal="members"
+@frag24 fragment.slot owner=$frag22 role="minimum" kind="integer"
+@frag25 fragment.slot owner=$frag22 role="agent" kind="string"
+@frag26 fragment.slot owner=$frag22 role="theme" kind="string"
+@frag27 fragment.slot owner=$frag22 role="instrument" kind="string"
+@frag28 fragment.slot owner=$frag22 role="topic" kind="string"
+@frag29 fragment.step owner=$frag22 effect="lf-intersect"
+@frag30 fragment.step owner=$frag22 effect="lf-class"
+@frag31 fragment.port owner=$frag22 step=$frag30 name="theme" capture="theme"
+@frag32 fragment.port owner=$frag22 step=$frag29 name="left" from=$frag30
+@frag33 fragment.step owner=$frag22 effect="lf-intersect"
+@frag34 fragment.step owner=$frag22 effect="lf-threshold"
+@frag35 fragment.port owner=$frag22 step=$frag34 name="instrument" capture="instrument"
+@frag36 fragment.port owner=$frag22 step=$frag34 name="minimum" capture="minimum"
+@frag37 fragment.port owner=$frag22 step=$frag33 name="left" from=$frag34
+@frag38 fragment.step owner=$frag22 effect="lf-relation"
+@frag39 fragment.port owner=$frag22 step=$frag38 name="agent" capture="agent"
+@frag40 fragment.port owner=$frag22 step=$frag38 name="topic" capture="topic"
+@frag41 fragment.port owner=$frag22 step=$frag33 name="right" from=$frag38
+@frag42 fragment.port owner=$frag22 step=$frag29 name="right" from=$frag33
+@frag43 fragment.pattern wireType="semantic-goal.query" output="QOEntities" checks=40 entry=$frag50
+@frag44 fragment.slot owner=$frag43 role="concept" kind="string" literal="members"
+@frag45 fragment.slot owner=$frag43 role="minimum" kind="integer"
+@frag46 fragment.slot owner=$frag43 role="agent" kind="string"
+@frag47 fragment.slot owner=$frag43 role="theme" kind="string"
+@frag48 fragment.slot owner=$frag43 role="instrument" kind="string"
+@frag49 fragment.slot owner=$frag43 role="topic" kind="string"
+@frag50 fragment.step owner=$frag43 effect="lf-intersect"
+@frag51 fragment.step owner=$frag43 effect="lf-relation"
+@frag52 fragment.port owner=$frag43 step=$frag51 name="agent" capture="agent"
+@frag53 fragment.port owner=$frag43 step=$frag51 name="topic" capture="topic"
+@frag54 fragment.port owner=$frag43 step=$frag50 name="left" from=$frag51
+@frag55 fragment.step owner=$frag43 effect="lf-intersect"
+@frag56 fragment.step owner=$frag43 effect="lf-class"
+@frag57 fragment.port owner=$frag43 step=$frag56 name="theme" capture="theme"
+@frag58 fragment.port owner=$frag43 step=$frag55 name="left" from=$frag56
+@frag59 fragment.step owner=$frag43 effect="lf-threshold"
+@frag60 fragment.port owner=$frag43 step=$frag59 name="instrument" capture="instrument"
+@frag61 fragment.port owner=$frag43 step=$frag59 name="minimum" capture="minimum"
+@frag62 fragment.port owner=$frag43 step=$frag55 name="right" from=$frag59
+@frag63 fragment.port owner=$frag43 step=$frag50 name="right" from=$frag55
+@frag64 fragment.pattern wireType="semantic-goal.query" output="QOEntities" checks=40 entry=$frag71
+@frag65 fragment.slot owner=$frag64 role="concept" kind="string" literal="members"
+@frag66 fragment.slot owner=$frag64 role="minimum" kind="integer"
+@frag67 fragment.slot owner=$frag64 role="agent" kind="string"
+@frag68 fragment.slot owner=$frag64 role="theme" kind="string"
+@frag69 fragment.slot owner=$frag64 role="instrument" kind="string"
+@frag70 fragment.slot owner=$frag64 role="topic" kind="string"
+@frag71 fragment.step owner=$frag64 effect="lf-intersect"
+@frag72 fragment.step owner=$frag64 effect="lf-relation"
+@frag73 fragment.port owner=$frag64 step=$frag72 name="agent" capture="agent"
+@frag74 fragment.port owner=$frag64 step=$frag72 name="topic" capture="topic"
+@frag75 fragment.port owner=$frag64 step=$frag71 name="left" from=$frag72
+@frag76 fragment.step owner=$frag64 effect="lf-intersect"
+@frag77 fragment.step owner=$frag64 effect="lf-threshold"
+@frag78 fragment.port owner=$frag64 step=$frag77 name="instrument" capture="instrument"
+@frag79 fragment.port owner=$frag64 step=$frag77 name="minimum" capture="minimum"
+@frag80 fragment.port owner=$frag64 step=$frag76 name="left" from=$frag77
+@frag81 fragment.step owner=$frag64 effect="lf-class"
+@frag82 fragment.port owner=$frag64 step=$frag81 name="theme" capture="theme"
+@frag83 fragment.port owner=$frag64 step=$frag76 name="right" from=$frag81
+@frag84 fragment.port owner=$frag64 step=$frag71 name="right" from=$frag76
+@frag85 fragment.pattern wireType="semantic-goal.query" output="QOEntities" checks=40 entry=$frag92
+@frag86 fragment.slot owner=$frag85 role="concept" kind="string" literal="members"
+@frag87 fragment.slot owner=$frag85 role="minimum" kind="integer"
+@frag88 fragment.slot owner=$frag85 role="agent" kind="string"
+@frag89 fragment.slot owner=$frag85 role="theme" kind="string"
+@frag90 fragment.slot owner=$frag85 role="instrument" kind="string"
+@frag91 fragment.slot owner=$frag85 role="topic" kind="string"
+@frag92 fragment.step owner=$frag85 effect="lf-intersect"
+@frag93 fragment.step owner=$frag85 effect="lf-threshold"
+@frag94 fragment.port owner=$frag85 step=$frag93 name="instrument" capture="instrument"
+@frag95 fragment.port owner=$frag85 step=$frag93 name="minimum" capture="minimum"
+@frag96 fragment.port owner=$frag85 step=$frag92 name="left" from=$frag93
+@frag97 fragment.step owner=$frag85 effect="lf-intersect"
+@frag98 fragment.step owner=$frag85 effect="lf-class"
+@frag99 fragment.port owner=$frag85 step=$frag98 name="theme" capture="theme"
+@frag100 fragment.port owner=$frag85 step=$frag97 name="left" from=$frag98
+@frag101 fragment.step owner=$frag85 effect="lf-relation"
+@frag102 fragment.port owner=$frag85 step=$frag101 name="agent" capture="agent"
+@frag103 fragment.port owner=$frag85 step=$frag101 name="topic" capture="topic"
+@frag104 fragment.port owner=$frag85 step=$frag97 name="right" from=$frag101
+@frag105 fragment.port owner=$frag85 step=$frag92 name="right" from=$frag97
+@frag106 fragment.pattern wireType="semantic-goal.query" output="QOEntities" checks=40 entry=$frag113
+@frag107 fragment.slot owner=$frag106 role="concept" kind="string" literal="members"
+@frag108 fragment.slot owner=$frag106 role="minimum" kind="integer"
+@frag109 fragment.slot owner=$frag106 role="agent" kind="string"
+@frag110 fragment.slot owner=$frag106 role="theme" kind="string"
+@frag111 fragment.slot owner=$frag106 role="instrument" kind="string"
+@frag112 fragment.slot owner=$frag106 role="topic" kind="string"
+@frag113 fragment.step owner=$frag106 effect="lf-intersect"
+@frag114 fragment.step owner=$frag106 effect="lf-threshold"
+@frag115 fragment.port owner=$frag106 step=$frag114 name="instrument" capture="instrument"
+@frag116 fragment.port owner=$frag106 step=$frag114 name="minimum" capture="minimum"
+@frag117 fragment.port owner=$frag106 step=$frag113 name="left" from=$frag114
+@frag118 fragment.step owner=$frag106 effect="lf-intersect"
+@frag119 fragment.step owner=$frag106 effect="lf-relation"
+@frag120 fragment.port owner=$frag106 step=$frag119 name="agent" capture="agent"
+@frag121 fragment.port owner=$frag106 step=$frag119 name="topic" capture="topic"
+@frag122 fragment.port owner=$frag106 step=$frag118 name="left" from=$frag119
+@frag123 fragment.step owner=$frag106 effect="lf-class"
+@frag124 fragment.port owner=$frag106 step=$frag123 name="theme" capture="theme"
+@frag125 fragment.port owner=$frag106 step=$frag118 name="right" from=$frag123
+@frag126 fragment.port owner=$frag106 step=$frag113 name="right" from=$frag118
+@frag127 fragment.pattern wireType="semantic-goal.query" output="QOEntities" checks=40 entry=$frag134
+@frag128 fragment.slot owner=$frag127 role="concept" kind="string" literal="members"
+@frag129 fragment.slot owner=$frag127 role="minimum" kind="integer"
+@frag130 fragment.slot owner=$frag127 role="agent" kind="string"
+@frag131 fragment.slot owner=$frag127 role="theme" kind="string"
+@frag132 fragment.slot owner=$frag127 role="instrument" kind="string"
+@frag133 fragment.slot owner=$frag127 role="topic" kind="string"
+@frag134 fragment.step owner=$frag127 effect="lf-intersect"
+@frag135 fragment.step owner=$frag127 effect="lf-intersect"
+@frag136 fragment.step owner=$frag127 effect="lf-class"
+@frag137 fragment.port owner=$frag127 step=$frag136 name="theme" capture="theme"
+@frag138 fragment.port owner=$frag127 step=$frag135 name="left" from=$frag136
+@frag139 fragment.step owner=$frag127 effect="lf-relation"
+@frag140 fragment.port owner=$frag127 step=$frag139 name="agent" capture="agent"
+@frag141 fragment.port owner=$frag127 step=$frag139 name="topic" capture="topic"
+@frag142 fragment.port owner=$frag127 step=$frag135 name="right" from=$frag139
+@frag143 fragment.port owner=$frag127 step=$frag134 name="left" from=$frag135
+@frag144 fragment.step owner=$frag127 effect="lf-threshold"
+@frag145 fragment.port owner=$frag127 step=$frag144 name="instrument" capture="instrument"
+@frag146 fragment.port owner=$frag127 step=$frag144 name="minimum" capture="minimum"
+@frag147 fragment.port owner=$frag127 step=$frag134 name="right" from=$frag144
+@frag148 fragment.pattern wireType="semantic-goal.query" output="QOEntities" checks=40 entry=$frag155
+@frag149 fragment.slot owner=$frag148 role="concept" kind="string" literal="members"
+@frag150 fragment.slot owner=$frag148 role="minimum" kind="integer"
+@frag151 fragment.slot owner=$frag148 role="agent" kind="string"
+@frag152 fragment.slot owner=$frag148 role="theme" kind="string"
+@frag153 fragment.slot owner=$frag148 role="instrument" kind="string"
+@frag154 fragment.slot owner=$frag148 role="topic" kind="string"
+@frag155 fragment.step owner=$frag148 effect="lf-intersect"
+@frag156 fragment.step owner=$frag148 effect="lf-intersect"
+@frag157 fragment.step owner=$frag148 effect="lf-class"
+@frag158 fragment.port owner=$frag148 step=$frag157 name="theme" capture="theme"
+@frag159 fragment.port owner=$frag148 step=$frag156 name="left" from=$frag157
+@frag160 fragment.step owner=$frag148 effect="lf-threshold"
+@frag161 fragment.port owner=$frag148 step=$frag160 name="instrument" capture="instrument"
+@frag162 fragment.port owner=$frag148 step=$frag160 name="minimum" capture="minimum"
+@frag163 fragment.port owner=$frag148 step=$frag156 name="right" from=$frag160
+@frag164 fragment.port owner=$frag148 step=$frag155 name="left" from=$frag156
+@frag165 fragment.step owner=$frag148 effect="lf-relation"
+@frag166 fragment.port owner=$frag148 step=$frag165 name="agent" capture="agent"
+@frag167 fragment.port owner=$frag148 step=$frag165 name="topic" capture="topic"
+@frag168 fragment.port owner=$frag148 step=$frag155 name="right" from=$frag165
+@frag169 fragment.pattern wireType="semantic-goal.query" output="QOEntities" checks=40 entry=$frag176
+@frag170 fragment.slot owner=$frag169 role="concept" kind="string" literal="members"
+@frag171 fragment.slot owner=$frag169 role="minimum" kind="integer"
+@frag172 fragment.slot owner=$frag169 role="agent" kind="string"
+@frag173 fragment.slot owner=$frag169 role="theme" kind="string"
+@frag174 fragment.slot owner=$frag169 role="instrument" kind="string"
+@frag175 fragment.slot owner=$frag169 role="topic" kind="string"
+@frag176 fragment.step owner=$frag169 effect="lf-intersect"
+@frag177 fragment.step owner=$frag169 effect="lf-intersect"
+@frag178 fragment.step owner=$frag169 effect="lf-relation"
+@frag179 fragment.port owner=$frag169 step=$frag178 name="agent" capture="agent"
+@frag180 fragment.port owner=$frag169 step=$frag178 name="topic" capture="topic"
+@frag181 fragment.port owner=$frag169 step=$frag177 name="left" from=$frag178
+@frag182 fragment.step owner=$frag169 effect="lf-class"
+@frag183 fragment.port owner=$frag169 step=$frag182 name="theme" capture="theme"
+@frag184 fragment.port owner=$frag169 step=$frag177 name="right" from=$frag182
+@frag185 fragment.port owner=$frag169 step=$frag176 name="left" from=$frag177
+@frag186 fragment.step owner=$frag169 effect="lf-threshold"
+@frag187 fragment.port owner=$frag169 step=$frag186 name="instrument" capture="instrument"
+@frag188 fragment.port owner=$frag169 step=$frag186 name="minimum" capture="minimum"
+@frag189 fragment.port owner=$frag169 step=$frag176 name="right" from=$frag186
+@frag190 fragment.pattern wireType="semantic-goal.query" output="QOEntities" checks=40 entry=$frag197
+@frag191 fragment.slot owner=$frag190 role="concept" kind="string" literal="members"
+@frag192 fragment.slot owner=$frag190 role="minimum" kind="integer"
+@frag193 fragment.slot owner=$frag190 role="agent" kind="string"
+@frag194 fragment.slot owner=$frag190 role="theme" kind="string"
+@frag195 fragment.slot owner=$frag190 role="instrument" kind="string"
+@frag196 fragment.slot owner=$frag190 role="topic" kind="string"
+@frag197 fragment.step owner=$frag190 effect="lf-intersect"
+@frag198 fragment.step owner=$frag190 effect="lf-intersect"
+@frag199 fragment.step owner=$frag190 effect="lf-relation"
+@frag200 fragment.port owner=$frag190 step=$frag199 name="agent" capture="agent"
+@frag201 fragment.port owner=$frag190 step=$frag199 name="topic" capture="topic"
+@frag202 fragment.port owner=$frag190 step=$frag198 name="left" from=$frag199
+@frag203 fragment.step owner=$frag190 effect="lf-threshold"
+@frag204 fragment.port owner=$frag190 step=$frag203 name="instrument" capture="instrument"
+@frag205 fragment.port owner=$frag190 step=$frag203 name="minimum" capture="minimum"
+@frag206 fragment.port owner=$frag190 step=$frag198 name="right" from=$frag203
+@frag207 fragment.port owner=$frag190 step=$frag197 name="left" from=$frag198
+@frag208 fragment.step owner=$frag190 effect="lf-class"
+@frag209 fragment.port owner=$frag190 step=$frag208 name="theme" capture="theme"
+@frag210 fragment.port owner=$frag190 step=$frag197 name="right" from=$frag208
+@frag211 fragment.pattern wireType="semantic-goal.query" output="QOEntities" checks=40 entry=$frag218
+@frag212 fragment.slot owner=$frag211 role="concept" kind="string" literal="members"
+@frag213 fragment.slot owner=$frag211 role="minimum" kind="integer"
+@frag214 fragment.slot owner=$frag211 role="agent" kind="string"
+@frag215 fragment.slot owner=$frag211 role="theme" kind="string"
+@frag216 fragment.slot owner=$frag211 role="instrument" kind="string"
+@frag217 fragment.slot owner=$frag211 role="topic" kind="string"
+@frag218 fragment.step owner=$frag211 effect="lf-intersect"
+@frag219 fragment.step owner=$frag211 effect="lf-intersect"
+@frag220 fragment.step owner=$frag211 effect="lf-threshold"
+@frag221 fragment.port owner=$frag211 step=$frag220 name="instrument" capture="instrument"
+@frag222 fragment.port owner=$frag211 step=$frag220 name="minimum" capture="minimum"
+@frag223 fragment.port owner=$frag211 step=$frag219 name="left" from=$frag220
+@frag224 fragment.step owner=$frag211 effect="lf-class"
+@frag225 fragment.port owner=$frag211 step=$frag224 name="theme" capture="theme"
+@frag226 fragment.port owner=$frag211 step=$frag219 name="right" from=$frag224
+@frag227 fragment.port owner=$frag211 step=$frag218 name="left" from=$frag219
+@frag228 fragment.step owner=$frag211 effect="lf-relation"
+@frag229 fragment.port owner=$frag211 step=$frag228 name="agent" capture="agent"
+@frag230 fragment.port owner=$frag211 step=$frag228 name="topic" capture="topic"
+@frag231 fragment.port owner=$frag211 step=$frag218 name="right" from=$frag228
+@frag232 fragment.pattern wireType="semantic-goal.query" output="QOEntities" checks=40 entry=$frag239
+@frag233 fragment.slot owner=$frag232 role="concept" kind="string" literal="members"
+@frag234 fragment.slot owner=$frag232 role="minimum" kind="integer"
+@frag235 fragment.slot owner=$frag232 role="agent" kind="string"
+@frag236 fragment.slot owner=$frag232 role="theme" kind="string"
+@frag237 fragment.slot owner=$frag232 role="instrument" kind="string"
+@frag238 fragment.slot owner=$frag232 role="topic" kind="string"
+@frag239 fragment.step owner=$frag232 effect="lf-intersect"
+@frag240 fragment.step owner=$frag232 effect="lf-intersect"
+@frag241 fragment.step owner=$frag232 effect="lf-threshold"
+@frag242 fragment.port owner=$frag232 step=$frag241 name="instrument" capture="instrument"
+@frag243 fragment.port owner=$frag232 step=$frag241 name="minimum" capture="minimum"
+@frag244 fragment.port owner=$frag232 step=$frag240 name="left" from=$frag241
+@frag245 fragment.step owner=$frag232 effect="lf-relation"
+@frag246 fragment.port owner=$frag232 step=$frag245 name="agent" capture="agent"
+@frag247 fragment.port owner=$frag232 step=$frag245 name="topic" capture="topic"
+@frag248 fragment.port owner=$frag232 step=$frag240 name="right" from=$frag245
+@frag249 fragment.port owner=$frag232 step=$frag239 name="left" from=$frag240
+@frag250 fragment.step owner=$frag232 effect="lf-class"
+@frag251 fragment.port owner=$frag232 step=$frag250 name="theme" capture="theme"
+@frag252 fragment.port owner=$frag232 step=$frag239 name="right" from=$frag250
+@frag253 fragment.pattern wireType="semantic-goal.query" output="integer" checks=40 entry=$frag257
+@frag254 fragment.slot owner=$frag253 role="concept" kind="string" literal="count"
+@frag255 fragment.slot owner=$frag253 role="quantity" kind="atom" literal="asked"
+@frag256 fragment.slot owner=$frag253 role="theme" kind="ref"
+@frag257 fragment.step owner=$frag253 effect="lf-count"
+@frag258 fragment.step owner=$frag253 effect="lf-canonicalize"
+@frag259 fragment.port owner=$frag253 step=$frag258 name="items" capture="theme"
+@frag260 fragment.port owner=$frag253 step=$frag257 name="canonical" from=$frag258
+@frag261 fragment.pattern wireType="semantic-goal.query" output="integer" checks=40 entry=$frag265
+@frag262 fragment.slot owner=$frag261 role="concept" kind="string" literal="count"
+@frag263 fragment.slot owner=$frag261 role="quantity" kind="atom" literal="asked"
+@frag264 fragment.slot owner=$frag261 role="theme" kind="ref"
+@frag265 fragment.step owner=$frag261 effect="lf-count"
+@frag266 fragment.step owner=$frag261 effect="lf-canonicalize"
+@frag267 fragment.step owner=$frag261 effect="lf-canonicalize"
+@frag268 fragment.port owner=$frag261 step=$frag267 name="items" capture="theme"
+@frag269 fragment.port owner=$frag261 step=$frag266 name="items" from=$frag267
+@frag270 fragment.port owner=$frag261 step=$frag265 name="canonical" from=$frag266
+@frag271 fragment.pattern wireType="semantic-goal.query" output="integer" checks=40 entry=$frag275
+@frag272 fragment.slot owner=$frag271 role="concept" kind="string" literal="count"
+@frag273 fragment.slot owner=$frag271 role="quantity" kind="atom" literal="asked"
+@frag274 fragment.slot owner=$frag271 role="theme" kind="ref"
+@frag275 fragment.step owner=$frag271 effect="lf-count"
+@frag276 fragment.step owner=$frag271 effect="lf-intersect"
+@frag277 fragment.port owner=$frag271 step=$frag276 name="left" capture="theme"
+@frag278 fragment.step owner=$frag271 effect="lf-canonicalize"
+@frag279 fragment.port owner=$frag271 step=$frag278 name="items" capture="theme"
+@frag280 fragment.port owner=$frag271 step=$frag276 name="right" from=$frag278
+@frag281 fragment.port owner=$frag271 step=$frag275 name="canonical" from=$frag276
+@frag282 fragment.pattern wireType="semantic-goal.query" output="integer" checks=40 entry=$frag286
+@frag283 fragment.slot owner=$frag282 role="concept" kind="string" literal="count"
+@frag284 fragment.slot owner=$frag282 role="quantity" kind="atom" literal="asked"
+@frag285 fragment.slot owner=$frag282 role="theme" kind="ref"
+@frag286 fragment.step owner=$frag282 effect="lf-count"
+@frag287 fragment.step owner=$frag282 effect="lf-intersect"
+@frag288 fragment.step owner=$frag282 effect="lf-canonicalize"
+@frag289 fragment.port owner=$frag282 step=$frag288 name="items" capture="theme"
+@frag290 fragment.port owner=$frag282 step=$frag287 name="left" from=$frag288
+@frag291 fragment.port owner=$frag282 step=$frag287 name="right" capture="theme"
+@frag292 fragment.port owner=$frag282 step=$frag286 name="canonical" from=$frag287
+@frag293 fragment.pattern wireType="semantic-goal.query" output="integer" checks=40 entry=$frag297
+@frag294 fragment.slot owner=$frag293 role="concept" kind="string" literal="count"
+@frag295 fragment.slot owner=$frag293 role="quantity" kind="atom" literal="asked"
+@frag296 fragment.slot owner=$frag293 role="theme" kind="ref"
+@frag297 fragment.step owner=$frag293 effect="lf-count"
+@frag298 fragment.step owner=$frag293 effect="lf-canonicalize"
+@frag299 fragment.step owner=$frag293 effect="lf-canonicalize"
+@frag300 fragment.step owner=$frag293 effect="lf-canonicalize"
+@frag301 fragment.port owner=$frag293 step=$frag300 name="items" capture="theme"
+@frag302 fragment.port owner=$frag293 step=$frag299 name="items" from=$frag300
+@frag303 fragment.port owner=$frag293 step=$frag298 name="items" from=$frag299
+@frag304 fragment.port owner=$frag293 step=$frag297 name="canonical" from=$frag298
+@frag305 fragment.pattern wireType="semantic-goal.query" output="integer" checks=40 entry=$frag309
+@frag306 fragment.slot owner=$frag305 role="concept" kind="string" literal="count"
+@frag307 fragment.slot owner=$frag305 role="quantity" kind="atom" literal="asked"
+@frag308 fragment.slot owner=$frag305 role="theme" kind="ref"
+@frag309 fragment.step owner=$frag305 effect="lf-count"
+@frag310 fragment.step owner=$frag305 effect="lf-canonicalize"
+@frag311 fragment.step owner=$frag305 effect="lf-intersect"
+@frag312 fragment.port owner=$frag305 step=$frag311 name="left" capture="theme"
+@frag313 fragment.step owner=$frag305 effect="lf-canonicalize"
+@frag314 fragment.port owner=$frag305 step=$frag313 name="items" capture="theme"
+@frag315 fragment.port owner=$frag305 step=$frag311 name="right" from=$frag313
+@frag316 fragment.port owner=$frag305 step=$frag310 name="items" from=$frag311
+@frag317 fragment.port owner=$frag305 step=$frag309 name="canonical" from=$frag310
+@frag318 fragment.pattern wireType="semantic-goal.query" output="integer" checks=40 entry=$frag322
+@frag319 fragment.slot owner=$frag318 role="concept" kind="string" literal="count"
+@frag320 fragment.slot owner=$frag318 role="quantity" kind="atom" literal="asked"
+@frag321 fragment.slot owner=$frag318 role="theme" kind="ref"
+@frag322 fragment.step owner=$frag318 effect="lf-count"
+@frag323 fragment.step owner=$frag318 effect="lf-canonicalize"
+@frag324 fragment.step owner=$frag318 effect="lf-intersect"
+@frag325 fragment.step owner=$frag318 effect="lf-canonicalize"
+@frag326 fragment.port owner=$frag318 step=$frag325 name="items" capture="theme"
+@frag327 fragment.port owner=$frag318 step=$frag324 name="left" from=$frag325
+@frag328 fragment.port owner=$frag318 step=$frag324 name="right" capture="theme"
+@frag329 fragment.port owner=$frag318 step=$frag323 name="items" from=$frag324
+@frag330 fragment.port owner=$frag318 step=$frag322 name="canonical" from=$frag323
+@frag331 fragment.pattern wireType="semantic-goal.query" output="integer" checks=40 entry=$frag335
+@frag332 fragment.slot owner=$frag331 role="concept" kind="string" literal="count"
+@frag333 fragment.slot owner=$frag331 role="quantity" kind="atom" literal="asked"
+@frag334 fragment.slot owner=$frag331 role="theme" kind="ref"
+@frag335 fragment.step owner=$frag331 effect="lf-count"
+@frag336 fragment.step owner=$frag331 effect="lf-intersect"
+@frag337 fragment.port owner=$frag331 step=$frag336 name="left" capture="theme"
+@frag338 fragment.step owner=$frag331 effect="lf-canonicalize"
+@frag339 fragment.step owner=$frag331 effect="lf-canonicalize"
+@frag340 fragment.port owner=$frag331 step=$frag339 name="items" capture="theme"
+@frag341 fragment.port owner=$frag331 step=$frag338 name="items" from=$frag339
+@frag342 fragment.port owner=$frag331 step=$frag336 name="right" from=$frag338
+@frag343 fragment.port owner=$frag331 step=$frag335 name="canonical" from=$frag336
+@frag344 fragment.pattern wireType="semantic-goal.query" output="integer" checks=40 entry=$frag348
+@frag345 fragment.slot owner=$frag344 role="concept" kind="string" literal="count"
+@frag346 fragment.slot owner=$frag344 role="quantity" kind="atom" literal="asked"
+@frag347 fragment.slot owner=$frag344 role="theme" kind="ref"
+@frag348 fragment.step owner=$frag344 effect="lf-count"
+@frag349 fragment.step owner=$frag344 effect="lf-intersect"
+@frag350 fragment.port owner=$frag344 step=$frag349 name="left" capture="theme"
+@frag351 fragment.step owner=$frag344 effect="lf-intersect"
+@frag352 fragment.port owner=$frag344 step=$frag351 name="left" capture="theme"
+@frag353 fragment.step owner=$frag344 effect="lf-canonicalize"
+@frag354 fragment.port owner=$frag344 step=$frag353 name="items" capture="theme"
+@frag355 fragment.port owner=$frag344 step=$frag351 name="right" from=$frag353
+@frag356 fragment.port owner=$frag344 step=$frag349 name="right" from=$frag351
+@frag357 fragment.port owner=$frag344 step=$frag348 name="canonical" from=$frag349
+@frag358 fragment.pattern wireType="semantic-goal.query" output="integer" checks=40 entry=$frag362
+@frag359 fragment.slot owner=$frag358 role="concept" kind="string" literal="count"
+@frag360 fragment.slot owner=$frag358 role="quantity" kind="atom" literal="asked"
+@frag361 fragment.slot owner=$frag358 role="theme" kind="ref"
+@frag362 fragment.step owner=$frag358 effect="lf-count"
+@frag363 fragment.step owner=$frag358 effect="lf-intersect"
+@frag364 fragment.port owner=$frag358 step=$frag363 name="left" capture="theme"
+@frag365 fragment.step owner=$frag358 effect="lf-intersect"
+@frag366 fragment.step owner=$frag358 effect="lf-canonicalize"
+@frag367 fragment.port owner=$frag358 step=$frag366 name="items" capture="theme"
+@frag368 fragment.port owner=$frag358 step=$frag365 name="left" from=$frag366
+@frag369 fragment.port owner=$frag358 step=$frag365 name="right" capture="theme"
+@frag370 fragment.port owner=$frag358 step=$frag363 name="right" from=$frag365
+@frag371 fragment.port owner=$frag358 step=$frag362 name="canonical" from=$frag363
+@frag372 fragment.pattern wireType="semantic-goal.query" output="integer" checks=40 entry=$frag376
+@frag373 fragment.slot owner=$frag372 role="concept" kind="string" literal="count"
+@frag374 fragment.slot owner=$frag372 role="quantity" kind="atom" literal="asked"
+@frag375 fragment.slot owner=$frag372 role="theme" kind="ref"
+@frag376 fragment.step owner=$frag372 effect="lf-count"
+@frag377 fragment.step owner=$frag372 effect="lf-intersect"
+@frag378 fragment.step owner=$frag372 effect="lf-canonicalize"
+@frag379 fragment.step owner=$frag372 effect="lf-canonicalize"
+@frag380 fragment.port owner=$frag372 step=$frag379 name="items" capture="theme"
+@frag381 fragment.port owner=$frag372 step=$frag378 name="items" from=$frag379
+@frag382 fragment.port owner=$frag372 step=$frag377 name="left" from=$frag378
+@frag383 fragment.port owner=$frag372 step=$frag377 name="right" capture="theme"
+@frag384 fragment.port owner=$frag372 step=$frag376 name="canonical" from=$frag377
+@frag385 fragment.pattern wireType="semantic-goal.query" output="integer" checks=40 entry=$frag389
+@frag386 fragment.slot owner=$frag385 role="concept" kind="string" literal="count"
+@frag387 fragment.slot owner=$frag385 role="quantity" kind="atom" literal="asked"
+@frag388 fragment.slot owner=$frag385 role="theme" kind="ref"
+@frag389 fragment.step owner=$frag385 effect="lf-count"
+@frag390 fragment.step owner=$frag385 effect="lf-intersect"
+@frag391 fragment.step owner=$frag385 effect="lf-intersect"
+@frag392 fragment.port owner=$frag385 step=$frag391 name="left" capture="theme"
+@frag393 fragment.step owner=$frag385 effect="lf-canonicalize"
+@frag394 fragment.port owner=$frag385 step=$frag393 name="items" capture="theme"
+@frag395 fragment.port owner=$frag385 step=$frag391 name="right" from=$frag393
+@frag396 fragment.port owner=$frag385 step=$frag390 name="left" from=$frag391
+@frag397 fragment.port owner=$frag385 step=$frag390 name="right" capture="theme"
+@frag398 fragment.port owner=$frag385 step=$frag389 name="canonical" from=$frag390
+@frag399 fragment.pattern wireType="semantic-goal.query" output="integer" checks=40 entry=$frag403
+@frag400 fragment.slot owner=$frag399 role="concept" kind="string" literal="count"
+@frag401 fragment.slot owner=$frag399 role="quantity" kind="atom" literal="asked"
+@frag402 fragment.slot owner=$frag399 role="theme" kind="ref"
+@frag403 fragment.step owner=$frag399 effect="lf-count"
+@frag404 fragment.step owner=$frag399 effect="lf-intersect"
+@frag405 fragment.step owner=$frag399 effect="lf-intersect"
+@frag406 fragment.step owner=$frag399 effect="lf-canonicalize"
+@frag407 fragment.port owner=$frag399 step=$frag406 name="items" capture="theme"
+@frag408 fragment.port owner=$frag399 step=$frag405 name="left" from=$frag406
+@frag409 fragment.port owner=$frag399 step=$frag405 name="right" capture="theme"
+@frag410 fragment.port owner=$frag399 step=$frag404 name="left" from=$frag405
+@frag411 fragment.port owner=$frag399 step=$frag404 name="right" capture="theme"
+@frag412 fragment.port owner=$frag399 step=$frag403 name="canonical" from=$frag404
+@frag413 fragment.pattern wireType="semantic-goal.query" output="integer" checks=40 entry=$frag417
+@frag414 fragment.slot owner=$frag413 role="concept" kind="string" literal="count"
+@frag415 fragment.slot owner=$frag413 role="quantity" kind="atom" literal="asked"
+@frag416 fragment.slot owner=$frag413 role="theme" kind="ref"
+@frag417 fragment.step owner=$frag413 effect="lf-count"
+@frag418 fragment.step owner=$frag413 effect="lf-canonicalize"
+@frag419 fragment.step owner=$frag413 effect="lf-canonicalize"
+@frag420 fragment.step owner=$frag413 effect="lf-canonicalize"
+@frag421 fragment.step owner=$frag413 effect="lf-canonicalize"
+@frag422 fragment.port owner=$frag413 step=$frag421 name="items" capture="theme"
+@frag423 fragment.port owner=$frag413 step=$frag420 name="items" from=$frag421
+@frag424 fragment.port owner=$frag413 step=$frag419 name="items" from=$frag420
+@frag425 fragment.port owner=$frag413 step=$frag418 name="items" from=$frag419
+@frag426 fragment.port owner=$frag413 step=$frag417 name="canonical" from=$frag418
+@frag427 fragment.pattern wireType="semantic-goal.query" output="integer" checks=40 entry=$frag431
+@frag428 fragment.slot owner=$frag427 role="concept" kind="string" literal="count"
+@frag429 fragment.slot owner=$frag427 role="quantity" kind="atom" literal="asked"
+@frag430 fragment.slot owner=$frag427 role="theme" kind="ref"
+@frag431 fragment.step owner=$frag427 effect="lf-count"
+@frag432 fragment.step owner=$frag427 effect="lf-canonicalize"
+@frag433 fragment.step owner=$frag427 effect="lf-canonicalize"
+@frag434 fragment.step owner=$frag427 effect="lf-intersect"
+@frag435 fragment.port owner=$frag427 step=$frag434 name="left" capture="theme"
+@frag436 fragment.step owner=$frag427 effect="lf-canonicalize"
+@frag437 fragment.port owner=$frag427 step=$frag436 name="items" capture="theme"
+@frag438 fragment.port owner=$frag427 step=$frag434 name="right" from=$frag436
+@frag439 fragment.port owner=$frag427 step=$frag433 name="items" from=$frag434
+@frag440 fragment.port owner=$frag427 step=$frag432 name="items" from=$frag433
+@frag441 fragment.port owner=$frag427 step=$frag431 name="canonical" from=$frag432
+@frag442 fragment.pattern wireType="semantic-goal.query" output="integer" checks=40 entry=$frag446
+@frag443 fragment.slot owner=$frag442 role="concept" kind="string" literal="count"
+@frag444 fragment.slot owner=$frag442 role="quantity" kind="atom" literal="asked"
+@frag445 fragment.slot owner=$frag442 role="theme" kind="ref"
+@frag446 fragment.step owner=$frag442 effect="lf-count"
+@frag447 fragment.step owner=$frag442 effect="lf-canonicalize"
+@frag448 fragment.step owner=$frag442 effect="lf-canonicalize"
+@frag449 fragment.step owner=$frag442 effect="lf-intersect"
+@frag450 fragment.step owner=$frag442 effect="lf-canonicalize"
+@frag451 fragment.port owner=$frag442 step=$frag450 name="items" capture="theme"
+@frag452 fragment.port owner=$frag442 step=$frag449 name="left" from=$frag450
+@frag453 fragment.port owner=$frag442 step=$frag449 name="right" capture="theme"
+@frag454 fragment.port owner=$frag442 step=$frag448 name="items" from=$frag449
+@frag455 fragment.port owner=$frag442 step=$frag447 name="items" from=$frag448
+@frag456 fragment.port owner=$frag442 step=$frag446 name="canonical" from=$frag447
+@frag457 fragment.pattern wireType="semantic-goal.query" output="integer" checks=40 entry=$frag461
+@frag458 fragment.slot owner=$frag457 role="concept" kind="string" literal="count"
+@frag459 fragment.slot owner=$frag457 role="quantity" kind="atom" literal="asked"
+@frag460 fragment.slot owner=$frag457 role="theme" kind="ref"
+@frag461 fragment.step owner=$frag457 effect="lf-count"
+@frag462 fragment.step owner=$frag457 effect="lf-canonicalize"
+@frag463 fragment.step owner=$frag457 effect="lf-intersect"
+@frag464 fragment.port owner=$frag457 step=$frag463 name="left" capture="theme"
+@frag465 fragment.step owner=$frag457 effect="lf-canonicalize"
+@frag466 fragment.step owner=$frag457 effect="lf-canonicalize"
+@frag467 fragment.port owner=$frag457 step=$frag466 name="items" capture="theme"
+@frag468 fragment.port owner=$frag457 step=$frag465 name="items" from=$frag466
+@frag469 fragment.port owner=$frag457 step=$frag463 name="right" from=$frag465
+@frag470 fragment.port owner=$frag457 step=$frag462 name="items" from=$frag463
+@frag471 fragment.port owner=$frag457 step=$frag461 name="canonical" from=$frag462
+@frag472 fragment.pattern wireType="semantic-goal.query" output="integer" checks=40 entry=$frag476
+@frag473 fragment.slot owner=$frag472 role="concept" kind="string" literal="count"
+@frag474 fragment.slot owner=$frag472 role="quantity" kind="atom" literal="asked"
+@frag475 fragment.slot owner=$frag472 role="theme" kind="ref"
+@frag476 fragment.step owner=$frag472 effect="lf-count"
+@frag477 fragment.step owner=$frag472 effect="lf-canonicalize"
+@frag478 fragment.step owner=$frag472 effect="lf-intersect"
+@frag479 fragment.port owner=$frag472 step=$frag478 name="left" capture="theme"
+@frag480 fragment.step owner=$frag472 effect="lf-intersect"
+@frag481 fragment.port owner=$frag472 step=$frag480 name="left" capture="theme"
+@frag482 fragment.step owner=$frag472 effect="lf-canonicalize"
+@frag483 fragment.port owner=$frag472 step=$frag482 name="items" capture="theme"
+@frag484 fragment.port owner=$frag472 step=$frag480 name="right" from=$frag482
+@frag485 fragment.port owner=$frag472 step=$frag478 name="right" from=$frag480
+@frag486 fragment.port owner=$frag472 step=$frag477 name="items" from=$frag478
+@frag487 fragment.port owner=$frag472 step=$frag476 name="canonical" from=$frag477
+@frag488 fragment.pattern wireType="semantic-goal.query" output="integer" checks=40 entry=$frag492
+@frag489 fragment.slot owner=$frag488 role="concept" kind="string" literal="count"
+@frag490 fragment.slot owner=$frag488 role="quantity" kind="atom" literal="asked"
+@frag491 fragment.slot owner=$frag488 role="theme" kind="ref"
+@frag492 fragment.step owner=$frag488 effect="lf-count"
+@frag493 fragment.step owner=$frag488 effect="lf-canonicalize"
+@frag494 fragment.step owner=$frag488 effect="lf-intersect"
+@frag495 fragment.port owner=$frag488 step=$frag494 name="left" capture="theme"
+@frag496 fragment.step owner=$frag488 effect="lf-intersect"
+@frag497 fragment.step owner=$frag488 effect="lf-canonicalize"
+@frag498 fragment.port owner=$frag488 step=$frag497 name="items" capture="theme"
+@frag499 fragment.port owner=$frag488 step=$frag496 name="left" from=$frag497
+@frag500 fragment.port owner=$frag488 step=$frag496 name="right" capture="theme"
+@frag501 fragment.port owner=$frag488 step=$frag494 name="right" from=$frag496
+@frag502 fragment.port owner=$frag488 step=$frag493 name="items" from=$frag494
+@frag503 fragment.port owner=$frag488 step=$frag492 name="canonical" from=$frag493
+@frag504 fragment.pattern wireType="semantic-goal.query" output="integer" checks=40 entry=$frag508
+@frag505 fragment.slot owner=$frag504 role="concept" kind="string" literal="count"
+@frag506 fragment.slot owner=$frag504 role="quantity" kind="atom" literal="asked"
+@frag507 fragment.slot owner=$frag504 role="theme" kind="ref"
+@frag508 fragment.step owner=$frag504 effect="lf-count"
+@frag509 fragment.step owner=$frag504 effect="lf-canonicalize"
+@frag510 fragment.step owner=$frag504 effect="lf-intersect"
+@frag511 fragment.step owner=$frag504 effect="lf-canonicalize"
+@frag512 fragment.step owner=$frag504 effect="lf-canonicalize"
+@frag513 fragment.port owner=$frag504 step=$frag512 name="items" capture="theme"
+@frag514 fragment.port owner=$frag504 step=$frag511 name="items" from=$frag512
+@frag515 fragment.port owner=$frag504 step=$frag510 name="left" from=$frag511
+@frag516 fragment.port owner=$frag504 step=$frag510 name="right" capture="theme"
+@frag517 fragment.port owner=$frag504 step=$frag509 name="items" from=$frag510
+@frag518 fragment.port owner=$frag504 step=$frag508 name="canonical" from=$frag509
+@frag519 fragment.pattern wireType="semantic-goal.query" output="integer" checks=40 entry=$frag523
+@frag520 fragment.slot owner=$frag519 role="concept" kind="string" literal="count"
+@frag521 fragment.slot owner=$frag519 role="quantity" kind="atom" literal="asked"
+@frag522 fragment.slot owner=$frag519 role="theme" kind="ref"
+@frag523 fragment.step owner=$frag519 effect="lf-count"
+@frag524 fragment.step owner=$frag519 effect="lf-canonicalize"
+@frag525 fragment.step owner=$frag519 effect="lf-intersect"
+@frag526 fragment.step owner=$frag519 effect="lf-intersect"
+@frag527 fragment.port owner=$frag519 step=$frag526 name="left" capture="theme"
+@frag528 fragment.step owner=$frag519 effect="lf-canonicalize"
+@frag529 fragment.port owner=$frag519 step=$frag528 name="items" capture="theme"
+@frag530 fragment.port owner=$frag519 step=$frag526 name="right" from=$frag528
+@frag531 fragment.port owner=$frag519 step=$frag525 name="left" from=$frag526
+@frag532 fragment.port owner=$frag519 step=$frag525 name="right" capture="theme"
+@frag533 fragment.port owner=$frag519 step=$frag524 name="items" from=$frag525
+@frag534 fragment.port owner=$frag519 step=$frag523 name="canonical" from=$frag524
+@frag535 fragment.pattern wireType="semantic-goal.query" output="integer" checks=40 entry=$frag539
+@frag536 fragment.slot owner=$frag535 role="concept" kind="string" literal="count"
+@frag537 fragment.slot owner=$frag535 role="quantity" kind="atom" literal="asked"
+@frag538 fragment.slot owner=$frag535 role="theme" kind="ref"
+@frag539 fragment.step owner=$frag535 effect="lf-count"
+@frag540 fragment.step owner=$frag535 effect="lf-canonicalize"
+@frag541 fragment.step owner=$frag535 effect="lf-intersect"
+@frag542 fragment.step owner=$frag535 effect="lf-intersect"
+@frag543 fragment.step owner=$frag535 effect="lf-canonicalize"
+@frag544 fragment.port owner=$frag535 step=$frag543 name="items" capture="theme"
+@frag545 fragment.port owner=$frag535 step=$frag542 name="left" from=$frag543
+@frag546 fragment.port owner=$frag535 step=$frag542 name="right" capture="theme"
+@frag547 fragment.port owner=$frag535 step=$frag541 name="left" from=$frag542
+@frag548 fragment.port owner=$frag535 step=$frag541 name="right" capture="theme"
+@frag549 fragment.port owner=$frag535 step=$frag540 name="items" from=$frag541
+@frag550 fragment.port owner=$frag535 step=$frag539 name="canonical" from=$frag540
+@frag551 fragment.pattern wireType="semantic-goal.query" output="integer" checks=40 entry=$frag555
+@frag552 fragment.slot owner=$frag551 role="concept" kind="string" literal="count"
+@frag553 fragment.slot owner=$frag551 role="quantity" kind="atom" literal="asked"
+@frag554 fragment.slot owner=$frag551 role="theme" kind="ref"
+@frag555 fragment.step owner=$frag551 effect="lf-count"
+@frag556 fragment.step owner=$frag551 effect="lf-intersect"
+@frag557 fragment.port owner=$frag551 step=$frag556 name="left" capture="theme"
+@frag558 fragment.step owner=$frag551 effect="lf-canonicalize"
+@frag559 fragment.step owner=$frag551 effect="lf-canonicalize"
+@frag560 fragment.step owner=$frag551 effect="lf-canonicalize"
+@frag561 fragment.port owner=$frag551 step=$frag560 name="items" capture="theme"
+@frag562 fragment.port owner=$frag551 step=$frag559 name="items" from=$frag560
+@frag563 fragment.port owner=$frag551 step=$frag558 name="items" from=$frag559
+@frag564 fragment.port owner=$frag551 step=$frag556 name="right" from=$frag558
+@frag565 fragment.port owner=$frag551 step=$frag555 name="canonical" from=$frag556
+@frag566 fragment.pattern wireType="semantic-goal.query" output="integer" checks=40 entry=$frag570
+@frag567 fragment.slot owner=$frag566 role="concept" kind="string" literal="count"
+@frag568 fragment.slot owner=$frag566 role="quantity" kind="atom" literal="asked"
+@frag569 fragment.slot owner=$frag566 role="theme" kind="ref"
+@frag570 fragment.step owner=$frag566 effect="lf-count"
+@frag571 fragment.step owner=$frag566 effect="lf-intersect"
+@frag572 fragment.port owner=$frag566 step=$frag571 name="left" capture="theme"
+@frag573 fragment.step owner=$frag566 effect="lf-canonicalize"
+@frag574 fragment.step owner=$frag566 effect="lf-intersect"
+@frag575 fragment.port owner=$frag566 step=$frag574 name="left" capture="theme"
+@frag576 fragment.step owner=$frag566 effect="lf-canonicalize"
+@frag577 fragment.port owner=$frag566 step=$frag576 name="items" capture="theme"
+@frag578 fragment.port owner=$frag566 step=$frag574 name="right" from=$frag576
+@frag579 fragment.port owner=$frag566 step=$frag573 name="items" from=$frag574
+@frag580 fragment.port owner=$frag566 step=$frag571 name="right" from=$frag573
+@frag581 fragment.port owner=$frag566 step=$frag570 name="canonical" from=$frag571
+@frag582 fragment.pattern wireType="semantic-goal.query" output="integer" checks=40 entry=$frag586
+@frag583 fragment.slot owner=$frag582 role="concept" kind="string" literal="count"
+@frag584 fragment.slot owner=$frag582 role="quantity" kind="atom" literal="asked"
+@frag585 fragment.slot owner=$frag582 role="theme" kind="ref"
+@frag586 fragment.step owner=$frag582 effect="lf-count"
+@frag587 fragment.step owner=$frag582 effect="lf-intersect"
+@frag588 fragment.port owner=$frag582 step=$frag587 name="left" capture="theme"
+@frag589 fragment.step owner=$frag582 effect="lf-canonicalize"
+@frag590 fragment.step owner=$frag582 effect="lf-intersect"
+@frag591 fragment.step owner=$frag582 effect="lf-canonicalize"
+@frag592 fragment.port owner=$frag582 step=$frag591 name="items" capture="theme"
+@frag593 fragment.port owner=$frag582 step=$frag590 name="left" from=$frag591
+@frag594 fragment.port owner=$frag582 step=$frag590 name="right" capture="theme"
+@frag595 fragment.port owner=$frag582 step=$frag589 name="items" from=$frag590
+@frag596 fragment.port owner=$frag582 step=$frag587 name="right" from=$frag589
+@frag597 fragment.port owner=$frag582 step=$frag586 name="canonical" from=$frag587
+@frag598 fragment.pattern wireType="semantic-goal.query" output="integer" checks=40 entry=$frag602
+@frag599 fragment.slot owner=$frag598 role="concept" kind="string" literal="count"
+@frag600 fragment.slot owner=$frag598 role="quantity" kind="atom" literal="asked"
+@frag601 fragment.slot owner=$frag598 role="theme" kind="ref"
+@frag602 fragment.step owner=$frag598 effect="lf-count"
+@frag603 fragment.step owner=$frag598 effect="lf-intersect"
+@frag604 fragment.port owner=$frag598 step=$frag603 name="left" capture="theme"
+@frag605 fragment.step owner=$frag598 effect="lf-intersect"
+@frag606 fragment.port owner=$frag598 step=$frag605 name="left" capture="theme"
+@frag607 fragment.step owner=$frag598 effect="lf-canonicalize"
+@frag608 fragment.step owner=$frag598 effect="lf-canonicalize"
+@frag609 fragment.port owner=$frag598 step=$frag608 name="items" capture="theme"
+@frag610 fragment.port owner=$frag598 step=$frag607 name="items" from=$frag608
+@frag611 fragment.port owner=$frag598 step=$frag605 name="right" from=$frag607
+@frag612 fragment.port owner=$frag598 step=$frag603 name="right" from=$frag605
+@frag613 fragment.port owner=$frag598 step=$frag602 name="canonical" from=$frag603
+@frag614 fragment.pattern wireType="semantic-goal.query" output="integer" checks=40 entry=$frag618
+@frag615 fragment.slot owner=$frag614 role="concept" kind="string" literal="count"
+@frag616 fragment.slot owner=$frag614 role="quantity" kind="atom" literal="asked"
+@frag617 fragment.slot owner=$frag614 role="theme" kind="ref"
+@frag618 fragment.step owner=$frag614 effect="lf-count"
+@frag619 fragment.step owner=$frag614 effect="lf-intersect"
+@frag620 fragment.port owner=$frag614 step=$frag619 name="left" capture="theme"
+@frag621 fragment.step owner=$frag614 effect="lf-intersect"
+@frag622 fragment.port owner=$frag614 step=$frag621 name="left" capture="theme"
+@frag623 fragment.step owner=$frag614 effect="lf-intersect"
+@frag624 fragment.port owner=$frag614 step=$frag623 name="left" capture="theme"
+@frag625 fragment.step owner=$frag614 effect="lf-canonicalize"
+@frag626 fragment.port owner=$frag614 step=$frag625 name="items" capture="theme"
+@frag627 fragment.port owner=$frag614 step=$frag623 name="right" from=$frag625
+@frag628 fragment.port owner=$frag614 step=$frag621 name="right" from=$frag623
+@frag629 fragment.port owner=$frag614 step=$frag619 name="right" from=$frag621
+@frag630 fragment.port owner=$frag614 step=$frag618 name="canonical" from=$frag619
+@frag631 fragment.pattern wireType="semantic-goal.query" output="integer" checks=40 entry=$frag635
+@frag632 fragment.slot owner=$frag631 role="concept" kind="string" literal="count"
+@frag633 fragment.slot owner=$frag631 role="quantity" kind="atom" literal="asked"
+@frag634 fragment.slot owner=$frag631 role="theme" kind="ref"
+@frag635 fragment.step owner=$frag631 effect="lf-count"
+@frag636 fragment.step owner=$frag631 effect="lf-intersect"
+@frag637 fragment.port owner=$frag631 step=$frag636 name="left" capture="theme"
+@frag638 fragment.step owner=$frag631 effect="lf-intersect"
+@frag639 fragment.port owner=$frag631 step=$frag638 name="left" capture="theme"
+@frag640 fragment.step owner=$frag631 effect="lf-intersect"
+@frag641 fragment.step owner=$frag631 effect="lf-canonicalize"
+@frag642 fragment.port owner=$frag631 step=$frag641 name="items" capture="theme"
+@frag643 fragment.port owner=$frag631 step=$frag640 name="left" from=$frag641
+@frag644 fragment.port owner=$frag631 step=$frag640 name="right" capture="theme"
+@frag645 fragment.port owner=$frag631 step=$frag638 name="right" from=$frag640
+@frag646 fragment.port owner=$frag631 step=$frag636 name="right" from=$frag638
+@frag647 fragment.port owner=$frag631 step=$frag635 name="canonical" from=$frag636
+@frag648 fragment.pattern wireType="semantic-goal.query" output="integer" checks=40 entry=$frag652
+@frag649 fragment.slot owner=$frag648 role="concept" kind="string" literal="count"
+@frag650 fragment.slot owner=$frag648 role="quantity" kind="atom" literal="asked"
+@frag651 fragment.slot owner=$frag648 role="theme" kind="ref"
+@frag652 fragment.step owner=$frag648 effect="lf-count"
+@frag653 fragment.step owner=$frag648 effect="lf-intersect"
+@frag654 fragment.port owner=$frag648 step=$frag653 name="left" capture="theme"
+@frag655 fragment.step owner=$frag648 effect="lf-intersect"
+@frag656 fragment.step owner=$frag648 effect="lf-canonicalize"
+@frag657 fragment.step owner=$frag648 effect="lf-canonicalize"
+@frag658 fragment.port owner=$frag648 step=$frag657 name="items" capture="theme"
+@frag659 fragment.port owner=$frag648 step=$frag656 name="items" from=$frag657
+@frag660 fragment.port owner=$frag648 step=$frag655 name="left" from=$frag656
+@frag661 fragment.port owner=$frag648 step=$frag655 name="right" capture="theme"
+@frag662 fragment.port owner=$frag648 step=$frag653 name="right" from=$frag655
+@frag663 fragment.port owner=$frag648 step=$frag652 name="canonical" from=$frag653
+@frag664 fragment.pattern wireType="semantic-goal.query" output="integer" checks=40 entry=$frag668
+@frag665 fragment.slot owner=$frag664 role="concept" kind="string" literal="count"
+@frag666 fragment.slot owner=$frag664 role="quantity" kind="atom" literal="asked"
+@frag667 fragment.slot owner=$frag664 role="theme" kind="ref"
+@frag668 fragment.step owner=$frag664 effect="lf-count"
+@frag669 fragment.step owner=$frag664 effect="lf-intersect"
+@frag670 fragment.port owner=$frag664 step=$frag669 name="left" capture="theme"
+@frag671 fragment.step owner=$frag664 effect="lf-intersect"
+@frag672 fragment.step owner=$frag664 effect="lf-intersect"
+@frag673 fragment.port owner=$frag664 step=$frag672 name="left" capture="theme"
+@frag674 fragment.step owner=$frag664 effect="lf-canonicalize"
+@frag675 fragment.port owner=$frag664 step=$frag674 name="items" capture="theme"
+@frag676 fragment.port owner=$frag664 step=$frag672 name="right" from=$frag674
+@frag677 fragment.port owner=$frag664 step=$frag671 name="left" from=$frag672
+@frag678 fragment.port owner=$frag664 step=$frag671 name="right" capture="theme"
+@frag679 fragment.port owner=$frag664 step=$frag669 name="right" from=$frag671
+@frag680 fragment.port owner=$frag664 step=$frag668 name="canonical" from=$frag669
+@frag681 fragment.pattern wireType="semantic-goal.query" output="integer" checks=40 entry=$frag685
+@frag682 fragment.slot owner=$frag681 role="concept" kind="string" literal="count"
+@frag683 fragment.slot owner=$frag681 role="quantity" kind="atom" literal="asked"
+@frag684 fragment.slot owner=$frag681 role="theme" kind="ref"
+@frag685 fragment.step owner=$frag681 effect="lf-count"
+@frag686 fragment.step owner=$frag681 effect="lf-intersect"
+@frag687 fragment.port owner=$frag681 step=$frag686 name="left" capture="theme"
+@frag688 fragment.step owner=$frag681 effect="lf-intersect"
+@frag689 fragment.step owner=$frag681 effect="lf-intersect"
+@frag690 fragment.step owner=$frag681 effect="lf-canonicalize"
+@frag691 fragment.port owner=$frag681 step=$frag690 name="items" capture="theme"
+@frag692 fragment.port owner=$frag681 step=$frag689 name="left" from=$frag690
+@frag693 fragment.port owner=$frag681 step=$frag689 name="right" capture="theme"
+@frag694 fragment.port owner=$frag681 step=$frag688 name="left" from=$frag689
+@frag695 fragment.port owner=$frag681 step=$frag688 name="right" capture="theme"
+@frag696 fragment.port owner=$frag681 step=$frag686 name="right" from=$frag688
+@frag697 fragment.port owner=$frag681 step=$frag685 name="canonical" from=$frag686
+@frag698 fragment.pattern wireType="semantic-goal.query" output="integer" checks=40 entry=$frag702
+@frag699 fragment.slot owner=$frag698 role="concept" kind="string" literal="count"
+@frag700 fragment.slot owner=$frag698 role="quantity" kind="atom" literal="asked"
+@frag701 fragment.slot owner=$frag698 role="theme" kind="ref"
+@frag702 fragment.step owner=$frag698 effect="lf-count"
+@frag703 fragment.step owner=$frag698 effect="lf-intersect"
+@frag704 fragment.step owner=$frag698 effect="lf-canonicalize"
+@frag705 fragment.port owner=$frag698 step=$frag704 name="items" capture="theme"
+@frag706 fragment.port owner=$frag698 step=$frag703 name="left" from=$frag704
+@frag707 fragment.step owner=$frag698 effect="lf-canonicalize"
+@frag708 fragment.step owner=$frag698 effect="lf-canonicalize"
+@frag709 fragment.port owner=$frag698 step=$frag708 name="items" capture="theme"
+@frag710 fragment.port owner=$frag698 step=$frag707 name="items" from=$frag708
+@frag711 fragment.port owner=$frag698 step=$frag703 name="right" from=$frag707
+@frag712 fragment.port owner=$frag698 step=$frag702 name="canonical" from=$frag703
+@frag713 fragment.pattern wireType="semantic-goal.query" output="integer" checks=40 entry=$frag717
+@frag714 fragment.slot owner=$frag713 role="concept" kind="string" literal="count"
+@frag715 fragment.slot owner=$frag713 role="quantity" kind="atom" literal="asked"
+@frag716 fragment.slot owner=$frag713 role="theme" kind="ref"
+@frag717 fragment.step owner=$frag713 effect="lf-count"
+@frag718 fragment.step owner=$frag713 effect="lf-intersect"
+@frag719 fragment.step owner=$frag713 effect="lf-canonicalize"
+@frag720 fragment.port owner=$frag713 step=$frag719 name="items" capture="theme"
+@frag721 fragment.port owner=$frag713 step=$frag718 name="left" from=$frag719
+@frag722 fragment.step owner=$frag713 effect="lf-intersect"
+@frag723 fragment.port owner=$frag713 step=$frag722 name="left" capture="theme"
+@frag724 fragment.step owner=$frag713 effect="lf-canonicalize"
+@frag725 fragment.port owner=$frag713 step=$frag724 name="items" capture="theme"
+@frag726 fragment.port owner=$frag713 step=$frag722 name="right" from=$frag724
+@frag727 fragment.port owner=$frag713 step=$frag718 name="right" from=$frag722
+@frag728 fragment.port owner=$frag713 step=$frag717 name="canonical" from=$frag718
+@frag729 fragment.pattern wireType="semantic-goal.query" output="integer" checks=40 entry=$frag733
+@frag730 fragment.slot owner=$frag729 role="concept" kind="string" literal="count"
+@frag731 fragment.slot owner=$frag729 role="quantity" kind="atom" literal="asked"
+@frag732 fragment.slot owner=$frag729 role="theme" kind="ref"
+@frag733 fragment.step owner=$frag729 effect="lf-count"
+@frag734 fragment.step owner=$frag729 effect="lf-intersect"
+@frag735 fragment.step owner=$frag729 effect="lf-canonicalize"
+@frag736 fragment.port owner=$frag729 step=$frag735 name="items" capture="theme"
+@frag737 fragment.port owner=$frag729 step=$frag734 name="left" from=$frag735
+@frag738 fragment.step owner=$frag729 effect="lf-intersect"
+@frag739 fragment.step owner=$frag729 effect="lf-canonicalize"
+@frag740 fragment.port owner=$frag729 step=$frag739 name="items" capture="theme"
+@frag741 fragment.port owner=$frag729 step=$frag738 name="left" from=$frag739
+@frag742 fragment.port owner=$frag729 step=$frag738 name="right" capture="theme"
+@frag743 fragment.port owner=$frag729 step=$frag734 name="right" from=$frag738
+@frag744 fragment.port owner=$frag729 step=$frag733 name="canonical" from=$frag734
+@frag745 fragment.pattern wireType="semantic-goal.query" output="integer" checks=40 entry=$frag749
+@frag746 fragment.slot owner=$frag745 role="concept" kind="string" literal="count"
+@frag747 fragment.slot owner=$frag745 role="quantity" kind="atom" literal="asked"
+@frag748 fragment.slot owner=$frag745 role="theme" kind="ref"
+@frag749 fragment.step owner=$frag745 effect="lf-count"
+@frag750 fragment.step owner=$frag745 effect="lf-intersect"
+@frag751 fragment.step owner=$frag745 effect="lf-canonicalize"
+@frag752 fragment.step owner=$frag745 effect="lf-canonicalize"
+@frag753 fragment.port owner=$frag745 step=$frag752 name="items" capture="theme"
+@frag754 fragment.port owner=$frag745 step=$frag751 name="items" from=$frag752
+@frag755 fragment.port owner=$frag745 step=$frag750 name="left" from=$frag751
+@frag756 fragment.step owner=$frag745 effect="lf-canonicalize"
+@frag757 fragment.port owner=$frag745 step=$frag756 name="items" capture="theme"
+@frag758 fragment.port owner=$frag745 step=$frag750 name="right" from=$frag756
+@frag759 fragment.port owner=$frag745 step=$frag749 name="canonical" from=$frag750
+@frag760 fragment.pattern wireType="semantic-goal.query" output="integer" checks=40 entry=$frag764
+@frag761 fragment.slot owner=$frag760 role="concept" kind="string" literal="count"
+@frag762 fragment.slot owner=$frag760 role="quantity" kind="atom" literal="asked"
+@frag763 fragment.slot owner=$frag760 role="theme" kind="ref"
+@frag764 fragment.step owner=$frag760 effect="lf-count"
+@frag765 fragment.step owner=$frag760 effect="lf-intersect"
+@frag766 fragment.step owner=$frag760 effect="lf-intersect"
+@frag767 fragment.port owner=$frag760 step=$frag766 name="left" capture="theme"
+@frag768 fragment.step owner=$frag760 effect="lf-canonicalize"
+@frag769 fragment.port owner=$frag760 step=$frag768 name="items" capture="theme"
+@frag770 fragment.port owner=$frag760 step=$frag766 name="right" from=$frag768
+@frag771 fragment.port owner=$frag760 step=$frag765 name="left" from=$frag766
+@frag772 fragment.step owner=$frag760 effect="lf-canonicalize"
+@frag773 fragment.port owner=$frag760 step=$frag772 name="items" capture="theme"
+@frag774 fragment.port owner=$frag760 step=$frag765 name="right" from=$frag772
+@frag775 fragment.port owner=$frag760 step=$frag764 name="canonical" from=$frag765
+@frag776 fragment.pattern wireType="semantic-goal.query" output="integer" checks=40 entry=$frag780
+@frag777 fragment.slot owner=$frag776 role="concept" kind="string" literal="count"
+@frag778 fragment.slot owner=$frag776 role="quantity" kind="atom" literal="asked"
+@frag779 fragment.slot owner=$frag776 role="theme" kind="ref"
+@frag780 fragment.step owner=$frag776 effect="lf-count"
+@frag781 fragment.step owner=$frag776 effect="lf-intersect"
+@frag782 fragment.step owner=$frag776 effect="lf-intersect"
+@frag783 fragment.step owner=$frag776 effect="lf-canonicalize"
+@frag784 fragment.port owner=$frag776 step=$frag783 name="items" capture="theme"
+@frag785 fragment.port owner=$frag776 step=$frag782 name="left" from=$frag783
+@frag786 fragment.port owner=$frag776 step=$frag782 name="right" capture="theme"
+@frag787 fragment.port owner=$frag776 step=$frag781 name="left" from=$frag782
+@frag788 fragment.step owner=$frag776 effect="lf-canonicalize"
+@frag789 fragment.port owner=$frag776 step=$frag788 name="items" capture="theme"
+@frag790 fragment.port owner=$frag776 step=$frag781 name="right" from=$frag788
+@frag791 fragment.port owner=$frag776 step=$frag780 name="canonical" from=$frag781
+@frag792 fragment.pattern wireType="semantic-goal.query" output="integer" checks=40 entry=$frag796
+@frag793 fragment.slot owner=$frag792 role="concept" kind="string" literal="count"
+@frag794 fragment.slot owner=$frag792 role="quantity" kind="atom" literal="asked"
+@frag795 fragment.slot owner=$frag792 role="theme" kind="ref"
+@frag796 fragment.step owner=$frag792 effect="lf-count"
+@frag797 fragment.step owner=$frag792 effect="lf-intersect"
+@frag798 fragment.step owner=$frag792 effect="lf-canonicalize"
+@frag799 fragment.step owner=$frag792 effect="lf-canonicalize"
+@frag800 fragment.step owner=$frag792 effect="lf-canonicalize"
+@frag801 fragment.port owner=$frag792 step=$frag800 name="items" capture="theme"
+@frag802 fragment.port owner=$frag792 step=$frag799 name="items" from=$frag800
+@frag803 fragment.port owner=$frag792 step=$frag798 name="items" from=$frag799
+@frag804 fragment.port owner=$frag792 step=$frag797 name="left" from=$frag798
+@frag805 fragment.port owner=$frag792 step=$frag797 name="right" capture="theme"
+@frag806 fragment.port owner=$frag792 step=$frag796 name="canonical" from=$frag797
+@frag807 fragment.pattern wireType="semantic-goal.query" output="integer" checks=40 entry=$frag811
+@frag808 fragment.slot owner=$frag807 role="concept" kind="string" literal="count"
+@frag809 fragment.slot owner=$frag807 role="quantity" kind="atom" literal="asked"
+@frag810 fragment.slot owner=$frag807 role="theme" kind="ref"
+@frag811 fragment.step owner=$frag807 effect="lf-count"
+@frag812 fragment.step owner=$frag807 effect="lf-intersect"
+@frag813 fragment.step owner=$frag807 effect="lf-canonicalize"
+@frag814 fragment.step owner=$frag807 effect="lf-intersect"
+@frag815 fragment.port owner=$frag807 step=$frag814 name="left" capture="theme"
+@frag816 fragment.step owner=$frag807 effect="lf-canonicalize"
+@frag817 fragment.port owner=$frag807 step=$frag816 name="items" capture="theme"
+@frag818 fragment.port owner=$frag807 step=$frag814 name="right" from=$frag816
+@frag819 fragment.port owner=$frag807 step=$frag813 name="items" from=$frag814
+@frag820 fragment.port owner=$frag807 step=$frag812 name="left" from=$frag813
+@frag821 fragment.port owner=$frag807 step=$frag812 name="right" capture="theme"
+@frag822 fragment.port owner=$frag807 step=$frag811 name="canonical" from=$frag812
+@frag823 fragment.pattern wireType="semantic-goal.query" output="integer" checks=40 entry=$frag827
+@frag824 fragment.slot owner=$frag823 role="concept" kind="string" literal="count"
+@frag825 fragment.slot owner=$frag823 role="quantity" kind="atom" literal="asked"
+@frag826 fragment.slot owner=$frag823 role="theme" kind="ref"
+@frag827 fragment.step owner=$frag823 effect="lf-count"
+@frag828 fragment.step owner=$frag823 effect="lf-intersect"
+@frag829 fragment.step owner=$frag823 effect="lf-canonicalize"
+@frag830 fragment.step owner=$frag823 effect="lf-intersect"
+@frag831 fragment.step owner=$frag823 effect="lf-canonicalize"
+@frag832 fragment.port owner=$frag823 step=$frag831 name="items" capture="theme"
+@frag833 fragment.port owner=$frag823 step=$frag830 name="left" from=$frag831
+@frag834 fragment.port owner=$frag823 step=$frag830 name="right" capture="theme"
+@frag835 fragment.port owner=$frag823 step=$frag829 name="items" from=$frag830
+@frag836 fragment.port owner=$frag823 step=$frag828 name="left" from=$frag829
+@frag837 fragment.port owner=$frag823 step=$frag828 name="right" capture="theme"
+@frag838 fragment.port owner=$frag823 step=$frag827 name="canonical" from=$frag828
+@frag839 fragment.pattern wireType="semantic-goal.query" output="integer" checks=40 entry=$frag843
+@frag840 fragment.slot owner=$frag839 role="concept" kind="string" literal="count"
+@frag841 fragment.slot owner=$frag839 role="quantity" kind="atom" literal="asked"
+@frag842 fragment.slot owner=$frag839 role="theme" kind="ref"
+@frag843 fragment.step owner=$frag839 effect="lf-count"
+@frag844 fragment.step owner=$frag839 effect="lf-intersect"
+@frag845 fragment.step owner=$frag839 effect="lf-intersect"
+@frag846 fragment.port owner=$frag839 step=$frag845 name="left" capture="theme"
+@frag847 fragment.step owner=$frag839 effect="lf-canonicalize"
+@frag848 fragment.step owner=$frag839 effect="lf-canonicalize"
+@frag849 fragment.port owner=$frag839 step=$frag848 name="items" capture="theme"
+@frag850 fragment.port owner=$frag839 step=$frag847 name="items" from=$frag848
+@frag851 fragment.port owner=$frag839 step=$frag845 name="right" from=$frag847
+@frag852 fragment.port owner=$frag839 step=$frag844 name="left" from=$frag845
+@frag853 fragment.port owner=$frag839 step=$frag844 name="right" capture="theme"
+@frag854 fragment.port owner=$frag839 step=$frag843 name="canonical" from=$frag844
+@frag855 fragment.pattern wireType="semantic-goal.query" output="integer" checks=40 entry=$frag859
+@frag856 fragment.slot owner=$frag855 role="concept" kind="string" literal="count"
+@frag857 fragment.slot owner=$frag855 role="quantity" kind="atom" literal="asked"
+@frag858 fragment.slot owner=$frag855 role="theme" kind="ref"
+@frag859 fragment.step owner=$frag855 effect="lf-count"
+@frag860 fragment.step owner=$frag855 effect="lf-intersect"
+@frag861 fragment.step owner=$frag855 effect="lf-intersect"
+@frag862 fragment.port owner=$frag855 step=$frag861 name="left" capture="theme"
+@frag863 fragment.step owner=$frag855 effect="lf-intersect"
+@frag864 fragment.port owner=$frag855 step=$frag863 name="left" capture="theme"
+@frag865 fragment.step owner=$frag855 effect="lf-canonicalize"
+@frag866 fragment.port owner=$frag855 step=$frag865 name="items" capture="theme"
+@frag867 fragment.port owner=$frag855 step=$frag863 name="right" from=$frag865
+@frag868 fragment.port owner=$frag855 step=$frag861 name="right" from=$frag863
+@frag869 fragment.port owner=$frag855 step=$frag860 name="left" from=$frag861
+@frag870 fragment.port owner=$frag855 step=$frag860 name="right" capture="theme"
+@frag871 fragment.port owner=$frag855 step=$frag859 name="canonical" from=$frag860
+@frag872 fragment.pattern wireType="semantic-goal.query" output="integer" checks=40 entry=$frag876
+@frag873 fragment.slot owner=$frag872 role="concept" kind="string" literal="count"
+@frag874 fragment.slot owner=$frag872 role="quantity" kind="atom" literal="asked"
+@frag875 fragment.slot owner=$frag872 role="theme" kind="ref"
+@frag876 fragment.step owner=$frag872 effect="lf-count"
+@frag877 fragment.step owner=$frag872 effect="lf-intersect"
+@frag878 fragment.step owner=$frag872 effect="lf-intersect"
+@frag879 fragment.port owner=$frag872 step=$frag878 name="left" capture="theme"
+@frag880 fragment.step owner=$frag872 effect="lf-intersect"
+@frag881 fragment.step owner=$frag872 effect="lf-canonicalize"
+@frag882 fragment.port owner=$frag872 step=$frag881 name="items" capture="theme"
+@frag883 fragment.port owner=$frag872 step=$frag880 name="left" from=$frag881
+@frag884 fragment.port owner=$frag872 step=$frag880 name="right" capture="theme"
+@frag885 fragment.port owner=$frag872 step=$frag878 name="right" from=$frag880
+@frag886 fragment.port owner=$frag872 step=$frag877 name="left" from=$frag878
+@frag887 fragment.port owner=$frag872 step=$frag877 name="right" capture="theme"
+@frag888 fragment.port owner=$frag872 step=$frag876 name="canonical" from=$frag877
+@frag889 fragment.pattern wireType="semantic-goal.query" output="integer" checks=40 entry=$frag893
+@frag890 fragment.slot owner=$frag889 role="concept" kind="string" literal="count"
+@frag891 fragment.slot owner=$frag889 role="quantity" kind="atom" literal="asked"
+@frag892 fragment.slot owner=$frag889 role="theme" kind="ref"
+@frag893 fragment.step owner=$frag889 effect="lf-count"
+@frag894 fragment.step owner=$frag889 effect="lf-intersect"
+@frag895 fragment.step owner=$frag889 effect="lf-intersect"
+@frag896 fragment.step owner=$frag889 effect="lf-canonicalize"
+@frag897 fragment.step owner=$frag889 effect="lf-canonicalize"
+@frag898 fragment.port owner=$frag889 step=$frag897 name="items" capture="theme"
+@frag899 fragment.port owner=$frag889 step=$frag896 name="items" from=$frag897
+@frag900 fragment.port owner=$frag889 step=$frag895 name="left" from=$frag896
+@frag901 fragment.port owner=$frag889 step=$frag895 name="right" capture="theme"
+@frag902 fragment.port owner=$frag889 step=$frag894 name="left" from=$frag895
+@frag903 fragment.port owner=$frag889 step=$frag894 name="right" capture="theme"
+@frag904 fragment.port owner=$frag889 step=$frag893 name="canonical" from=$frag894
+@frag905 fragment.pattern wireType="semantic-goal.query" output="integer" checks=40 entry=$frag909
+@frag906 fragment.slot owner=$frag905 role="concept" kind="string" literal="count"
+@frag907 fragment.slot owner=$frag905 role="quantity" kind="atom" literal="asked"
+@frag908 fragment.slot owner=$frag905 role="theme" kind="ref"
+@frag909 fragment.step owner=$frag905 effect="lf-count"
+@frag910 fragment.step owner=$frag905 effect="lf-intersect"
+@frag911 fragment.step owner=$frag905 effect="lf-intersect"
+@frag912 fragment.step owner=$frag905 effect="lf-intersect"
+@frag913 fragment.port owner=$frag905 step=$frag912 name="left" capture="theme"
+@frag914 fragment.step owner=$frag905 effect="lf-canonicalize"
+@frag915 fragment.port owner=$frag905 step=$frag914 name="items" capture="theme"
+@frag916 fragment.port owner=$frag905 step=$frag912 name="right" from=$frag914
+@frag917 fragment.port owner=$frag905 step=$frag911 name="left" from=$frag912
+@frag918 fragment.port owner=$frag905 step=$frag911 name="right" capture="theme"
+@frag919 fragment.port owner=$frag905 step=$frag910 name="left" from=$frag911
+@frag920 fragment.port owner=$frag905 step=$frag910 name="right" capture="theme"
+@frag921 fragment.port owner=$frag905 step=$frag909 name="canonical" from=$frag910
+@frag922 fragment.pattern wireType="semantic-goal.query" output="integer" checks=40 entry=$frag926
+@frag923 fragment.slot owner=$frag922 role="concept" kind="string" literal="count"
+@frag924 fragment.slot owner=$frag922 role="quantity" kind="atom" literal="asked"
+@frag925 fragment.slot owner=$frag922 role="theme" kind="ref"
+@frag926 fragment.step owner=$frag922 effect="lf-count"
+@frag927 fragment.step owner=$frag922 effect="lf-intersect"
+@frag928 fragment.step owner=$frag922 effect="lf-intersect"
+@frag929 fragment.step owner=$frag922 effect="lf-intersect"
+@frag930 fragment.step owner=$frag922 effect="lf-canonicalize"
+@frag931 fragment.port owner=$frag922 step=$frag930 name="items" capture="theme"
+@frag932 fragment.port owner=$frag922 step=$frag929 name="left" from=$frag930
+@frag933 fragment.port owner=$frag922 step=$frag929 name="right" capture="theme"
+@frag934 fragment.port owner=$frag922 step=$frag928 name="left" from=$frag929
+@frag935 fragment.port owner=$frag922 step=$frag928 name="right" capture="theme"
+@frag936 fragment.port owner=$frag922 step=$frag927 name="left" from=$frag928
+@frag937 fragment.port owner=$frag922 step=$frag927 name="right" capture="theme"
+@frag938 fragment.port owner=$frag922 step=$frag926 name="canonical" from=$frag927

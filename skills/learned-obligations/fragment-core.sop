@@ -1,0 +1,20 @@
+@fragment core.module name=fragment version=1 exports=pattern exports=slot exports=step exports=port
+@fragment.pattern core.type of=fragment.pattern closed=true
+@fragment.pattern.wire_type core.slot of=fragment.pattern key=wire_type kind=string present=true
+@fragment.pattern.output core.slot of=fragment.pattern key=output kind=string present=true
+@fragment.pattern.checks core.slot of=fragment.pattern key=checks kind=integer present=true
+@fragment.pattern.entry core.slot of=fragment.pattern key=entry kind=ref type=fragment.step present=true
+@fragment.slot core.type of=fragment.slot closed=true
+@fragment.slot.owner core.slot of=fragment.slot key=owner kind=ref type=fragment.pattern present=true
+@fragment.slot.role core.slot of=fragment.slot key=role kind=string present=true
+@fragment.slot.kind core.slot of=fragment.slot key=kind kind=string present=true
+@fragment.slot.literal core.slot of=fragment.slot key=literal kind=string
+@fragment.step core.type of=fragment.step closed=true
+@fragment.step.owner core.slot of=fragment.step key=owner kind=ref type=fragment.pattern present=true
+@fragment.step.effect core.slot of=fragment.step key=effect kind=string present=true
+@fragment.port core.type of=fragment.port closed=true
+@fragment.port.owner core.slot of=fragment.port key=owner kind=ref type=fragment.pattern present=true
+@fragment.port.step core.slot of=fragment.port key=step kind=ref type=fragment.step present=true
+@fragment.port.name core.slot of=fragment.port key=name kind=string present=true
+@fragment.port.from core.slot of=fragment.port key=from kind=ref type=fragment.step
+@fragment.port.capture core.slot of=fragment.port key=capture kind=string

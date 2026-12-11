@@ -1,5 +1,6 @@
 import {runAgent} from '../../lib/engine.mjs';
 import {checkSemanticGoal} from '../../lib/semantic-goal.mjs';
+import {unboxData} from '../../lib/terms.mjs';
 import {serializeCircuit} from '../../lib/sop.mjs';
 import {emitSemantic} from '../../lib/values.mjs';
 import {alternativeConcept,inputConcept,internal,ref} from './world.mjs';
@@ -67,7 +68,7 @@ export async function execute(installed,request,limits){
     const run=await runAgent({catalogText,requestText:request.requestText,invoke,limits,readOnly:true});
     const elapsedMs=performance.now()-start;
     const observation=run.facts.find(row=>Object.entries(request.root).every(([key,value])=>row[key]===value));
-    return {status:run.status,elapsedMs,value:observation?.value,
+    return {status:run.status,elapsedMs,value:unboxData(observation?.value),
         expansions:run.assessments.reduce((sum,row)=>sum+(row.search?.expansions??0),0),
         proof:run.assessments.at(-1)?.objective?.trace,
         plans:run.plans,observations:run.observations,finalFact:observation,calls:run.calls};
