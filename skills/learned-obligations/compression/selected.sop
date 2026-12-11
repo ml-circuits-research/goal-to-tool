@@ -1,0 +1,29 @@
+@frag1 fragment.pattern wireType="semantic-goal.query" output="QOEntities" checks=40 entry=$frag8
+@frag2 fragment.slot owner=$frag1 role="concept" kind="string" literal="members"
+@frag3 fragment.slot owner=$frag1 role="minimum" kind="integer"
+@frag4 fragment.slot owner=$frag1 role="agent" kind="string"
+@frag5 fragment.slot owner=$frag1 role="theme" kind="string"
+@frag6 fragment.slot owner=$frag1 role="instrument" kind="string"
+@frag7 fragment.slot owner=$frag1 role="topic" kind="string"
+@frag8 fragment.step owner=$frag1 effect="lf-intersect"
+@frag9 fragment.step owner=$frag1 effect="lf-relation"
+@frag10 fragment.port owner=$frag1 step=$frag9 name="agent" capture="agent"
+@frag11 fragment.port owner=$frag1 step=$frag9 name="topic" capture="topic"
+@frag12 fragment.port owner=$frag1 step=$frag8 name="left" from=$frag9
+@frag13 fragment.step owner=$frag1 effect="lf-intersect"
+@frag14 fragment.step owner=$frag1 effect="lf-threshold"
+@frag15 fragment.port owner=$frag1 step=$frag14 name="instrument" capture="instrument"
+@frag16 fragment.port owner=$frag1 step=$frag14 name="minimum" capture="minimum"
+@frag17 fragment.port owner=$frag1 step=$frag13 name="left" from=$frag14
+@frag18 fragment.step owner=$frag1 effect="lf-class"
+@frag19 fragment.port owner=$frag1 step=$frag18 name="theme" capture="theme"
+@frag20 fragment.port owner=$frag1 step=$frag13 name="right" from=$frag18
+@frag21 fragment.port owner=$frag1 step=$frag8 name="right" from=$frag13
+@frag22 fragment.pattern wireType="semantic-goal.query" output="integer" checks=40 entry=$frag26
+@frag23 fragment.slot owner=$frag22 role="concept" kind="string" literal="count"
+@frag24 fragment.slot owner=$frag22 role="quantity" kind="atom" literal="asked"
+@frag25 fragment.slot owner=$frag22 role="theme" kind="ref"
+@frag26 fragment.step owner=$frag22 effect="lf-count"
+@frag27 fragment.step owner=$frag22 effect="lf-canonicalize"
+@frag28 fragment.port owner=$frag22 step=$frag27 name="items" capture="theme"
+@frag29 fragment.port owner=$frag22 step=$frag26 name="canonical" from=$frag27
