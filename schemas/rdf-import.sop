@@ -1,0 +1,39 @@
+@rdf-import core.module name=rdf-import version=1 exports=document exports=iri exports=blank exports=literal exports=quoted exports=occurrence exports=component
+@rdf-import.document core.type of=rdf-import.document closed=true
+@rdf-import.document.identity core.slot of=rdf-import.document key=identity kind=string present=true
+@rdf-import.document.component core.slot of=rdf-import.document key=component kind=string present=true
+@rdf-import.document.archive core.slot of=rdf-import.document key=archive kind=string present=true
+@rdf-import.document.entry core.slot of=rdf-import.document key=entry kind=string present=true
+@rdf-import.document.digest core.slot of=rdf-import.document key=digest kind=string present=true
+@rdf-import.document.origin core.slot of=rdf-import.document key=origin kind=string present=true
+@rdf-import.document.release core.slot of=rdf-import.document key=release kind=string present=true
+@rdf-import.document.publisher core.slot of=rdf-import.document key=publisher kind=string present=true
+@rdf-import.document.license core.slot of=rdf-import.document key=license kind=string present=true
+@rdf-import.iri core.type of=rdf-import.iri closed=true
+@rdf-import.iri.value core.slot of=rdf-import.iri key=value kind=string present=true
+@rdf-import.blank core.type of=rdf-import.blank closed=true
+@rdf-import.blank.document core.slot of=rdf-import.blank key=document kind=ref type=rdf-import.document present=true
+@rdf-import.blank.local core.slot of=rdf-import.blank key=local kind=string present=true
+@rdf-import.literal core.type of=rdf-import.literal closed=true
+@rdf-import.literal.lexical core.slot of=rdf-import.literal key=lexical kind=string present=true
+@rdf-import.literal.datatype core.slot of=rdf-import.literal key=datatype kind=ref type=rdf-import.iri present=true
+@rdf-import.literal.language core.slot of=rdf-import.literal key=language kind=string
+@rdf-import.literal.original_language core.slot of=rdf-import.literal key=original_language kind=string
+@rdf-import.quoted core.type of=rdf-import.quoted closed=true
+@rdf-import.quoted.subject core.slot of=rdf-import.quoted key=subject kind=ref type=rdf-import.iri type=rdf-import.blank type=rdf-import.quoted present=true
+@rdf-import.quoted.predicate core.slot of=rdf-import.quoted key=predicate kind=ref type=rdf-import.iri present=true
+@rdf-import.quoted.object core.slot of=rdf-import.quoted key=object kind=ref type=rdf-import.iri type=rdf-import.blank type=rdf-import.literal type=rdf-import.quoted present=true
+@rdf-import.occurrence core.type of=rdf-import.occurrence closed=true
+@rdf-import.occurrence.document core.slot of=rdf-import.occurrence key=document kind=ref type=rdf-import.document present=true
+@rdf-import.occurrence.ordinal core.slot of=rdf-import.occurrence key=ordinal kind=integer present=true
+@rdf-import.occurrence.subject core.slot of=rdf-import.occurrence key=subject kind=ref type=rdf-import.iri type=rdf-import.blank type=rdf-import.quoted present=true
+@rdf-import.occurrence.predicate core.slot of=rdf-import.occurrence key=predicate kind=ref type=rdf-import.iri present=true
+@rdf-import.occurrence.object core.slot of=rdf-import.occurrence key=object kind=ref type=rdf-import.iri type=rdf-import.blank type=rdf-import.literal type=rdf-import.quoted present=true
+@rdf-import.component core.type of=rdf-import.component closed=true
+@rdf-import.component.document core.slot of=rdf-import.component key=document kind=ref type=rdf-import.document present=true
+@rdf-import.component.coverage core.slot of=rdf-import.component key=coverage kind=string present=true
+@rdf-import.component.quads core.slot of=rdf-import.component key=quads kind=integer present=true
+@rdf-import.component.wires core.slot of=rdf-import.component key=wires kind=integer present=true
+@rdf-import.component.parts core.slot of=rdf-import.component key=parts kind=integer present=true
+@rdf-import.component.digest core.slot of=rdf-import.component key=digest kind=string present=true
+@rdf-import.component.occurrence_digest core.slot of=rdf-import.component key=occurrence_digest kind=string present=true
