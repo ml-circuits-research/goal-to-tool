@@ -1,114 +1,98 @@
-# Learned SG fragments: generic query-root transfer
+# Learned SG fragments through ordinary ThinkingSession
 
-**The portable projector verifies 40/40 new requests across all five source
-contrasts.** The legacy selected projector and the generic atoms-only control
-each verify 0/40. There are 200 episodes per arm, with zero false-verified
-answers or exceptions. This extends the earlier composition proof to a new
-query root; it does not change production chat or public QA scores.
+The opt-in learned fragment projector now runs through the persistent native
+session: **40/40 fresh requests verify on all five source revisions**. Baseline
+and atoms-only controls verify 0/40. This is integration evidence on a finite
+symbolic domain, not a general chat, language or GPT-2 comparison.
 
-## What this step fixes
-
-The previous selected projector only accepted a hand-written comparison root.
-It rejected valid set and count roots even when their learned methods matched.
-Restoring archived methods would not repair this: every archived set program
-requires the same source reads, and every count program requires the same set
-frontier. The next useful change was generic typed query-root application.
-
-The [projector](../../skills/learned-obligations/root-projection/projector.mjs)
-loads checked learned methods and source-independent atomic SOP declarations.
-It matches the original node and all slots, infers an unambiguous result type,
-resolves typed child queries and emits native obligations and rules. It has no
-branches on the query concept. Port types and value links come from installed
-SOP capabilities; provider choice remains in the native planner.
-
-The set and count methods are the unchanged two-method library from the earlier
-fit. Raw relation, numeric comparison and set intersection are declared atomic
-semantics in [SOP](../../skills/learned-obligations/root-projection/atomic.sop),
-with no provider names or multi-operation solution recipes. A shared pure
-fragment decoder replaces duplicated parsing. The original fit reproduced the
-58-method archive byte for byte after extraction.
-
-## Frozen experiment
-
-The unseen composition is **count(intersection(constrained set A, constrained
-set B))**. Both sets share a class and have different metric thresholds.
-Private finite worlds include actual shared members, class-only and separate
-threshold-only distractors, and an empty intersection. The independent oracle
-interprets the actual checked SG graph and rows. Every unchanged request has
-at least three distinct expected counts across its five source variants.
-
-| Measurement | Legacy selected projector | Generic atoms only | Generic atoms + learned methods |
+| Measurement | Baseline | Atoms only | Atoms + learned methods |
 | --- | ---: | ---: | ---: |
-| Requests verified on all contrasts | 0/40 | 0/40 | 40/40 |
+| Robust requests | 0/40 | 0/40 | 40/40 |
 | Verified episodes | 0/200 | 0/200 | 200/200 |
-| Projection-open episodes | 200 | 200 | 0 |
-| Native calls, total | 0 | 0 | 2,600 |
-| Cumulative native expansions | 0 | 0 | 1,815,600 |
-| Median projection time | 0.196 ms | 3.327 ms | 3.654 ms |
-| Median native time | not submitted | not submitted | 156.46 ms |
+| Request-contract rejections | 200 | 200 | 0 |
+| Actual native calls | 0 | 0 | 2,600 |
+| Cumulative expansions | 0 | 0 | 1,815,600 |
+| Median session submission | 1.57 ms | 1.55 ms | 169.87 ms |
+| False verified outcomes | 0 | 0 | 0 |
 
-Each successful episode consumes all 18 original slots and applies three
-learned methods plus the declared intersection. Thirteen real calls produce
-source observations, intermediate sets and the final count; the engine replans
-between accepted observations. Counts range from zero to four. Terminal values,
-not one prescribed call sequence, determine correctness.
+The unchanged learned set/count methods compose with a declared intersection
+on count(intersection(constrained A, constrained B)). The frozen panel uses
+seeds 3001–3040; every original is submitted unchanged across five authorized
+revisions within one session. Every request has at least three distinct correct
+counts. The independent evaluator reads actual checked selectors and private
+rows; the projector receives only the original, namespace and source scope.
 
-All arms retain the same 20-call/cost-20 caps, 2,048 expansions per planning
-invocation, 64 solutions and depth 32. Each successful episode costs 13 and
-uses 9,078 cumulative expansions; its largest invocation reaches 2,048. The
-controls stop during projection, so this is a capability comparison rather
-than a speedup or equal consumed aggregate compute. The two earlier frozen
-experiments and their scores remain unchanged.
+All arms use the same installed contracts, source revisions and limits: 20
+calls, cost 20 and per planning invocation 2,048 expansions, 64 solutions and
+depth 32. Each successful episode consumes 18 semantic slots, 13 calls/cost13
+and 9,078 cumulative expansions. Controls fail the executable root contract
+before any call (`root_kind`), rather than exhausting the native planner. This
+is neither a speedup nor equal consumed aggregate compute.
 
-## Evidence and checks
+## Integration and integrity
 
-Root independently interpreted all 200 frozen inputs, joined all 600 arm
-records and checked 2,600 typed receipt/proof links, actual source scope,
-terminal counts, costs and invocation caps. The full suite recorded 1,060
-passes, 11 optional skips and no failures. The final scope-only cleanup passes
-seven focused controls. Published v3/v4 artifacts are byte-identical.
+`createThinkingSession({requestProjection})` optionally accepts a trusted
+pinned projector. It can add per-turn typed dataflow rules and one fresh goal,
+then uses the ordinary bound tools, validation and ReAct replanning. Catalog
+extensions cannot replace base types, tools, policies or bindings, and cannot
+supply transitive authorization prerequisites. The invoker is genuinely
+recompiled against the extended catalog; the catalog identity guard remains.
 
-Inputs and atomic declarations were committed in `7b8d8bf`; the primary replay
-used `12bca1f`. Post-run `6911dc9` restricts the projector argument to explicit
-source and revision. All 600 resulting projections are byte-identical to the
-previous call shape. Private rows remain only with source adapters and the
-independent oracle. Primary results and timings were not replaced.
+A purported complete projection must account exactly once for every checked
+semantic slot and have no pending roles. Configuration ID and callback
+references are captured when the session opens. This validates the declared
+coverage, not the semantic truth of arbitrary trusted adapter code. Original
+meaning and operational controls remain visible. Host caps are pinned in the
+journalled request as well as enforced by the existing executive.
 
-The portable import test denies Node builtins and removes Buffer. New controls
-cover set/count/comparison roots, query operand types, cycles, ambiguous
-methods, retained unknown clauses, source/provider changes, denied and missing
-reads, and projection bounds.
+Restoration regenerates the active extension against an authorized source
+revision and checks the effective request and journal fingerprint. Generated
+facts/rules do not become permanent base catalog declarations. Persistent
+history, revision changes, policy denial, cancellation, unavailable providers,
+configuration mutation and pause–restore–resume have focused controls. A
+coordinated edit of cap metadata and effective request is rejected by the
+journal before another tool invocation.
 
-The old decimal-checker dependency is now resolved: upstream commit
-`657ef66` publishes support, included in published revision
-`017c3e10c6ebb3b1f301b9d5e5162bd216357362`. Cross-repository schema verification
-and both root/compression artifact checks pass using checker code extracted
-from that immutable published revision. This does not change reader/model pins.
+## Evidence and reproduction
 
-## Reproduce and remaining boundaries
+Frozen inputs were committed in `6d89d99`; primary execution used `5b36a34`;
+results were exported in `bf98d8c`. Root independently checked all 200 actual SG
+queries, 600 outcome records, terminal support and 2,600 parsed receipt links,
+including source/revision, turn namespace, cost and invocation bounds. Counts
+were 0:53, 1:27, 2:53, 3:41 and 4:26. Nine focused integration tests passed. The
+pre-observability full suite recorded 1,068 passes and 11 optional skips; final
+presentation/trace changes have separate checks and do not replace this panel.
 
 ```sh
-node skills/learned-obligations/root-projection/run.mjs /tmp/new-root-projection
-node skills/learned-obligations/root-projection/export.mjs /tmp/new-root-projection /tmp/new-root-outcomes.sop
-node --test skills/learned-obligations/root-projection.test.mjs
-node skills/learned-obligations/root-projection/check-core.mjs
+node skills/learned-obligations/session-projection/run.mjs /tmp/new-session-run
+node skills/learned-obligations/session-projection/export.mjs /tmp/new-session-run /tmp/new-session-outcomes.sop
+node --test skills/learned-obligations/session-projection.test.mjs
 ```
 
-The [protocol](../../skills/learned-obligations/root-projection/PROTOCOL.md),
-[frozen originals](../../skills/learned-obligations/root-projection/frozen.sop)
-and [per-case evidence](../../skills/learned-obligations/root-projection/outcomes.sop)
-are evaluation artifacts. The [review index](https://github.com/ml-circuits-research/nlu-demo/blob/main/fail-proposal/schema-learning-experiment-review.md)
-links mirrored results, failures, schemas and the older studies. Full plan text
-and original receipt bytes remain reproducible locally, outside inference data.
+The [protocol and frozen inputs](../../skills/learned-obligations/session-projection/PROTOCOL.md)
+and [per-case outcomes](../../skills/learned-obligations/session-projection/outcomes.sop)
+retain visible answers, effective requests, native proof subtrees, scoped
+receipts and timings. Full raw circuits remain reproducible outside inference
+knowledge. The [cross-session review](https://github.com/ml-circuits-research/nlu-demo/blob/main/fail-proposal/schema-learning-experiment-review.md)
+mirrors the evidence and links the unchanged V3 negative, V4 compressed-library
+and V5 generic-root studies. Different panels are not a longitudinal benchmark.
 
-This is one new composition family over complete finite sources. The native
-interface expects source/revision/job/value facts and derived-value input
-links. Scalar-reference source-read chains, arbitrary guards, missing-attribute
-semantics and ambiguous active methods remain unsupported. Bounds are 64 input
-nodes, depth 32 and 1,024 projection work units. The learner still mines
-expression trees rather than arbitrary shared DAGs.
+## Limits
 
-The normal chat session pins its catalog before per-turn projection; it cannot
-yet consume these temporary generated rules safely. An explicit session/catalog
-bridge remains necessary. No language reader, production conversational catalog,
-ReAct protocol, storage backend, browser build or neural model changed.
+This is one composition family over a complete finite source. Its installed
+interface uses source/revision/job/value effects and explicit derived operand
+facts. Production RDF/conversational catalogs use different contracts; they do
+not become compatible merely by enabling the library. No broad public QA gain
+is demonstrated, and the learned strategy remains opt-in.
+
+Scalar-reference source-read chains, arbitrary guards, ambiguous methods and
+incomplete-attribute semantics remain unsupported. The learner mines expression
+trees rather than arbitrary shared DAGs. Omitted methods are not automatically
+restored from the archive. Generalization and proof equivalence remain bounded
+by training contrasts and typed semantics, rather than assumed from one answer.
+
+Further transfer should align a real source's atomic contracts, then check the
+same public session entry, provider substitution and supplied intermediate
+observations. Keep missing SG projection, data, operators and exhausted search
+separate. Supported partial observations may be presented constructively while
+the unresolved goal remains unverified.
