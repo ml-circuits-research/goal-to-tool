@@ -1,0 +1,37 @@
+@arena-assessment core.module name=arena-assessment version=1 exports=summary exports=run exports=partition
+@arena-assessment.summary core.type of=arena-assessment.summary closed=true
+@arena-assessment.summary.budget core.slot of=arena-assessment.summary key=budget kind=integer present=true
+@arena-assessment.summary.templates core.slot of=arena-assessment.summary key=templates kind=integer present=true
+@arena-assessment.summary.fit_repeatable core.slot of=arena-assessment.summary key=fit_repeatable kind=integer present=true
+@arena-assessment.summary.all_dags core.slot of=arena-assessment.summary key=all_dags kind=integer present=true
+@arena-assessment.summary.all_signatures core.slot of=arena-assessment.summary key=all_signatures kind=integer present=true
+@arena-assessment.summary.unseen_extracted_runs core.slot of=arena-assessment.summary key=unseen_extracted_runs kind=integer present=true
+@arena-assessment.summary.collected_verified core.slot of=arena-assessment.summary key=collected_verified kind=integer present=true
+@arena-assessment.summary.fit_verified core.slot of=arena-assessment.summary key=fit_verified kind=integer present=true
+@arena-assessment.summary.elapsed_us core.slot of=arena-assessment.summary key=elapsed_us kind=integer present=true
+@arena-assessment.run core.type of=arena-assessment.run closed=true
+@arena-assessment.run.split core.slot of=arena-assessment.run key=split kind=string present=true
+@arena-assessment.run.hint core.slot of=arena-assessment.run key=hint kind=string present=true
+@arena-assessment.run.episodes core.slot of=arena-assessment.run key=episodes kind=integer present=true
+@arena-assessment.run.verified core.slot of=arena-assessment.run key=verified kind=integer present=true
+@arena-assessment.run.incorrect core.slot of=arena-assessment.run key=incorrect kind=integer present=true
+@arena-assessment.run.misses core.slot of=arena-assessment.run key=misses kind=integer present=true
+@arena-assessment.run.budget_exits core.slot of=arena-assessment.run key=budget_exits kind=integer present=true
+@arena-assessment.run.other_censored core.slot of=arena-assessment.run key=other_censored kind=integer present=true
+@arena-assessment.run.exceptions core.slot of=arena-assessment.run key=exceptions kind=integer present=true
+@arena-assessment.run.oracle_reachable core.slot of=arena-assessment.run key=oracle_reachable kind=integer present=true
+@arena-assessment.run.optimal core.slot of=arena-assessment.run key=optimal kind=integer present=true
+@arena-assessment.run.above_optimum core.slot of=arena-assessment.run key=above_optimum kind=integer present=true
+@arena-assessment.run.below_optimum core.slot of=arena-assessment.run key=below_optimum kind=integer present=true
+@arena-assessment.run.witnesses core.slot of=arena-assessment.run key=witnesses kind=integer present=true
+@arena-assessment.run.dags core.slot of=arena-assessment.run key=dags kind=integer present=true
+@arena-assessment.run.signatures core.slot of=arena-assessment.run key=signatures kind=integer present=true
+@arena-assessment.run.expansions core.slot of=arena-assessment.run key=expansions kind=integer present=true
+@arena-assessment.run.max_expansions core.slot of=arena-assessment.run key=max_expansions kind=integer present=true
+@arena-assessment.run.positive_hints core.slot of=arena-assessment.run key=positive_hints kind=integer present=true
+@arena-assessment.run.median_runtime_us core.slot of=arena-assessment.run key=median_runtime_us kind=integer present=true
+@arena-assessment.run.throughput_milli_hz core.slot of=arena-assessment.run key=throughput_milli_hz kind=integer present=true
+@arena-assessment.partition core.type of=arena-assessment.partition closed=true
+@arena-assessment.partition.split core.slot of=arena-assessment.partition key=split kind=string present=true
+@arena-assessment.partition.first_seed core.slot of=arena-assessment.partition key=first_seed kind=integer present=true
+@arena-assessment.partition.worlds core.slot of=arena-assessment.partition key=worlds kind=integer present=true
