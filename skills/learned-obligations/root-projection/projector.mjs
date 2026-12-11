@@ -122,11 +122,18 @@ export function createFragmentProjector({learnedText='',atomicText,catalog,limit
     const maxNodes=limits.maxNodes??64,maxDepth=limits.maxDepth??32,maxWork=limits.maxWork??1024;
     if(![maxNodes,maxDepth,maxWork].every(bound=>Number.isSafeInteger(bound)&&bound>0&&bound<=4096))
         throw Error('Invalid projection limits');
-    return {project(original,{source,revision,outputType}={}){
+    return {recognizes(original){
+        const checked=checkSemanticGoal(original),root=checked.wires.find(wire=>wire.id===checked.root);
+        if(!checked.ok||!root)return false;
+        return templates.some(template=>template.type===root.type&&template.slots.some(slot=>
+            slot.role==='concept'&&slot.literal===root.attrs.concept));
+    },project(original,{source,revision,outputType,namespace,bareRequest=false}={}){
         const checked=checkSemanticGoal(original);
         if(!checked.ok)return {original,status:'invalid',findings:checked.findings,pending:[]};
         if(![source,revision].every(key=>typeof key==='string'&&key.length>0&&key.length<=2048))
             throw Error('Explicit bounded source scope required');
+        if(namespace!==undefined&&!/^[A-Za-z_][A-Za-z0-9_.-]{0,239}$/u.test(namespace))
+            throw Error('Invalid scope namespace');
         const nodes=new Map(checked.wires.map(wire=>[wire.id,wire]));
         const rows=[],memo=new Map(),active=new Set(),seen=new Set(),accounted=new Set(),pending=[],applications=[];
         let serial=0,work=0;
@@ -167,7 +174,7 @@ export function createFragmentProjector({learnedText='',atomicText,catalog,limit
                     const slot=slots.get(expr.role);
                     return slot.kind==='ref'?visit(slot.value.$ref,expr.datatype,depth+1):slot.value;
                 }
-                const wanted={concept:expr.effect,source,revision,job:'query-'+ ++serial};
+                const wanted={concept:expr.effect,source,revision,job:(namespace?namespace+'_':'')+'query-'+ ++serial};
                 for(const [name,child] of Object.entries(expr.args)){
                     const value=instantiate(child,depth+1),port=expr.signature.args[name];
                     if(value===null)return null;
@@ -197,9 +204,9 @@ export function createFragmentProjector({learnedText='',atomicText,catalog,limit
             ['solutions','max-solutions',limits.maxSolutions??64],['depth','max-depth',limits.plannerDepth??32]];
         const requestText=emitSemantic([
             {id:ref('root'),type:'semantic-goal.task',concept:'establish-root-projection',agent:'assistant',
-                given:preferences.map(([id])=>ref(id))},
-            ...preferences.map(([id,property,quantity])=>({id:ref(id),type:'semantic-goal.preference',
-                concept:'planning',property,quantity}))
+                ...(!bareRequest&&{given:preferences.map(([id])=>ref(id))})},
+            ...(!bareRequest?preferences.map(([id,property,quantity])=>({id:ref(id),type:'semantic-goal.preference',
+                concept:'planning',property,quantity})):[])
         ]);
         return {...result,status:'projected',root,requestText,catalogExtension:serializeCircuit(rows)};
     }};

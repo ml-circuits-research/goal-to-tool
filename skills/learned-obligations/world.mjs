@@ -64,7 +64,7 @@ function compute(effect,args,world){
     }
 }
 
-function makeTools(world){
+export function makeTools(world){
     return signatures.map(({effect,cost,inputs,output},index)=>{
         const scalarInputs=Object.fromEntries(Object.entries(inputs).filter(([role])=>!internal(role)));
         const fixed={...scope,...scalarInputs};
@@ -115,11 +115,15 @@ function declarations(){
     return serializeCircuit(wires);
 }
 
+export function compileFixtureTools(definitions){
+    const compiled=buildToolCatalog(definitions);
+    return {...compiled,catalogText:compiled.catalogText+types+declarations()};
+}
+
 export function install(world){
     const definitions=makeTools(world);
     if(world.seed%2)definitions.reverse();
-    const compiled=buildToolCatalog(definitions);
-    const fixed=compiled.catalogText+types+declarations();
+    const compiled=compileFixtureTools(definitions),fixed=compiled.catalogText;
     return {fixed,extend(extra=''){
         return registerToolDefinitions(definitions,{compiled:{...compiled,catalogText:fixed+extra}});
     }};

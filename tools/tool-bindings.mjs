@@ -1,3 +1,4 @@
+import {validateProjectionOverlay} from '../lib/request-projection.mjs';
 /** Declarative calls to host-registered functions and commands.
  * This module is browser portable. SOP data selects a registered target; it never imports or evaluates code.
  */
@@ -268,10 +269,11 @@ export function inspectToolBindings(options) {
 }
 
 export function createBoundInvoker(options) {
-  const { compiled, targets } = prepared(options), catalog = options.catalog, limits = limitsOf(options.limits);
+  const { bindings, compiled, targets } = prepared(options), catalog = options.catalog, limits = limitsOf(options.limits);
+  const unavailableReasons = new Map(options.unavailableReasons ?? []);
   const availability = Object.freeze(catalog.tools.map(tool => {
     const binding = compiled.byTool.get(tool.name), available = Boolean(binding && targets[binding.transport].has(binding.target));
-    return Object.freeze({ tool: tool.name, available, reason: !binding ? 'missing_binding' : !available ? options.unavailableReasons?.get(tool.name)??'missing_target' : 'registered' });
+    return Object.freeze({ tool: tool.name, available, reason: !binding ? 'missing_binding' : !available ? unavailableReasons.get(tool.name)??'missing_target' : 'registered' });
   }));
   const invoke = async invocation => {
     throwIfAborted(invocation.signal);
@@ -370,6 +372,12 @@ export function createBoundInvoker(options) {
   Object.defineProperties(invoke, {
     availability: { value: availability, enumerable: true },
     catalogSource: { value: catalog.source, enumerable: true },
+    withCatalogExtension: { value(extensionText) {
+      const overlay = validateProjectionOverlay(catalog, extensionText);
+      return createBoundInvoker({catalog:overlay.catalog, bindingText:bindings.source,
+        functions:targets.function, commands:targets.command, adapters:targets.adapter, limits, unavailableReasons});
+    } },
+
   });
   return invoke;
 }
