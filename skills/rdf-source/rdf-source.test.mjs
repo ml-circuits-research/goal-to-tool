@@ -409,7 +409,8 @@ e:a <urn:fixture:corresponds> <urn:fixture:id:X41>; e:curator e:lead; e:authored
 e:lead e:weight "0.900"^^xsd:decimal; e:date "1822-02-03+01:00"^^xsd:date; e:width 8, 9; e:caption "recorded"@en, "enregistré"@fr; rdfs:comment "preliminary note"; e:overflow
     ${Array.from({length:33},(_,index)=>'e:member'+index).join(', ')} .
 e:e <urn:fixture:corresponds> <urn:fixture:id:X47>; e:curator e:alternate; e:estimate "0.501"^^xsd:decimal .
-e:a e:estimate "0.070"^^xsd:decimal, "matte"@En .
+e:a e:estimate "0.070"^^xsd:decimal, "matte"@En; e:mentor e:lead .
+e:lead <urn:fixture:corresponds> <urn:fixture:id:X50> .
 e:a e:bounded ${Array.from({length:9},(_,index)=>'"item-'+index+'"').join(', ')} .
 e:leaf <urn:fixture:corresponds> <urn:fixture:id:X48> .
 e:alternate e:weight "0.300"^^xsd:decimal .
@@ -433,6 +434,8 @@ e:k rdfs:label "Curator"@en; <http://www.w3.org/ns/shacl#path> e:curator .
 e:l rdfs:label "Assistant"@en; <http://www.w3.org/ns/shacl#path> e:assistant .
 e:m rdfs:label "Width"@en; <http://www.w3.org/ns/shacl#path> e:width .
 e:n rdfs:label "Overflow"@en; <http://www.w3.org/ns/shacl#path> e:overflow .
+e:estimate rdfs:label "recorded measurement"@en .
+e:mentor rdfs:label "recorded guidance"@en .
 e:o rdfs:label "Attributed"@en; <http://www.w3.org/ns/shacl#path> e:quotedOnly .`
     });
     const census=JSON.stringify({component:'labels',archiveSha256:'a'.repeat(64),entrySha256:'b'.repeat(64),
@@ -676,10 +679,10 @@ e:o rdfs:label "Attributed"@en; <http://www.w3.org/ns/shacl#path> e:quotedOnly .
     assert.equal(inverseSet.direction,'reverse');
     assert.equal(inverseSet.values[0].term[1],fixture+'a');
     const inventory=[['estimate',true],['bounded',true],['quotedOnly',true],
-        ['unjoined',true],['comment',false]].map(([key,declared])=>({
+        ['unjoined',true],['comment',false],['mentor',true]].map(([key,declared])=>({
         predicate:key==='comment'?'http://www.w3.org/2000/01/rdf-schema#comment':fixture+key,
-        declared,forward:true,reverse:false,assertedComponents:['facts']}));
-    const [estimate,boundedProperty,quotedProperty,,omittedProperty]=inventory;
+        declared,forward:key!=='mentor',reverse:key==='mentor',assertedComponents:['facts']}));
+    const [estimate,boundedProperty,quotedProperty,,omittedProperty,mentorProperty]=inventory;
     const hypothesisEvidence=id=>({id,url:'https://example.test/metadata/'+id});
     const mappings=inventory.filter(row=>row!==inventory[3]).flatMap((row,index)=>[{
         property:'P'+(index+1),propertyIri:'urn:test:property/P'+(index+1),claim:'urn:test:claim:P'+(index+1),
@@ -691,7 +694,7 @@ e:o rdfs:label "Attributed"@en; <http://www.w3.org/ns/shacl#path> e:quotedOnly .
         inventory,mappings,unjoinedMappings:[]});
     const hypothesisAsset={text:hypothesisText,sha256:contentHash(hypothesisText)};
     const hypothesisBackend=createRdfHypothesisBackend({source:provider,pack:hypothesisAsset,manifest:contentHash(scoped)});
-    assert.equal(hypothesisBackend.capabilities().inventory.length,5);
+    assert.equal(hypothesisBackend.capabilities().inventory.length,6);
     assert.ok(!hypothesisBackend.capabilities().predicates.some(row=>row.predicate===inventory[3].predicate));
     const metadata=await readFile(new URL('../property-hypotheses/goal.sop',import.meta.url),'utf8');
     const query='@ask semantic-goal.query concept="engrave" tense=past agent=$n theme=asked\n@n semantic-goal.query name="Tavia"';
@@ -703,7 +706,8 @@ e:o rdfs:label "Attributed"@en; <http://www.w3.org/ns/shacl#path> e:quotedOnly .
         const strategy=createRelationHypothesisStrategy({catalogText:metadata,backends:[{...backend,capabilities:()=>
             ({revision:hypothesisAsset.sha256,predicates:reverseRows})}],openIndex:async()=>({search(_query,eligible){
             const choice=eligible.find(row=>row.predicate===predicate);
-            return {candidates:[{...choice,label:'recorded estimate',property:'urn:test:property/'+choice.property,...candidateEdit}]};
+            const label=choice.property==='P7'?'narrow origin two':'narrow origin one';
+            return {candidates:[{...choice,label,property:'urn:test:property/'+choice.property,...candidateEdit}]};
         }})});
         const {resultMode:_,...ordinary}=provider.tools[1];
         const missProof=semanticTool({...ordinary,parameters:ordinary.parameters.filter(port=>port.name!=='linkedSubject'),
@@ -728,7 +732,18 @@ e:o rdfs:label "Attributed"@en; <http://www.w3.org/ns/shacl#path> e:quotedOnly .
         [['0.070',xsd+'decimal',''],['matte',rdf+'langString','en']]);
     assert.equal(measured.probe.values[0].assertions[0].qualifiers[0].object[1],'estimated');
     assert.equal(measured.probe.mappings.length,2);
-    assert.match(measured.visible.presentation,/qualifications/);
+    assert.match(measured.visible.presentation,/records “recorded measurement” from Tavia to .*narrow origin one.*unconfirmed/u);
+    assert.match(measured.visible.presentation,/qualifications/u);
+    assert.equal(measured.probe.sourceRelation.predicate,estimate.predicate);
+    assert.deepEqual(measured.probe.sourceRelation.labelTerm,['literal','recorded measurement',rdf+'langString','en','en']);
+    const labelCitation=measured.probe.sourceRelation.citations[0];
+    assert.equal(labelCitation.sourceField,'http://www.w3.org/2000/01/rdf-schema#label');
+    assert.ok(measured.visible.citations.some(row=>row.id===labelCitation.id));
+    const secondOrigin=await probe(estimate.predicate,{reverse:true});
+    assert.deepEqual(secondOrigin.probe.sourceRelation,measured.probe.sourceRelation);
+    assert.deepEqual(secondOrigin.probe.values,measured.probe.values);
+    assert.match(secondOrigin.visible.presentation,/records “recorded measurement”.*narrow origin two.*unconfirmed/u);
+    assert.doesNotMatch(secondOrigin.visible.presentation,/records “narrow origin two”/u);
     const preobserved=measured.response.result.facts.find(row=>row.concept==='linked-source-identity');
     const reused=await probe(estimate.predicate,{subject:preobserved});
     assert.deepEqual(reused.probe.values,measured.probe.values);
@@ -760,6 +775,11 @@ e:o rdfs:label "Attributed"@en; <http://www.w3.org/ns/shacl#path> e:quotedOnly .
     const limited=await probe(boundedProperty.predicate);
     assert.equal(limited.probe.reason,'cutoff');
     assert.equal(limited.probe.values.length,8);
+    assert.equal(limited.probe.sourceRelation.label,undefined);
+    assert.match(limited.visible.presentation,/records “urn:example:rdf:bounded” from Tavia/u);
+    const inverseProbe=await probe(mentorProperty.predicate,{seed:'X50'});
+    assert.equal(inverseProbe.probe.sourceRelation.direction,'reverse');
+    assert.match(inverseProbe.visible.presentation,/“recorded guidance” from urn:example:rdf:a to Tavia/u);
     const quoted=await probe(quotedProperty.predicate);
     assert.equal(quoted.probe.reason,'scoped-source-miss');
     const omitted=await probe(omittedProperty.predicate);

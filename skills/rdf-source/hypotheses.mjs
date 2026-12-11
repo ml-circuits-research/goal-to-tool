@@ -10,6 +10,25 @@ const digest=value=>typeof value==='string'&&/^[a-f0-9]{64}$/u.test(value);
 const pId=value=>typeof value==='string'&&/^P[1-9][0-9]*$/u.test(value);
 const citation=row=>typeof row?.id==='string'&&row.id.length<=240&&typeof row.url==='string'&&row.url.startsWith('https://');
 const distinct=rows=>[...new Map(rows.map(row=>[row.id,row])).values()];
+const labelPredicate='http://www.w3.org/2000/01/rdf-schema#label';
+
+function sourceRelation(store,profile,predicate,signal){
+    const result={predicate};
+    const subject={iri:predicate,release:store.release,manifestSha256:store.manifestSha256};
+    const {rows=[]}=store.readPredicate(subject,labelPredicate,{components:profile.ontology,limit:8,signal});
+    // A capped label list cannot establish an unambiguous display label.
+    if(rows.length===8)return result;
+    const candidates=rows.filter(row=>row.object[0]==='literal'&&row.qualifiersComplete&&!row.qualifiers.length&&
+        citation(row.citation)&&typeof row.object[1]==='string'&&row.object[1].trim()&&row.object[1].length<=240);
+    for(const language of profile.languages){
+        const matches=candidates.filter(row=>row.object[3]===language);
+        if(!matches.length)continue;
+        if(new Set(matches.map(row=>row.object[1])).size!==1)return result;
+        return {...result,label:matches[0].object[1],labelTerm:matches[0].object,citations:matches.map(row=>row.citation)};
+    }
+    return result;
+}
+
 
 function decode({text,sha256},manifest){
     if(typeof text!=='string'||text.length>2_000_000||!digest(sha256)||contentHash(text)!==sha256)
@@ -44,6 +63,7 @@ export function createRdfHypothesisBackend({source,pack:asset,manifest}){
     const {pack,inventory,byPredicate}=decode(asset,manifest);
     const scope='rdf:'+manifest;
     const capabilities=[];
+    const relationLabels=new Map();
     for(const [predicate,mappings] of byPredicate){
         const descriptor=inventory.get(predicate);
         const directions=[...(descriptor.forward?['forward']:[]),...(descriptor.reverse?['reverse']:[])];
@@ -67,10 +87,12 @@ export function createRdfHypothesisBackend({source,pack:asset,manifest}){
             if(!scopedLinkedIdentity(subject,entity,store))return stop('identity-not-found');
             const reverse=hypothesis.direction==='reverse';
             const {predicate}=hypothesis;
+            if(!relationLabels.has(predicate))relationLabels.set(predicate,sourceRelation(store,source.profile,predicate,signal));
+            const relation={...relationLabels.get(predicate),direction:hypothesis.direction};
             const read=reverse?store.readIncoming(subject.iri,predicate,{signal,limit:8}):
                 store.readPredicate(subject,predicate,{signal,limit:8});
             const rows=read.rows??[];
-            const witnesses=distinct([...mappings.flatMap(row=>row.evidence),...subject.citations,
+            const witnesses=distinct([...(relation.citations??[]),...mappings.flatMap(row=>row.evidence),...subject.citations,
                 ...rows.flatMap(row=>[row.citation,...row.qualifiers.map(annotation=>annotation.citation)])]);
             const terms=new Map();
             for(const row of rows){
@@ -85,7 +107,7 @@ export function createRdfHypothesisBackend({source,pack:asset,manifest}){
             }
             const data={subject:{id:subject.iri.length<=240?subject.iri:subject.citations[0].id,
                 label:demand.subject,term:['iri',subject.iri]},
-                sourcePredicate:predicate,sourceScope:store.scopeEvidence,predicateCovered:store.coversPredicate(predicate),
+                sourcePredicate:predicate,sourceRelation:relation,sourceScope:store.scopeEvidence,predicateCovered:store.coversPredicate(predicate),
                 mappings,evidence:witnesses,values:[...terms.values()]};
             if(!read.complete)return {...data,reason:'cutoff',truncated:true};
             if(!rows.length)return {...data,reason:'scoped-source-miss'};

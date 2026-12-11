@@ -6,6 +6,18 @@ import {createMetadataHypothesisTool,hypothesisReaderPolicy,outcomeFact,valueFac
 
 const citation=row=>typeof row?.id==='string'&&typeof row.url==='string'&&row.url.startsWith('https://');
 const sources=rows=>[...new Map(rows.filter(citation).map(row=>[row.id,row])).values()].slice(0,12);
+function witnessedSourceRelation(probe){
+    const predicate=probe.sourcePredicate;
+    const direction=probe.hypothesis?.direction;
+    if(typeof predicate!=='string'||!['forward','reverse'].includes(direction))return null;
+    const relation=probe.sourceRelation;
+    const attested=relation?.predicate===predicate&&relation.direction===direction&&
+        typeof relation.label==='string'&&relation.labelTerm?.[1]===relation.label&&
+        Array.isArray(relation.citations)&&relation.citations.length&&
+        relation.citations.every(row=>citation(row)&&probe.evidence.some(evidence=>stableKey(row)===stableKey(evidence)));
+    return {display:attested?relation.label:predicate,direction,citations:attested?relation.citations:[]};
+}
+
 
 function present(response,{catalog}){
     const run=response?.result;
@@ -18,8 +30,13 @@ function present(response,{catalog}){
         ...(demand.answerClass?['requested class']:[]),...(demand.asked==='count'?['requested count']:[])])];
     const limitation=pending.length?' The source did not establish '+new Intl.ListFormat('en').format(pending)+'.':'';
     const request='I checked the request about “'+demand.relation+'” for '+demand.subject+'.';
-    const attempted=({hypothesis})=>hypothesis?.label&&['forward','reverse'].includes(hypothesis.direction)?
-        '“'+hypothesis.label+'” '+(hypothesis.direction==='forward'?'from '+demand.subject:'pointing to '+demand.subject):null;
+    const attempted=probe=>{
+        const {hypothesis}=probe;
+        const relation=witnessedSourceRelation(probe);
+        const label=relation?.display??hypothesis?.label;
+        return label&&['forward','reverse'].includes(hypothesis?.direction)?
+            '“'+label+'” '+(hypothesis.direction==='forward'?'from '+demand.subject:'pointing to '+demand.subject):null;
+    };
     const reads=acceptedReads(run,catalog);
     const active=concept=>reads.flatMap(({receipt,facts})=>facts.filter(fact=>
         fact.concept===concept&&stableKey(fact.input)===stableKey(wanted.input)&&
@@ -33,15 +50,25 @@ function present(response,{catalog}){
     if(proven?.hypothesis&&proven.values?.length){
         const {hypothesis,subject}=proven;
         const records=new Intl.ListFormat('en').format(proven.values.slice(0,5).map(row=>row.label));
-        const rendering=hypothesis.direction==='forward'?
-            subject.label+' has “'+hypothesis.label+'” values '+records:
-            records+' have “'+hypothesis.label+'” value '+subject.label;
+        const relation=witnessedSourceRelation(proven);
+        const rendering=relation?(relation.direction==='forward'?
+            '“'+relation.display+'” from '+subject.label+' to '+records:
+            '“'+relation.display+'” from '+records+' to '+subject.label):
+            hypothesis.direction==='forward'?
+                subject.label+' has “'+hypothesis.label+'” values '+records:
+                records+' have “'+hypothesis.label+'” value '+subject.label;
         const qualified=proven.values.some(value=>value.assertions?.some(row=>!row.qualifiersComplete||row.qualifiers.length));
-        const presentation='Under one interpretation, the source records that '+rendering+'.'+
+        const introduction=relation?
+            'The source records '+rendering+'. The retrieval cue “'+hypothesis.label+'” remains unconfirmed as a description of that relation.':
+            'Under one interpretation, the source records that '+rendering+'.';
+        const presentation=introduction+
             (qualified?' Some rows carry source qualifications or incomplete annotation evidence.':'')+
             (proven.reason==='cutoff'?' Additional records may exist.':'')+
             ' The mapping to the original requested relation remains unconfirmed.'+limitation;
-        return {openGoal:true,presentation,citations:sources(proven.evidence)};
+        const evidence=relation?[...relation.citations,...proven.values.flatMap(value=>
+            (value.assertions??[]).flatMap(row=>[row.citation,...row.qualifiers.map(annotation=>annotation.citation)])),...proven.evidence]:
+            proven.evidence;
+        return {openGoal:true,presentation,citations:sources(evidence)};
     }
     const ambiguous=outcomes.find(row=>row.reason==='ambiguous-identity'&&row.options?.length);
     if(ambiguous){
@@ -70,8 +97,9 @@ function present(response,{catalog}){
             last?' I considered '+last+' as a possible interpretation.':'';
         const outcome=unresolved.reason==='scoped-source-miss'&&checked.length?'':' '+
             (details[unresolved.reason]??'The candidate relation remains unconfirmed.');
+        const sourceLabelCitations=witnessedSourceRelation(unresolved)?.citations??[];
         return {openGoal:true,presentation:request+explanation+outcome+limitation,
-            citations:sources(unresolved.evidence??[])};
+            citations:sources([...sourceLabelCitations,...unresolved.evidence??[]])};
     }
     return null;
 }
