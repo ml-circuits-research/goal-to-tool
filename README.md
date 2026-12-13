@@ -1,5 +1,12 @@
 # goal-to-tool
 
+> **Obsolete (2026-12-13).** This repository is no longer developed. What serves the SOP wire machine was brought
+> over to [sop-wireVM](https://github.com/ml-circuits-research/sop-wireVM): the streaming RDF importer and its store
+> reader, the Wikidata property vocabulary, the knowledge-world catalog, the 60 reasoning tools, the FinQA audit,
+> and the knowledge documentation. What came over, what stayed here and why:
+> [Brought over from goal-to-tool](https://github.com/ml-circuits-research/sop-wireVM/blob/main/docs/vision/27-from-goal-to-tool.md).
+> The code here remains readable at this commit.
+
 Plan and execute typed tool calls from SOP semantic-goal circuits.
 
 The [planning and tool contracts](AGENTS.md) apply to every change to the planner, intuition policy and tool catalog.
